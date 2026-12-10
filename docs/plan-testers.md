@@ -166,6 +166,9 @@ Order: T0, T1, T2, T3, T4, then T7 and T5 in either order, L1, and T8, T9 and T6
 feedback. T2 and T3 must both be on `main` before production holds anyone's data, and production
 does not exist until T4's drill passes.
 
+Update 2026-12-10 (D-045, `docs/plan-courses.md`): pre-built courses join this plan as slices C1
+to C3, and T6 is replaced by G1 ("Gerar com IA" in "Novo tema"), which now comes before T7.
+
 Why T7 before T6: the question bank is what the sites the testers know are built around, and T7
 creates the discipline and subject when they do not exist yet, so a tester can start without
 organizing a library first ("pouco tempo administrando material").
