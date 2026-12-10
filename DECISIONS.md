@@ -1332,7 +1332,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Cards in a catalog course enter active after an automatic blind check and Diogo's reading of
     the cards it flags, once, in the course's PR. Cards generated for one person still enter
     pending and are approved one at a time (D-007, spec 4.3). Every card can be reported, which
-    suspends it for that person.
+    suspends it for that person. Diogo chose this option himself on 2026-12-10.
   - T3 (data per person) stays a prerequisite before anyone but Diogo sees a course or generates
     anything.
 - Why: the contract already holds theory, summary, questions and cards, so the ask needs only a

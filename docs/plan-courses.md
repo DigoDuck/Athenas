@@ -219,6 +219,7 @@ Each has a recommended option; slices follow it until he answers.
    rows with per-person progress; rows owned by a system user.
 2. **Cards in catalog courses:** active after the blind check and his reading of the flagged ones
    (recommended); pending one by one like any other card; blind check only, everywhere.
+   Answered 2026-12-10: Diogo chose the recommended option.
 3. **Generation in the app:** a "Gerar com IA" button with his key, a daily quota, and paste kept
    (recommended); paste only; each person's own key.
 4. **Pilot course:** one course on the subject the testers' exams share, after asking them
