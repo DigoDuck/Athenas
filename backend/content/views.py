@@ -11,11 +11,14 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Content, Flashcard, Image
+from . import ai
+from .models import Content, Flashcard, Generation, Image
 from .parser import Target, parse_markdown
 from .serializers import (
     ContentSerializer,
     FlashcardSerializer,
+    GenerationRequestSerializer,
+    GenerationSerializer,
     ImageUploadSerializer,
     ManualCardSerializer,
     MarkdownSerializer,
@@ -23,9 +26,12 @@ from .serializers import (
     ThemeSerializer,
 )
 from .services import (
+    GENERATIONS_PER_DAY,
     approve_card,
     catalog,
     create_manual_card,
+    expire_generation,
+    generations_left,
     import_content,
     import_theme,
     reject_card,
@@ -34,6 +40,12 @@ from .services import (
     reviews_today,
     save_image,
     start_course,
+    start_generation,
+)
+
+NO_KEY = (
+    "A geração com IA não está ligada neste servidor: falta a variável ANTHROPIC_API_KEY no "
+    "serviço backend. Copiar o pedido e colar a resposta continua valendo."
 )
 
 
@@ -229,3 +241,35 @@ class CourseStartView(APIView):
         except LookupError as error:
             raise Http404 from error
         return Response({"track": track.pk}, status=status.HTTP_201_CREATED)
+
+
+class GenerationView(APIView):
+    """Gerar com IA (D-049): whether it is on and today's runs left; POST starts one."""
+
+    def get(self, request):
+        return Response(
+            {
+                "enabled": ai.enabled(),
+                "left": generations_left(request.user),
+                "limit": GENERATIONS_PER_DAY,
+            }
+        )
+
+    def post(self, request):
+        serializer = GenerationRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not ai.enabled():
+            return Response({"detail": NO_KEY}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        try:
+            job = start_generation(request.user, serializer.validated_data["request"])
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        return Response(GenerationSerializer(job).data, status=status.HTTP_201_CREATED)
+
+
+class GenerationDetailView(APIView):
+    """One run, which the screen polls until it ends."""
+
+    def get(self, request, pk):
+        job = get_object_or_404(owned(Generation.objects.all(), request.user), pk=pk)
+        return Response(GenerationSerializer(expire_generation(job)).data)

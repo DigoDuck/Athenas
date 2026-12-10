@@ -20,14 +20,26 @@ import { ActionError } from "./forms.jsx";
 import { buildCorrection, buildRequest, LEVELS } from "./themeRequest.js";
 import "./newTheme.css";
 
-// "Novo tema" (DECISIONS.md D-040): the app writes the request for any chat AI, Diogo pastes the
-// answer back, the parser checks it, and one round creates one concept's subtopics with their
-// cards pending. Calling an AI from the app stays out of v1 (D-030).
+// "Novo tema" (DECISIONS.md D-040): the app writes the request for any chat AI, the person pastes
+// the answer back, the parser checks it, and one round creates one concept's subtopics with their
+// cards pending. "Gerar com IA" (D-049) sends the same request to Claude on the server and puts
+// the answer in the same box; the check and the save do not change.
 
 // The form survives closing the browser for the next round, and the pasted answer until its round
 // is created, like the practice draft.
 const DRAFT_KEY = "athenas:novo-tema";
-const EMPTY = { theme: "", goal: "", area: "", track: "", level: "iniciante", origin: "", answer: "" };
+// `job` is the run "Gerar com IA" started, so closing the page never loses its answer.
+const EMPTY = {
+  theme: "",
+  goal: "",
+  area: "",
+  track: "",
+  level: "iniciante",
+  origin: "",
+  answer: "",
+  job: "",
+};
+const POLL_MS = 5000;
 const AIS = ["claude", "gemini", "chatgpt"];
 
 const ACTIONS = {
@@ -54,7 +66,12 @@ const sameName = (a, b) => a.toLowerCase() === b.trim().toLowerCase();
 const focusLost = () => !document.activeElement || document.activeElement === document.body;
 
 export default function NewTheme() {
-  const { data, error, reload } = useCollections(["/api/areas/", "/api/tracks/", "/api/concepts/"]);
+  const { data, error, reload } = useCollections([
+    "/api/areas/",
+    "/api/tracks/",
+    "/api/concepts/",
+    "/api/generations/",
+  ]);
   const [form, setForm] = useState(loadDraft);
   // The check of the exact text in the field: saving needs one, so nothing is created unseen.
   const [report, setReport] = useState(null);
@@ -64,6 +81,10 @@ export default function NewTheme() {
   const [copied, setCopied] = useState(null);
   const [missing, setMissing] = useState(null);
   const [reloading, setReloading] = useState(false);
+  // The last run of "Gerar com IA": running, done (swap: the box held other text) or failed.
+  const [generated, setGenerated] = useState(null);
+  const [starting, setStarting] = useState(false);
+  const latest = useRef(form);
   const copyButton = useRef(null);
   const checkButton = useRef(null);
   const createdMessage = useRef(null);
@@ -72,12 +93,54 @@ export default function NewTheme() {
   const refocus = useRef(null);
 
   useEffect(() => {
+    latest.current = form;
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
     } catch {
       // Storage full or blocked: the screen still works, the draft just does not survive.
     }
   }, [form]);
+
+  const jobId = form.job;
+  useEffect(() => {
+    if (!jobId) return undefined;
+    let active = true;
+    let timer;
+    async function poll() {
+      try {
+        const job = await api.get(`/api/generations/${jobId}/`);
+        if (!active) return;
+        if (job.status === "running") {
+          setGenerated(job);
+          timer = setTimeout(poll, POLL_MS);
+          return;
+        }
+        // Text the person put in the box meanwhile is never overwritten.
+        const box = latest.current.answer;
+        const swap = job.status === "done" && box.trim() !== "" && box !== job.answer;
+        setForm((current) => ({
+          ...current,
+          job: "",
+          answer: job.status === "done" && !swap ? job.answer : current.answer,
+        }));
+        setGenerated({ ...job, swap });
+        reload();
+      } catch (e) {
+        if (!active) return;
+        if (e.status === 404) {
+          setForm((current) => ({ ...current, job: "" }));
+          return;
+        }
+        // Offline or a deploy in progress: the run goes on on the server, so ask again later.
+        timer = setTimeout(poll, POLL_MS * 3);
+      }
+    }
+    poll();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [jobId, reload]);
 
   useEffect(() => {
     if (busy !== null || !refocus.current) return;
@@ -103,7 +166,7 @@ export default function NewTheme() {
       </Stack>
     );
   }
-  const [areas, tracks, allConcepts] = data;
+  const [areas, tracks, allConcepts, generation] = data;
   // The backend matches names ignoring case, so the screen does too.
   const area = areas.find((a) => sameName(a.name, form.area));
   const track = tracks.find((t) => sameName(t.name, form.track));
@@ -153,6 +216,36 @@ export default function NewTheme() {
     ].filter(([key]) => !fields[key]);
     setMissing(empty.length ? `Preencha ${empty.map(([, name]) => name).join(", ")}.` : null);
     if (!empty.length) copy(request, "pedido");
+  }
+
+  async function generate() {
+    const empty = [
+      ["theme", "o tema"],
+      ["area", "a área"],
+      ["track", "a trilha"],
+    ].filter(([key]) => !fields[key]);
+    setMissing(empty.length ? `Preencha ${empty.map(([, name]) => name).join(", ")}.` : null);
+    if (empty.length) return;
+    setStarting(true);
+    try {
+      const job = await api.post("/api/generations/", {
+        request: buildRequest({ ...fields, origin: "claude", concepts, taken }),
+      });
+      setForm((current) => ({ ...current, origin: "claude", job: String(job.id) }));
+      setGenerated(job);
+      setCreated(null);
+    } catch (e) {
+      setGenerated({ status: "failed", error: e.message });
+    }
+    setStarting(false);
+    reload();
+  }
+
+  function takeGenerated() {
+    setForm((current) => ({ ...current, answer: generated.answer }));
+    setGenerated({ ...generated, swap: false });
+    setReport(null);
+    setCreated(null);
   }
 
   const body = () => ({
@@ -221,14 +314,19 @@ export default function NewTheme() {
   const joins = checked ? checked.documents.some((d) => d.joins_track) : false;
   const correction = checked && buildCorrection(checked);
   const ready = fields.area && fields.track && fields.origin;
+  const running = Boolean(form.job);
+  // With no runs left, copying is the way forward again.
+  const canGenerate = generation.enabled && (generation.left > 0 || running);
 
   return (
     <Stack gap={6} className="new-theme">
       <Stack gap={2}>
         <h1>Novo tema</h1>
         <p className="new-theme__lead">
-          O Athenas monta o pedido, você cola na IA que preferir e traz a resposta de volta. Um
-          conceito por rodada; os cartões chegam pendentes, para você aprovar depois de estudar.
+          {generation.enabled
+            ? "O Claude escreve aqui mesmo, ou você copia o pedido para a IA que preferir e traz a resposta de volta."
+            : "O Athenas monta o pedido, você cola na IA que preferir e traz a resposta de volta."}{" "}
+          Um conceito por rodada; os cartões chegam pendentes, para você aprovar depois de estudar.
         </p>
       </Stack>
 
@@ -313,10 +411,22 @@ export default function NewTheme() {
             <p className="t-meta">Já na trilha: {concepts.join(", ")}.</p>
           )}
           <Inline>
+            {generation.enabled && (
+              <Button
+                icon="pencil"
+                variant={answer.trim() || !canGenerate ? "secondary" : "primary"}
+                loading={starting || running}
+                loadingLabel="Gerando…"
+                disabled={generation.left === 0}
+                onClick={generate}
+              >
+                {generated?.status === "failed" ? "Gerar de novo" : "Gerar com IA"}
+              </Button>
+            )}
             <Button
               ref={copyButton}
               icon="copy"
-              variant={answer.trim() ? "secondary" : "primary"}
+              variant={answer.trim() || canGenerate ? "secondary" : "primary"}
               onClick={copyRequest}
             >
               Copiar pedido
@@ -324,6 +434,15 @@ export default function NewTheme() {
             <CopyStatus copied={copied} what="pedido" />
           </Inline>
           <ActionError>{missing}</ActionError>
+          {generation.enabled && (
+            <GenerationStatus
+              generated={generated}
+              running={running}
+              left={generation.left}
+              limit={generation.limit}
+              onUse={takeGenerated}
+            />
+          )}
           {error && (
             // An outdated list would ask the AI for a concept the track already has.
             <Inline>
@@ -398,7 +517,7 @@ export default function NewTheme() {
           </ActionError>
           {created && (
             <div ref={createdMessage} tabIndex={-1}>
-              <Created result={created} stale={error} />
+              <Created result={created} stale={error} generating={generation.enabled} />
             </div>
           )}
           {checked && (
@@ -426,6 +545,56 @@ export default function NewTheme() {
         </Stack>
       </Panel>
     </Stack>
+  );
+}
+
+function GenerationStatus({ generated, running, left, limit, onUse }) {
+  if (running) {
+    return (
+      <p className="t-meta" role="status">
+        O Claude está pesquisando as fontes e escrevendo. Costuma levar alguns minutos; pode fechar
+        a página, a resposta fica guardada.
+      </p>
+    );
+  }
+  const quota =
+    left === 0
+      ? "As gerações de hoje acabaram. Amanhã tem mais; copiar o pedido para outra IA continua valendo."
+      : `${left === 1 ? "Resta 1" : `Restam ${left}`} de ${limit} gerações hoje.`;
+  if (generated?.status === "failed") {
+    return (
+      <Stack gap={2}>
+        <ActionError>A geração não deu certo. {generated.error}</ActionError>
+        <p className="t-meta">{quota}</p>
+      </Stack>
+    );
+  }
+  if (generated?.status === "done" && generated.swap) {
+    return (
+      // The run ends while the person may be elsewhere on the page: announce it.
+      <div role="status">
+        <Callout
+          variant="info"
+          title="A resposta do Claude chegou, mas a caixa abaixo já tem outro texto."
+        >
+          <Stack gap={3}>
+            <p>O texto da caixa fica como está até você trocar.</p>
+            <Inline>
+              <Button variant="secondary" onClick={onUse}>
+                Trocar pela resposta do Claude
+              </Button>
+            </Inline>
+          </Stack>
+        </Callout>
+      </div>
+    );
+  }
+  return (
+    <p className="t-meta" role="status">
+      {generated?.status === "done" &&
+        "A resposta do Claude está na caixa abaixo: confira antes de criar. "}
+      {quota}
+    </p>
   );
 }
 
@@ -543,13 +712,15 @@ function Problems({ items, error = false }) {
   );
 }
 
-function Created({ result, stale }) {
+function Created({ result, stale, generating }) {
   const made = result.documents.filter((d) => d.action === "create" || d.action === "fill");
   const names = (docs) => [...new Set(docs.map((d) => d.conceito))].join(", ");
   // Without the reload the next request would list an outdated track.
   const next = stale
     ? "A lista da trilha não atualizou: atualize-a no pedido, acima, antes de copiá-lo de novo."
-    : "Para o próximo conceito, copie o pedido de novo: ele já lista o que a trilha tem.";
+    : generating
+      ? "Para o próximo conceito, gere de novo ou copie o pedido: ele já lista o que a trilha tem."
+      : "Para o próximo conceito, copie o pedido de novo: ele já lista o que a trilha tem.";
   if (!made.length) {
     return (
       <StateMessage

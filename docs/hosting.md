@@ -35,6 +35,7 @@ Everything here works from a phone browser. Service names matter: the variables 
    POSTGRES_HOST=${{Postgres.PGHOST}}
    POSTGRES_PORT=${{Postgres.PGPORT}}
    GUNICORN_BIND=[::]:8000
+   ANTHROPIC_API_KEY=<a key from the Anthropic Console; without it "Gerar com IA" stays hidden>
    ```
 
 5. `web` variables:
@@ -59,6 +60,15 @@ never changes it afterwards, except to set the password of an account the D-046 
 without one. Diogo signs in at `/admin/` with it to create the testers' accounts (Users, Add)
 and to reset a forgotten password. There is no sign-up page and no email. An account that holds
 data cannot be deleted; uncheck "Active" instead (D-046).
+
+## Gerar com IA
+
+"Novo tema" shows "Gerar com IA" only when the backend has `ANTHROPIC_API_KEY` (D-049). Before
+setting it, set a monthly spend limit for the key's workspace in the Anthropic Console: the
+daily quota in the app (3 runs per person) is the only other limit. Each run is a row under
+Content, Generations in `/admin/`, with its tokens, searches and estimated cost in US$. A run
+takes a few minutes in a thread of the web process; a redeploy in the middle loses it, and the
+screen offers "Gerar de novo" about 20 minutes later.
 
 ## Backups
 
