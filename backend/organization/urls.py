@@ -14,5 +14,6 @@ router.register("steps", views.StepViewSet)
 
 urlpatterns = [
     path("settings/", views.SettingsView.as_view()),
+    path("my-data/", views.MyDataView.as_view()),
     path("", include(router.urls)),
 ]

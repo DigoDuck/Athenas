@@ -1409,3 +1409,25 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   export now holds password hashes, so the vault copy is as private as the accounts. `day28`
   still counts from Diogo's day 1 (D-029): a tester's own window, from their first sign-in
   (plan section 7), needs a start date per person and waits for the launch slice (L1).
+
+### D-047: Backups off the PC are the host's, and each person can download their own data
+
+- Date: 2026-12-10. Source: slice T4 of `docs/plan-testers.md`, after D-046. Diogo asked to go
+  on with the implementation the same day.
+- Decision:
+  - The hosted database is backed up by the host: Railway's volume backups of `Postgres`, daily
+    (kept 6 days) and weekly (kept 27 days), set in its Backups tab (`docs/hosting.md`). A
+    restore makes a new volume and keeps the old one unmounted. The PC export (D-019, D-028)
+    stays for use mode only.
+  - Configurações gains "Baixar meus dados": `GET /api/my-data/` answers the backup's JSON cut to
+    the signed-in person's rows (`owner_export`, through `owned()`), without the account, so no
+    password hash leaves, as `athenas-<user>-<Bahia date>.json`. It is the person's copy, not a
+    restore path.
+  - Tests: the agent wrote `test_my_data_download_holds_my_rows_and_no_one_elses` in
+    `backend/tests/test_owner_isolation.py`; it fails if the owner filter is removed.
+- Why: the host's backup needs no code and no PC, and a volume restore brings back accounts,
+  sessions and sequences at once. A JSON per person answers "what do you keep about me" with
+  the data itself.
+- Cost: the host's backups live with the host, so losing the Railway account loses them too;
+  a download of Diogo's own data is the only copy outside it, and only when he makes one. The restore drill (plan T4)
+  runs once the Railway project exists and is recorded here before this entry is merged.

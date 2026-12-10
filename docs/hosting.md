@@ -52,8 +52,17 @@ every start, as use mode does.
 ## Accounts
 
 The backend creates the `DJANGO_SUPERUSER_USERNAME` account on start when it does not exist, and
-never changes it afterwards. Diogo signs in at `/admin/` with it to create the testers' accounts
-(Users, Add) and to reset a forgotten password. There is no sign-up page and no email.
+never changes it afterwards, except to set the password of an account the D-046 migration made
+without one. Diogo signs in at `/admin/` with it to create the testers' accounts (Users, Add)
+and to reset a forgotten password. There is no sign-up page and no email. An account that holds
+data cannot be deleted; uncheck "Active" instead (D-046).
+
+## Backups
+
+- The host: in `Postgres`, Backups tab, add the Daily and Weekly schedules (kept 6 and 27 days).
+  A restore makes a new volume and leaves the old one unmounted, so it can be undone (D-047).
+- Each person: Configurações, "Baixar meus dados" downloads a JSON of their own rows, without
+  the account. It is a copy for them, not a restore path.
 
 ## Previews
 

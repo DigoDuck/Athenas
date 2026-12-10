@@ -173,6 +173,20 @@ export default function Settings() {
           </Inline>
         </Panel>
       )}
+      {form && (
+        <Panel className="settings__data" aria-labelledby="settings-data">
+          <h2 id="settings-data" className="t-section-title">
+            Seus dados
+          </h2>
+          <p className="t-meta">
+            Um arquivo JSON com tudo o que é seu no Athenas: áreas, conteúdos, respostas, cartões e
+            revisões. A senha não vai junto.
+          </p>
+          <Button variant="secondary" href="/api/my-data/" download>
+            Baixar meus dados
+          </Button>
+        </Panel>
+      )}
     </div>
   );
 }

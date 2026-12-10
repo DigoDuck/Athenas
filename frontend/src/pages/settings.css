@@ -10,7 +10,8 @@
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
-.settings__form {
+.settings__form,
+.settings__data {
   gap: var(--space-6);
   width: 100%;
   max-width: 48rem;
@@ -53,4 +54,10 @@
 
 .settings__status[data-kind="error"] {
   color: var(--color-error);
+}
+
+/* The link-button keeps its own width instead of stretching across the sheet. */
+.settings__data {
+  gap: var(--space-4);
+  align-items: flex-start;
 }

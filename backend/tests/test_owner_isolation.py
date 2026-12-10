@@ -218,3 +218,28 @@ def test_the_day28_command_reads_one_person_and_asks_which_when_there_are_severa
     ana_report, bruno_report = capsys.readouterr().out.split("Day 28 metric")[1:]
     assert "| 1 | 2026-10-17 to 2026-10-23 | 1 | 10-18 |" in ana_report
     assert "| 1 | 2026-10-17 to 2026-10-23 | 0 | none |" in bruno_report
+
+
+def test_my_data_download_holds_my_rows_and_no_one_elses(ana, bruno):
+    send(bruno, "post", "/api/areas/", {"name": "Programação"})
+    mine = Client()
+    mine.force_login(ana["user"])
+
+    response = mine.get("/api/my-data/")
+
+    assert response["Content-Disposition"].startswith('attachment; filename="athenas-ana-')
+    rows = {(row["model"], row["pk"]) for row in response.json()}
+    for model, row in [
+        ("organization.area", ana["area"]),
+        ("organization.step", ana["step"]),
+        ("content.flashcard", ana["card"]),
+        ("activity.sessionevent", ana["event"]),
+    ]:
+        assert (model, row.pk) in rows
+    assert ("content.reviewlog", ReviewLog.objects.get().pk) in rows
+    assert ("content.image", Image.objects.get().pk) in rows
+    assert ("organization.settings", Settings.load(ana["user"]).pk) in rows
+    assert not any(model == "auth.user" for model, _ in rows)
+    bruno_area = Area.objects.get(owner=bruno.user)
+    assert ("organization.area", bruno_area.pk) not in rows
+    assert [row["model"] for row in bruno.get("/api/my-data/").json()] == ["organization.area"]
