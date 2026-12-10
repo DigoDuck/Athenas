@@ -33,8 +33,8 @@ already has the last three through the Roadmap, completion (D-024) and Py-FSRS.
 
 ## 2. Where things stand
 
-- T1 (Railway) is on `main` (#50, D-043). T2 (login) is PR #51, open, waiting for Diogo's merge
-  and three host variables. T3 (data per person) has not started. Production holds no data.
+- T1 (Railway) is on `main` (#50, D-043). T2 (login) is on `main` (#51, D-044); production needs
+  three more host variables before anyone can sign in. T3 (data per person) has not started. Production holds no data.
 - Every table still assumes one owner. **T3 remains a prerequisite for anything another person
   sees**, catalog included: until it lands, a course copied into the app lands in the one shared
   dataset.
@@ -169,7 +169,7 @@ Same rules as plan-testers section 4: one slice, one branch, one draft PR; CORE 
 | T7 | CORE | As in plan-testers, reusing G1's client and job. Adds "Gerar questões deste subtema", which sends the subtopic's text as context | G1 | none beyond G1 | L |
 | C3 | content | Objective questions in catalog courses (one list per subtopic in the course folder), through T7's blind check | T7, C2 | merge | S |
 
-Order: T2 (merge #51), T3, T4, then C1, G1, T7 and C3, with T5 and L1 as before. C2 can be
+Order: T3, T4, then C1, G1, T7 and C3, with T5 and L1 as before. C2 can be
 written while T3 is built, since it only adds files. L1 (the testers' start) waits for T4, T7 and
 the pilot course.
 
