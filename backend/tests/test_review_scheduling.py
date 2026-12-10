@@ -45,8 +45,8 @@ def graduate(card, at):
     card.refresh_from_db()
 
 
-def set_caps(review=None, new=None):
-    settings = Settings.load()
+def set_caps(owner, review=None, new=None):
+    settings = Settings.load(owner)
     if review is not None:
         settings.review_cap = review
     if new is not None:
@@ -82,67 +82,67 @@ def test_2_there_is_no_easy_rating(subtopic):
     assert not ReviewLog.objects.exists()
 
 
-def test_3_with_30_cards_due_and_a_cap_of_20_the_queue_has_20(subtopic):
+def test_3_with_30_cards_due_and_a_cap_of_20_the_queue_has_20(owner, subtopic):
     for days, card in enumerate(make_cards(subtopic, 30)):
         graduate(card, NOW - timedelta(days=10 + days))
 
-    assert len(review_queue(now=NOW)) == 20
+    assert len(review_queue(owner, now=NOW)) == 20
 
 
-def test_4_the_cards_picked_have_the_lowest_retrievability(subtopic):
+def test_4_the_cards_picked_have_the_lowest_retrievability(owner, subtopic):
     for days, card in enumerate(make_cards(subtopic, 30)):
         graduate(card, NOW - timedelta(days=10 + days))
 
-    picked = {card.id for card in review_queue(now=NOW)}
+    picked = {card.id for card in review_queue(owner, now=NOW)}
 
     values = {card.id: retrievability(card) for card in Flashcard.objects.all()}
     left_out = [value for card_id, value in values.items() if card_id not in picked]
     assert max(values[card_id] for card_id in picked) <= min(left_out)
 
 
-def test_5_cards_left_out_stay_due_with_their_due_date_unchanged(subtopic):
+def test_5_cards_left_out_stay_due_with_their_due_date_unchanged(owner, subtopic):
     for days, card in enumerate(make_cards(subtopic, 30)):
         graduate(card, NOW - timedelta(days=10 + days))
     dues = {card.id: card.due for card in Flashcard.objects.all()}
 
-    picked = {card.id for card in review_queue(now=NOW)}
+    picked = {card.id for card in review_queue(owner, now=NOW)}
 
     left_out = Flashcard.objects.exclude(id__in=picked)
     assert left_out.count() == 10
     assert all(card.due == dues[card.id] for card in left_out)
-    next_day = review_queue(now=NOW + timedelta(days=1))
+    next_day = review_queue(owner, now=NOW + timedelta(days=1))
     assert {card.id for card in next_day} <= set(dues)
     assert len(next_day) == 20
 
 
-def test_6_with_8_new_cards_and_a_cap_of_5_the_queue_introduces_5(subtopic):
+def test_6_with_8_new_cards_and_a_cap_of_5_the_queue_introduces_5(owner, subtopic):
     cards = make_cards(subtopic, 8)
 
-    queue = review_queue(now=NOW)
+    queue = review_queue(owner, now=NOW)
 
     assert [card.id for card in queue] == [card.id for card in cards[:5]]
 
 
-def test_7_pending_suspended_and_rejected_cards_never_enter_the_queue(subtopic):
+def test_7_pending_suspended_and_rejected_cards_never_enter_the_queue(owner, subtopic):
     cards = make_cards(subtopic, 3, approve=False)
     Flashcard.objects.filter(id=cards[1].id).update(state=Flashcard.State.SUSPENDED)
     Flashcard.objects.filter(id=cards[2].id).update(state=Flashcard.State.REJECTED)
 
-    assert review_queue(now=NOW) == []
-    assert reviews_today(now=NOW) == 0
+    assert review_queue(owner, now=NOW) == []
+    assert reviews_today(owner, now=NOW) == 0
 
 
-def test_8_reviews_today_never_exceeds_the_remaining_cap(subtopic):
+def test_8_reviews_today_never_exceeds_the_remaining_cap(owner, subtopic):
     cards = make_cards(subtopic, 5)
     for card in cards[:3]:
         rate_card(card, "again", now=NOW, enable_fuzzing=False)
-    set_caps(review=4)
+    set_caps(owner, review=4)
 
     later = NOW + timedelta(minutes=5)
 
     # One slot left; the three same-day repeats are in the queue but not in the count.
-    assert reviews_today(now=later) == 1
-    assert len(review_queue(now=later)) == 4
+    assert reviews_today(owner, now=later) == 1
+    assert len(review_queue(owner, now=later)) == 4
 
 
 def test_8_the_api_shows_only_the_capped_count_never_overdue_totals(subtopic, client):
@@ -160,53 +160,53 @@ def test_8_the_api_shows_only_the_capped_count_never_overdue_totals(subtopic, cl
     assert set(home) == {"return_session", "last_stop", "next_steps", "reviews_today"}
 
 
-def test_9_changing_the_review_cap_changes_todays_remaining_count(subtopic):
+def test_9_changing_the_review_cap_changes_todays_remaining_count(owner, subtopic):
     cards = make_cards(subtopic, 5)
     for card in cards[:3]:
         rate_card(card, "good", now=NOW, enable_fuzzing=False)
 
-    set_caps(review=4)
-    assert reviews_today(now=NOW) == 1
+    set_caps(owner, review=4)
+    assert reviews_today(owner, now=NOW) == 1
 
-    set_caps(review=20)
-    assert reviews_today(now=NOW) == 2
+    set_caps(owner, review=20)
+    assert reviews_today(owner, now=NOW) == 2
 
 
-def test_10_a_review_at_22_30_in_bahia_counts_toward_that_bahia_day(subtopic):
+def test_10_a_review_at_22_30_in_bahia_counts_toward_that_bahia_day(owner, subtopic):
     cards = make_cards(subtopic, 2)
     late = datetime(2026, 11, 3, 22, 30, tzinfo=BAHIA)  # 01:30 UTC on Nov 4
     rate_card(cards[0], "good", now=late, enable_fuzzing=False)
-    set_caps(review=1)
+    set_caps(owner, review=1)
 
-    assert reviews_today(now=late + timedelta(minutes=20)) == 0
-    assert reviews_today(now=datetime(2026, 11, 4, 8, 0, tzinfo=BAHIA)) == 1
+    assert reviews_today(owner, now=late + timedelta(minutes=20)) == 0
+    assert reviews_today(owner, now=datetime(2026, 11, 4, 8, 0, tzinfo=BAHIA)) == 1
 
 
-def test_11_a_card_failed_and_shown_again_the_same_day_uses_no_other_slot(subtopic):
+def test_11_a_card_failed_and_shown_again_the_same_day_uses_no_other_slot(owner, subtopic):
     cards = make_cards(subtopic, 3)
     rate_card(cards[0], "again", now=NOW, enable_fuzzing=False)
     later = NOW + timedelta(minutes=5)
 
-    queue = review_queue(now=later)
+    queue = review_queue(owner, now=later)
     assert queue[0].id == cards[0].id
-    assert reviews_today(now=later) == 2
+    assert reviews_today(owner, now=later) == 2
 
     rate_card(cards[0], "again", now=later, enable_fuzzing=False)
-    assert reviews_today(now=later) == 2
+    assert reviews_today(owner, now=later) == 2
 
 
-def test_25_completing_a_concept_keeps_its_cards_in_review(subtopic):
+def test_25_completing_a_concept_keeps_its_cards_in_review(owner, subtopic):
     make_cards(subtopic, 1)
     # Concept status is derived from its subtopics (spec 4.4.6): all completed means completed.
     subtopic.study_status = Subtopic.StudyStatus.COMPLETED
     subtopic.save()
 
-    assert len(review_queue(now=NOW)) == 1
+    assert len(review_queue(owner, now=NOW)) == 1
 
 
-def test_40_an_approved_card_is_subject_to_the_new_card_cap(subtopic):
+def test_40_an_approved_card_is_subject_to_the_new_card_cap(owner, subtopic):
     # The part of scenario 40 that waited for the queue (see test_card_approval.py).
     make_cards(subtopic, 2)
-    set_caps(new=1)
+    set_caps(owner, new=1)
 
-    assert len(review_queue(now=NOW)) == 1
+    assert len(review_queue(owner, now=NOW)) == 1

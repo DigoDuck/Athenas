@@ -176,7 +176,7 @@ def test_no_support_metrics_before_a_day_of_the_window_closes(capsys):
 
 @pytest.mark.django_db(transaction=True)
 def test_the_command_cannot_write(monkeypatch):
-    def write_instead():
+    def write_instead(owner):
         Area.objects.create(name="Programação")
 
     monkeypatch.setattr("activity.management.commands.day28.session_days", write_instead)

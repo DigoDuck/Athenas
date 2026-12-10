@@ -4,6 +4,7 @@ from activity.services import review_cap_today
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from organization.models import Subtopic
+from organization.owners import owned
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -38,7 +39,8 @@ def _parse_request(request, subtopic):
     concept = subtopic.concept
     target = Target(area=concept.area.name, conceito=concept.name, subtema=subtopic.name)
     parsed = parse_markdown(serializer.validated_data["markdown"], target)
-    stored = set(Image.objects.filter(name__in=parsed.images).values_list("name", flat=True))
+    images = Image.objects.filter(owner=request.user, name__in=parsed.images)
+    stored = set(images.values_list("name", flat=True))
     parsed.warnings += [f"Imagem não encontrada: {n}" for n in parsed.images if n not in stored]
     return parsed
 
@@ -51,19 +53,20 @@ def _preview(parsed):
     return data
 
 
-def _subtopic(pk):
-    return get_object_or_404(Subtopic.objects.select_related("concept__area"), pk=pk)
+def _subtopic(request, pk):
+    subtopics = owned(Subtopic.objects.select_related("concept__area"), request.user)
+    return get_object_or_404(subtopics, pk=pk)
 
 
 class ContentView(APIView):
     """The subtopic's Markdown: read it, or save it (spec 4.2.1)."""
 
     def get(self, request, pk):
-        content = get_object_or_404(Content, subtopic_id=pk)
+        content = get_object_or_404(owned(Content.objects, request.user), subtopic_id=pk)
         return Response(ContentSerializer(content).data)
 
     def put(self, request, pk):
-        subtopic = _subtopic(pk)
+        subtopic = _subtopic(request, pk)
         parsed = _parse_request(request, subtopic)
         if parsed.errors:
             # Duplicate labels block the save (spec 4.2.7).
@@ -87,7 +90,7 @@ class ContentPreviewView(APIView):
     """Parses without saving anything."""
 
     def post(self, request, pk):
-        return Response(_preview(_parse_request(request, _subtopic(pk))))
+        return Response(_preview(_parse_request(request, _subtopic(request, pk))))
 
 
 class ThemeView(APIView):
@@ -98,7 +101,7 @@ class ThemeView(APIView):
     def post(self, request):
         serializer = ThemeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        report = import_theme(**serializer.validated_data, save=self.save)
+        report = import_theme(owner=request.user, **serializer.validated_data, save=self.save)
         if not self.save:
             return Response(report)
         if "track" not in report:
@@ -110,7 +113,7 @@ class ImageView(APIView):
     """One stored image: its bytes, or an upload that creates or replaces it (D-033)."""
 
     def get(self, request, name):
-        image = get_object_or_404(Image, name=name)
+        image = get_object_or_404(Image, owner=request.user, name=name)
         response = HttpResponse(bytes(image.data), content_type=image.media_type)
         # An SVG opened on its own must not run scripts or fetch anything: it is shown offline.
         response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
@@ -122,7 +125,7 @@ class ImageView(APIView):
         serializer = ImageUploadSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            created = save_image(name, **serializer.validated_data)
+            created = save_image(request.user, name, **serializer.validated_data)
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(
@@ -134,7 +137,7 @@ class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = FlashcardSerializer
 
     def get_queryset(self):
-        cards = Flashcard.objects.all()
+        cards = owned(Flashcard.objects.all(), self.request.user)
         if subtopic := self.request.query_params.get("subtopic"):
             if not subtopic.isdigit():
                 raise ValidationError({"subtopic": "Informe o id do subtema."})
@@ -145,7 +148,7 @@ class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     def create(self, request):
         """Manual cards only; Markdown cards come from importing the content."""
-        serializer = ManualCardSerializer(data=request.data)
+        serializer = ManualCardSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         try:
             card = create_manual_card(**serializer.validated_data)
@@ -175,6 +178,6 @@ class ReviewTodayView(APIView):
 
     def get(self, request):
         # A return session offers at most 5 reviews; they count toward the day's cap (4.7).
-        cap = review_cap_today()
-        cards = FlashcardSerializer(review_queue(cap=cap), many=True).data
-        return Response({"count": reviews_today(cap=cap), "cards": cards})
+        cap = review_cap_today(request.user)
+        cards = FlashcardSerializer(review_queue(request.user, cap=cap), many=True).data
+        return Response({"count": reviews_today(request.user, cap=cap), "cards": cards})

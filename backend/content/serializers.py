@@ -2,6 +2,7 @@ import base64
 import binascii
 import re
 
+from organization.owners import OwnedRelations
 from rest_framework import serializers
 
 from .models import Block, Content, Flashcard
@@ -49,7 +50,7 @@ class ImageUploadSerializer(serializers.Serializer):
         return value.lower()
 
 
-class ManualCardSerializer(serializers.ModelSerializer):
+class ManualCardSerializer(OwnedRelations, serializers.ModelSerializer):
     class Meta:
         model = Flashcard
         fields = ["subtopic", "concept", "front", "back"]

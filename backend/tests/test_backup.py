@@ -100,7 +100,7 @@ def test_exports_older_than_30_days_are_removed_and_other_files_kept(staging, db
 
 
 @pytest.mark.django_db(transaction=True)
-def test_restore_loads_the_json_back_into_an_empty_database(staging):
+def test_restore_loads_the_json_back_into_an_empty_database(owner, staging):
     area = Area.objects.create(name="Inglês")
     concept = Concept.objects.create(area=area, name="Phrasal verbs")
     subtopic = Subtopic.objects.create(concept=concept, name="Get")
@@ -108,7 +108,7 @@ def test_restore_loads_the_json_back_into_an_empty_database(staging):
     card = Flashcard.objects.get(subtopic=subtopic)
     approve_card(card)
     rate_card(card, "good")
-    event = start_activity(SessionEvent.Kind.EXPLANATION, subtopic=subtopic)
+    event = start_activity(SessionEvent.Kind.EXPLANATION, owner=owner, subtopic=subtopic)
     record_attempt(event, text="Phrasal verb.", self_assessment="right")
     call_command("backup")
     [export] = staging.iterdir()
@@ -119,6 +119,7 @@ def test_restore_loads_the_json_back_into_an_empty_database(staging):
     call_command("loaddata", str(export / "data.json"))
 
     restored = Subtopic.objects.get(name="Get")
+    assert restored.concept.area.owner.username == owner.username  # the accounts come back too
     assert restored.content.raw_markdown.startswith(DOC)
     assert restored.content.blocks.exists()
     assert restored.attempts.count() == 1

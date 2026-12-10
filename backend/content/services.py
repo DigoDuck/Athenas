@@ -11,6 +11,7 @@ from django.db.models import Min, Q, Value
 from django.db.models.functions import Replace
 from django.utils import timezone
 from organization.models import Area, Concept, Settings, Step, Track
+from organization.owners import owned
 from organization.serializers import StepSerializer, SubtopicSerializer
 
 from . import images
@@ -139,7 +140,7 @@ NO_DOCUMENT = (
 
 
 @transaction.atomic
-def import_theme(*, area, track, origem, markdown, save=False) -> dict:
+def import_theme(*, owner, area, track, origem, markdown, save=False) -> dict:
     """What the answer would create, and with `save` creates it, all or nothing.
 
     Area and track come from the screen; each document names its concept and subtopic. Names
@@ -152,8 +153,8 @@ def import_theme(*, area, track, origem, markdown, save=False) -> dict:
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_xact_lock(%s)", [THEME_LOCK])
     documents, ignored, cut, ended = split_documents(markdown)
-    area_obj = Area.objects.filter(name__iexact=area).first()
-    track_obj = Track.objects.filter(name__iexact=track).first()
+    area_obj = Area.objects.filter(owner=owner, name__iexact=area).first()
+    track_obj = Track.objects.filter(owner=owner, name__iexact=track).first()
     report = {
         "area_new": area_obj is None,
         "track_new": track_obj is None,
@@ -237,7 +238,8 @@ def import_theme(*, area, track, origem, markdown, save=False) -> dict:
                 + ": os subtemas entram nele, e ele entra também nesta trilha."
             )
             warnings.append(joins_track)
-        found = set(Image.objects.filter(name__in=parsed.images).values_list("name", flat=True))
+        found = Image.objects.filter(owner=owner, name__in=parsed.images)
+        found = set(found.values_list("name", flat=True))
         warnings += [f"Imagem não encontrada: {n}" for n in parsed.images if n not in found]
         plans.append((parsed, conceito, subtema, action))
         report["documents"].append(
@@ -274,18 +276,18 @@ def import_theme(*, area, track, origem, markdown, save=False) -> dict:
     if not save or blocked:
         return report
 
-    area_obj = area_obj or Area.objects.create(name=area)
-    track_obj = track_obj or Track.objects.create(name=track)
+    area_obj = area_obj or Area.objects.create(owner=owner, name=area)
+    track_obj = track_obj or Track.objects.create(owner=owner, name=track)
     pending = 0
     for parsed, conceito, subtema, action in plans:
         concept = _named(area_obj.concepts, conceito)
         concept = concept or Concept.objects.create(area=area_obj, name=conceito)
         if not Step.objects.filter(track=track_obj, concept=concept).exists():
-            _create(StepSerializer, track=track_obj.pk, concept=concept.pk)
+            _create(StepSerializer, owner, track=track_obj.pk, concept=concept.pk)
         if action in ("keep", "same"):
             continue
         subtopic = _named(concept.subtopics, subtema)
-        subtopic = subtopic or _create(SubtopicSerializer, concept=concept.pk, name=subtema)
+        subtopic = subtopic or _create(SubtopicSerializer, owner, concept=concept.pk, name=subtema)
         import_content(subtopic, parsed)
         pending += len(parsed.cards)
     report |= {"track": track_obj.pk, "pending": pending}
@@ -364,9 +366,9 @@ def _open_frontmatter(lines):
     return "subtema" in names or (names[0] == "area" and set(names) <= FRONTMATTER_KEYS)
 
 
-def _create(serializer_class, **data):
+def _create(serializer_class, owner, **data):
     # Reuses the serializers' append-at-the-end ordering, with its row lock.
-    serializer = serializer_class(data=data)
+    serializer = serializer_class(data=data, context={"owner": owner})
     serializer.is_valid(raise_exception=True)
     return serializer.save()
 
@@ -376,14 +378,16 @@ def _excerpt(text, size=80):
     return f"«{line[:size]}…»" if len(line) > size else f"«{line}»"
 
 
-def save_image(name, data, **credit) -> bool:
+def save_image(owner, name, data, **credit) -> bool:
     """Store or replace the image called `name`; True when it is new (D-033)."""
     if not images.NAME_RE.fullmatch(name):
         raise ValueError(f"Nome de imagem inválido: {name}; use letras minúsculas, números e -")
     if found := images.problems(data, **credit):
         raise ValueError("; ".join(found))
     _, created = Image.objects.update_or_create(
-        name=name, defaults={"data": data, "media_type": images.media_type(data), **credit}
+        owner=owner,
+        name=name,
+        defaults={"data": data, "media_type": images.media_type(data), **credit},
     )
     return created
 
@@ -445,7 +449,7 @@ def rate_card(card, rating, *, now=None, enable_fuzzing=True) -> ReviewLog:
         raise ValueError(f"Avaliação inválida: {rating}")
     rating = ReviewLog.Rating(rating)
     reviewed_at = _utc(now)
-    fsrs_card, fsrs_log = _scheduler(enable_fuzzing).review_card(
+    fsrs_card, fsrs_log = _scheduler(card_owner(card), enable_fuzzing).review_card(
         fsrs.Card.from_dict(card.fsrs_card), FSRS_RATINGS[rating], review_datetime=reviewed_at
     )
     _store_fsrs_state(card, fsrs_card)
@@ -454,31 +458,36 @@ def rate_card(card, rating, *, now=None, enable_fuzzing=True) -> ReviewLog:
     )
 
 
-def review_queue(*, now=None, cap=None) -> list[Flashcard]:
+def card_owner(card):
+    return (card.subtopic.concept if card.subtopic_id else card.concept).area.owner
+
+
+def review_queue(owner, *, now=None, cap=None) -> list[Flashcard]:
     """Today's cards: same-day repeats first, then new cards, then due cards.
 
     `cap` lowers the review cap for the day, as the return session does (spec 4.7).
     """
-    repeats, picks = _today(now, cap)
+    repeats, picks = _today(owner, now, cap)
     return repeats + picks
 
 
-def reviews_today(*, now=None, cap=None) -> int:
+def reviews_today(owner, *, now=None, cap=None) -> int:
     """The home screen's N: cards still to see today, never same-day repeats (D-022)."""
-    return len(_today(now, cap)[1])
+    return len(_today(owner, now, cap)[1])
 
 
-def _today(now, cap):
+def _today(owner, now, cap):
     now = _utc(now)
     start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))
     end = start + timedelta(days=1)
-    settings = Settings.load()
-    active = Flashcard.objects.filter(state=Flashcard.State.ACTIVE)
+    settings = Settings.load(owner)
+    active = owned(Flashcard.objects.filter(state=Flashcard.State.ACTIVE), owner)
+    logs = owned(ReviewLog.objects.all(), owner)
 
-    logs_today = ReviewLog.objects.filter(reviewed_at__gte=start, reviewed_at__lt=end)
+    logs_today = logs.filter(reviewed_at__gte=start, reviewed_at__lt=end)
     seen_today = set(logs_today.values_list("flashcard_id", flat=True))
     introduced_today = (
-        ReviewLog.objects.values("flashcard_id")
+        logs.values("flashcard_id")
         .annotate(first=Min("reviewed_at"))
         .filter(first__gte=start, first__lt=end)
         .count()
@@ -490,7 +499,7 @@ def _today(now, cap):
     new = list(active.filter(reviews__isnull=True).order_by("id")[:new_slots])
 
     due = active.filter(reviews__isnull=False, due__lt=end).exclude(id__in=seen_today).distinct()
-    scheduler = _scheduler()
+    scheduler = _scheduler(owner)
 
     def retrievability(card):
         return scheduler.get_card_retrievability(fsrs.Card.from_dict(card.fsrs_card), now)
@@ -498,21 +507,23 @@ def _today(now, cap):
     # Overflow stays due with its stored date untouched and competes again tomorrow (D-011).
     due = sorted(due, key=lambda card: (retrievability(card), card.id))[: free - len(new)]
     repeats = list(active.filter(id__in=seen_today, due__lte=now).order_by("due", "id"))
-    _record_offer(start.date(), len(seen_today) + len(new) + len(due))
+    _record_offer(owner, start.date(), len(seen_today) + len(new) + len(due))
     return repeats, new + due
 
 
-def _record_offer(day, offered):
+def _record_offer(owner, day, offered):
     # Rating a card only moves it from the picks to the seen set; approving cards or the end of
     # a return session grows the queue. So the day's queue is the largest one built that day.
-    row, created = DailyReviewQueue.objects.get_or_create(day=day, defaults={"offered": offered})
+    row, created = DailyReviewQueue.objects.get_or_create(
+        owner=owner, day=day, defaults={"offered": offered}
+    )
     if not created:
         DailyReviewQueue.objects.filter(pk=row.pk, offered__lt=offered).update(offered=offered)
 
 
-def _scheduler(enable_fuzzing=True):
+def _scheduler(owner, enable_fuzzing=True):
     return fsrs.Scheduler(
-        desired_retention=Settings.load().desired_retention, enable_fuzzing=enable_fuzzing
+        desired_retention=Settings.load(owner).desired_retention, enable_fuzzing=enable_fuzzing
     )
 
 

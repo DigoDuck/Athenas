@@ -268,11 +268,13 @@ def test_a_fence_around_the_frontmatter_alone_keeps_the_whole_document():
 
 
 @pytest.mark.django_db
-def test_an_answer_cut_after_a_frontmatter_blocks_instead_of_failing():
+def test_an_answer_cut_after_a_frontmatter_blocks_instead_of_failing(owner):
     header = document("Camadas").split("## Objetivo")[0]
     cut = ANSWER.split("<!-- fim -->")[0].replace(document("Camadas"), header)
 
-    report = import_theme(area="Programação", track="Docker", origem="gemini", markdown=cut)
+    report = import_theme(
+        owner=owner, area="Programação", track="Docker", origem="gemini", markdown=cut
+    )
 
     assert report["documents"][1]["errors"] == [
         "Documento sem texto depois do frontmatter: a resposta foi cortada?"
@@ -528,14 +530,19 @@ def test_errors_in_a_subtopic_that_keeps_its_text_do_not_block_the_new_ones(clie
 
 
 @pytest.mark.django_db(transaction=True)
-def test_the_same_answer_saved_twice_at_once_is_created_once():
+def test_the_same_answer_saved_twice_at_once_is_created_once(owner):
     start = threading.Barrier(4)
 
     def save(_):
         start.wait()
         try:
             return import_theme(
-                area="Programação", track="Docker", origem="gemini", markdown=ANSWER, save=True
+                owner=owner,
+                area="Programação",
+                track="Docker",
+                origem="gemini",
+                markdown=ANSWER,
+                save=True,
             )
         finally:
             connection.close()

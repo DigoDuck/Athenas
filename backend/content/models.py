@@ -1,10 +1,15 @@
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
-from organization.models import Concept, Subtopic
+from organization.models import OWNED_BY, Concept, Subtopic
+
+SUBTOPIC_OWNER = "subtopic__concept__area__owner"
 
 
 class Content(models.Model):
     """The subtopic's Markdown as pasted, always kept (spec 3.2), and its state (spec 4.2.2)."""
+
+    OWNER = SUBTOPIC_OWNER
 
     class State(models.TextChoices):
         DRAFT = "draft", "rascunho"
@@ -23,6 +28,8 @@ class Content(models.Model):
 
 class Block(models.Model):
     """One `##` section. Rebuilt on every import; blocks have no identity of their own (4.2.6)."""
+
+    OWNER = "content__" + SUBTOPIC_OWNER
 
     content = models.ForeignKey(Content, on_delete=models.CASCADE, related_name="blocks")
     order = models.PositiveIntegerField()
@@ -45,7 +52,10 @@ class Image(models.Model):
     The bytes live in the database so the app works offline and every backup carries them.
     """
 
-    name = models.CharField(max_length=80, unique=True)
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    name = models.CharField(max_length=80)
     media_type = models.CharField(max_length=13)
     data = models.BinaryField()
     # "claude" for a diagram an AI drew; empty for a real picture, which then needs the rest.
@@ -55,12 +65,19 @@ class Image(models.Model):
     license = models.CharField(max_length=100, blank=True, default="")
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="image_name_unique_per_owner"),
+        ]
+
     def __str__(self):
         return self.name
 
 
 class PracticeQuestion(models.Model):
     """Identity is the label (`P1`...) inside a subtopic (spec 3.3, item 2, and `[C2]`)."""
+
+    OWNER = SUBTOPIC_OWNER
 
     subtopic = models.ForeignKey(Subtopic, on_delete=models.PROTECT, related_name="questions")
     label = models.CharField(max_length=10)
@@ -82,6 +99,8 @@ class PracticeQuestion(models.Model):
 
 class Attempt(models.Model):
     """Never edited or deleted by the app (spec 3.2)."""
+
+    OWNER = SUBTOPIC_OWNER
 
     class Kind(models.TextChoices):
         QUESTION = "question", "pergunta"
@@ -110,6 +129,8 @@ class Attempt(models.Model):
 
 class Flashcard(models.Model):
     """A card from the Markdown (label `C1`... inside a subtopic) or a manual one (D-018)."""
+
+    OWNER = (SUBTOPIC_OWNER, "concept__area__owner")
 
     class Origin(models.TextChoices):
         MARKDOWN = "markdown", "markdown"
@@ -160,6 +181,8 @@ class Flashcard(models.Model):
 class ReviewLog(models.Model):
     """One rating of one card. Rating or editing a card never erases these (spec 3.3, item 5)."""
 
+    OWNER = tuple(f"flashcard__{path}" for path in Flashcard.OWNER)
+
     class Rating(models.TextChoices):
         AGAIN = "again", "errei"
         HARD = "hard", "parcial"
@@ -181,12 +204,18 @@ class ReviewLog(models.Model):
 class DailyReviewQueue(models.Model):
     """The largest capped queue offered on a Bahia day, for spec 4.11.3 (DECISIONS.md D-041)."""
 
-    day = models.DateField(unique=True)
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    day = models.DateField()
     # Distinct cards: those already rated that day plus those still to see (D-022).
     offered = models.PositiveIntegerField()
 
     class Meta:
         ordering = ["day"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "day"], name="review_queue_day_per_owner"),
+        ]
 
     def __str__(self):
         return f"{self.day} {self.offered}"

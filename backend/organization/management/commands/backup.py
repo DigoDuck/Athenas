@@ -1,8 +1,9 @@
 """Daily export into the staging folder (spec 4.10, DECISIONS.md D-019 and D-028).
 
 Each run exports when the last export is older than 24 h, then removes exports older than 30 days.
-An export is a folder `athenas-<UTC stamp>` with `data.json` (every row of the app, the input of
-`loaddata`) and `markdown/`, one file per subtopic in the content contract format.
+An export is a folder `athenas-<UTC stamp>` with `data.json` (every row of the app and the accounts
+that own them, the input of `loaddata`) and `markdown/`, one file per subtopic in the content
+contract format.
 """
 
 import re
@@ -54,7 +55,16 @@ def export(folder, now):
         if outermost:  # only the first statement of a transaction can set its isolation
             with connection.cursor() as cursor:
                 cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-        call_command("dumpdata", "organization", "content", "activity", indent=2, output=str(data))
+        # Accounts too: every row names its owner, so loaddata needs them (DECISIONS.md D-046).
+        call_command(
+            "dumpdata",
+            "auth.user",
+            "organization",
+            "content",
+            "activity",
+            indent=2,
+            output=str(data),
+        )
         for content in Content.objects.select_related("subtopic__concept__area"):
             subtopic = content.subtopic
             concept = subtopic.concept

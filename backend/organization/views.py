@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from . import services
 from .models import Area, Concept, Settings, Step, Subtopic, Track
+from .owners import owned
 from .serializers import (
     AreaSerializer,
     ConceptSerializer,
@@ -19,6 +20,13 @@ from .serializers import (
 
 # Prefetching subtopics lets the derived concept status skip one query per concept.
 TRACKS = Track.objects.prefetch_related("steps__concept__area", "steps__concept__subtopics")
+
+
+class OwnedMixin:
+    """Lists and ids reach only the signed-in person's rows; another's id is a 404 (D-046)."""
+
+    def get_queryset(self):
+        return owned(super().get_queryset(), self.request.user)
 
 
 class ProtectedDeleteMixin:
@@ -34,17 +42,17 @@ class ProtectedDeleteMixin:
             )
 
 
-class AreaViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+class AreaViewSet(OwnedMixin, ProtectedDeleteMixin, viewsets.ModelViewSet):
     queryset = Area.objects.all()
     serializer_class = AreaSerializer
 
 
-class ConceptViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+class ConceptViewSet(OwnedMixin, ProtectedDeleteMixin, viewsets.ModelViewSet):
     queryset = Concept.objects.select_related("area").prefetch_related("subtopics")
     serializer_class = ConceptSerializer
 
 
-class SubtopicViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+class SubtopicViewSet(OwnedMixin, ProtectedDeleteMixin, viewsets.ModelViewSet):
     queryset = Subtopic.objects.all()
 
     def get_serializer_class(self):
@@ -67,12 +75,13 @@ class SubtopicViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
         return Response(self.get_serializer(subtopic).data)
 
 
-class TrackViewSet(viewsets.ModelViewSet):
+class TrackViewSet(OwnedMixin, viewsets.ModelViewSet):
     queryset = TRACKS
     serializer_class = TrackSerializer
 
 
 class StepViewSet(
+    OwnedMixin,
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
@@ -105,10 +114,12 @@ class StepViewSet(
 
 class SettingsView(APIView):
     def get(self, request):
-        return Response(SettingsSerializer(Settings.load()).data)
+        return Response(SettingsSerializer(Settings.load(request.user)).data)
 
     def patch(self, request):
-        serializer = SettingsSerializer(Settings.load(), data=request.data, partial=True)
+        serializer = SettingsSerializer(
+            Settings.load(request.user), data=request.data, partial=True
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)

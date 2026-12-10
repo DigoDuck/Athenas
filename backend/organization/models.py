@@ -1,19 +1,34 @@
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+OWNED_BY = {"on_delete": models.PROTECT}
+
 
 class Area(models.Model):
-    name = models.CharField("nome", max_length=120, unique=True)
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    name = models.CharField("nome", max_length=120)
 
     class Meta:
         verbose_name = "área"
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "name"],
+                name="area_name_unique_per_owner",
+                violation_error_message="Já existe uma área com este nome.",
+            ),
+        ]
 
     def __str__(self):
         return self.name
 
 
 class Concept(models.Model):
+    OWNER = "area__owner"
+
     area = models.ForeignKey(Area, on_delete=models.PROTECT, related_name="concepts")
     name = models.CharField(max_length=160)
     objective = models.TextField(blank=True)
@@ -33,6 +48,8 @@ class Concept(models.Model):
 
 
 class Subtopic(models.Model):
+    OWNER = "concept__area__owner"
+
     class Level(models.TextChoices):
         UNSET = "", "não definido"
         BEGINNER = "iniciante", "iniciante"
@@ -80,11 +97,21 @@ class Subtopic(models.Model):
 
 
 class Track(models.Model):
-    name = models.CharField("nome", max_length=120, unique=True)
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    name = models.CharField("nome", max_length=120)
 
     class Meta:
         verbose_name = "trilha"
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "name"],
+                name="track_name_unique_per_owner",
+                violation_error_message="Já existe uma trilha com este nome.",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -92,6 +119,8 @@ class Track(models.Model):
 
 class Step(models.Model):
     """One concept's position in a track. A concept appears once per track."""
+
+    OWNER = "track__owner"
 
     track = models.ForeignKey(Track, on_delete=models.CASCADE, related_name="steps")
     concept = models.ForeignKey(Concept, on_delete=models.CASCADE, related_name="steps")
@@ -110,8 +139,11 @@ class Step(models.Model):
 
 
 class Settings(models.Model):
-    """Single row (pk=1). Read it through `Settings.load()`."""
+    """One row per person. Read it through `Settings.load(owner)`."""
 
+    OWNER = "owner"
+
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, related_name="+", **OWNED_BY)
     review_cap = models.PositiveIntegerField(default=20)
     new_card_cap = models.PositiveIntegerField(default=5)
     desired_retention = models.FloatField(
@@ -130,11 +162,6 @@ class Settings(models.Model):
     def __str__(self):
         return "Settings"
 
-    def save(self, *args, **kwargs):
-        self.pk = 1
-        super().save(*args, **kwargs)
-
     @classmethod
-    def load(cls):
-        obj, _ = cls.objects.get_or_create(pk=1)
-        return obj
+    def load(cls, owner):
+        return cls.objects.get_or_create(owner=owner)[0]
