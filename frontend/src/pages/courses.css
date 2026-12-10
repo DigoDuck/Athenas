@@ -1,0 +1,4 @@
+/* Cursos: the intro keeps the reading measure; the catalog is the house list on one sheet. */
+.courses__intro {
+  max-width: var(--measure-reading);
+}

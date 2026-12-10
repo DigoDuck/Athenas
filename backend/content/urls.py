@@ -15,5 +15,7 @@ urlpatterns = [
     path("images/<str:name>/", views.ImageView.as_view()),
     path("themes/", views.ThemeView.as_view()),
     path("themes/preview/", views.ThemeView.as_view(save=False)),
+    path("courses/", views.CourseListView.as_view()),
+    path("courses/<slug:slug>/start/", views.CourseStartView.as_view()),
     path("", include(router.urls)),
 ]

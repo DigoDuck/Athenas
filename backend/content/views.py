@@ -1,9 +1,9 @@
 from dataclasses import asdict
 
 from activity.services import review_cap_today
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
-from organization.models import Subtopic
+from organization.models import Subtopic, Track
 from organization.owners import owned
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -19,17 +19,21 @@ from .serializers import (
     ImageUploadSerializer,
     ManualCardSerializer,
     MarkdownSerializer,
+    ReportSerializer,
     ThemeSerializer,
 )
 from .services import (
     approve_card,
+    catalog,
     create_manual_card,
     import_content,
     import_theme,
     reject_card,
+    report_card,
     review_queue,
     reviews_today,
     save_image,
+    start_course,
 )
 
 
@@ -164,6 +168,12 @@ class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     def reject(self, request, pk=None):
         return self._decide(reject_card)
 
+    @action(detail=True, methods=["post"])
+    def report(self, request, pk=None):
+        serializer = ReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._decide(lambda card: report_card(card, serializer.validated_data["note"]))
+
     def _decide(self, decide):
         card = self.get_object()
         try:
@@ -181,3 +191,41 @@ class ReviewTodayView(APIView):
         cap = review_cap_today(request.user)
         cards = FlashcardSerializer(review_queue(request.user, cap=cap), many=True).data
         return Response({"count": reviews_today(request.user, cap=cap), "cards": cards})
+
+
+class CourseListView(APIView):
+    """The catalog, and which courses this person has started (D-048)."""
+
+    def get(self, request):
+        tracks = Track.objects.filter(owner=request.user).exclude(course="")
+        started = {
+            course: (pk, version)
+            for course, pk, version in tracks.values_list("course", "pk", "course_version")
+        }
+        return Response(
+            [
+                {
+                    "slug": slug,
+                    "name": course["track"],
+                    "area": course["area"],
+                    "description": course.get("description", ""),
+                    "subtopics": sum(len(c["subtopics"]) for c in course["concepts"]),
+                    "version": course["version"],
+                    "checked_on": course["checked_on"],
+                    "track": started.get(slug, (None, None))[0],
+                    "track_version": started.get(slug, (None, None))[1],
+                }
+                for slug, course in catalog().items()
+            ]
+        )
+
+
+class CourseStartView(APIView):
+    """Começar este curso: the copy lands in this person's data, or tops up an earlier one."""
+
+    def post(self, request, slug):
+        try:
+            track = start_course(request.user, slug)
+        except LookupError as error:
+            raise Http404 from error
+        return Response({"track": track.pk}, status=status.HTTP_201_CREATED)

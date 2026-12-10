@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import Courses from "./pages/Courses.jsx";
 import Home from "./pages/Home.jsx";
 import Library from "./pages/Library.jsx";
 import Login from "./pages/Login.jsx";
@@ -19,6 +20,7 @@ const PAGES = {
   roadmap: { label: "Roadmap", icon: "roadmap", Component: Roadmap },
   biblioteca: { label: "Biblioteca", icon: "library", Component: Library },
   revisoes: { label: "Revisões", icon: "reviews", Component: Review },
+  cursos: { label: "Cursos", icon: "graduation", Component: Courses },
   "novo-tema": { label: "Novo tema", icon: "plus", Component: NewTheme },
 };
 

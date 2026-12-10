@@ -1450,3 +1450,43 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   account loses both; a download of Diogo's own data is the only copy outside it, and only when
   he makes one. The export holds password hashes (D-046), so the volume is as private as the
   accounts. A day's writes after 03:00 are lost if the database is lost before the next run.
+
+### D-048: Courses are copied from `backend/catalog/`, their cards enter active, and any card can be reported
+
+- Date: 2026-12-10. Source: slice C1 of `docs/plan-courses.md` (D-045), after T3 (D-046) and T4
+  (D-047), with Diogo's ok to go on building.
+- Decision:
+  - The catalog lives in `backend/catalog/<slug>/`, not in `catalog/` at the repo root as D-045
+    put it: the backend image copies only `backend/`, so the folder ships beside the code that
+    reads it, at the same path in dev, CI and the host. `backend/catalog/README.md` gives the
+    format: the folder the `athenas-tema` skill writes, plus `description`, `version` and
+    `checked_on` in `tema.json`. C1 ships no course; the tests use a synthetic one in
+    `backend/tests/catalog/`.
+  - `GET /api/courses/` lists the catalog from the files, with the person's copy (track and
+    version) when there is one. `POST /api/courses/<slug>/start/` runs `start_course` under the
+    import's advisory lock: images the person lacks, area and track found ignoring case (the
+    track by its course slug first, so a renamed copy is still found), concepts and subtopics
+    reused by name, steps in the course's order, and text only where a subtopic has none. The
+    same call tops up a copy of an older version. `Track` gains `course` and `course_version`.
+  - The cards a course brings enter active, as Diogo chose in D-045; cards the person already had
+    keep their state. Active cards still pass the new card cap, so a course does not flood a day.
+  - "Reportar erro" (`POST /api/flashcards/<id>/report/`, an optional note) takes only an active
+    card and suspends it for its owner, with `reported_at` and the note on `Flashcard`. A
+    re-import with the same text keeps it suspended; a changed text returns it to its earlier
+    state and clears the report. The admin lists cards read only, with a filter for reported
+    ones: that is where Diogo finds what to fix in a course.
+  - Screens: "Cursos" in the navigation (list, "Começar este curso", "Abrir", "Atualizar"), and
+    "Reportar erro" under a revealed card in Revisões. The Revisões note now says that course
+    cards enter review directly.
+  - Tests: the agent wrote `backend/tests/test_courses.py` (10 tests). Every catalog folder passes
+    `scripts/theme.py check` plus the three keys; starting copies with active cards; starting
+    again keeps edited text and adds what a new version has; concepts join by name; each person
+    gets a copy; an unknown slug is 404; the person's own image is kept; a reported card leaves
+    review until its text changes; only an active card can be reported. Each of the five rules in
+    `start_course` and the report guard was broken on purpose, and a test failed each time.
+- Why: it reuses `import_content`, `_named`, the serializers' ordering and `save_image`, so a copy
+  follows import rules that already have tests, and a report needs no new card state.
+- Cost: a copy never receives a fix to text it already has, so a card reported in a course stays
+  suspended for that person even after the course is fixed, until an update can replace text
+  nobody studied (not in C1). The catalog is checked in CI and pytest, not at start time. The
+  admin shows every person's cards to a superuser.
