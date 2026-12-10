@@ -1,7 +1,8 @@
 from content.models import PracticeQuestion
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
-from organization.models import Subtopic
+from organization.models import OWNED_BY, Subtopic
 
 
 class SessionEvent(models.Model):
@@ -15,6 +16,9 @@ class SessionEvent(models.Model):
         REVIEW_SESSION = "review_session", "sessão de revisão"
         APP_OPENED = "app_opened", "app aberto"
 
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
     kind = models.CharField(max_length=14, choices=Kind)
     # The subject, never a block: blocks are rebuilt on every re-import (DECISIONS.md D-017).
     subtopic = models.ForeignKey(

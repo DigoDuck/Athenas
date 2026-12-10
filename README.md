@@ -54,6 +54,11 @@ docker compose --env-file .env.use exec backend python manage.py flush --noinput
 docker compose --env-file .env.use exec backend python manage.py loaddata /backup/athenas-YYYYMMDD-HHMMSS/data.json
 ```
 
+An export holds the accounts too (`DECISIONS.md` D-046), password hashes included, so keep the
+vault folder private. An export made before D-046 has no owners and does not load into a newer
+release: load it into the release it was made with, then start the newer one, whose migration
+gives every row to the first superuser.
+
 An export made before 2026-10-17 16:38 UTC (content migration 0005) has no `generated_by`, and
 loaddata does not run the migration that fills it, so AI text would show as Diogo's. After
 restoring one, derive it again from the saved Markdown (safe on any export, `DECISIONS.md` D-039):

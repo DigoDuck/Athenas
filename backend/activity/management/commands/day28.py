@@ -7,7 +7,8 @@ transaction.
 
 from datetime import date, timedelta
 
-from django.core.management.base import BaseCommand
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
 
@@ -45,7 +46,7 @@ def row(block, today):
     )
 
 
-def support_metrics(metric, today):
+def support_metrics(owner, metric, today):
     """Spec 4.11.3 over the closed Bahia days of the window, or None before one closes (D-041)."""
     last = (metric["extension"] or metric["blocks"])[-1]["end"]
     # Today is not over, and a day after the window is not part of it.
@@ -55,9 +56,9 @@ def support_metrics(metric, today):
     span = {"start": DAY_1, "end": end}
     return {
         "end": end,
-        "opening": open_to_start(**span),
-        "reviews": reviews_done(**span),
-        "accuracy": late_card_accuracy(**span),
+        "opening": open_to_start(owner, **span),
+        "reviews": reviews_done(owner, **span),
+        "accuracy": late_card_accuracy(owner, **span),
     }
 
 
@@ -133,15 +134,24 @@ class Command(BaseCommand):
         parser.add_argument(
             "--today", type=date.fromisoformat, help="Bahia date to read on (default: today)"
         )
+        parser.add_argument("--user", help="whose data to read (default: the only account)")
 
-    def handle(self, *args, today=None, **options):
+    def handle(self, *args, today=None, user=None, **options):
         today = today or timezone.localdate()
+        accounts = get_user_model().objects.order_by("id")
+        owner = accounts.filter(username=user).first() if user else None
+        if user and owner is None:
+            raise CommandError(f"No account named {user}.")
+        if not user:
+            if accounts.count() > 1:
+                raise CommandError("More than one account: name one with --user.")
+            owner = accounts.first()
         outermost = not connection.in_atomic_block
         with transaction.atomic():
             if outermost:  # inside a test's transaction it would stay read-only after this
                 with connection.cursor() as cursor:
                     # One snapshot for every query, as the backup export takes (D-028).
                     cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-            metric = day28_metric(session_days(), today=today)
-            support = support_metrics(metric, today)
+            metric = day28_metric(session_days(owner), today=today)
+            support = support_metrics(owner, metric, today)
         self.stdout.write(report(metric, today, support))

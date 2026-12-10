@@ -1371,3 +1371,41 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost: copies do not follow course fixes until updated; the catalog is public with the repo;
   AI calls cost money per person; and the catalog card gate depends on Diogo actually reading
   the flagged list.
+
+### D-046: Each person's data is theirs
+
+- Date: 2026-12-10. Source: slice T3 of `docs/plan-testers.md` (section 3.3), after login (D-044).
+  Diogo asked to go on with the implementation the same day.
+- Decision:
+  - `owner` lives only on the roots: `Area`, `Track`, `Image`, `Settings` (one per person),
+    `SessionEvent` and `DailyReviewQueue`. Every other model names its path to the owner in an
+    `OWNER` attribute (a `Flashcard` has two, through its subtopic or its concept), and
+    `organization.owners.owned()` filters any queryset by it.
+  - Every viewset, view and service filters by the signed-in person, so another person's id
+    answers 404 on a route and 400 when sent in a body (a writable related field only accepts
+    the person's own rows). An import, an image, a review cap, the return session, the home
+    screen and the review queue read only the person's own rows.
+  - Names that were unique are unique per owner: area, track and image names, and the review
+    queue day. A repeated name answers 400 ("Já existe uma área com este nome.").
+  - `owner` uses `PROTECT`: an account that holds data cannot be deleted, in the admin or
+    anywhere. Diogo deactivates an account instead.
+  - The migration runs in two steps per app, so the update and the `NOT NULL` change never share
+    a transaction. Existing rows go to the first superuser. With no account at all (use mode
+    before D-044), it creates the one named in `DJANGO_SUPERUSER_USERNAME` (or `diogo`) without a
+    usable password, and `ensure_superuser` sets the password on the next start. That is the
+    only change D-044's "never changed afterwards" now allows. It drops no column.
+  - The backup exports `auth.user` too, since every row points at an account. An export made
+    before this entry has no owners and loads only into the release it was made with; migrating
+    forward from there gives its rows to the first superuser (README, Backup and restore).
+  - `day28` takes `--user`; with one account it needs none, with more it refuses to guess.
+  - Tests: the agent wrote `backend/tests/test_owner_isolation.py` (a second person against the
+    first one's ids on every route) and `test_owner_migration.py`. The repo-root `conftest.py`
+    gives a row saved without an owner to the signed-in test user, so `tests/acceptance/` runs
+    unchanged.
+- Why: the plan's option, the smallest one that keeps a tester away from another's data
+  without a second ownership model. Owners on the roots alone avoid a column that could
+  disagree with its parent.
+- Cost: every query on a deep model joins up to its root; at four people that is nothing. The
+  export now holds password hashes, so the vault copy is as private as the accounts. `day28`
+  still counts from Diogo's day 1 (D-029): a tester's own window, from their first sign-in
+  (plan section 7), needs a start date per person and waits for the launch slice (L1).

@@ -2,12 +2,13 @@ from dataclasses import asdict
 
 from content.models import Attempt, Block, Image, PracticeQuestion, ReviewLog
 from content.parser import IMAGE_RE, split_segments, without_reference_answers
+from organization.owners import OwnedRelations
 from rest_framework import serializers
 
 from .models import SessionEvent
 
 
-class SessionEventSerializer(serializers.ModelSerializer):
+class SessionEventSerializer(OwnedRelations, serializers.ModelSerializer):
     class Meta:
         model = SessionEvent
         fields = [
@@ -23,7 +24,7 @@ class SessionEventSerializer(serializers.ModelSerializer):
         read_only_fields = ["started_at", "ended_at", "completed_at"]
 
 
-class AttemptSerializer(serializers.ModelSerializer):
+class AttemptSerializer(OwnedRelations, serializers.ModelSerializer):
     # The event names the subject; kind, subtopic and question are copied from it.
     event = serializers.PrimaryKeyRelatedField(queryset=SessionEvent.objects.all(), write_only=True)
 
@@ -33,7 +34,7 @@ class AttemptSerializer(serializers.ModelSerializer):
         read_only_fields = ["kind", "question", "created_at"]
 
 
-class ReviewSerializer(serializers.ModelSerializer):
+class ReviewSerializer(OwnedRelations, serializers.ModelSerializer):
     event = serializers.PrimaryKeyRelatedField(queryset=SessionEvent.objects.all(), write_only=True)
 
     class Meta:
@@ -49,7 +50,10 @@ class PracticeQuestionSerializer(serializers.ModelSerializer):
 
 
 class ReadingBlockSerializer(serializers.ModelSerializer):
-    """A block for reading: its body cut into text, code, `[!ia]` callouts and images, never raw."""
+    """A block for reading: its body cut into text, code, `[!ia]` callouts and images, never raw.
+
+    Images are looked up among `context["owner"]`'s, since names are unique per person.
+    """
 
     segments = serializers.SerializerMethodField()
 
@@ -63,7 +67,8 @@ class ReadingBlockSerializer(serializers.ModelSerializer):
             body = without_reference_answers(body)
         segments = [asdict(segment) for segment in split_segments(body)]
         names = [s["image"] for s in segments if s["kind"] == "image"]
-        found = {i.name: i for i in Image.objects.filter(name__in=names).defer("data")}
+        images = Image.objects.filter(owner=self.context["owner"], name__in=names)
+        found = {i.name: i for i in images.defer("data")}
         for segment in segments:
             if segment["kind"] == "image":
                 segment["image"] = _figure(segment, found.get(segment["image"]))

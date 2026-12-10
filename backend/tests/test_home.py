@@ -27,7 +27,7 @@ DOC = "## Objetivo\nA.\n\n## Ideia central\nB.\n\n## Flashcards\n{cards}\n"
 
 
 @pytest.fixture
-def subtopic():
+def subtopic(owner):
     area = Area.objects.create(name="Programação")
     concept = Concept.objects.create(area=area, name="Orientação a objetos")
     subtopic = Subtopic.objects.create(concept=concept, name="Encapsulamento")
@@ -36,16 +36,16 @@ def subtopic():
     for card in Flashcard.objects.all():
         approve_card(card)
     # Ten new cards with room for all of them, so only a return session can hold N at 5.
-    settings = Settings.load()
+    settings = Settings.load(owner)
     settings.new_card_cap = 10
     settings.save()
     return subtopic
 
 
-def session_at(when, kind=Kind.READING, subtopic=None, completed=True):
+def session_at(owner, when, kind=Kind.READING, subtopic=None, completed=True):
     """An activity finished (or abandoned) at a given moment, as the measurement sees it."""
     subjects = {"subtopic": subtopic, "block_order": 0} if kind == Kind.READING else {}
-    event = start_activity(kind, **subjects)
+    event = start_activity(kind, owner=owner, **subjects)
     if completed:
         complete_activity(event)
     finished = when if completed else None
@@ -55,11 +55,11 @@ def session_at(when, kind=Kind.READING, subtopic=None, completed=True):
     return event
 
 
-def test_12_last_session_on_monday_opening_on_friday_starts_a_return_session(subtopic):
-    session_at(MONDAY, subtopic=subtopic)
+def test_12_last_session_on_monday_opening_on_friday_starts_a_return_session(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
     Track.objects.create(name="Back-end").steps.create(concept=subtopic.concept)
 
-    home = open_home(now=FRIDAY)
+    home = open_home(owner, now=FRIDAY)
 
     assert home["return_session"] is True
     assert home["reviews_today"] == 5
@@ -68,53 +68,53 @@ def test_12_last_session_on_monday_opening_on_friday_starts_a_return_session(sub
     assert home["next_steps"] == []
 
 
-def test_13_last_session_on_monday_opening_on_thursday_is_not_a_return_session(subtopic):
-    session_at(MONDAY, subtopic=subtopic)
+def test_13_last_session_on_monday_opening_on_thursday_is_not_a_return_session(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
 
-    home = open_home(now=THURSDAY)
+    home = open_home(owner, now=THURSDAY)
 
     assert home["return_session"] is False
     assert home["reviews_today"] == 10
 
 
-def test_14_reviews_done_in_the_return_session_count_toward_that_days_cap(subtopic):
-    session_at(MONDAY, subtopic=subtopic)
-    settings = Settings.load()
+def test_14_reviews_done_in_the_return_session_count_toward_that_days_cap(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    settings = Settings.load(owner)
     settings.review_cap = 8
     settings.save()
 
     cards = list(Flashcard.objects.order_by("id"))
     rate_card(cards[0], "good", now=FRIDAY, enable_fuzzing=False)
-    session_at(FRIDAY, kind=Kind.REVIEW_SESSION)
+    session_at(owner, FRIDAY, kind=Kind.REVIEW_SESSION)
     # One card rated, and its completed review event, do not end the return session.
-    assert in_return_session(now=FRIDAY) is True
-    assert open_home(now=FRIDAY)["reviews_today"] == 4
+    assert in_return_session(owner, now=FRIDAY) is True
+    assert open_home(owner, now=FRIDAY)["reviews_today"] == 4
 
     for card in cards[1:5]:
         rate_card(card, "good", now=FRIDAY, enable_fuzzing=False)
     later = FRIDAY + timedelta(hours=1)
 
     # After 5 reviews the normal cap of 8 applies, and the 5 cards already seen leave 3.
-    assert in_return_session(now=later) is False
-    assert open_home(now=later)["reviews_today"] == 3
+    assert in_return_session(owner, now=later) is False
+    assert open_home(owner, now=later)["reviews_today"] == 3
 
 
-def test_14_another_activity_completed_today_ends_the_return_session(subtopic):
-    session_at(MONDAY, subtopic=subtopic)
-    session_at(FRIDAY, subtopic=subtopic)
+def test_14_another_activity_completed_today_ends_the_return_session(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    session_at(owner, FRIDAY, subtopic=subtopic)
 
-    assert in_return_session(now=FRIDAY + timedelta(minutes=5)) is False
-
-
-def test_15_an_abandoned_activity_does_not_end_the_absence(subtopic):
-    session_at(MONDAY, subtopic=subtopic)
-    session_at(MONDAY + timedelta(days=2), subtopic=subtopic, completed=False)
-
-    assert in_return_session(now=FRIDAY) is True
+    assert in_return_session(owner, now=FRIDAY + timedelta(minutes=5)) is False
 
 
-def test_no_return_session_before_the_first_session(subtopic):
-    assert in_return_session(now=FRIDAY) is False
+def test_15_an_abandoned_activity_does_not_end_the_absence(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    session_at(owner, MONDAY + timedelta(days=2), subtopic=subtopic, completed=False)
+
+    assert in_return_session(owner, now=FRIDAY) is True
+
+
+def test_no_return_session_before_the_first_session(owner, subtopic):
+    assert in_return_session(owner, now=FRIDAY) is False
 
 
 def test_51_each_load_of_the_home_screen_records_app_opened(subtopic, client):
@@ -127,15 +127,15 @@ def test_51_each_load_of_the_home_screen_records_app_opened(subtopic, client):
     assert not opened.exclude(completed_at=None).exists()
 
 
-def test_51_opening_the_app_does_not_count_as_a_session(subtopic):
-    session_at(MONDAY, subtopic=subtopic)
-    session_at(MONDAY + timedelta(days=2), kind=Kind.APP_OPENED, completed=False)
+def test_51_opening_the_app_does_not_count_as_a_session(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    session_at(owner, MONDAY + timedelta(days=2), kind=Kind.APP_OPENED, completed=False)
 
-    assert in_return_session(now=FRIDAY) is True
+    assert in_return_session(owner, now=FRIDAY) is True
 
 
-def test_the_review_screen_gets_at_most_5_cards_in_a_return_session(subtopic, client):
-    session_at(timezone.now() - timedelta(days=4), subtopic=subtopic)
+def test_the_review_screen_gets_at_most_5_cards_in_a_return_session(owner, subtopic, client):
+    session_at(owner, timezone.now() - timedelta(days=4), subtopic=subtopic)
 
     today = client.get("/api/reviews/today/").json()
 
@@ -143,10 +143,10 @@ def test_the_review_screen_gets_at_most_5_cards_in_a_return_session(subtopic, cl
     assert len(today["cards"]) == 5
 
 
-def test_home_leads_with_the_last_block_opened_and_each_tracks_next_step(subtopic, client):
+def test_home_leads_with_the_last_block_opened_and_each_tracks_next_step(owner, subtopic, client):
     other = Subtopic.objects.create(concept=subtopic.concept, name="Herança")
-    start_activity(Kind.READING, subtopic=subtopic, block_order=0)
-    start_activity(Kind.READING, subtopic=subtopic, block_order=1)
+    start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=0)
+    start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=1)
     track = Track.objects.create(name="Back-end")
     Step.objects.create(track=track, concept=subtopic.concept)
     Track.objects.create(name="Vazia")

@@ -88,53 +88,53 @@ def test_confirming_completion_records_when_and_reopening_clears_it(concept):
 # The day's queue
 
 
-def test_building_the_queue_records_how_many_cards_the_day_offered(concept):
+def test_building_the_queue_records_how_many_cards_the_day_offered(owner, concept):
     studied(concept)
 
-    queue = review_queue(now=NOW)
+    queue = review_queue(owner, now=NOW)
 
     assert len(queue) == 3
     assert DailyReviewQueue.objects.get(day=NOW.date()).offered == 3
 
 
-def test_rating_a_card_keeps_the_days_queue_and_a_bigger_queue_replaces_it(concept):
+def test_rating_a_card_keeps_the_days_queue_and_a_bigger_queue_replaces_it(owner, concept):
     studied(concept)
-    first = review_queue(now=NOW)[0]
+    first = review_queue(owner, now=NOW)[0]
     rate_card(first, "good", now=NOW, enable_fuzzing=False)
 
-    review_queue(now=NOW + timedelta(minutes=1))
+    review_queue(owner, now=NOW + timedelta(minutes=1))
     assert DailyReviewQueue.objects.get(day=NOW.date()).offered == 3
 
     studied(concept, name="Herança")
-    review_queue(now=NOW + timedelta(minutes=2))
+    review_queue(owner, now=NOW + timedelta(minutes=2))
     # The new card cap of 5 stops the six new cards at five.
     assert DailyReviewQueue.objects.get(day=NOW.date()).offered == 5
 
 
-def test_each_bahia_day_gets_its_own_queue_row(concept):
+def test_each_bahia_day_gets_its_own_queue_row(owner, concept):
     studied(concept)
     late = datetime(2026, 11, 3, 23, 30, tzinfo=BAHIA)  # 02:30 UTC on 11-04
 
-    review_queue(now=late)
+    review_queue(owner, now=late)
 
     assert list(DailyReviewQueue.objects.values_list("day", flat=True)) == [date(2026, 11, 3)]
 
 
-def test_fraction_of_the_days_reviews_done_reads_the_capped_queue(concept):
+def test_fraction_of_the_days_reviews_done_reads_the_capped_queue(owner, concept):
     studied(concept)
-    cards = review_queue(now=NOW)
+    cards = review_queue(owner, now=NOW)
     for card in cards[:2]:
         rate_card(card, "again", now=NOW, enable_fuzzing=False)
         rate_card(card, "good", now=NOW + timedelta(minutes=5), enable_fuzzing=False)
     DailyReviewQueue.objects.create(day=date(2026, 11, 4), offered=4)
     DailyReviewQueue.objects.create(day=date(2026, 11, 5), offered=0)
 
-    metric = reviews_done(start=date(2026, 11, 1), end=date(2026, 11, 30))
+    metric = reviews_done(owner, start=date(2026, 11, 1), end=date(2026, 11, 30))
 
     # Two distinct cards of three, then a day offered and not touched; an empty day is no day.
     assert metric["days"] == [(date(2026, 11, 3), 2, 3), (date(2026, 11, 4), 0, 4)]
     assert metric["fraction"] == pytest.approx(2 / 7)
-    assert reviews_done(start=date(2026, 12, 1), end=date(2026, 12, 2))["fraction"] is None
+    assert reviews_done(owner, start=date(2026, 12, 1), end=date(2026, 12, 2))["fraction"] is None
 
 
 # Accuracy on cards from concepts completed more than 14 days earlier
@@ -146,20 +146,20 @@ def rate_on(concept, day, rating):
     rate_card(card, rating, now=at, enable_fuzzing=False)
 
 
-def test_late_accuracy_counts_only_reviews_more_than_14_days_after_the_concept(concept):
+def test_late_accuracy_counts_only_reviews_more_than_14_days_after_the_concept(owner, concept):
     completed_on(studied(concept), date(2026, 10, 18))
     rate_on(concept, date(2026, 11, 1), "again")  # 14 days later: not yet
     rate_on(concept, date(2026, 11, 2), "good")
     rate_on(concept, date(2026, 11, 3), "hard")
     rate_on(concept, date(2026, 11, 4), "again")
 
-    metric = late_card_accuracy(start=date(2026, 10, 17), end=date(2026, 11, 13))
+    metric = late_card_accuracy(owner, start=date(2026, 10, 17), end=date(2026, 11, 13))
 
     assert metric["ratings"] == {"again": 1, "hard": 1, "good": 1}
     assert metric["accuracy"] == pytest.approx(2 / 3)
 
 
-def test_late_accuracy_takes_only_the_first_rating_of_a_card_each_day(concept):
+def test_late_accuracy_takes_only_the_first_rating_of_a_card_each_day(owner, concept):
     completed_on(studied(concept), date(2026, 10, 18))
     forgotten, known = Flashcard.objects.filter(subtopic__concept=concept)[:2]
     at = datetime(2026, 11, 5, 10, 0, tzinfo=BAHIA)
@@ -168,12 +168,14 @@ def test_late_accuracy_takes_only_the_first_rating_of_a_card_each_day(concept):
     rate_card(known, "good", now=at, enable_fuzzing=False)
     rate_card(forgotten, "good", now=at + timedelta(days=1), enable_fuzzing=False)
 
-    metric = late_card_accuracy(start=date(2026, 10, 17), end=date(2026, 11, 13))
+    metric = late_card_accuracy(owner, start=date(2026, 10, 17), end=date(2026, 11, 13))
 
     assert metric["ratings"] == {"again": 1, "hard": 0, "good": 2}
 
 
-def test_late_accuracy_dates_a_concept_by_its_last_subtopic_and_skips_unfinished_ones(concept):
+def test_late_accuracy_dates_a_concept_by_its_last_subtopic_and_skips_unfinished_ones(
+    owner, concept
+):
     completed_on(studied(concept), date(2026, 10, 18))
     completed_on(studied(concept, name="Herança"), date(2026, 10, 25))
     unfinished = Concept.objects.create(area=concept.area, name="Testes")
@@ -182,21 +184,24 @@ def test_late_accuracy_dates_a_concept_by_its_last_subtopic_and_skips_unfinished
     rate_on(concept, date(2026, 11, 2), "good")  # 15 days after the first, 8 after the last
     rate_on(unfinished, date(2026, 11, 12), "good")
 
-    metric = late_card_accuracy(start=date(2026, 10, 17), end=date(2026, 11, 13))
+    metric = late_card_accuracy(owner, start=date(2026, 10, 17), end=date(2026, 11, 13))
 
     assert metric == {"ratings": {"again": 0, "hard": 0, "good": 0}, "accuracy": None}
 
 
-def test_a_subtopic_completed_before_the_date_was_kept_leaves_its_concept_out(concept):
+def test_a_subtopic_completed_before_the_date_was_kept_leaves_its_concept_out(owner, concept):
     subtopic = studied(concept)
     complete_subtopic(subtopic)
     Subtopic.objects.filter(pk=subtopic.pk).update(completed_at=None)
     rate_on(concept, date(2026, 11, 12), "good")
 
-    assert late_card_accuracy(start=date(2026, 10, 17), end=date(2026, 11, 13))["accuracy"] is None
+    assert (
+        late_card_accuracy(owner, start=date(2026, 10, 17), end=date(2026, 11, 13))["accuracy"]
+        is None
+    )
 
 
-def test_a_manual_card_on_a_concept_counts_for_that_concept(concept):
+def test_a_manual_card_on_a_concept_counts_for_that_concept(owner, concept):
     completed_on(studied(concept), date(2026, 10, 18))
     card = Flashcard.objects.create(
         origin=Flashcard.Origin.MANUAL, concept=concept, front="F", back="V", state="active"
@@ -204,7 +209,7 @@ def test_a_manual_card_on_a_concept_counts_for_that_concept(concept):
     start_fsrs_state(card)
     rate_card(card, "again", now=datetime(2026, 11, 10, 10, tzinfo=BAHIA), enable_fuzzing=False)
 
-    metric = late_card_accuracy(start=date(2026, 10, 17), end=date(2026, 11, 13))
+    metric = late_card_accuracy(owner, start=date(2026, 10, 17), end=date(2026, 11, 13))
     assert metric["ratings"]["again"] == 1
 
 
@@ -215,7 +220,7 @@ def event(kind, at, **subjects):
     return SessionEvent.objects.create(kind=kind, started_at=at, **subjects)
 
 
-def test_open_to_start_takes_the_first_activity_after_each_opening_the_same_day(concept):
+def test_open_to_start_takes_the_first_activity_after_each_opening_the_same_day(owner, concept):
     day = datetime(2026, 10, 20, 8, 0, tzinfo=BAHIA)
     event(Kind.APP_OPENED, day)
     event(Kind.REVIEW_SESSION, day + timedelta(seconds=30))
@@ -226,13 +231,13 @@ def test_open_to_start_takes_the_first_activity_after_each_opening_the_same_day(
     event(Kind.APP_OPENED, day + timedelta(hours=15))  # 23:00, and nothing until the next day
     event(Kind.REVIEW_SESSION, day + timedelta(hours=25))
 
-    metric = open_to_start(start=date(2026, 10, 17), end=date(2026, 11, 13))
+    metric = open_to_start(owner, start=date(2026, 10, 17), end=date(2026, 11, 13))
 
     assert metric == {"opens": 4, "started": 2, "median_seconds": 75.0}
 
 
-def test_open_to_start_without_openings_has_no_median():
-    assert open_to_start(start=date(2026, 10, 17), end=date(2026, 11, 13)) == {
+def test_open_to_start_without_openings_has_no_median(owner):
+    assert open_to_start(owner, start=date(2026, 10, 17), end=date(2026, 11, 13)) == {
         "opens": 0,
         "started": 0,
         "median_seconds": None,

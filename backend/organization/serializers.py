@@ -4,15 +4,21 @@ from rest_framework import serializers
 
 from . import services
 from .models import Area, Concept, Settings, Step, Subtopic, Track
+from .owners import OwnedRelations
+
+# The signed-in person, so a new area or track is theirs and its name unique among theirs.
+OWNER = serializers.HiddenField(default=serializers.CurrentUserDefault())
 
 
 class AreaSerializer(serializers.ModelSerializer):
+    owner = OWNER
+
     class Meta:
         model = Area
-        fields = ["id", "name"]
+        fields = ["id", "name", "owner"]
 
 
-class ConceptSerializer(serializers.ModelSerializer):
+class ConceptSerializer(OwnedRelations, serializers.ModelSerializer):
     study_status = serializers.SerializerMethodField()
 
     class Meta:
@@ -23,7 +29,7 @@ class ConceptSerializer(serializers.ModelSerializer):
         return services.concept_status(concept)
 
 
-class SubtopicSerializer(serializers.ModelSerializer):
+class SubtopicSerializer(OwnedRelations, serializers.ModelSerializer):
     class Meta:
         model = Subtopic
         fields = [
@@ -62,7 +68,7 @@ class SubtopicDetailSerializer(SubtopicSerializer):
         return services.completion_suggested(subtopic)
 
 
-class StepSerializer(serializers.ModelSerializer):
+class StepSerializer(OwnedRelations, serializers.ModelSerializer):
     concept_name = serializers.CharField(source="concept.name", read_only=True)
     area_name = serializers.CharField(source="concept.area.name", read_only=True)
     concept_status = serializers.SerializerMethodField()
@@ -94,12 +100,13 @@ class StepSerializer(serializers.ModelSerializer):
 
 
 class TrackSerializer(serializers.ModelSerializer):
+    owner = OWNER
     steps = StepSerializer(many=True, read_only=True)
     next_step = serializers.SerializerMethodField()
 
     class Meta:
         model = Track
-        fields = ["id", "name", "steps", "next_step"]
+        fields = ["id", "name", "owner", "steps", "next_step"]
 
     def get_next_step(self, track):
         step = services.next_step(track)

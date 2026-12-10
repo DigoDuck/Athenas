@@ -1,6 +1,7 @@
 from content.models import Block, Content, PracticeQuestion
 from django.shortcuts import get_object_or_404
 from organization.models import Subtopic
+from organization.owners import owned
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -28,14 +29,16 @@ from .services import (
 class SessionEventViewSet(viewsets.GenericViewSet):
     """Start and complete activities. No list, update or delete: events are history."""
 
-    queryset = SessionEvent.objects.all()
     serializer_class = SessionEventSerializer
+
+    def get_queryset(self):
+        return SessionEvent.objects.filter(owner=self.request.user)
 
     def create(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            event = start_activity(**serializer.validated_data)
+            event = start_activity(owner=request.user, **serializer.validated_data)
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(self.get_serializer(event).data, status=status.HTTP_201_CREATED)
@@ -50,6 +53,15 @@ class SessionEventViewSet(viewsets.GenericViewSet):
         return Response(self.get_serializer(event).data)
 
 
+def _subtopic(request, pk):
+    subtopics = owned(Subtopic.objects.select_related("concept"), request.user)
+    return get_object_or_404(subtopics, pk=pk)
+
+
+def _blocks(blocks, request):
+    return ReadingBlockSerializer(blocks, many=True, context={"owner": request.user}).data
+
+
 def _generated_by(subtopic):
     # Shown next to the text so generated content never reads as checked (D-032).
     content = Content.objects.filter(subtopic=subtopic).values_list("generated_by", flat=True)
@@ -60,7 +72,7 @@ class ReadingView(APIView):
     """The blocks in document order and where reading resumes (spec 4.8.1, 4.8.4)."""
 
     def get(self, request, pk):
-        subtopic = get_object_or_404(Subtopic.objects.select_related("concept"), pk=pk)
+        subtopic = _subtopic(request, pk)
         # No content yet is an empty list, so 404 means only that the subtopic does not exist.
         blocks = Block.objects.filter(content__subtopic=subtopic)
         return Response(
@@ -68,7 +80,7 @@ class ReadingView(APIView):
                 "subtopic": subtopic.name,
                 "concept": subtopic.concept.name,
                 "generated_by": _generated_by(subtopic),
-                "blocks": ReadingBlockSerializer(blocks, many=True).data,
+                "blocks": _blocks(blocks, request),
                 "resume_block_order": resume_block_order(subtopic),
             }
         )
@@ -78,7 +90,7 @@ class NotebookView(APIView):
     """Notebook mode: the blocks to copy and one practice prompt (spec 4.8.2, D-036)."""
 
     def get(self, request, pk):
-        subtopic = get_object_or_404(Subtopic.objects.select_related("concept"), pk=pk)
+        subtopic = _subtopic(request, pk)
         page = notebook(subtopic)
         question = page["question"]
         return Response(
@@ -86,7 +98,7 @@ class NotebookView(APIView):
                 "subtopic": subtopic.name,
                 "concept": subtopic.concept.name,
                 "generated_by": _generated_by(subtopic),
-                "blocks": ReadingBlockSerializer(page["blocks"], many=True).data,
+                "blocks": _blocks(page["blocks"], request),
                 "missing": page["missing"],
                 # Never the reference answer: the prompt is answered without looking (4.8.2).
                 "question": question and {"label": question.label, "prompt": question.prompt},
@@ -98,7 +110,7 @@ class PracticeView(APIView):
     """Questions with a reference answer and every attempt, newest first (spec 4.8.3)."""
 
     def get(self, request, pk):
-        subtopic = get_object_or_404(Subtopic.objects.select_related("concept"), pk=pk)
+        subtopic = _subtopic(request, pk)
         questions = PracticeQuestion.objects.filter(subtopic=subtopic, archived=False).exclude(
             reference_answer=""
         )
@@ -118,7 +130,7 @@ class AttemptView(APIView):
     """Create-only: attempts are never edited or deleted (spec 3.2)."""
 
     def post(self, request):
-        serializer = AttemptSerializer(data=request.data)
+        serializer = AttemptSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         try:
             attempt = record_attempt(**serializer.validated_data)
@@ -131,7 +143,7 @@ class ReviewView(APIView):
     """Create-only, like attempts: one rating of one card ends one review event (D-025)."""
 
     def post(self, request):
-        serializer = ReviewSerializer(data=request.data)
+        serializer = ReviewSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         try:
             review = record_review(**serializer.validated_data)
@@ -144,4 +156,4 @@ class HomeView(APIView):
     """POST, because each load of the home screen records `app_opened` (DECISIONS.md D-026)."""
 
     def post(self, request):
-        return Response(open_home())
+        return Response(open_home(request.user))
