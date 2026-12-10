@@ -5,9 +5,12 @@ other model names its path to the owner in `OWNER`.
 """
 
 import os
+from itertools import chain
 
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
+from django.core.serializers import serialize, sort_dependencies
 from django.db.models import Q
 from rest_framework import serializers
 
@@ -19,6 +22,15 @@ def owned(queryset, owner):
     for path in (paths,) if isinstance(paths, str) else paths:
         query |= Q(**{path: owner})
     return queryset.filter(query)
+
+
+def owner_export(owner):
+    """The backup's JSON cut to `owner`'s rows, without the account ("baixar meus dados")."""
+    models = sort_dependencies(
+        [(apps.get_app_config(label), None) for label in ("organization", "content", "activity")]
+    )
+    rows = (owned(model.objects.order_by("pk"), owner) for model in models)
+    return serialize("json", chain.from_iterable(rows), indent=2)
 
 
 class OwnedRelations:

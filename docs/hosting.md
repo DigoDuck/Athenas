@@ -1,7 +1,8 @@
 # Hosting on Railway
 
-The hosted Athenas (D-042, D-043) runs on Railway as three services in one project: `web` (nginx with
-the built frontend, the only public one), `backend` (Django and gunicorn) and `Postgres`. The
+The hosted Athenas (D-042, D-043) runs on Railway as four services in project `athenas`: `web` (nginx
+with the built frontend, the only public one), `backend` (Django and gunicorn), `Postgres`
+(the template's, version 18) and `backup` (the daily export, see Backups). The
 browser sees one origin; nginx forwards `/api/` to the backend over Railway's private network.
 The same images run use mode through `docker-compose.yml`.
 
@@ -33,12 +34,14 @@ Everything here works from a phone browser. Service names matter: the variables 
    POSTGRES_PASSWORD=${{Postgres.PGPASSWORD}}
    POSTGRES_HOST=${{Postgres.PGHOST}}
    POSTGRES_PORT=${{Postgres.PGPORT}}
+   GUNICORN_BIND=[::]:8000
    ```
 
 5. `web` variables:
 
    ```text
    BACKEND_URL=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000
+   PORT=80
    ```
 
 6. Project settings, Environments: turn on PR environments. If "focused" PR environments is
@@ -52,8 +55,25 @@ every start, as use mode does.
 ## Accounts
 
 The backend creates the `DJANGO_SUPERUSER_USERNAME` account on start when it does not exist, and
-never changes it afterwards. Diogo signs in at `/admin/` with it to create the testers' accounts
-(Users, Add) and to reset a forgotten password. There is no sign-up page and no email.
+never changes it afterwards, except to set the password of an account the D-046 migration made
+without one. Diogo signs in at `/admin/` with it to create the testers' accounts (Users, Add)
+and to reset a forgotten password. There is no sign-up page and no email. An account that holds
+data cannot be deleted; uncheck "Active" instead (D-046).
+
+## Backups
+
+- The host (D-047): a fourth service, `backup`, built like `backend` (`RAILWAY_DOCKERFILE_PATH`
+  and the `POSTGRES_*` variables, `DJANGO_SECRET_KEY=${{backend.DJANGO_SECRET_KEY}}`,
+  `BACKUP_DIR=/backup`), with a volume at `/backup`, start command
+  `python manage.py backup --force`, cron `0 6 * * *` (03:00 in Bahia) and restart policy Never.
+  Each run writes one export and removes those older than 30 days. "Run now" in the service
+  makes one on demand.
+- Restore: in `backup`, set the start command to
+  `sh -c 'E=$(ls -d /backup/athenas-*[0-9] | tail -1) && python manage.py flush --noinput && python manage.py loaddata "$E/data.json"'`
+  (or name the export instead of the newest), redeploy, check the log, then put the export
+  command back. It replaces everything in the database, so make an export first.
+- Each person: Configurações, "Baixar meus dados" downloads a JSON of their own rows, without
+  the account. It is a copy for them, not a restore path.
 
 ## Previews
 
