@@ -1410,24 +1410,43 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   still counts from Diogo's day 1 (D-029): a tester's own window, from their first sign-in
   (plan section 7), needs a start date per person and waits for the launch slice (L1).
 
-### D-047: Backups off the PC are the host's, and each person can download their own data
+### D-047: Backups off the PC run as a daily export on the host, and each person can download their own data
 
 - Date: 2026-12-10. Source: slice T4 of `docs/plan-testers.md`, after D-046. Diogo asked to go
-  on with the implementation the same day.
+  on with the implementation, had the Railway project created through the connector, and chose
+  the daily export over Railway's own backups on the same day.
 - Decision:
-  - The hosted database is backed up by the host: Railway's volume backups of `Postgres`, daily
-    (kept 6 days) and weekly (kept 27 days), set in its Backups tab (`docs/hosting.md`). A
-    restore makes a new volume and keeps the old one unmounted. The PC export (D-019, D-028)
-    stays for use mode only.
+  - Railway's volume backups are a Pro feature (US$ 20 per month), and the Hobby workspace has
+    none. Instead, a cron service `backup` in the Railway project runs the existing export
+    (`manage.py backup --force`, D-019, D-028) at 06:00 UTC, 03:00 in Bahia, into its own volume
+    at `/backup`, keeping 30 days. `--force` because a daily run can start a few seconds before
+    the last one turns 24 h old and would skip. Restore stays `flush` then `loaddata`
+    (`README.md`), run from that service, which holds the volume and the database variables.
   - Configurações gains "Baixar meus dados": `GET /api/my-data/` answers the backup's JSON cut to
     the signed-in person's rows (`owner_export`, through `owned()`), without the account, so no
     password hash leaves, as `athenas-<user>-<Bahia date>.json`. It is the person's copy, not a
     restore path.
+  - The host's Postgres is the Railway template's, version 18; CI and use mode stay on 16.
+    Django 5.2 supports both, and the export is JSON, so it does not care.
   - Tests: the agent wrote `test_my_data_download_holds_my_rows_and_no_one_elses` in
     `backend/tests/test_owner_isolation.py`; it fails if the owner filter is removed.
-- Why: the host's backup needs no code and no PC, and a volume restore brings back accounts,
-  sessions and sequences at once. A JSON per person answers "what do you keep about me" with
-  the data itself.
-- Cost: the host's backups live with the host, so losing the Railway account loses them too;
-  a download of Diogo's own data is the only copy outside it, and only when he makes one. The restore drill (plan T4)
-  runs once the Railway project exists and is recorded here before this entry is merged.
+- Restore drill, 2026-12-10, on Railway, in `restore-drill`, a fork of production whose volumes
+  are copy-on-write, so production was never touched. Two synthetic people were written there
+  through the services (areas, subtopics with imported content and an image, approved and rated
+  cards, answered questions, settings, the day's review queue). The `backup` service exported
+  them (`athenas-20261210-160342`), the database was flushed (every count 0), and the service,
+  given the restore command from `docs/hosting.md`, loaded the newest export ("Installed 72
+  object(s)"). All 16 row counts matched before and after (users 2, areas 2, concepts 2,
+  subtopics 4, tracks 2, steps 2, settings 2, contents 4, blocks 12, images 2, questions 4,
+  attempts 8, cards 8, review logs 8, review queue days 2, session events 8), and so did the
+  checksums of every Markdown text and of the review logs. A new area after the restore took
+  the next id. The fork expires on its own 4 h later. The production environment was created
+  before the drill (through the connector, at Diogo's choice) but holds no one's data; T5 and
+  the testers' accounts wait for this entry on `main`.
+- Why: it reuses an export and a restore that already have tests, adds no code and no plan
+  change, and costs cents of storage. A JSON per person answers "what do you keep about me"
+  with the data itself.
+- Cost: both the database and its exports live in the same Railway account, so losing the
+  account loses both; a download of Diogo's own data is the only copy outside it, and only when
+  he makes one. The export holds password hashes (D-046), so the volume is as private as the
+  accounts. A day's writes after 03:00 are lost if the database is lost before the next run.
