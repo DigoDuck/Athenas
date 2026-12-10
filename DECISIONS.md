@@ -1305,3 +1305,39 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost: the setup lives in the dashboard, not in the repo, so a change there is invisible in
   review; `docs/hosting.md` is the record and must be kept in step. Until T2 lands, anyone with
   the production or preview address can write to those empty databases.
+
+### D-045: Pre-built courses are repo files copied into each person's data, and the app can generate with AI
+
+- Date: 2026-12-10. Source: Diogo, in the project chat ("deixar a plataforma mais semelhante com
+  o Estratégia: cursos pré-montados no site e facilitar a vida do usuário que quer adicionar os
+  dados do tema ou conceito que está estudando, com os textos gerados por IA, as questões,
+  resumos, flashcards"). This is his explicit ok to keep building before the day 28 verdict. The
+  slices and the options are in `docs/plan-courses.md`; until he answers its section 7, the
+  recommended options below hold.
+- Decision:
+  - A pre-built course is a folder `catalog/<slug>/` in the repo, in the format the
+    `athenas-tema` skill already writes, with a `version` and the date its sources were checked.
+    Nothing in the catalog is anyone's data. Starting a course copies it into the person's own
+    data through the existing import rules (reuse by name, never overwrite text), and the track
+    keeps the course slug and version for a later update that only adds.
+  - Course content is written by AI (`origem: claude`) from primary sources opened in the run.
+    Nothing is copied from Estratégia or any other platform: not their text, questions, videos or
+    topic outlines. Official acts (laws, decrees, court decisions, an exam notice's syllabus) may
+    be quoted, since Lei 9.610/1998, art. 8, IV leaves them outside copyright.
+  - "Novo tema" keeps the paste path and gains a button that sends the same request to Claude
+    Opus 5.5 from the server, as a saved job outside the web request, with web search and fetch
+    for real sources, Diogo's key in the host's variables, a daily quota per person and the
+    Console's spend limit. This replaces slice T6 of `docs/plan-testers.md` and comes before T7.
+    D-030's "nothing calls an AI from the app" no longer holds for this screen.
+  - Cards in a catalog course enter active after an automatic blind check and Diogo's reading of
+    the cards it flags, once, in the course's PR. Cards generated for one person still enter
+    pending and are approved one at a time (D-007, spec 4.3). Every card can be reported, which
+    suspends it for that person.
+  - T3 (data per person) stays a prerequisite before anyone but Diogo sees a course or generates
+    anything.
+- Why: the contract already holds theory, summary, questions and cards, so the ask needs only a
+  catalog, a button and T7's questions. Copies keep each person's history on their own rows,
+  and a course change is a PR Diogo can read.
+- Cost: copies do not follow course fixes until updated; the catalog is public with the repo;
+  AI calls cost money per person; and the catalog card gate depends on Diogo actually reading
+  the flagged list.
