@@ -56,6 +56,10 @@ class ManualCardSerializer(OwnedRelations, serializers.ModelSerializer):
         fields = ["subtopic", "concept", "front", "back"]
 
 
+class ReportSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=1000, **OPTIONAL)
+
+
 class MarkdownSerializer(serializers.Serializer):
     markdown = serializers.CharField(trim_whitespace=False)
 

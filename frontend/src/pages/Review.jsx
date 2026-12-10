@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { api } from "../api.js";
 import { Button, Icon, Inline, Panel, Select, Stack, StateMessage, TextArea } from "../ui/index.js";
@@ -100,7 +101,7 @@ export default function Review() {
         <Icon name="info" size={32} />
         <div>
           <p>Cartões importados só entram na revisão após aprovação.</p>
-          <p className="t-meta">Cartões manuais criados aqui entram diretamente na revisão.</p>
+          <p className="t-meta">Cartões manuais e os de cursos prontos entram diretamente na revisão.</p>
         </div>
         <a href="#/biblioteca" className="reviews__note-link">
           Conferir na Biblioteca
@@ -116,8 +117,11 @@ function ReviewCard({ card, focusOnShow, onRated }) {
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState("open");
   const [error, setError] = useState(null);
+  const [reporting, setReporting] = useState(false);
+  const [note, setNote] = useState("");
   const front = useRef(null);
   const back = useRef(null);
+  const reportButton = useRef(null);
 
   const start = useCallback(async () => {
     setBusy("open");
@@ -161,6 +165,22 @@ function ReviewCard({ card, focusOnShow, onRated }) {
     },
     [event, busy, card.id, onRated],
   );
+
+  // "Reportar erro" (D-048): the card leaves this person's review until its text changes.
+  async function report(e) {
+    e.preventDefault();
+    setBusy("report");
+    setError(null);
+    try {
+      await api.post(`/api/flashcards/${card.id}/report/`, { note: note.trim() });
+      await onRated();
+      return;
+    } catch (e) {
+      if (e.status === 409) return onRated();
+      setError(`Não foi possível reportar o cartão. ${e.message}`);
+    }
+    setBusy(null);
+  }
 
   // Shortcuts work anywhere on the screen except while typing in a field (D-025).
   useEffect(() => {
@@ -221,6 +241,46 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                 ))}
               </Inline>
             </fieldset>
+            {reporting ? (
+              <Stack as="form" gap={3} onSubmit={report} className="review__report" aria-label="Reportar erro">
+                <TextArea
+                  label="O que está errado?"
+                  help="Opcional. O cartão sai da sua revisão até o texto dele mudar."
+                  rows={2}
+                  maxLength={1000}
+                  autoFocus
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+                <Inline gap={3}>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    loading={busy === "report"}
+                    loadingLabel="Tirando…"
+                    disabled={busy !== null && busy !== "report"}
+                  >
+                    Tirar da revisão
+                  </Button>
+                  <Button
+                    variant="tertiary"
+                    onClick={() => {
+                      // Back to the button that opened it, so keyboard users keep their place.
+                      flushSync(() => setReporting(false));
+                      reportButton.current?.focus();
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                </Inline>
+              </Stack>
+            ) : (
+              <Inline>
+                <Button ref={reportButton} variant="tertiary" icon="alert-circle" onClick={() => setReporting(true)}>
+                  Reportar erro
+                </Button>
+              </Inline>
+            )}
           </>
         ) : (
           <div className="review__assess">

@@ -1,0 +1,27 @@
+{
+  "area": "Matemática",
+  "track": "Frações",
+  "description": "Curso sintético dos testes: duas aulas e uma etapa planejada.",
+  "version": 1,
+  "checked_on": "2026-12-10",
+  "concepts": [
+    {
+      "name": "Frações",
+      "objective": "Ler e comparar frações simples.",
+      "subtopics": [
+        {"name": "O que é uma fração", "file": "01-o-que-e-uma-fracao.md"},
+        {"name": "Frações equivalentes", "file": "02-fracoes-equivalentes.md"}
+      ]
+    },
+    {
+      "name": "Operações com frações",
+      "objective": "Somar frações de mesmo denominador.",
+      "subtopics": [
+        {"name": "Soma de frações"}
+      ]
+    }
+  ],
+  "images": [
+    {"file": "img/fracoes-pizza.svg", "generated_by": "claude"}
+  ]
+}

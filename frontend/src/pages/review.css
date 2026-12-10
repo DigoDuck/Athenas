@@ -150,3 +150,10 @@
 .reviews__note p:not(.t-meta) {
   font-size: var(--text-lead);
 }
+
+/* "Reportar erro" opens under the ratings as an inset well, like the library's drawers. */
+.review__report {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}

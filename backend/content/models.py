@@ -158,6 +158,9 @@ class Flashcard(models.Model):
     # Py-FSRS state as `Card.to_dict()` gives it; `due` mirrors it for the queue (D-018).
     fsrs_card = models.JSONField(null=True, blank=True)
     due = models.DateTimeField(null=True, blank=True, db_index=True)
+    # "Reportar erro": suspended for its owner until its text changes (D-048).
+    reported_at = models.DateTimeField(null=True, blank=True)
+    report_note = models.TextField(blank=True, default="")
 
     class Meta:
         ordering = ["subtopic_id", "id"]

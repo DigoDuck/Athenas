@@ -92,3 +92,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Container path of the backup staging folder; use mode bind-mounts it from C: (D-019).
 BACKUP_DIR = os.environ.get("BACKUP_DIR", "")
+
+# Pre-built courses: one folder per course, shipped inside the backend image (D-048).
+CATALOG_DIR = BASE_DIR / "catalog"

@@ -101,6 +101,9 @@ class Track(models.Model):
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
     name = models.CharField("nome", max_length=120)
+    # The catalog course this track was copied from, and its version then (D-048).
+    course = models.CharField(max_length=80, blank=True, default="")
+    course_version = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         verbose_name = "trilha"

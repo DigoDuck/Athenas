@@ -1,11 +1,14 @@
 """Re-import of a parsed document into a subtopic. Identity follows the labels (spec 4.2.6)."""
 
 import itertools
+import json
 import re
 from collections import Counter, defaultdict
 from datetime import UTC, datetime, time, timedelta
+from pathlib import Path
 
 import fsrs
+from django.conf import settings
 from django.db import connection, transaction
 from django.db.models import Min, Q, Value
 from django.db.models.functions import Replace
@@ -108,10 +111,16 @@ def _sync_cards(subtopic, parsed):
             )
             start_fsrs_state(card)
             continue
+        # A reported card stays out of review while its text is the one reported (D-048).
+        reported = card.reported_at is not None and (card.front, card.back) == (
+            item.front,
+            item.back,
+        )
         card.front, card.back = item.front, item.back
-        if card.state == Flashcard.State.SUSPENDED:
+        if card.state == Flashcard.State.SUSPENDED and not reported:
             card.state = card.state_before_suspension or Flashcard.State.PENDING
             card.state_before_suspension = ""
+            card.reported_at, card.report_note = None, ""
         card.save()
     kept = {item.label for item in parsed.cards}
     for label, card in existing.items():
@@ -378,6 +387,72 @@ def _excerpt(text, size=80):
     return f"«{line[:size]}…»" if len(line) > size else f"«{line}»"
 
 
+# Pre-built courses (DECISIONS.md D-045, D-048): a catalog folder copied into one person's data.
+
+IMAGE_CREDIT = ("generated_by", "source_url", "author", "license")
+
+
+def catalog() -> dict[str, dict]:
+    """Each course's `tema.json` by slug, its folder's name; the folder rides along as `folder`."""
+    return {
+        path.parent.name: json.loads(path.read_text(encoding="utf-8")) | {"folder": path.parent}
+        for path in sorted(settings.CATALOG_DIR.glob("*/tema.json"))
+    }
+
+
+@transaction.atomic
+def start_course(owner, slug) -> Track:
+    """Copy course `slug` into `owner`'s data: only what is missing, never over their own text.
+
+    The same rules as `import_theme`: names match ignoring case, and a subtopic that has text keeps
+    it. Starting again after a new version adds what it has and the copy lacks. The cards enter
+    active, since they passed the blind check and Diogo's reading in the course's PR (D-045).
+    """
+    course = catalog().get(slug)
+    if course is None:
+        raise LookupError(slug)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [THEME_LOCK])
+    folder = course["folder"]
+    for image in course.get("images", []):
+        name = Path(image["file"]).stem
+        # A name the person already has is theirs: never replaced (scripts/theme.py push).
+        if not Image.objects.filter(owner=owner, name=name).exists():
+            credit = {key: image.get(key, "") for key in IMAGE_CREDIT}
+            save_image(owner, name, (folder / image["file"]).read_bytes(), **credit)
+    area = Area.objects.filter(owner=owner, name__iexact=course["area"]).first()
+    area = area or Area.objects.create(owner=owner, name=course["area"])
+    tracks = Track.objects.filter(owner=owner)
+    # By slug first, so a renamed copy is updated, not duplicated.
+    track = (
+        tracks.filter(course=slug).first() or tracks.filter(name__iexact=course["track"]).first()
+    )
+    track = track or Track(owner=owner, name=course["track"])
+    track.course, track.course_version = slug, course["version"]
+    track.save()
+    for item in course["concepts"]:
+        concept = _named(area.concepts, item["name"]) or Concept.objects.create(
+            area=area, name=item["name"], objective=item.get("objective", "")
+        )
+        if not Step.objects.filter(track=track, concept=concept).exists():
+            _create(StepSerializer, owner, track=track.pk, concept=concept.pk)
+        for entry in item["subtopics"]:
+            subtopic = _named(concept.subtopics, entry["name"]) or _create(
+                SubtopicSerializer, owner, concept=concept.pk, name=entry["name"]
+            )
+            if not entry.get("file") or Content.objects.filter(subtopic=subtopic).exists():
+                continue
+            text = (folder / entry["file"]).read_text(encoding="utf-8")
+            import_content(
+                subtopic, parse_markdown(text, Target(course["area"], item["name"], entry["name"]))
+            )
+            # Text-less until now, so its only Markdown cards are the ones just created.
+            subtopic.flashcards.filter(state=Flashcard.State.PENDING).update(
+                state=Flashcard.State.ACTIVE
+            )
+    return track
+
+
 def save_image(owner, name, data, **credit) -> bool:
     """Store or replace the image called `name`; True when it is new (D-033)."""
     if not images.NAME_RE.fullmatch(name):
@@ -416,6 +491,16 @@ def create_manual_card(*, front, back, subtopic=None, concept=None) -> Flashcard
     )
     start_fsrs_state(card)
     return card
+
+
+def report_card(card, note="") -> None:
+    """Reportar erro: out of its owner's review until its text changes (D-045, D-048)."""
+    if card.state != Flashcard.State.ACTIVE:
+        raise ValueError(f"O cartão {card} não está na revisão")
+    card.state_before_suspension = card.state
+    card.state = Flashcard.State.SUSPENDED
+    card.reported_at, card.report_note = timezone.now(), note
+    card.save(update_fields=["state", "state_before_suspension", "reported_at", "report_note"])
 
 
 def _decide(card, state):
