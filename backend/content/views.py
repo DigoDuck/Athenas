@@ -11,10 +11,11 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import ai
-from .models import Content, Flashcard, Generation, Image
+from . import ai, questions
+from .models import Content, Flashcard, Generation, Image, ObjectiveQuestion
 from .parser import Target, parse_markdown
 from .serializers import (
+    BankFilterSerializer,
     ContentSerializer,
     FlashcardSerializer,
     GenerationRequestSerializer,
@@ -22,11 +23,15 @@ from .serializers import (
     ImageUploadSerializer,
     ManualCardSerializer,
     MarkdownSerializer,
+    ObjectiveQuestionSerializer,
+    QuestionRequestSerializer,
     ReportSerializer,
     ThemeSerializer,
 )
 from .services import (
     GENERATIONS_PER_DAY,
+    QUESTIONS,
+    THEORY,
     approve_card,
     catalog,
     create_manual_card,
@@ -251,7 +256,7 @@ class GenerationView(APIView):
             {
                 "enabled": ai.enabled(),
                 "left": generations_left(request.user),
-                "limit": GENERATIONS_PER_DAY,
+                "limit": GENERATIONS_PER_DAY[THEORY],
             }
         )
 
@@ -273,3 +278,78 @@ class GenerationDetailView(APIView):
     def get(self, request, pk):
         job = get_object_or_404(owned(Generation.objects.all(), request.user), pk=pk)
         return Response(GenerationSerializer(expire_generation(job)).data)
+
+
+class ObjectiveQuestionListView(APIView):
+    """The bank (D-050): the ids that match the filters, in order, the filter choices, and the
+    state of "Gerar questões". The screen opens one question at a time."""
+
+    def get(self, request):
+        filters = BankFilterSerializer(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+        ids = questions.bank(request.user, **filters.validated_data).values_list("id", flat=True)
+        running = (
+            Generation.objects.filter(
+                owner=request.user, kind=QUESTIONS, status=Generation.Status.RUNNING
+            )
+            .order_by("-created_at")
+            .first()
+        )
+        if running and expire_generation(running).status != Generation.Status.RUNNING:
+            running = None
+        return Response(
+            {
+                "ids": list(ids),
+                **questions.facets(request.user),
+                "generation": {
+                    "enabled": ai.enabled(),
+                    "left": generations_left(request.user, QUESTIONS),
+                    "limit": GENERATIONS_PER_DAY[QUESTIONS],
+                    "per_run": questions.PER_RUN,
+                    "running": running and running.pk,
+                },
+            }
+        )
+
+
+def _question(request, pk, **filters):
+    rows = owned(ObjectiveQuestion.objects.filter(**filters), request.user)
+    return get_object_or_404(rows.select_related("concept__area"), pk=pk)
+
+
+class ObjectiveQuestionDetailView(APIView):
+    """One question of the bank, without its key."""
+
+    def get(self, request, pk):
+        question = _question(request, pk, status=ObjectiveQuestion.Status.ACTIVE)
+        return Response(ObjectiveQuestionSerializer(question).data)
+
+
+class ObjectiveQuestionReportView(APIView):
+    """ "Gabarito errado": takes the question out of the bank and keeps it for review."""
+
+    def post(self, request, pk):
+        question = _question(request, pk)
+        serializer = ReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            questions.report(question, serializer.validated_data["note"])
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ObjectiveQuestionGenerateView(APIView):
+    """Starts a run of 10 questions, checked blind before they reach the bank."""
+
+    def post(self, request):
+        serializer = QuestionRequestSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        if not ai.enabled():
+            return Response({"detail": NO_KEY}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        text, params = questions.request_for(**serializer.validated_data)
+        try:
+            job = start_generation(request.user, text, kind=QUESTIONS, params=params)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        return Response(GenerationSerializer(job).data, status=status.HTTP_201_CREATED)

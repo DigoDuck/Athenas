@@ -8,6 +8,7 @@ import NewTheme from "./pages/NewTheme.jsx";
 import Notebook from "./pages/Notebook.jsx";
 import Pomodoro from "./pages/Pomodoro.jsx";
 import Practice from "./pages/Practice.jsx";
+import Questions from "./pages/Questions.jsx";
 import Review from "./pages/Review.jsx";
 import Roadmap from "./pages/Roadmap.jsx";
 import Settings from "./pages/Settings.jsx";
@@ -20,6 +21,7 @@ const PAGES = {
   roadmap: { label: "Roadmap", icon: "roadmap", Component: Roadmap },
   biblioteca: { label: "Biblioteca", icon: "library", Component: Library },
   revisoes: { label: "Revisões", icon: "reviews", Component: Review },
+  questoes: { label: "Questões", icon: "list", Component: Questions },
   cursos: { label: "Cursos", icon: "graduation", Component: Courses },
   "novo-tema": { label: "Novo tema", icon: "plus", Component: NewTheme },
 };
@@ -41,11 +43,12 @@ const SCENES = { inicio: "home", roadmap: "roadmap" };
 
 // "#/estudo/<subtopic id>" is reading, "#/caderno/<subtopic id>" notebook mode and
 // "#/pratica/<subtopic id>" practice; the nav keeps Biblioteca marked. "#/roadmap/<track id>"
-// opens the Roadmap on that track.
+// opens the Roadmap on that track. A query after "?" belongs to the page (Questões keeps its
+// filters there).
 const SUBTOPIC_PAGES = { estudo: Study, caderno: Notebook, pratica: Practice };
 
 function currentRoute() {
-  const [key, id] = window.location.hash.replace("#/", "").split("/");
+  const [key, id] = window.location.hash.replace("#/", "").split("?")[0].split("/");
   if (key in SUBTOPIC_PAGES && /^\d+$/.test(id ?? "")) {
     return { page: "biblioteca", Subpage: SUBTOPIC_PAGES[key], subtopic: Number(id), key };
   }

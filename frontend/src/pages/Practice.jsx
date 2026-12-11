@@ -155,6 +155,11 @@ export default function Practice({ subtopicId }) {
           <p className="t-meta">
             Responda sem consultar o conteúdo. A resposta de referência aparece depois que você enviar.
           </p>
+          <Inline>
+            <Button variant="tertiary" icon="list" href={`#/questoes?subtema=${subtopicId}`}>
+              Gerar questões objetivas deste subtema
+            </Button>
+          </Inline>
         </Stack>
         <Panel raised as="div" className="practice">
           <ol className="practice__list">

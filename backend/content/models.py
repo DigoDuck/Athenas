@@ -237,8 +237,16 @@ class Generation(models.Model):
         DONE = "done", "pronta"
         FAILED = "failed", "falhou"
 
+    class Kind(models.TextChoices):
+        THEORY = "theory", "teoria"
+        QUESTIONS = "questions", "questões objetivas"
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    kind = models.CharField(max_length=9, choices=Kind, default=Kind.THEORY)
     request = models.TextField()
+    # Questions only: discipline, subject, board and format as typed, so the run files the
+    # questions under them (D-050).
+    params = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=7, choices=Status, default=Status.RUNNING)
     answer = models.TextField(blank=True, default="")
     error = models.TextField(blank=True, default="")
@@ -256,3 +264,76 @@ class Generation(models.Model):
 
     def __str__(self):
         return f"{self.pk} {self.status}"
+
+
+class ObjectiveQuestion(models.Model):
+    """One question of a person's objective bank (D-050). The subject is a concept, its
+    discipline the concept's area. Saved only after the blind check; a discarded one is kept,
+    never shown, so the discards are counted."""
+
+    OWNER = "concept__area__owner"
+
+    class Format(models.TextChoices):
+        CHOICES = "choices", "A a E"
+        TRUE_FALSE = "true_false", "Certo ou Errado"
+
+    class Difficulty(models.TextChoices):
+        EASY = "facil", "fácil"
+        MEDIUM = "media", "média"
+        HARD = "dificil", "difícil"
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "no banco"
+        DISCARDED = "discarded", "descartada na checagem"
+        REPORTED = "reported", "gabarito contestado"
+
+    concept = models.ForeignKey(
+        Concept, on_delete=models.PROTECT, related_name="objective_questions"
+    )
+    generation = models.ForeignKey(
+        Generation, null=True, blank=True, on_delete=models.PROTECT, related_name="questions"
+    )
+    format = models.CharField(max_length=10, choices=Format)
+    statement = models.TextField()
+    # The five texts of A to E, in order; empty for Certo ou Errado.
+    options = models.JSONField(default=list, blank=True)
+    key = models.CharField(max_length=1)
+    explanation = models.TextField()
+    basis = models.TextField()
+    # "No estilo da banca", as typed: never a real exam, year or position (plan-testers 3.5).
+    board = models.CharField(max_length=80)
+    difficulty = models.CharField(max_length=7, choices=Difficulty)
+    generated_by = models.CharField(max_length=30, blank=True, default="")
+    status = models.CharField(max_length=9, choices=Status, default=Status.ACTIVE)
+    # What the blind check answered and why, kept for the discarded ones.
+    check_answer = models.CharField(max_length=1, blank=True, default="")
+    check_note = models.TextField(blank=True, default="")
+    reported_at = models.DateTimeField(null=True, blank=True)
+    report_note = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.pk} {self.status}"
+
+
+class ObjectiveAnswer(models.Model):
+    """One answer to one objective question. Never edited or deleted by the app (spec 3.2)."""
+
+    OWNER = "question__" + ObjectiveQuestion.OWNER
+
+    question = models.ForeignKey(
+        ObjectiveQuestion, on_delete=models.PROTECT, related_name="answers"
+    )
+    choice = models.CharField(max_length=1)
+    # Against the key when answered, so a later fix of the key never rewrites history.
+    correct = models.BooleanField()
+    answered_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["answered_at", "id"]
+
+    def __str__(self):
+        return f"{self.question_id} {self.choice}"

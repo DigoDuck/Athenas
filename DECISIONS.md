@@ -1543,3 +1543,63 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   reports elsewhere. The request comes from the browser, so a signed-in person can send other
   text to Claude, up to 20,000 characters and three times a day. No run has reached the real API
   yet: the first ones, on the host with Diogo's key, give the measured cost.
+
+### D-050: Objective questions reach a person's bank only when a blind second call agrees with the key
+
+- Date: 2026-12-11. Source: slice T7 of `docs/plan-testers.md` (sections 2, 3.4 to 3.6), as
+  amended by `docs/plan-courses.md` (D-045: it reuses G1's client and job, adds "Gerar questões
+  deste subtema", and sets 50 questions a day). Diogo took every recommended option of
+  plan-testers section 9 on 2026-10-30, including the blind check as the gate (question 4), a
+  bank per person (5), the question screens on the phone (6) and no real exam questions (7).
+- Decision:
+  - `ObjectiveQuestion` belongs to a concept, which is the subject; its area is the discipline.
+    It keeps the format (A to E, or Certo ou Errado), statement, the five options, key,
+    explanation, basis, the board as typed (a style, never a real exam), difficulty,
+    `generated_by`, status (in the bank, discarded by the check, reported), what the check
+    answered and why, and the report. `ObjectiveAnswer` is create-only, like attempts, and
+    stores whether it was right against the key at that moment.
+  - "Gerar questões" sends discipline, subject, board and format (or a subtopic, whose concept
+    is the subject and whose text goes along as context, up to 20,000 characters); the backend
+    writes the request, so this path sends Claude no free text beyond those fields. It runs as a
+    `Generation` row of kind `questions`, in the same thread and with the same stale rule as
+    D-049, for 10 questions per run and 5 runs per person per Bahia day (50 questions). A run
+    that failed before Claude wrote anything stays free.
+  - The run is two calls to `claude-opus-5-5` sharing one 15 minute deadline. The first writes
+    the questions with the web tools of D-049 and hands them over through a strict client tool,
+    `registrar_questoes`: JSON outputs (`output_config.format`) refuse citations, which web
+    search results carry. The second gets only the statements and options, never key,
+    explanation or basis, no tools, and answers through a JSON schema, with X for a question
+    without exactly one right answer. A question goes to the bank only when the check gave its
+    key and its fields are whole (statement, explanation, basis, five non-empty options for A to
+    E, a key and difficulty of the format); every other one is saved as discarded with the
+    reason, never shown, and the run's line says how many passed. A late finish of a run marked
+    stale saves nothing.
+  - The screen "Questões" (new entry in the navigation) shows one question at a time with its
+    discipline, subject, board, difficulty and "Gerado por Claude". Key, explanation and basis
+    arrive only in the answer's response. Showing a question starts a session event of the new
+    kind `objective`, and the answer completes it, so a day with answers is a day of use. Filters
+    (discipline, subject, board ignoring case, difficulty, and not answered, wrong, or all, where
+    wrong means the latest answer was wrong) live in the URL; the default is not answered.
+    "Gabarito errado" takes the question out of that person's bank and keeps it, with the note,
+    for review in the admin. Practice gains "Gerar questões objetivas deste subtema".
+  - The question screen, its answer and sign-in work from 360 px wide; the rest stays desktop.
+  - Tests: the agent wrote `backend/tests/test_objective_questions.py` (20 tests) with the API
+    never called: only questions the check answered with the key reach the bank, a malformed one
+    is discarded even when the check agrees, a failed or late run saves nothing, the quota is
+    5 runs and apart from theory, the request needs the key and a subject or one's own subtopic,
+    a subtopic's text goes along, the bank never shows a key before the answer and filters as
+    above, answering reveals the key, records history and counts as a day, an answer needs a
+    letter of its format and ends one event once, the report, isolation between people, the
+    export, and against a fake client that the check never sees the key, that a declined
+    model's tool call is dropped, and that both calls are billed. Breaking any of 16 of these
+    rules in the code failed a test each time.
+- Why: a wrong key is the costliest failure for someone studying for an exam, and approving
+  questions one by one would bury the testers in admin work (plan-testers 3.4). Writing the
+  request on the server keeps the key from serving other text on this path.
+- Cost: the check is the same model, so it catches ambiguity and slips but not a misconception
+  both calls share; "Gabarito errado" is the guard behind it. Nothing checks that the basis
+  cites a page the run really opened. A run counts against the quota even when the check keeps
+  few of its 10. Board names are free text, so "Cespe" and "Cebraspe" are two boards. No run
+  has reached the real API: the first ones, after G1's first real run, give the measured cost
+  per question kept.
+
