@@ -2,14 +2,17 @@
 
 import itertools
 import json
+import logging
 import re
+import threading
 from collections import Counter, defaultdict
 from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 
 import fsrs
 from django.conf import settings
-from django.db import connection, transaction
+from django.contrib.auth import get_user_model
+from django.db import connection, connections, transaction
 from django.db.models import Min, Q, Value
 from django.db.models.functions import Replace
 from django.utils import timezone
@@ -17,12 +20,13 @@ from organization.models import Area, Concept, Settings, Step, Track
 from organization.owners import owned
 from organization.serializers import StepSerializer, SubtopicSerializer
 
-from . import images
+from . import ai, images
 from .models import (
     Block,
     Content,
     DailyReviewQueue,
     Flashcard,
+    Generation,
     Image,
     PracticeQuestion,
     ReviewLog,
@@ -622,3 +626,94 @@ def _store_fsrs_state(card, fsrs_card):
 def _utc(now):
     # Py-FSRS refuses datetimes that are not in UTC.
     return (now or timezone.now()).astimezone(UTC)
+
+
+logger = logging.getLogger(__name__)
+GENERATIONS_PER_DAY = 3
+# Past this, a running job's thread is gone (a redeploy or a restart): ai.DEADLINE plus a margin.
+STALE = timedelta(minutes=20)
+STOPPED = "A geração parou no meio, provavelmente porque o servidor reiniciou. Tente de novo."
+NO_GENERATIONS_LEFT = (
+    f"As {GENERATIONS_PER_DAY} gerações de hoje já foram usadas. Amanhã tem mais; colar a "
+    "resposta de outra IA continua valendo."
+)
+
+
+def generations_left(owner, *, now=None) -> int:
+    """Today's (Bahia day) runs left. A run that failed before Claude wrote anything is free."""
+    now = now or timezone.now()
+    start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))
+    used = (
+        Generation.objects.filter(owner=owner, created_at__gte=start)
+        .exclude(status=Generation.Status.FAILED, output_tokens=0)
+        .exclude(status=Generation.Status.RUNNING, created_at__lt=now - STALE)
+        .count()
+    )
+    return max(0, GENERATIONS_PER_DAY - used)
+
+
+def start_generation(owner, request) -> Generation:
+    """Saves the job and, once it is committed, runs it in a thread of this process (D-049)."""
+    with transaction.atomic():
+        # One start at a time per person, so two clicks never pass the quota together.
+        get_user_model().objects.select_for_update().get(pk=owner.pk)
+        if generations_left(owner) <= 0:
+            raise ValueError(NO_GENERATIONS_LEFT)
+        job = Generation.objects.create(owner=owner, request=request)
+        transaction.on_commit(lambda: _spawn(job.pk))
+    return job
+
+
+def _spawn(pk):
+    # shortcut: a thread of the web process, lost on a redeploy (then STALE marks it failed);
+    # a worker service only if that happens in real use (docs/plan-courses.md 3.3).
+    thread = threading.Thread(target=_run_in_thread, args=(pk,), daemon=True)
+    thread.start()
+    return thread
+
+
+def _run_in_thread(pk):
+    try:
+        run_generation(pk)
+    finally:
+        # The thread's own database connection; Django only closes those of requests.
+        connections.close_all()
+
+
+def run_generation(pk) -> None:
+    """Calls Claude for the job and writes the result once, at the end."""
+    request = Generation.objects.values_list("request", flat=True).get(pk=pk)
+    try:
+        result, error = ai.generate(request), ""
+    except ai.GenerationError as e:
+        result, error = e.spent, str(e)
+    except Exception:
+        logger.exception("generation %s failed", pk)
+        result, error = None, "Erro inesperado no servidor. Tente de novo."
+    fields = {
+        "status": Generation.Status.FAILED if error else Generation.Status.DONE,
+        "error": error,
+        "finished_at": timezone.now(),
+    }
+    if result:
+        fields |= {
+            "answer": result.text,
+            "model": result.model,
+            "input_tokens": result.input_tokens,
+            "output_tokens": result.output_tokens,
+            "searches": result.searches,
+            "cost_usd": result.cost_usd,
+        }
+    # A job already marked stale stays failed: the screen has moved on.
+    Generation.objects.filter(pk=pk, status=Generation.Status.RUNNING).update(**fields)
+
+
+def expire_generation(job, *, now=None) -> Generation:
+    """Marks failed a job whose thread can no longer be running."""
+    now = now or timezone.now()
+    if job.status == Generation.Status.RUNNING and job.created_at < now - STALE:
+        Generation.objects.filter(pk=job.pk, status=Generation.Status.RUNNING).update(
+            status=Generation.Status.FAILED, error=STOPPED, finished_at=now
+        )
+        job.refresh_from_db()
+    return job

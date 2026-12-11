@@ -222,3 +222,37 @@ class DailyReviewQueue(models.Model):
 
     def __str__(self):
         return f"{self.day} {self.offered}"
+
+
+class Generation(models.Model):
+    """One "Gerar com IA" run (D-049): the request, Claude's answer, and what it cost.
+
+    The answer only fills the "Novo tema" box; nothing is imported until the person checks it.
+    """
+
+    OWNER = "owner"
+
+    class Status(models.TextChoices):
+        RUNNING = "running", "gerando"
+        DONE = "done", "pronta"
+        FAILED = "failed", "falhou"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    request = models.TextField()
+    status = models.CharField(max_length=7, choices=Status, default=Status.RUNNING)
+    answer = models.TextField(blank=True, default="")
+    error = models.TextField(blank=True, default="")
+    # The model that answered: a refusal fallback can hand the run to another one.
+    model = models.CharField(max_length=60, blank=True, default="")
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    searches = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=8, decimal_places=4, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.pk} {self.status}"

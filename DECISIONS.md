@@ -1490,3 +1490,56 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   suspended for that person even after the course is fixed, until an update can replace text
   nobody studied (not in C1). The catalog is checked in CI and pytest, not at start time. The
   admin shows every person's cards to a superuser.
+
+### D-049: "Gerar com IA" runs Claude Opus 5.5 in a job beside the request, three times a day per person
+
+- Date: 2026-12-10. Source: slice G1 of `docs/plan-courses.md` (D-045, section 3.3), after C1
+  (D-048), with Diogo's ok to go on building. The `anthropic` SDK was approved on 2026-10-30
+  (plan-testers section 9, question 3).
+- Decision:
+  - "Novo tema" gains "Gerar com IA" beside "Copiar pedido", shown only when the backend has
+    `ANTHROPIC_API_KEY`. It sends the request text the screen already builds, with `origem:
+    claude`, and the answer lands in the same box. The check and the save are the paste path's:
+    nothing is created before the person checks it, and the cards stay pending (D-007). Paste
+    keeps working, with or without the key.
+  - `POST /api/generations/` saves a `Generation` row (person, request, status, answer, error,
+    model, tokens, searches, estimated cost in US$) and, once committed, runs it in a daemon
+    thread of the web process; `GET /api/generations/<id>/` is what the screen polls every 5 s.
+    The run's id stays in the screen's draft, so a closed page picks it up again. A row still
+    running 20 minutes after it started is marked failed when read ("Gerar de novo"); a late
+    finish never overwrites that. `GET /api/generations/` says whether the key is set and how
+    many runs are left.
+  - The call (`content/ai.py`, the one function tests replace): `claude-opus-5-5`, adaptive
+    thinking at effort `high`, streaming with `max_tokens` 64,000, a 15 minute deadline, the
+    `web_search` (at most 8) and `web_fetch` (at most 10, 20,000 tokens a page) server tools so
+    the "Fontes" are pages opened in the run, `pause_turn` resumed in the same container up to 4
+    times, and server-side refusal fallbacks (`fallbacks: "default"`, beta
+    `server-side-fallback-2026-07-01`): a declined request is re-run on the model Anthropic
+    recommends for that category, and text the declined model wrote before the switch is
+    dropped. A final refusal, an API error (with its message) or a lost connection becomes a
+    failed row with a sentence the person can read.
+  - Quota: 3 runs per person per Bahia day, counted from the table. A run that failed before
+    Claude wrote anything (no output tokens) and a run past the 20 minute mark do not count. Two
+    starts at once are serialized on the person's row.
+  - The admin lists runs read only, with tokens, searches and cost. `docs/hosting.md` asks for a
+    monthly spend limit in the Anthropic Console before the key goes in.
+  - Tests: the agent wrote `backend/tests/test_generation.py` (11 tests), with the API never
+    called: without the key the button is off and the start says what is missing; a run fills
+    the answer, logs its cost and imports nothing; failures keep their reason and what they
+    spent; the quota (three a day, free failures, the Bahia midnight, dead runs); a stale run
+    turns failed and stays so; another person's run is 404 and an oversized request is refused;
+    the run works in a real thread with its own connection; and, against a fake client, a paused
+    search resumes in its container, fallback text is dropped and priced at the fallback's rate,
+    and a refusal or an API error becomes a readable message. Breaking the container resume, the
+    fallback drop, either quota exclusion, the guarded final write or the key check failed a
+    test each time.
+- Why: the thread and the row are the smallest way past gunicorn's 30 s timeout that keeps the
+  answer when the page closes (plan 3.3); a worker service waits for a real redeploy loss. The
+  web tools are what make "Fontes" verifiable. One key with a quota and a Console limit spares
+  the testers an account of their own.
+- Cost: a redeploy during a run loses it, and the person waits up to 20 minutes for "Gerar de
+  novo". The cost column is an estimate from the published prices (US$4 and US$20 per million
+  tokens, US$10 per 1,000 searches) and leaves out attempts a fallback replaced, which the API
+  reports elsewhere. The request comes from the browser, so a signed-in person can send other
+  text to Claude, up to 20,000 characters and three times a day. No run has reached the real API
+  yet: the first ones, on the host with Diogo's key, give the measured cost.

@@ -5,7 +5,7 @@ import re
 from organization.owners import OwnedRelations
 from rest_framework import serializers
 
-from .models import Block, Content, Flashcard
+from .models import Block, Content, Flashcard, Generation
 
 
 class BlockSerializer(serializers.ModelSerializer):
@@ -58,6 +58,18 @@ class ManualCardSerializer(OwnedRelations, serializers.ModelSerializer):
 
 class ReportSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=1000, **OPTIONAL)
+
+
+class GenerationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Generation
+        fields = ["id", "status", "answer", "error", "created_at"]
+
+
+class GenerationRequestSerializer(serializers.Serializer):
+    # The "Novo tema" request is about 5,000 characters; the cap keeps the key from serving
+    # anything much larger.
+    request = serializers.CharField(max_length=20000, trim_whitespace=False)
 
 
 class MarkdownSerializer(serializers.Serializer):
