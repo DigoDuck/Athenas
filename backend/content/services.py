@@ -20,7 +20,7 @@ from organization.models import Area, Concept, Settings, Step, Track
 from organization.owners import owned
 from organization.serializers import StepSerializer, SubtopicSerializer
 
-from . import ai, images
+from . import ai, images, questions
 from .models import (
     Block,
     Content,
@@ -629,37 +629,48 @@ def _utc(now):
 
 
 logger = logging.getLogger(__name__)
-GENERATIONS_PER_DAY = 3
+THEORY, QUESTIONS = Generation.Kind.THEORY, Generation.Kind.QUESTIONS
+# A day's runs per person; a questions run asks for 10, so 50 a day (plan-courses 3.3).
+GENERATIONS_PER_DAY = {THEORY: 3, QUESTIONS: 5}
 # Past this, a running job's thread is gone (a redeploy or a restart): ai.DEADLINE plus a margin.
 STALE = timedelta(minutes=20)
 STOPPED = "A geração parou no meio, provavelmente porque o servidor reiniciou. Tente de novo."
-NO_GENERATIONS_LEFT = (
-    f"As {GENERATIONS_PER_DAY} gerações de hoje já foram usadas. Amanhã tem mais; colar a "
-    "resposta de outra IA continua valendo."
-)
+SAVE_FAILED = "Erro inesperado ao guardar as questões. Tente de novo."
+NO_GENERATIONS_LEFT = {
+    THEORY: (
+        f"As {GENERATIONS_PER_DAY[THEORY]} gerações de hoje já foram usadas. Amanhã tem mais; "
+        "colar a resposta de outra IA continua valendo."
+    ),
+    QUESTIONS: (
+        f"Os {GENERATIONS_PER_DAY[QUESTIONS]} lotes de questões de hoje já foram usados. Amanhã "
+        "tem mais."
+    ),
+}
 
 
-def generations_left(owner, *, now=None) -> int:
+def generations_left(owner, kind=THEORY, *, now=None) -> int:
     """Today's (Bahia day) runs left. A run that failed before Claude wrote anything is free."""
     now = now or timezone.now()
     start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))
     used = (
-        Generation.objects.filter(owner=owner, created_at__gte=start)
+        Generation.objects.filter(owner=owner, kind=kind, created_at__gte=start)
         .exclude(status=Generation.Status.FAILED, output_tokens=0)
         .exclude(status=Generation.Status.RUNNING, created_at__lt=now - STALE)
         .count()
     )
-    return max(0, GENERATIONS_PER_DAY - used)
+    return max(0, GENERATIONS_PER_DAY[kind] - used)
 
 
-def start_generation(owner, request) -> Generation:
+def start_generation(owner, request, *, kind=THEORY, params=None) -> Generation:
     """Saves the job and, once it is committed, runs it in a thread of this process (D-049)."""
     with transaction.atomic():
         # One start at a time per person, so two clicks never pass the quota together.
         get_user_model().objects.select_for_update().get(pk=owner.pk)
-        if generations_left(owner) <= 0:
-            raise ValueError(NO_GENERATIONS_LEFT)
-        job = Generation.objects.create(owner=owner, request=request)
+        if generations_left(owner, kind) <= 0:
+            raise ValueError(NO_GENERATIONS_LEFT[kind])
+        job = Generation.objects.create(
+            owner=owner, kind=kind, request=request, params=params or {}
+        )
         transaction.on_commit(lambda: _spawn(job.pk))
     return job
 
@@ -682,9 +693,13 @@ def _run_in_thread(pk):
 
 def run_generation(pk) -> None:
     """Calls Claude for the job and writes the result once, at the end."""
-    request = Generation.objects.values_list("request", flat=True).get(pk=pk)
+    job = Generation.objects.get(pk=pk)
     try:
-        result, error = ai.generate(request), ""
+        if job.kind == QUESTIONS:
+            result = ai.write_questions(job.request, job.params["format"])
+        else:
+            result = ai.generate(job.request)
+        error = ""
     except ai.GenerationError as e:
         result, error = e.spent, str(e)
     except Exception:
@@ -704,8 +719,22 @@ def run_generation(pk) -> None:
             "searches": result.searches,
             "cost_usd": result.cost_usd,
         }
-    # A job already marked stale stays failed: the screen has moved on.
-    Generation.objects.filter(pk=pk, status=Generation.Status.RUNNING).update(**fields)
+    with transaction.atomic():
+        # A job already marked stale stays failed, with nothing saved: the screen has moved on.
+        running = Generation.objects.select_for_update().filter(
+            pk=pk, status=Generation.Status.RUNNING
+        )
+        if running.first() is None:
+            return
+        if job.kind == QUESTIONS and not error:
+            try:
+                with transaction.atomic():
+                    fields["answer"] = questions.save(job, result)
+            except Exception:
+                # Without this the row would stay running until STALE, with no reason given.
+                logger.exception("generation %s: saving the questions failed", pk)
+                fields |= {"status": Generation.Status.FAILED, "error": SAVE_FAILED}
+        running.update(**fields)
 
 
 def expire_generation(job, *, now=None) -> Generation:

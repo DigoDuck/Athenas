@@ -6,7 +6,15 @@ from collections import Counter
 from datetime import date, timedelta
 from statistics import median
 
-from content.models import Attempt, Block, DailyReviewQueue, PracticeQuestion, ReviewLog
+from content.models import (
+    Attempt,
+    Block,
+    DailyReviewQueue,
+    ObjectiveAnswer,
+    ObjectiveQuestion,
+    PracticeQuestion,
+    ReviewLog,
+)
 from content.services import rate_card, reviews_today
 from django.db import transaction
 from django.db.models import Count
@@ -27,6 +35,7 @@ SUBJECTS = {
     Kind.EXPLANATION: {"subtopic"},
     Kind.QUESTION: {"question"},
     Kind.REVIEW_SESSION: set(),
+    Kind.OBJECTIVE: set(),
     Kind.APP_OPENED: set(),
 }
 
@@ -98,6 +107,19 @@ def record_review(event, *, flashcard, rating) -> ReviewLog:
         raise ValueError("Só um evento de revisão recebe a avaliação de um cartão.")
     complete_activity(event)
     return rate_card(flashcard, rating)
+
+
+@transaction.atomic
+def record_objective_answer(event, *, question, choice) -> ObjectiveAnswer:
+    """Answering finishes the event, so a day with answers is a day of use (D-050)."""
+    if event.kind != Kind.OBJECTIVE:
+        raise ValueError("Só um evento de questão objetiva recebe uma resposta.")
+    if question.status != ObjectiveQuestion.Status.ACTIVE:
+        raise ValueError("Esta questão saiu do banco.")
+    complete_activity(event)
+    return ObjectiveAnswer.objects.create(
+        question=question, choice=choice, correct=choice == question.key
+    )
 
 
 def resume_block_order(subtopic) -> int:
