@@ -44,7 +44,7 @@ ${done}${others}
 
 Escreva só o próximo conceito da trilha, na ordem de estudo. A trilha inteira deve ter de 3 a 5 conceitos. Se os conceitos acima já cobrem o tema, responda apenas TRILHA COMPLETA.
 
-Divida o conceito em 2 a 4 subtemas, cada um para uma sessão de 20 a 40 minutos, e escreva um documento por subtema. Dê nomes curtos, em português, e diferentes dos conceitos acima.
+Divida o conceito em 2 ou 3 subtemas, cada um para uma sessão de 20 a 40 minutos, e escreva um documento por subtema. Dê nomes curtos, em português, e diferentes dos conceitos acima.
 
 # Formato da resposta
 
@@ -67,12 +67,12 @@ O que vai em cada título:
 - Objetivo: uma frase com o que vou conseguir fazer depois do subtema.
 - Pré-requisitos: o que preciso saber antes, em uma ou duas linhas.
 - Ideia central: duas a quatro frases que se sustentam sozinhas.
-- Explicação: de 300 a 700 palavras, com as suas palavras.
-- Exemplo: concreto. Código para programação; frases em contexto para inglês.
+- Explicação: de 600 a 1.200 palavras, com as suas palavras, dividida em duas a quatro partes, cada uma com um subtítulo ###. Explique o porquê e o mecanismo, como a coisa funciona por dentro, e não só o que ela é. Inclua ao menos um caso limite ou um contraexemplo.
+- Exemplo: concreto e comentado passo a passo: o que cada parte faz e o que muda se você alterar uma delas. Código para programação; frases em contexto para inglês.
 - Confusões comuns: de dois a quatro enganos, cada um com a correção.
 - Prática: de duas a quatro perguntas, e ao menos uma pede para aplicar, não só lembrar.
 - Resumo para o caderno: de quatro a oito linhas curtas, para eu copiar à mão.
-- Fontes: um link por linha.
+- Fontes: um link por linha, numerados pela ordem: o primeiro é [1], o segundo [2].
 - Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto.
 
 Em Prática, cada pergunta tem um número e cabe inteira na linha do ###, com a resposta na linha seguinte, assim:
@@ -94,7 +94,9 @@ Esses três exemplos mostram só o formato; escreva perguntas, cartões e links 
 
 # Fontes e confiança
 
-Em Fontes, ponha só links de páginas que você abriu nesta conversa ou de documentação oficial que você tem certeza de que existe. Se houver fontes anexadas a esta conversa (como num caderno do Gemini Notebook), escreva a partir delas.
+Em Fontes, ponha só links de páginas que você abriu nesta conversa ou de documentação oficial que você tem certeza de que existe.
+
+No texto, cite a fonte de uma afirmação com o número dela entre colchetes, assim: [1]. Não ponha links no meio do texto: eles ficam só em Fontes, e o app transforma cada [1] numa nota que leva até a fonte. Se houver fontes anexadas a esta conversa (como num caderno do Gemini Notebook), escreva a partir delas.
 
 Toda afirmação que as suas fontes não sustentam vai num destaque assim, com o link quando houver:
 

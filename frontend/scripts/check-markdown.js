@@ -7,7 +7,7 @@ import { createServer } from "vite";
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 try {
-  const { default: Markdown, markdownLinks } = await vite.ssrLoadModule("/src/ui/Markdown.jsx");
+  const { default: Markdown, markdownLinks, cite } = await vite.ssrLoadModule("/src/ui/Markdown.jsx");
   const html = (text) => renderToStaticMarkup(createElement(Markdown, { text }));
 
   // Formatting the content actually uses.
@@ -34,6 +34,18 @@ try {
   assert.deepEqual(
     markdownLinks("[A](https://a.org) javascript:x https://b.org/y. [C](data:x)").map((l) => l.url),
     ["https://a.org", "https://b.org/y"],
+  );
+
+  // A citation of a listed source becomes a numbered note, never a link inside the sentence (D-051).
+  const sources = ["https://a.org/x/", "https://b.org/y"];
+  assert.equal(cite("A doc ([a.org](https://a.org/x/)) diz.", sources), "A doc[^1] diz.");
+  assert.equal(cite("inteiro (fonte: https://b.org/y).", sources), "inteiro[^2].");
+  assert.equal(cite("[o guia](https://b.org/y) e https://a.org/x.", sources), "o guia[^2] e [^1].");
+  assert.equal(cite("como diz [2], não [3]", sources), "como diz[^2], não [3]");
+  assert.equal(cite("`arr[1]` e [outro](https://c.org)", sources), "`arr[1]` e [outro](https://c.org)");
+  assert.match(
+    renderToStaticMarkup(createElement(Markdown, { text: "Fato [1].", sources })),
+    /Fato<sup class="ui-markdown__note"><a href="#fonte-1" aria-label="Fonte 1">1<\/a><\/sup>\./,
   );
   console.log("Markdown self-check passed");
 } finally {

@@ -1,21 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
 import {
-  Badge,
   Breadcrumb,
   Button,
   Callout,
   calloutBody,
   GeneratedByBadge,
   Icon,
-  Inline,
   Markdown,
   markdownLinks,
   safeUrl,
   Panel,
-  Popover,
   ProgressBar,
   Stack,
   StateMessage,
@@ -23,113 +20,115 @@ import {
 import { ActionError } from "./forms.jsx";
 import "./study.css";
 
-// Reading, one block at a time in document order (spec 4.8.1, DECISIONS.md D-020).
-// Opening a block starts a reading event; "Li este bloco" completes it and marks the block read.
-// Reopening the subtopic resumes at the last block opened, so closing the browser loses nothing.
+// Reading: the whole subtopic on one sheet, in document order (spec 4.8.1, DECISIONS.md D-051).
+// Each section still has its own reading event (D-020): it starts when the section reaches the
+// reader and is completed once its end is on screen, so scrolling replaces "Li este bloco".
+// Reopening the subtopic scrolls back to the last section reached, so closing the browser loses
+// nothing. The cards are a part of their own (#/cartoes), not a section to read through.
 export default function Study({ subtopicId }) {
   const [reading, setReading] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [order, setOrder] = useState(null);
-  const [event, setEvent] = useState(null);
-  const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
-  const [finished, setFinished] = useState(false);
-  const sheet = useRef(null);
-  const end = useRef(null);
-  // StrictMode runs effects twice in dev; the first block must start one event, not two.
-  const started = useRef(false);
-  // Leaving the screen while it loads must not start a reading nobody sees.
-  const mounted = useRef(false);
+  const [current, setCurrent] = useState(null);
+  const [cardCount, setCardCount] = useState(null);
+  const sections = useRef(new Map());
+  const events = useRef(new Map());
+  const done = useRef(new Set());
 
   const fetchReading = useCallback(
     () => api.get(`/api/subtopics/${subtopicId}/reading/`),
     [subtopicId],
   );
 
-  // The event starts first and the blocks are fetched after it, so the text on screen is never
-  // older than the event: a re-import the screen did not show leaves the block unread (D-023).
-  const open = useCallback(
-    async (next) => {
-      setBusy("open");
-      setError(null);
-      setFinished(false);
-      try {
-        const created = await api.post("/api/events/", {
-          kind: "reading",
-          subtopic: subtopicId,
-          block_order: next,
-        });
-        const data = await fetchReading();
-        setEvent(created);
-        setReading(data);
-        setOrder(next);
-      } catch (e) {
-        setError(`Não foi possível abrir o bloco. ${e.message}`);
-        // A re-import may have removed that block; the fresh blocks show it.
-        fetchReading().then(setReading, () => {});
-      }
-      setBusy(null);
-    },
-    [subtopicId, fetchReading],
-  );
-
   const load = useCallback(async () => {
     setLoadError(null);
     try {
-      const data = await fetchReading();
-      if (!mounted.current) return;
-      setReading(data);
-      if (data.blocks.length > 0) await open(data.resume_block_order);
+      setReading(await fetchReading());
     } catch (e) {
-      if (mounted.current) setLoadError(e);
+      setLoadError(e);
     }
-  }, [fetchReading, open]);
+  }, [fetchReading]);
 
   useEffect(() => {
-    mounted.current = true;
-    if (!started.current) {
-      started.current = true;
-      load();
-    }
-    return () => {
-      mounted.current = false;
+    fetchReading().then(setReading, setLoadError);
+    api.get(`/api/flashcards/?subtopic=${subtopicId}`).then(
+      (cards) => setCardCount(cards.filter((c) => ["pending", "active"].includes(c.state)).length),
+      () => {},
+    );
+  }, [fetchReading, subtopicId]);
+
+  // One event per section and visit; a failed start is retried the next time it is needed.
+  const start = useCallback(
+    (order) => {
+      if (!events.current.has(order)) {
+        const event = api.post("/api/events/", {
+          kind: "reading",
+          subtopic: subtopicId,
+          block_order: order,
+        });
+        event.catch(() => events.current.delete(order));
+        events.current.set(order, event);
+      }
+      return events.current.get(order);
+    },
+    [subtopicId],
+  );
+
+  const finish = useCallback(
+    async (order) => {
+      if (done.current.has(order)) return;
+      done.current.add(order);
+      try {
+        const event = await start(order);
+        await api.post(`/api/events/${event.id}/complete/`);
+        // The server decides whether the block was marked read (D-023).
+        // shortcut: the text was fetched before the event started, so a re-import in between
+        // can mark a section read whose new text this visit never showed; reload if it matters.
+        setReading(await fetchReading());
+      } catch (e) {
+        done.current.delete(order);
+        setError(`Não foi possível registrar a leitura. ${e.message}`);
+      }
+    },
+    [start, fetchReading],
+  );
+
+  const ready = reading !== null;
+  // After the first load: back to where reading stopped, then follow the reader.
+  useEffect(() => {
+    if (!ready) return;
+    const placed = [...sections.current.entries()];
+    if (placed.length === 0) return;
+    const resume = placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
+    if (resume && resume[0] > 0) resume[1].scrollIntoView({ block: "start" });
+
+    // The section whose top passed the upper third of the window is the one being read.
+    let frame = 0;
+    const spy = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight / 3;
+        const above = placed.filter(([, node]) => node.getBoundingClientRect().top < line);
+        const [order] = above.at(-1) ?? placed[0];
+        setCurrent(order);
+        start(order);
+      });
     };
-  }, [load]);
-
-  // A new block takes the reader to its sheet, so keyboard and screen reader users follow along.
-  useEffect(() => {
-    if (order === null) return;
-    sheet.current?.focus();
-  }, [order]);
-
-  // The last "Li este bloco" button disappears; focus moves to what replaced it.
-  useEffect(() => {
-    if (finished) end.current?.focus();
-  }, [finished]);
-
-  async function markRead() {
-    setBusy("read");
-    setError(null);
-    try {
-      // Already completed when only opening the next block failed: retrying just opens it.
-      if (!event.completed_at) {
-        setEvent(await api.post(`/api/events/${event.id}/complete/`));
-      }
-      // The server decides whether the block was marked read (D-023) and how many blocks there
-      // are now; next or finished follows its answer.
-      const data = await fetchReading();
-      setReading(data);
-      if (order < data.blocks.length - 1) {
-        setBusy(null);
-        await open(order + 1);
-        return;
-      }
-      setFinished(true);
-    } catch (e) {
-      setError(`Não foi possível marcar como lido. ${e.message}`);
-    }
-    setBusy(null);
-  }
+    spy();
+    document.addEventListener("scroll", spy, { capture: true, passive: true });
+    // A section's end on screen means it was read through.
+    const ends = new IntersectionObserver((entries) =>
+      entries.forEach((entry) => entry.isIntersecting && finish(Number(entry.target.dataset.order))),
+    );
+    document.querySelectorAll(".study__end").forEach((node) => ends.observe(node));
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", spy, { capture: true });
+      ends.disconnect();
+    };
+    // Only once per visit: later fetches refresh the read marks, never the position.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   if (loadError || !reading) {
     const missing = loadError?.status === 404;
@@ -161,16 +160,14 @@ export default function Study({ subtopicId }) {
   }
 
   const { blocks } = reading;
-  const block = order === null ? null : blocks[order];
+  const sources = markdownLinks(
+    blocks
+      .filter((b) => b.kind === "Fontes")
+      .flatMap((b) => b.segments.map((s) => s.text))
+      .join("\n"),
+  );
   const unread = blocks.filter((b) => !b.read_at);
-  const last = order === blocks.length - 1;
-  const forward = block?.read_at
-    ? last
-      ? "Confirmar releitura"
-      : "Confirmar releitura e avançar"
-    : last
-      ? "Li este bloco"
-      : "Li este bloco e avançar";
+  const jump = (order) => sections.current.get(order)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div className="study">
@@ -186,256 +183,205 @@ export default function Study({ subtopicId }) {
         {reading.generated_by && (
           <div className="study__provenance">
             <GeneratedByBadge by={reading.generated_by} />
-            <p className="t-meta">Confira o conteúdo nas fontes.</p>
+            <p className="t-meta">Confira o conteúdo nas fontes numeradas.</p>
           </div>
         )}
+        <SubtopicParts subtopicId={subtopicId} current="estudo" cards={cardCount} />
       </Stack>
-      {block && (
-        <div className="study__toolbar">
-          <Popover
-            className="study__picker"
-            trigger={
-              <>
-                <Icon name="list" size={30} className="study__picker-icon" />
-                <span className="study__picker-box">
-                  <Icon name={block.read_at ? "check-circle" : "circle"} size={24} className="study__picker-state" />
-                  <span className="visually-hidden">Escolher bloco. Bloco atual: </span>
-                  <span className="study__picker-name">{block.heading || "Introdução"}</span>
-                  <Icon name="chevron-down" size={24} />
-                </span>
-              </>
-            }
-          >
-            {(close) => (
-              <ol className="study__outline" aria-label="Blocos do subtema">
-                {blocks.map((b, index) => (
-                  <li key={b.order}>
-                    <button
-                      type="button"
-                      className="ui-popover__item study__outline-item"
-                      aria-current={index === order ? "step" : undefined}
-                      data-read={b.read_at ? "" : undefined}
-                      disabled={busy !== null}
-                      onClick={() => {
-                        close();
-                        if (index !== order) open(index);
-                      }}
-                    >
-                      <Icon name={b.read_at ? "check-circle" : "circle"} />
-                      <span>{b.heading || "Introdução"}</span>
-                      {b.read_at && <span className="visually-hidden"> (lido)</span>}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Popover>
-          <p className="study__position">
-            Bloco {order + 1} de {blocks.length}
-          </p>
-          <ProgressBar
-            value={blocks.length - unread.length}
-            max={blocks.length}
-            unit="lidos"
-            label="Blocos lidos"
-          />
-          <Inline gap={3} className="study__steps">
-            <Button
-              variant="secondary"
-              icon="arrow-left"
-              disabled={order === 0 || busy !== null}
-              onClick={() => open(order - 1)}
-            >
-              Bloco anterior
-            </Button>
-            <Button
-              variant="secondary"
-              iconEnd="arrow-right"
-              disabled={last || busy !== null}
-              onClick={() => open(order + 1)}
-            >
-              Próximo bloco
-            </Button>
-          </Inline>
-        </div>
-      )}
-      <Stack gap={6} className="study__column">
-        {blocks.length === 0 ? (
+      {blocks.length === 0 ? (
+        <div className="study__column">
           <StateMessage
             title="Este subtema ainda não tem conteúdo."
             action={<Button href="#/biblioteca">Voltar à Biblioteca</Button>}
           >
             Cole o Markdown dele em Conteúdo, na Biblioteca, e volte aqui para estudar.
           </StateMessage>
-        ) : block ? (
-          <Panel
-            raised
-            ref={sheet}
-            tabIndex={-1}
-            aria-labelledby="bloco-titulo"
-            className="study__block"
-          >
-            <Inline justify="between" align="start">
-              {/* Text before the first heading is an extra block with no heading (D-014). */}
-              <h2 id="bloco-titulo" className={block.heading ? undefined : "visually-hidden"}>
-                {block.heading || "Introdução"}
-              </h2>
-              {block.read_at && (
-                <Badge tone="success" icon="check-circle">
-                  Lido
-                </Badge>
-              )}
-            </Inline>
-            <Segments segments={block.segments} />
+        </div>
+      ) : (
+        <>
+          <Panel as="article" raised className="study__column study__sheet" aria-label="Texto do subtema">
+            {blocks.map((block) => (
+              <Section
+                key={block.order}
+                block={block}
+                sources={sources}
+                subtopicId={subtopicId}
+                cards={cardCount}
+                ref={(node) =>
+                  node ? sections.current.set(block.order, node) : sections.current.delete(block.order)
+                }
+              />
+            ))}
             <ActionError>{error}</ActionError>
-            {finished ? (
-              <div ref={end} tabIndex={-1}>
-                {unread.length > 0 ? (
-                  <StateMessage
-                    title="Você chegou ao último bloco."
-                    action={
-                      <Button onClick={() => open(unread[0].order)}>
-                        Ir para o primeiro bloco sem leitura
-                      </Button>
-                    }
-                  >
-                    {unread.length === 1
-                      ? "Ainda há 1 bloco sem leitura."
-                      : `Ainda há ${unread.length} blocos sem leitura.`}
-                  </StateMessage>
-                ) : (
-                  <StateMessage
-                    kind="success"
-                    title="Você leu todos os blocos deste subtema."
-                    action={
-                      <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
-                        Praticar
-                      </Button>
-                    }
-                  >
-                    Uma etapa de cada vez. Agora, veja o que ficou respondendo sem consultar.
-                  </StateMessage>
-                )}
-              </div>
-            ) : (
-              <div className="study__forward">
-                <Button
-                  iconEnd={last ? "check" : "arrow-right"}
-                  loading={busy === "read"}
-                  loadingLabel="Marcando…"
-                  disabled={busy === "open" || !event}
-                  onClick={markRead}
-                >
-                  {forward}
-                </Button>
-                {!last && (
+            <footer className="study__finish">
+              {unread.length > 0 ? (
+                <p className="t-meta">
+                  {unread.length === 1
+                    ? "1 seção ainda não foi lida até o fim."
+                    : `${unread.length} seções ainda não foram lidas até o fim.`}{" "}
+                  <button type="button" className="study__link" onClick={() => jump(unread[0].order)}>
+                    Ir para a primeira
+                  </button>
+                </p>
+              ) : (
+                <Stack gap={4}>
                   <p className="t-meta">
-                    A seguir: <span className="study__next">{blocks[order + 1].heading || "Introdução"}</span>
+                    Você leu todo o subtema. Agora, veja o que ficou respondendo sem consultar.
                   </p>
-                )}
-              </div>
-            )}
+                  <CompletionSuggestion subtopicId={subtopicId} />
+                </Stack>
+              )}
+              <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
+                Praticar
+              </Button>
+            </footer>
           </Panel>
-        ) : order !== null ? (
-          // A re-import left fewer blocks than the one being read.
-          <Stack gap={3}>
-            <StateMessage
-              title="O conteúdo deste subtema mudou."
-              action={
-                <Button
-                  loading={busy === "open"}
-                  loadingLabel="Abrindo…"
-                  onClick={() => open(blocks.length - 1)}
-                >
-                  Continuar a leitura
-                </Button>
-              }
-            >
-              O bloco que estava aberto não existe mais.
-            </StateMessage>
-            <ActionError>{error}</ActionError>
-          </Stack>
-        ) : (
-          <Panel aria-label="Bloco">
-            {error ? <ActionError>{error}</ActionError> : <p className="t-meta">Abrindo o bloco…</p>}
-            {error && (
-              <Button onClick={() => open(reading.resume_block_order)}>Tentar novamente</Button>
-            )}
-          </Panel>
-        )}
-        {finished && <CompletionSuggestion subtopicId={subtopicId} />}
-      </Stack>
-      {blocks.length > 0 && <Aside blocks={blocks} subtopicId={subtopicId} />}
+          <Aside
+            blocks={blocks}
+            current={current}
+            onJump={jump}
+            subtopicId={subtopicId}
+          />
+        </>
+      )}
     </div>
   );
 }
 
-// What sits beside the text, folded under one heading: practice, notebook mode, the personal
-// review flag and the subtopic's sources.
-function Aside({ blocks, subtopicId }) {
-  const sources = markdownLinks(
-    blocks
-      .flatMap((b) => b.segments.filter((s) => b.kind === "Fontes" || s.kind === "ia"))
-      .map((s) => s.text)
-      .join("\n"),
-  );
+// The parts of a subtopic, as tabs that are links: reading, practice and the cards to review.
+export function SubtopicParts({ subtopicId, current, cards }) {
+  const parts = [
+    ["estudo", "Leitura", "library"],
+    ["pratica", "Prática", "pencil"],
+    ["cartoes", cards ? `Cartões (${cards})` : "Cartões", "cards"],
+  ];
   return (
-    <details className="study__aside" open>
-      <summary className="study__aside-head">
-        <h2 className="t-section-title">Apoio ao estudo</h2>
-        <Icon name="chevron-down" size={28} className="study__chevron" />
-      </summary>
+    <nav className="study__parts" aria-label="Partes do subtema">
+      {parts.map(([key, label, icon]) => (
+        <a
+          key={key}
+          href={`#/${key}/${subtopicId}`}
+          className="study__part"
+          aria-current={key === current ? "page" : undefined}
+        >
+          <Icon name={icon} size={22} />
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+const Section = forwardRef(function Section({ block, sources, subtopicId, cards }, ref) {
+  const title = block.heading || "Introdução";
+  const end = <span className="study__end" data-order={block.order} aria-hidden="true" />;
+  if (block.kind === "Flashcards") {
+    // The cards are a part of their own; reading reaches only this pointer to them.
+    return (
+      <section ref={ref} className="study__section study__cards-teaser" aria-label="Cartões">
+        <Icon name="cards" size={30} />
+        <div>
+          <p className="study__teaser-title">Revisão deste subtema</p>
+          <p className="t-meta">
+            {cards
+              ? `${cards === 1 ? "1 cartão" : `${cards} cartões`} para lembrar o essencial sem consultar.`
+              : "Os cartões guardam o essencial para lembrar sem consultar."}
+          </p>
+        </div>
+        <Button variant="secondary" href={`#/cartoes/${subtopicId}`} iconEnd="arrow-right">
+          Abrir cartões
+        </Button>
+        {end}
+      </section>
+    );
+  }
+  if (block.kind === "Fontes") {
+    return (
+      <section ref={ref} className="study__section" data-kind="Fontes" aria-labelledby={`secao-${block.order}`}>
+        <h2 id={`secao-${block.order}`}>{title}</h2>
+        {sources.length ? (
+          <ol className="study__bibliography">
+            {sources.map(({ url, label }, index) => (
+              <li key={url} id={`fonte-${index + 1}`} tabIndex={-1}>
+                <a href={url} target="_blank" rel="noreferrer">
+                  {label ?? siteName(url)}
+                </a>
+                <span className="t-meta">{url}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Segments segments={block.segments} />
+        )}
+        {end}
+      </section>
+    );
+  }
+  return (
+    <section
+      ref={ref}
+      className="study__section"
+      data-kind={block.kind}
+      aria-labelledby={`secao-${block.order}`}
+    >
+      {/* Text before the first heading is an extra block with no heading (D-014). */}
+      <h2 id={`secao-${block.order}`} className={block.heading ? undefined : "visually-hidden"}>
+        {title}
+      </h2>
+      <Segments segments={block.segments} sources={sources.map((s) => s.url)} />
+      {block.kind === "Prática" && (
+        <Button variant="secondary" href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
+          Responder na Prática
+        </Button>
+      )}
+      {end}
+    </section>
+  );
+});
+
+// Beside the text: where the reader is, what was read, and the aids that are not a part.
+function Aside({ blocks, current, onJump, subtopicId }) {
+  const listed = blocks.filter((b) => b.kind !== "Flashcards");
+  const read = listed.filter((b) => b.read_at).length;
+  return (
+    <aside className="study__aside" aria-label="Apoio ao estudo">
+      <nav aria-label="Seções do subtema">
+        <p className="study__aside-title">Neste subtema</p>
+        <ProgressBar value={read} max={listed.length} unit="lidas" label="Seções lidas" />
+        <ol className="study__outline">
+          {listed.map((b) => (
+            <li key={b.order}>
+              <button
+                type="button"
+                className="study__outline-item"
+                aria-current={b.order === current ? "location" : undefined}
+                data-read={b.read_at ? "" : undefined}
+                onClick={() => onJump(b.order)}
+              >
+                <Icon name={b.read_at ? "check-circle" : "circle"} size={20} />
+                <span>{b.heading || "Introdução"}</span>
+                {b.read_at && <span className="visually-hidden"> (lida)</span>}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
       <ul className="study__support">
         <li>
-          <a className="study__support-row" href={`#/pratica/${subtopicId}`}>
-            <Icon name="pencil" size={30} />
-            <span className="study__support-text">
-              <span className="study__support-title">Praticar este subtema</span>
-              <span className="t-meta">Explicação e questões</span>
-            </span>
-            <Icon name="chevron-right" size={24} />
-          </a>
-        </li>
-        <li>
           <a className="study__support-row" href={`#/caderno/${subtopicId}`}>
-            <Icon name="bookmark" size={30} />
+            <Icon name="bookmark" size={26} />
             <span className="study__support-text">
               <span className="study__support-title">Modo caderno</span>
               <span className="t-meta">O essencial para copiar no papel</span>
             </span>
-            <Icon name="chevron-right" size={24} />
+            <Icon name="chevron-right" size={22} />
           </a>
         </li>
         <li>
           <ReviewFlag subtopicId={subtopicId} />
         </li>
-        {sources.length > 0 && (
-          <li>
-            <details className="study__sources-box">
-              <summary className="study__support-row">
-                <Icon name="file-text" size={30} />
-                <span className="study__support-text">
-                  <span className="study__support-title">Fontes</span>
-                  <span className="t-meta">
-                    {sources.length === 1 ? "1 referência" : `${sources.length} referências`}
-                  </span>
-                </span>
-                <Icon name="chevron-down" size={24} className="study__chevron" />
-              </summary>
-              <ul className="study__sources">
-                {sources.map(({ url, label }) => (
-                  <li key={url}>
-                    <a href={url} target="_blank" rel="noreferrer" title={url}>
-                      {label ?? siteName(url)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-        )}
       </ul>
-    </details>
+    </aside>
   );
 }
 
@@ -535,7 +481,7 @@ function Figure({ image }) {
 // The body as the API cut it: Markdown text, fenced code, `[!ia]` callouts, which carry
 // "complemento sem fonte" when they have no source (spec 4.2.8), and images. Notebook mode
 // shows its blocks with it too.
-export function Segments({ segments }) {
+export function Segments({ segments, sources }) {
   if (segments.length === 0) return <p className="t-meta">Este bloco não tem texto.</p>;
   return (
     <div className="t-reading">
@@ -546,12 +492,12 @@ export function Segments({ segments }) {
           </pre>
         ) : segment.kind === "ia" ? (
           <Callout key={index} variant="ai" source={segment.source}>
-            <Markdown text={calloutBody(segment.text)} />
+            <Markdown text={calloutBody(segment.text)} sources={sources} />
           </Callout>
         ) : segment.kind === "image" ? (
           <Figure key={index} image={segment.image} />
         ) : (
-          <Markdown key={index} text={segment.text} />
+          <Markdown key={index} text={segment.text} sources={sources} />
         ),
       )}
     </div>

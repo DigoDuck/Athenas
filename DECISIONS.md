@@ -1603,3 +1603,54 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   has reached the real API: the first ones, after G1's first real run, give the measured cost
   per question kept.
 
+### D-051: Reading is one page per subtopic, sources are numbered notes, and the cards are a part of their own
+
+- Date: 2026-12-13. Source: Diogo, after the first real "Gerar com IA" run (D-049): the generated
+  text felt shallow, links in the middle of the text broke the reading while the sources still
+  had to show, the cards read as one more block, and moving between blocks got in the way of
+  taking the content in. He called the reading screen the biggest bottleneck. D-050 is reserved
+  by the objective questions slice (T7).
+- Decision:
+  - Study shows the whole subtopic on one sheet, in document order (spec 4.8.1 now says so). Beside
+    it, "Neste subtema" lists the sections with their read marks and the one being read; a click
+    scrolls to it. The block toolbar, "Li este bloco e avançar" and Bloco anterior / Próximo bloco
+    are gone.
+  - Read marks keep D-020's grain and endpoints, with no backend change: the section the reader
+    reaches (its top above the upper third of the window) starts its reading event, once per
+    section and visit, and the section's end on screen completes it. Reopening scrolls to the
+    section of the latest reading event (D-017), so "continue where I stopped" still lands there.
+  - In the text, a link to a source listed under "Fontes" becomes a small number that scrolls to
+    that source, and "Fontes" closes the sheet as a numbered list with each full URL. Covered:
+    `(fonte: <url>)`, `([site](url))`, `[label](url)` (the label stays), a bare URL and `[n]`. A
+    link to anything not listed stays a link, inline code is left alone, and `[!ia]` callouts stay
+    where they are (spec 4.2.8), since what they mark has to be seen in place.
+  - The subtopic has three parts, as tabs that are links: Leitura, Prática and Cartões
+    (`#/cartoes/<id>`). Cartões opens with a review goal, then the pending cards one at a time with
+    the existing approval (spec 4.3, no "approve all"), then the active cards with the back
+    folded; the reviewing itself stays in Revisões, under the caps. In reading, the "Flashcards"
+    block is a pointer to that part, and reaching it marks the block read, so completion
+    (spec 4.4.4) is unchanged.
+  - The "Novo tema" request, which "Gerar com IA" also sends, asks for 2 or 3 subtopics instead of
+    2 to 4, an "Explicação" of 600 to 1,200 words in two to four `###` parts with the why, the
+    mechanism and a limit case or counterexample, an "Exemplo" commented step by step, and
+    citations as `[1]`, numbered by the order of "Fontes", with no links inside the text.
+- Why: one page removes every switch without touching history: the events, the read marks, the
+  completion rule and resuming work as before. Numbers keep each claim checkable (product
+  principle "do not treat well written text as correct") while the sentence reads through. Cards
+  are reviewed, not read, so they get a place with a goal instead of a turn in the reading.
+  Fewer, longer subtopics keep a round inside the 15 minute deadline.
+- Cost and risks:
+  - Scrolling past a section marks it read, so skimming counts. Completion still needs an attempt
+    rated right or partial, which is what checks understanding (spec 4.8.3).
+  - The text is fetched before the events start, so a re-import while the page is open can mark a
+    section read whose new text this visit did not show (the window D-023 closed for one block
+    at a time). One person, one tab: accepted, noted in the code.
+  - Longer answers cost and take more, about half again by estimate; the run that prompted this
+    entry has its measured cost in the admin. The prompt asks for depth, not only length; whether
+    the text stops reading shallow is for Diogo to judge on the next rounds.
+  - Text written before this entry keeps its inline links; they turn into notes only when their
+    URL is under "Fontes".
+  - Frontend only, no migration. The agent checked it by hand in Chromium at 1440x900 against the
+    dev backend on Postgres 16 (scrolling through marks every section read, reopening resumes at
+    the last one, a note scrolls without changing the route) and extended
+    `npm run check:markdown` with the citation cases.

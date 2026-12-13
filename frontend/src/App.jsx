@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import Cards from "./pages/Cards.jsx";
 import Courses from "./pages/Courses.jsx";
 import Home from "./pages/Home.jsx";
 import Library from "./pages/Library.jsx";
@@ -42,10 +43,10 @@ const SECONDARY_NAV_ITEMS = navItems(SECONDARY_PAGES);
 const SCENES = { inicio: "home", roadmap: "roadmap" };
 
 // "#/estudo/<subtopic id>" is reading, "#/caderno/<subtopic id>" notebook mode and
-// "#/pratica/<subtopic id>" practice; the nav keeps Biblioteca marked. "#/roadmap/<track id>"
-// opens the Roadmap on that track. A query after "?" belongs to the page (Questões keeps its
-// filters there).
-const SUBTOPIC_PAGES = { estudo: Study, caderno: Notebook, pratica: Practice };
+// "#/pratica/<subtopic id>" practice and "#/cartoes/<subtopic id>" its cards; the nav keeps
+// Biblioteca marked. "#/roadmap/<track id>" opens the Roadmap on that track. A query after "?"
+// belongs to the page (Questões keeps its filters there).
+const SUBTOPIC_PAGES = { estudo: Study, caderno: Notebook, pratica: Practice, cartoes: Cards };
 
 function currentRoute() {
   const [key, id] = window.location.hash.replace("#/", "").split("?")[0].split("/");

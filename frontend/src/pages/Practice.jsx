@@ -13,6 +13,7 @@ import {
   TextArea,
 } from "../ui/index.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
+import { SubtopicParts } from "./Study.jsx";
 import { ActionError } from "./forms.jsx";
 import "./practice.css";
 import "./study.css";
@@ -155,6 +156,7 @@ export default function Practice({ subtopicId }) {
           <p className="t-meta">
             Responda sem consultar o conteúdo. A resposta de referência aparece depois que você enviar.
           </p>
+          <SubtopicParts subtopicId={subtopicId} current="pratica" />
           <Inline>
             <Button variant="tertiary" icon="list" href={`#/questoes?subtema=${subtopicId}`}>
               Gerar questões objetivas deste subtema

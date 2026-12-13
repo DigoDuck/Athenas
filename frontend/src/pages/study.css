@@ -1,14 +1,12 @@
-/* Reading screen: title, a toolbar to move between blocks, the block on a white sheet and the
-   study support beside it. The page takes the whole width; the sheet holds the line length. */
+/* Reading screen (D-051): title and the subtopic's parts, the whole text on one white sheet and,
+   beside it, the sections with their read marks. The sheet holds the line length. */
 
-/* 62rem caps a line of the block near 75 characters on wide windows. */
 .study {
   display: grid;
-  grid-template-columns: minmax(0, 62rem) minmax(19rem, 23rem);
+  grid-template-columns: minmax(0, 62rem) minmax(17rem, 21rem);
   justify-content: space-between;
   grid-template-areas:
     "head head"
-    "toolbar toolbar"
     "main aside";
   align-items: start;
   gap: var(--space-5) var(--space-6);
@@ -40,131 +38,60 @@
   color: var(--color-ink);
 }
 
-.study__toolbar {
-  grid-area: toolbar;
+/* The parts of a subtopic: links drawn as the house tabs. */
+.study__parts {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  padding-bottom: var(--space-5);
+  gap: var(--space-6);
+  margin-top: var(--space-2);
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
-.study__toolbar .ui-progress {
-  flex: 1 1 12rem;
-}
-
-.study__toolbar .ui-progress__text,
-.study__position {
-  font-size: var(--text-ui);
-  color: var(--color-ink);
-}
-
-.study__toolbar .ui-progress__track {
-  height: 10px;
-  border-radius: 5px;
-}
-
-.study__steps {
-  margin-left: auto;
-  padding-left: var(--space-5);
-  border-left: var(--border-width) solid var(--color-border);
-}
-
-.study__steps .ui-button--secondary:not(:disabled) {
-  color: var(--color-heading);
-}
-
-/* The block picker: the list icon and a box naming the open block. */
-.study__picker .ui-popover__trigger {
-  gap: var(--space-4);
-  padding: 0;
-}
-
-.study__picker .ui-popover__trigger:hover,
-.study__picker .ui-popover__trigger[aria-expanded="true"] {
-  background: transparent;
-}
-
-.study__picker-icon {
-  color: var(--color-copper);
-}
-
-.study__picker-box {
-  display: flex;
+.study__part {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  width: 17rem;
-  min-height: var(--control-height);
-  padding: 0 var(--space-3) 0 var(--space-4);
-  border: var(--border-width) solid var(--color-control-border);
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  margin-bottom: calc(-1 * var(--border-width));
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-lead);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+.study__part:hover {
   color: var(--color-heading);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  transition: border-color var(--motion-duration) var(--motion-easing);
 }
 
-.study__picker .ui-popover__trigger:hover .study__picker-box,
-.study__picker .ui-popover__trigger[aria-expanded="true"] .study__picker-box {
-  border-color: var(--color-bronze);
+.study__part[aria-current="page"] {
+  border-bottom-color: var(--color-bronze);
+  color: var(--color-heading);
+  font-weight: var(--weight-semibold);
 }
 
-.study__picker-name {
-  flex: 1;
-  overflow: hidden;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.study__picker-state {
-  color: var(--color-success);
-}
-
-.study__picker-box > .ui-icon:last-child {
-  color: var(--color-text);
-}
-
-.study__picker .ui-popover__panel {
-  width: 19rem;
-}
-
-.study__outline {
-  display: grid;
-  gap: var(--space-1);
-  padding: 0;
-  list-style: none;
-}
-
-.study__outline-item svg {
-  color: var(--color-control-border);
-}
-
-.study__outline-item[aria-current] svg,
-.study__outline-item[data-read] svg {
-  color: var(--color-success);
-}
-
-.study__outline-item:disabled {
-  cursor: progress;
+.study__part[aria-current="page"] .ui-icon {
+  color: var(--color-copper);
 }
 
 .study__column {
   grid-area: main;
-  /* `ch` in the max-width resolves at reading size, so the column matches the text measure. */
   font-size: var(--text-reading);
 }
 
-/* The open block: a white sheet with an amber tab at its top left. */
-.study__block {
+/* The sheet: every section in a row, with air between them instead of a button. */
+.study__sheet {
   position: relative;
-  padding: var(--space-6) var(--space-7);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-7) var(--space-8);
 }
 
-.study__block::before {
+.study__sheet::before {
   content: "";
   position: absolute;
-  top: var(--space-5);
+  top: var(--space-7);
   left: calc(-1 * var(--border-width));
   width: 3px;
   height: var(--space-7);
@@ -172,84 +99,244 @@
   background: var(--color-copper);
 }
 
-/* Focus lands on the sheet so readers follow a new block; a ring around the text is noise. */
-.study__block:focus-visible {
-  outline: none;
-}
-
-.study__block h2 {
-  font-size: var(--text-block-title);
-  font-weight: var(--weight-bold);
-}
-
-/* About 70 characters a line, whatever the width of the sheet. */
-.study__block .t-reading {
+.study__section {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
   max-width: 70ch;
+  scroll-margin-top: var(--space-6);
   color: var(--color-ink);
 }
 
-.study__block .ui-button--primary,
-.notebook__actions .ui-button--primary {
-  --control-height: 56px;
-  padding-left: var(--space-5);
-  font-size: var(--text-lead);
+.study__section h2 {
+  font-size: var(--text-section-title);
+  font-weight: var(--weight-bold);
 }
 
-.study__actions,
-.study__forward {
-  padding-top: var(--space-5);
+/* Measures the end of a section without taking room. */
+.study__end {
+  position: absolute;
+  bottom: 0;
+  height: 1px;
+  width: 1px;
+}
+
+/* The objective opens the text as a lead line; the key idea is the one thing to keep. */
+.study__section[data-kind="Objetivo"] .t-reading {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-reading) * 1.2);
+  font-style: italic;
+  line-height: var(--leading-section-title);
+  color: var(--color-heading);
+}
+
+.study__section[data-kind="Pré-requisitos"] {
+  font-size: var(--text-ui);
+}
+
+.study__section[data-kind="Pré-requisitos"] .t-reading {
+  font-size: var(--text-ui);
+  color: var(--color-ink-muted);
+}
+
+.study__section[data-kind="Ideia central"],
+.study__section[data-kind="Prática"] {
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-board-edge);
+  border-radius: var(--radius-panel);
+  background: var(--color-board);
+}
+
+.study__section[data-kind="Prática"] {
+  justify-items: start;
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.study__section[data-kind="Prática"] .t-reading {
+  font-size: var(--text-ui);
+}
+
+/* A numbered note to a source: small, out of the sentence's way, still a 24px target. */
+.ui-markdown__note {
+  line-height: 0;
+}
+
+.ui-markdown__note a {
+  display: inline-block;
+  padding: 0 0.15em;
+  font-family: var(--font-body);
+  font-size: 0.7em;
+  font-weight: var(--weight-semibold);
+  line-height: 1.6;
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-bronze);
+  border-radius: var(--radius-control);
+}
+
+.ui-markdown__note a:hover {
+  background: var(--color-selected);
+}
+
+.study__bibliography {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: var(--space-6);
+  font-size: var(--text-ui);
+}
+
+.study__bibliography li {
+  padding: var(--space-1) var(--space-2);
+  scroll-margin-top: var(--space-6);
+  border-radius: var(--radius-control);
+}
+
+.study__bibliography li:focus {
+  outline: none;
+  background: var(--color-selected);
+}
+
+.study__bibliography li::marker {
+  color: var(--color-bronze);
+  font-weight: var(--weight-semibold);
+}
+
+.study__bibliography .t-meta {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-muted);
+}
+
+/* Where the reading points to the cards, which live in their own part. */
+.study__cards-teaser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: none;
+  padding: var(--space-5) var(--space-6);
+  border: var(--border-width) solid var(--color-board-edge);
+  border-radius: var(--radius-panel);
+  background: var(--color-board);
+}
+
+.study__cards-teaser > .ui-icon {
+  flex: none;
+  color: var(--color-copper);
+}
+
+.study__cards-teaser > div {
+  flex: 1;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.study__teaser-title {
+  font-size: var(--text-lead);
+  color: var(--color-heading);
+}
+
+.study__cards-teaser .t-meta {
+  font-size: var(--text-ui);
+  color: var(--color-ink-muted);
+}
+
+.study__finish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
   border-top: var(--border-width) solid var(--color-border);
 }
 
-.study__forward {
-  display: grid;
-  justify-items: end;
-  gap: var(--space-3);
-}
-
-.study__forward > p {
+.study__finish > .t-meta {
   font-size: var(--text-ui);
   color: var(--color-ink);
 }
 
-.study__next {
-  color: var(--color-rust);
+.study__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-bronze);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
-/* Study support: one heading that folds, and a row per aid. */
+/* Beside the text: the sections with their read marks, then the aids. */
 .study__aside {
   grid-area: aside;
   position: sticky;
   top: var(--space-5);
+  display: grid;
+  gap: var(--space-5);
   padding-left: var(--space-5);
   border-left: var(--border-width) solid var(--color-border);
 }
 
-.study__aside summary {
+.study__aside nav {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.study__aside-title {
+  font-family: var(--font-display);
+  font-size: var(--text-section-title);
+  line-height: var(--leading-section-title);
+  color: var(--color-heading);
+}
+
+.study__aside .ui-progress__text {
+  font-size: var(--text-ui);
+  color: var(--color-ink);
+}
+
+.study__outline {
+  display: grid;
+  padding: 0;
   list-style: none;
-  cursor: pointer;
 }
 
-.study__aside summary::-webkit-details-marker {
-  display: none;
-}
-
-.study__aside-head {
+.study__outline-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
-  min-height: var(--target-size);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-width) solid var(--color-border);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  font-size: var(--text-ui);
+  text-align: left;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-easing);
 }
 
-.study__chevron {
-  transition: transform var(--motion-duration) var(--motion-easing);
+.study__outline-item:hover {
+  background: var(--color-surface-muted);
 }
 
-details[open] > summary .study__chevron {
-  transform: rotate(180deg);
+.study__outline-item svg {
+  flex: none;
+  color: var(--color-control-border);
+}
+
+.study__outline-item[data-read] svg {
+  color: var(--color-success);
+}
+
+.study__outline-item[aria-current] {
+  background: var(--color-selected);
+  color: var(--color-heading);
+  font-weight: var(--weight-semibold);
 }
 
 .study__support {
@@ -316,35 +403,6 @@ details[open] > summary .study__chevron {
   cursor: progress;
 }
 
-.study__sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0 var(--space-2) var(--space-5) calc(var(--space-2) + var(--icon-md) + var(--space-4));
-  list-style: none;
-}
-
-.study__sources a {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  min-height: 32px;
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  font-size: var(--text-meta);
-  line-height: var(--leading-meta);
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.study__sources a:hover {
-  border-color: var(--color-bronze);
-}
-
 /* Review cards keep the text's own line breaks. */
 .study__text {
   white-space: pre-wrap;
@@ -360,7 +418,7 @@ details[open] > summary .study__chevron {
 @media (max-width: 1099px) {
   .study {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "toolbar" "main" "aside";
+    grid-template-areas: "head" "main" "aside";
   }
 
   .study__aside {
@@ -369,8 +427,8 @@ details[open] > summary .study__chevron {
     border-left: 0;
   }
 
-  .study__block {
-    padding: var(--space-5);
+  .study__sheet {
+    padding: var(--space-6) var(--space-5);
   }
 }
 
@@ -378,4 +436,53 @@ details[open] > summary .study__chevron {
 .study__credit {
   display: block;
   margin-top: var(--space-1);
+}
+
+.notebook__actions .ui-button--primary {
+  --control-height: 56px;
+  padding-left: var(--space-5);
+  font-size: var(--text-lead);
+}
+
+/* Cards part (D-051): the goal, then the cards, each front with its back folded. */
+.cards__goal .t-reading {
+  color: var(--color-ink);
+}
+
+.cards__list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.cards__list li {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cards__list summary {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--text-ui);
+  color: var(--color-heading);
+  list-style: none;
+  cursor: pointer;
+}
+
+.cards__list summary::-webkit-details-marker {
+  display: none;
+}
+
+.cards__list summary:hover {
+  background: var(--color-surface-muted);
+}
+
+.cards__list details > p {
+  padding: 0 var(--space-2) var(--space-4) calc(3rem + var(--space-5));
+  font-size: var(--text-ui);
+  color: var(--color-ink);
 }
