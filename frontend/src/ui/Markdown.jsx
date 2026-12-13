@@ -4,8 +4,47 @@ import { Fragment } from "react";
 // the text reaches the page, and links and images accept only http(s) or same-site paths.
 // Covered: paragraphs, ### headings, lists, quotes, tables, rules, images with a caption, and
 // inline bold, italic, code, links and bare URLs.
-export default function Markdown({ text }) {
-  return <div className="ui-markdown">{blocks(text)}</div>;
+// With `sources` (the subtopic's "Fontes", in order), a link to one of them becomes a numbered
+// note that points to `#fonte-<n>`, so a citation never interrupts the sentence (D-051).
+export default function Markdown({ text, sources }) {
+  return <div className="ui-markdown">{blocks(sources?.length ? cite(text, sources) : text)}</div>;
+}
+
+const URL_SRC = /https?:\/\/[^\s<>)\]]+/.source;
+
+// Rewrites each citation of a listed source as `[^n]`: "(fonte: <url>)", "([site](url))",
+// "[label](url)" (the label stays), a bare URL, and the `[n]` the request asks AIs to write.
+export function cite(text, sources) {
+  const urls = sources.map(normalUrl);
+  const note = (url) => {
+    const n = urls.indexOf(normalUrl(url)) + 1;
+    return n ? `[^${n}]` : null;
+  };
+  // Inline code keeps its brackets and URLs as written: `arr[1]` is not a citation.
+  const notes = (part) =>
+    part
+      .replace(
+        new RegExp(`\\s*(?<!\\])\\(\\s*(?:fontes?:?\\s*)?(?:\\[[^\\]]+\\]\\((${URL_SRC})\\)|<?(${URL_SRC})>?)\\s*\\)`, "giu"),
+        (m, linked, bare) => note(linked ?? bare) ?? m,
+      )
+      .replace(new RegExp(`\\[([^\\]]+)\\]\\((${URL_SRC})\\)`, "gu"), (m, label, url) => {
+        const n = note(url);
+        return n ? `${label}${n}` : m;
+      })
+      .replace(new RegExp(`(?<![(<\\w])<?(${URL_SRC})>?`, "gu"), (m, url) => {
+        const n = note(url);
+        // A sentence's final period is not part of the URL.
+        return n ? n + url.slice(trimUrl(url).length) : m;
+      })
+      .replace(/\s?\[(\d{1,2})\](?![(:])/g, (m, n) => (n >= 1 && n <= urls.length ? `[^${n}]` : m));
+  return text
+    .split(/(`[^`\n]*`)/)
+    .map((part, i) => (i % 2 ? part : notes(part)))
+    .join("");
+}
+
+function normalUrl(url) {
+  return trimUrl(url).replace(/\/$/, "");
 }
 
 // Every URL found in a text, as written in a link or bare, in order and without repeats.
@@ -166,6 +205,7 @@ function Table({ rows }) {
 const INLINE = new RegExp(
   [
     /`([^`]+)`/.source,
+    /\[\^(\d+)\]/.source,
     /!\[([^\]]*)\]\((\S+?)\)/.source,
     /\[([^\]]+)\]\((\S+?)(?:\s+"[^"]*")?\)/.source,
     /<(https?:\/\/[^\s>]+)>/.source,
@@ -184,9 +224,17 @@ function inline(text) {
   for (const m of text.matchAll(INLINE)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const key = m.index;
-    const [, code, alt, src, label, href, auto, bare, bold, bold2, italic, italic2] = m;
+    const [, code, note, alt, src, label, href, auto, bare, bold, bold2, italic, italic2] = m;
     if (code !== undefined) {
       out.push(<code key={key}>{code}</code>);
+    } else if (note !== undefined) {
+      out.push(
+        <sup key={key} className="ui-markdown__note">
+          <a href={`#fonte-${note}`} aria-label={`Fonte ${note}`} onClick={toNote}>
+            {note}
+          </a>
+        </sup>,
+      );
     } else if (src !== undefined) {
       out.push(safeUrl(src) ? <img key={key} src={src} alt={alt} /> : alt);
     } else if (href !== undefined) {
@@ -205,6 +253,15 @@ function inline(text) {
   }
   if (last < text.length) out.push(text.slice(last));
   return out.map((part, n) => (typeof part === "string" ? <Fragment key={`t${n}`}>{part}</Fragment> : part));
+}
+
+// Navigation lives in the hash, so a note scrolls to its source instead of following the link.
+function toNote(event) {
+  const target = document.getElementById(event.currentTarget.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.focus({ preventScroll: true });
 }
 
 function Link({ href, children }) {
