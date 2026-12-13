@@ -288,7 +288,7 @@ function PreviewList({ title, empty, note, children }) {
 }
 
 // One pending card at a time, approved or rejected with A or R; no "approve all" (spec 4.3).
-function CardApproval({ subtopicId, version, generatedBy }) {
+export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
   const [cards, setCards] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -323,6 +323,7 @@ function CardApproval({ subtopicId, version, generatedBy }) {
       await api.post(`/api/flashcards/${card.id}/${action}/`);
       setCards((list) => list.slice(1));
       setError(null);
+      onDecide?.();
     } catch (e) {
       setError(e.message);
       // The card may have changed elsewhere; show the list as the server has it.

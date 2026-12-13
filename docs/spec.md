@@ -323,9 +323,10 @@ session's reviews count toward them `[Q15]`.
 
 ### 4.8 Study, notebook mode and practice
 
-1. Study shows the content one block at a time, in the document's order, which the template
+1. Study shows the whole subtopic on one page, in the document's order, which the template
    keeps in contract order, with extra blocks in their original position (`DECISIONS.md` D-020,
-   D-023).
+   D-023). A block is read once the reader scrolls to its end; the cards are a part of their own
+   beside reading and practice (`DECISIONS.md` D-051).
 2. Notebook mode is a separate presentation for copying into a paper notebook: clear titles,
    short definitions, essential points, selected examples. It can end with one
    "explain in my words" prompt or one question to answer without looking `[briefing]`.
