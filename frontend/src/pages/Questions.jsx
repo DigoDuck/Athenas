@@ -1,0 +1,631 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { api } from "../api.js";
+import {
+  Button,
+  GeneratedByBadge,
+  Icon,
+  Inline,
+  Markdown,
+  Panel,
+  Select,
+  Stack,
+  StateMessage,
+  Tag,
+  TextArea,
+  TextField,
+} from "../ui/index.js";
+import { ActionError } from "./forms.jsx";
+import "./questions.css";
+
+// Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
+// Key, explanation and basis come only with the answer, and "Gabarito errado" takes a question
+// out of the bank. The filters live in the URL, so a filtered bank is a link. "Gerar questões"
+// asks Claude for a batch that a second call checks blind before it reaches the bank.
+
+const FILTERS = {
+  disciplina: "discipline",
+  assunto: "subject",
+  banca: "board",
+  dificuldade: "difficulty",
+  situacao: "state",
+};
+const DIFFICULTIES = { facil: "Fácil", media: "Média", dificil: "Difícil" };
+const STATES = { "nao-respondidas": "Não respondidas", erradas: "Erradas", todas: "Todas" };
+const FORMATS = { choices: "A a E", true_false: "Certo ou Errado" };
+const TRUE_FALSE = [
+  { letter: "C", text: "Certo" },
+  { letter: "E", text: "Errado" },
+];
+const POLL_MS = 5000;
+const REQUEST_KEY = "athenas:questoes:pedido";
+
+const asOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+function readQuery() {
+  const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+  const read = Object.fromEntries(Object.keys(FILTERS).map((name) => [name, query.get(name) ?? ""]));
+  return { ...read, situacao: read.situacao || "nao-respondidas", subtema: query.get("subtema") ?? "" };
+}
+
+function writeQuery(query) {
+  const kept = Object.entries(query).filter(([, value]) => value);
+  window.history.replaceState(null, "", `#/questoes?${new URLSearchParams(kept)}`);
+}
+
+function bankUrl(query) {
+  const params = Object.entries(FILTERS)
+    .filter(([name]) => query[name])
+    .map(([name, api]) => [api, query[name]]);
+  return `/api/objective-questions/?${new URLSearchParams(params)}`;
+}
+
+export default function Questions() {
+  const [query, setQuery] = useState(readQuery);
+  const [bank, setBank] = useState(null);
+  const [error, setError] = useState(null);
+  const [index, setIndex] = useState(0);
+  const current = bank?.ids[index];
+
+  const load = useCallback(
+    (keep) =>
+      api.get(bankUrl(query)).then(
+        (data) => {
+          setBank(data);
+          setError(null);
+          setIndex(Math.max(0, data.ids.indexOf(keep)));
+        },
+        (e) => setError(e.message),
+      ),
+    [query],
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function change(name, value) {
+    const next = { ...query, [name]: value, ...(name === "disciplina" && { assunto: "" }) };
+    setQuery(next);
+    writeQuery(next);
+  }
+
+  return (
+    <Stack gap={6}>
+      <Stack gap={2}>
+        <h1>Questões</h1>
+        <p className="t-meta questions__intro">
+          Questões objetivas inéditas, no estilo da banca, escritas pelo Claude a partir da lei ou da obra
+          que ele abriu. Uma segunda chamada resolve cada uma sem ver o gabarito, e só as que batem entram
+          no seu banco.
+        </p>
+      </Stack>
+      {error ? (
+        <StateMessage
+          kind="error"
+          title="Não foi possível carregar o banco de questões."
+          action={<Button onClick={() => load()}>Tentar novamente</Button>}
+        >
+          {error}
+        </StateMessage>
+      ) : !bank ? (
+        <p className="t-meta">Carregando…</p>
+      ) : (
+        <Stack gap={5}>
+          {bank.disciplines.length > 0 && <Filters bank={bank} query={query} onChange={change} />}
+          <div className="questions">
+            {current !== undefined ? (
+              <QuestionCard
+                key={current}
+                id={current}
+                position={index + 1}
+                total={bank.ids.length}
+                onNext={() => setIndex(index + 1)}
+              />
+            ) : (
+              <BankEnd bank={bank} query={query} onAgain={() => load()} onAll={() => change("situacao", "todas")} />
+            )}
+            <Generate
+              generation={bank.generation}
+              empty={bank.disciplines.length === 0}
+              subtopicId={query.subtema}
+              onLeaveSubtopic={() => change("subtema", "")}
+              onDone={() => load(current)}
+            />
+          </div>
+        </Stack>
+      )}
+    </Stack>
+  );
+}
+
+function Filters({ bank, query, onChange }) {
+  const subjects = bank.subjects.filter((s) => !query.disciplina || String(s.discipline) === query.disciplina);
+  const select = (name, label, options, placeholder) => (
+    <Select
+      label={label}
+      value={query[name]}
+      placeholder={placeholder}
+      options={options}
+      onChange={(e) => onChange(name, e.target.value)}
+    />
+  );
+  return (
+    <div className="questions__filters" role="group" aria-label="Filtros">
+      {select(
+        "disciplina",
+        "Disciplina",
+        bank.disciplines.map((d) => ({ value: String(d.id), label: d.name })),
+        "Todas",
+      )}
+      {select(
+        "assunto",
+        "Assunto",
+        subjects.map((s) => ({ value: String(s.id), label: s.name })),
+        "Todos",
+      )}
+      {select(
+        "banca",
+        "Banca",
+        bank.boards.map((b) => ({ value: b, label: b })),
+        "Todas",
+      )}
+      {select("dificuldade", "Dificuldade", asOptions(DIFFICULTIES), "Todas")}
+      {select("situacao", "Situação", asOptions(STATES))}
+    </div>
+  );
+}
+
+function BankEnd({ bank, query, onAgain, onAll }) {
+  if (bank.disciplines.length === 0) {
+    return (
+      <StateMessage title="Seu banco de questões está vazio.">
+        Diga a disciplina, o assunto e a banca em Gerar questões. Em alguns minutos as primeiras chegam aqui.
+      </StateMessage>
+    );
+  }
+  if (bank.ids.length === 0) {
+    return (
+      <StateMessage
+        title="Nenhuma questão com estes filtros."
+        action={
+          query.situacao !== "todas" && (
+            <Button variant="secondary" onClick={onAll}>
+              Ver todas, respondidas ou não
+            </Button>
+          )
+        }
+      >
+        Mude os filtros ou gere mais questões deste assunto.
+      </StateMessage>
+    );
+  }
+  return (
+    <StateMessage
+      title="Você passou por todas as questões deste filtro."
+      action={<Button onClick={onAgain}>Recomeçar</Button>}
+    >
+      Recomeçar busca o banco de novo: em Não respondidas e em Erradas, só ficam as que ainda faltam.
+    </StateMessage>
+  );
+}
+
+function QuestionCard({ id, position, total, onNext }) {
+  const [question, setQuestion] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [event, setEvent] = useState(null);
+  const [choice, setChoice] = useState("");
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [sendError, setSendError] = useState(null);
+  const heading = useRef(null);
+
+  // One event per showing, as in Revisões; StrictMode's second run in dev must not start another.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    api.get(`/api/objective-questions/${id}/`).then(setQuestion, setLoadError);
+    api.post("/api/events/", { kind: "objective" }).then(setEvent, () => {});
+  }, [id]);
+
+  // A new question takes the focus, so the keyboard and the screen reader start from its top.
+  useEffect(() => {
+    if (question && position > 1) heading.current?.focus();
+  }, [question, position]);
+
+  async function answer(e) {
+    e.preventDefault();
+    if (!choice) {
+      setSendError("Escolha uma resposta antes de responder.");
+      return;
+    }
+    setBusy(true);
+    setSendError(null);
+    try {
+      const opened = event ?? (await api.post("/api/events/", { kind: "objective" }));
+      setEvent(opened);
+      setResult(await api.post("/api/objective-answers/", { event: opened.id, question: id, choice }));
+    } catch (err) {
+      setSendError(`Não foi possível enviar a resposta. ${err.message}`);
+    }
+    setBusy(false);
+  }
+
+  if (loadError) {
+    return (
+      <StateMessage
+        kind={loadError.status === 404 ? "empty" : "error"}
+        title={loadError.status === 404 ? "Esta questão saiu do banco." : "Não foi possível abrir a questão."}
+        action={<Button onClick={onNext}>Próxima questão</Button>}
+      >
+        {loadError.status === 404 ? "Ela foi contestada ou removida." : loadError.message}
+      </StateMessage>
+    );
+  }
+  if (!question) return <p className="t-meta">Carregando a questão…</p>;
+
+  const options =
+    question.format === "true_false"
+      ? TRUE_FALSE
+      : question.options.map((text, i) => ({ letter: "ABCDE"[i], text }));
+  const keyText = options.find((o) => o.letter === result?.key);
+
+  return (
+    <Panel raised className="question">
+      <Stack gap={5}>
+        <Stack gap={3}>
+          <h2 className="question__position" ref={heading} tabIndex={-1}>
+            Questão {position} de {total}
+          </h2>
+          <Inline gap={2} className="question__badges">
+            <Tag>{question.discipline}</Tag>
+            <Tag>{question.subject}</Tag>
+            <Tag>Estilo {question.board}</Tag>
+            <Tag>{DIFFICULTIES[question.difficulty]}</Tag>
+            {question.generated_by && <GeneratedByBadge by={question.generated_by} />}
+          </Inline>
+        </Stack>
+        <div className="question__statement">
+          <Markdown text={question.statement} />
+        </div>
+        <form onSubmit={answer}>
+          <Stack gap={5}>
+            <fieldset className="question__options" disabled={busy || result !== null}>
+              <legend className="visually-hidden">
+                {question.format === "true_false" ? "Julgue o item" : "Alternativas"}
+              </legend>
+              {options.map(({ letter, text }) => (
+                <Option
+                  key={letter}
+                  name={`questao-${id}`}
+                  letter={question.format === "true_false" ? null : letter}
+                  text={text}
+                  checked={choice === letter}
+                  state={result && (letter === result.key ? "key" : letter === choice ? "wrong" : null)}
+                  chosen={result && letter === choice}
+                  onChange={() => {
+                    setChoice(letter);
+                    setSendError(null);
+                  }}
+                />
+              ))}
+            </fieldset>
+            <ActionError>{sendError}</ActionError>
+            {!result && (
+              <Inline justify="between">
+                <Button type="submit" loading={busy} loadingLabel="Enviando…">
+                  Responder
+                </Button>
+                <Button variant="tertiary" onClick={onNext} disabled={busy}>
+                  Pular
+                </Button>
+              </Inline>
+            )}
+          </Stack>
+        </form>
+        {result && (
+          <Answered result={result} keyText={keyText} id={id} format={question.format} onNext={onNext} />
+        )}
+      </Stack>
+    </Panel>
+  );
+}
+
+function Option({ name, letter, text, checked, state, chosen, onChange }) {
+  return (
+    <label className="question__option" data-state={state || undefined}>
+      <input type="radio" name={name} checked={checked} onChange={onChange} />
+      {letter && (
+        <span className="question__letter" aria-hidden="true">
+          {letter}
+        </span>
+      )}
+      <span className="question__text">
+        {letter && <span className="visually-hidden">{letter}) </span>}
+        {text}
+      </span>
+      {state && (
+        <span className="question__mark">
+          <Icon name={state === "key" ? "check-circle" : "close"} size={20} />
+          {state === "key" ? (chosen ? "Sua resposta, certa" : "Gabarito") : "Sua resposta"}
+        </span>
+      )}
+    </label>
+  );
+}
+
+function Answered({ result, keyText, id, format, onNext }) {
+  const [reporting, setReporting] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [reported, setReported] = useState(false);
+  const verdict = useRef(null);
+  // The key's option is marked above, so the verdict names only its letter or word.
+  const key = format === "true_false" ? keyText?.text : result.key;
+
+  useEffect(() => verdict.current?.focus(), []);
+
+  async function report(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post(`/api/objective-questions/${id}/report/`, { note });
+      setReported(true);
+      setReporting(false);
+    } catch (err) {
+      setError(`Não foi possível enviar. ${err.message}`);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <Stack gap={5} className="question__answered">
+      {/* Focused when it appears, so the result is read out and the keyboard goes on from it. */}
+      <p className="question__verdict" data-correct={result.correct} ref={verdict} tabIndex={-1}>
+        <Icon name={result.correct ? "check-circle" : "close"} size={24} />
+        {result.correct ? "Você acertou." : `Você errou. Gabarito: ${key}.`}
+      </p>
+      <Stack gap={2}>
+        <h3 className="question__subtitle">Explicação</h3>
+        <Markdown text={result.explanation} />
+      </Stack>
+      <Stack gap={2}>
+        <h3 className="question__subtitle">Base</h3>
+        <Markdown text={result.basis} />
+      </Stack>
+      {reported && (
+        <p className="t-meta" role="status">
+          Questão retirada do seu banco. Ela fica guardada para revisão.
+        </p>
+      )}
+      {reporting ? (
+        <form onSubmit={report}>
+          <Stack gap={3}>
+            <TextArea
+              label="O que está errado no gabarito? (opcional)"
+              rows={3}
+              maxLength={1000}
+              value={note}
+              autoFocus
+              onChange={(e) => setNote(e.target.value)}
+            />
+            <ActionError>{error}</ActionError>
+            <Inline>
+              <Button type="submit" variant="secondary" loading={busy} loadingLabel="Enviando…">
+                Tirar do banco
+              </Button>
+              <Button variant="tertiary" onClick={() => setReporting(false)} disabled={busy}>
+                Cancelar
+              </Button>
+            </Inline>
+          </Stack>
+        </form>
+      ) : (
+        <Inline justify="between">
+          <Button iconEnd="arrow-right" onClick={onNext}>
+            Próxima questão
+          </Button>
+          {!reported && (
+            <Button variant="tertiary" icon="alert-circle" onClick={() => setReporting(true)}>
+              Gabarito errado
+            </Button>
+          )}
+        </Inline>
+      )}
+    </Stack>
+  );
+}
+
+// Storage can be full or blocked; the form still works, it only forgets the last request.
+function readRequest() {
+  try {
+    return { discipline: "", subject: "", board: "", format: "choices", ...JSON.parse(localStorage.getItem(REQUEST_KEY)) };
+  } catch {
+    return { discipline: "", subject: "", board: "", format: "choices" };
+  }
+}
+
+function Generate({ generation, empty, subtopicId, onLeaveSubtopic, onDone }) {
+  const [form, setForm] = useState(readRequest);
+  const [errors, setErrors] = useState({});
+  const [job, setJob] = useState(generation.running ? { id: generation.running, status: "running" } : null);
+  const [starting, setStarting] = useState(false);
+  const [subtopic, setSubtopic] = useState(null);
+  const running = job?.status === "running";
+  // The latest callback, so a re-render of the bank never restarts the polling.
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  }, [onDone]);
+
+  useEffect(() => {
+    if (!subtopicId) return;
+    api.get(`/api/subtopics/${subtopicId}/`).then(setSubtopic, () => setSubtopic(null));
+  }, [subtopicId]);
+
+  const jobId = running ? job.id : null;
+  useEffect(() => {
+    if (!jobId) return undefined;
+    let active = true;
+    let timer;
+    async function poll() {
+      try {
+        const latest = await api.get(`/api/generations/${jobId}/`);
+        if (!active) return;
+        if (latest.status === "running") {
+          timer = setTimeout(poll, POLL_MS);
+          return;
+        }
+        setJob(latest);
+        done.current();
+      } catch (e) {
+        if (!active) return;
+        if (e.status === 404) setJob(null);
+        // Offline or a deploy in progress: the run goes on on the server, so ask again later.
+        else timer = setTimeout(poll, POLL_MS * 3);
+      }
+    }
+    timer = setTimeout(poll, POLL_MS);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [jobId]);
+
+  const set = (name) => (e) => {
+    setForm({ ...form, [name]: e.target.value });
+    setErrors({ ...errors, [name]: null, form: null });
+  };
+
+  async function generate(e) {
+    e.preventDefault();
+    const fromSubtopic = subtopicId && subtopic;
+    const required = fromSubtopic ? ["board"] : ["discipline", "subject", "board"];
+    const missing = Object.fromEntries(
+      required.filter((name) => !form[name].trim()).map((name) => [name, "Preencha este campo."]),
+    );
+    setErrors(missing);
+    if (Object.keys(missing).length) return;
+    setStarting(true);
+    try {
+      localStorage.setItem(REQUEST_KEY, JSON.stringify(form));
+    } catch {
+      // Storage full or blocked: only the last request is not remembered.
+    }
+    try {
+      const body = { ...form, subtopic: fromSubtopic ? subtopic.id : null };
+      setJob(await api.post("/api/objective-questions/generate/", body));
+    } catch (err) {
+      setErrors({ ...err.data, form: err.message });
+    }
+    setStarting(false);
+  }
+
+  if (!generation.enabled) {
+    return (
+      <Panel className="questions__generate">
+        <Stack gap={3}>
+          <h2 className="questions__generate-title">Gerar questões</h2>
+          <p className="t-meta">A geração com IA está desligada neste servidor.</p>
+        </Stack>
+      </Panel>
+    );
+  }
+
+  const left = generation.left;
+  const quota =
+    left === 0
+      ? "Os lotes de hoje acabaram. Amanhã tem mais."
+      : `${left === 1 ? "Resta 1 lote" : `Restam ${left} lotes`} de ${generation.limit} hoje, com ${generation.per_run} questões cada.`;
+
+  return (
+    <Panel className="questions__generate">
+      <form onSubmit={generate} noValidate aria-labelledby="gerar-questoes">
+        <Stack gap={4}>
+          <h2 className="questions__generate-title" id="gerar-questoes">
+            Gerar questões
+          </h2>
+          {subtopicId && subtopic ? (
+            <Stack gap={2}>
+              <p>
+                Do subtema <strong>{subtopic.name}</strong>: as questões cobrem o texto dele.
+              </p>
+              <Inline>
+                <Button variant="tertiary" onClick={onLeaveSubtopic}>
+                  Escolher outro assunto
+                </Button>
+              </Inline>
+            </Stack>
+          ) : (
+            <>
+              <TextField
+                label="Disciplina"
+                value={form.discipline}
+                maxLength={120}
+                error={errors.discipline}
+                onChange={set("discipline")}
+              />
+              <TextField
+                label="Assunto"
+                value={form.subject}
+                maxLength={160}
+                error={errors.subject}
+                onChange={set("subject")}
+              />
+            </>
+          )}
+          <TextField
+            label="Banca"
+            help="Só o estilo: as questões são inéditas, nunca de uma prova real."
+            value={form.board}
+            maxLength={80}
+            error={errors.board}
+            onChange={set("board")}
+          />
+          <Select label="Formato" value={form.format} options={asOptions(FORMATS)} onChange={set("format")} />
+          <ActionError>{errors.form}</ActionError>
+          <Inline>
+            <Button
+              type="submit"
+              variant={empty ? "primary" : "secondary"}
+              loading={starting || running}
+              loadingLabel="Gerando…"
+              disabled={left === 0 && !running}
+            >
+              Gerar {generation.per_run} questões
+            </Button>
+          </Inline>
+          <GenerationStatus job={job} running={running} quota={quota} />
+        </Stack>
+      </form>
+    </Panel>
+  );
+}
+
+function GenerationStatus({ job, running, quota }) {
+  if (running) {
+    return (
+      <p className="t-meta" role="status">
+        O Claude está pesquisando as fontes, escrevendo e conferindo as questões. Leva alguns minutos;
+        pode fechar a página ou responder outras enquanto isso.
+      </p>
+    );
+  }
+  if (job?.status === "failed") {
+    return (
+      <Stack gap={2}>
+        <ActionError>A geração não deu certo. {job.error}</ActionError>
+        <p className="t-meta">{quota}</p>
+      </Stack>
+    );
+  }
+  return (
+    <p className="t-meta" role="status">
+      {job?.status === "done" && `${job.answer} `}
+      {quota}
+    </p>
+  );
+}

@@ -70,6 +70,11 @@ Content, Generations in `/admin/`, with its tokens, searches and estimated cost 
 takes a few minutes in a thread of the web process; a redeploy in the middle loses it, and the
 screen offers "Gerar de novo" about 20 minutes later.
 
+"Questões" uses the same key for its batches of 10 objective questions (D-050): 5 batches per
+person a day, logged in the same table with kind "questões objetivas". Content, Objective
+questions in `/admin/` lists the ones the blind check discarded and the ones a person reported
+with "Gabarito errado", for review.
+
 ## Backups
 
 - The host (D-047): a fourth service, `backup`, built like `backend` (`RAILWAY_DOCKERFILE_PATH`

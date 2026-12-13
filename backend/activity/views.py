@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from .models import SessionEvent
 from .serializers import (
     AttemptSerializer,
+    ObjectiveAnswerSerializer,
     PracticeQuestionSerializer,
     ReadingBlockSerializer,
     ReviewSerializer,
@@ -20,6 +21,7 @@ from .services import (
     notebook,
     open_home,
     record_attempt,
+    record_objective_answer,
     record_review,
     resume_block_order,
     start_activity,
@@ -157,3 +159,16 @@ class HomeView(APIView):
 
     def post(self, request):
         return Response(open_home(request.user))
+
+
+class ObjectiveAnswerView(APIView):
+    """Create-only: one answer to one objective question ends one event (D-050)."""
+
+    def post(self, request):
+        serializer = ObjectiveAnswerSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        try:
+            answer = record_objective_answer(**serializer.validated_data)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(ObjectiveAnswerSerializer(answer).data, status=status.HTTP_201_CREATED)

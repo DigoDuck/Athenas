@@ -1,11 +1,12 @@
-"""The one call to Claude behind "Gerar com IA" (DECISIONS.md D-049).
+"""The calls to Claude behind "Gerar com IA" (D-049) and the objective questions (D-050).
 
-Tests replace `generate`, so no test ever reaches the API.
+Tests replace `generate` and `write_questions`, so no test ever reaches the API.
 """
 
+import json
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 import anthropic
@@ -42,6 +43,9 @@ class Result:
     output_tokens: int = 0
     searches: int = 0
     cost_usd: Decimal | None = Decimal(0)
+    # Objective questions as Claude wrote them, and the blind check's answer to each.
+    questions: list = field(default_factory=list)
+    checks: list = field(default_factory=list)
 
     def add(self, message):
         usage = message.usage
@@ -76,22 +80,138 @@ def enabled() -> bool:
 
 def generate(request: str) -> Result:
     """Claude's answer to a "Novo tema" request, written from pages it opens in this run."""
+    spent, blocks = _run(request, system=SYSTEM, tools=TOOLS)
+    spent.text = answer_text(blocks)
+    return spent
+
+
+QUESTIONS_SYSTEM = (
+    "Você escreve questões objetivas inéditas para quem estuda para concurso público, no Athenas. "
+    "Antes de escrever, pesquise com web_search e abra com web_fetch o texto oficial e vigente da "
+    "lei, da norma ou da fonte primária de cada questão; o gabarito segue esse texto. Nunca "
+    "reproduza uma questão real de prova nem diga que a questão é de uma prova, ano, órgão ou "
+    "cargo. Termine chamando registrar_questoes uma única vez, com todas as questões."
+)
+CHECK_SYSTEM = (
+    "Você resolve questões objetivas de concurso como um candidato muito bem preparado, sem "
+    "consultar nada. Responda X quando a questão não tiver exatamente uma resposta correta: "
+    "nenhuma ou mais de uma alternativa certa, enunciado ambíguo ou que depende de informação "
+    "que não está nele."
+)
+# The answer letters of each format: A to E, or C (certo) and E (errado).
+LETTERS = {"choices": ["A", "B", "C", "D", "E"], "true_false": ["C", "E"]}
+
+
+def _strict(properties):
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def _array(properties):
+    return {"type": "array", "items": _strict(properties)}
+
+
+def write_questions(request: str, format: str) -> Result:
+    """Questions written from pages opened in this run, then answered by a second call that never
+    sees the keys (D-050). Both calls share one deadline, so the job's STALE still holds."""
+    options = {"alternativas": {"type": "array", "items": {"type": "string"}}}
+    question = {
+        "enunciado": {"type": "string"},
+        **(options if format == "choices" else {}),
+        "gabarito": {"type": "string", "enum": LETTERS[format]},
+        "explicacao": {"type": "string"},
+        "base": {"type": "string"},
+        "dificuldade": {"type": "string", "enum": ["facil", "media", "dificil"]},
+    }
+    tool = {
+        "name": "registrar_questoes",
+        "description": "Guarda as questões prontas no banco de quem pediu.",
+        "input_schema": _strict({"questoes": _array(question)}),
+        # The tool's input is read only once the turn ends, so it is not streamed early.
+        "strict": True,
+    }
+    deadline = time.monotonic() + DEADLINE
+    spent, blocks = _run(
+        request,
+        system=QUESTIONS_SYSTEM,
+        tools=TOOLS + [tool],
+        deadline=deadline,
+        refused=REFUSED_QUESTIONS,
+    )
+    calls = [b for b in after_fallback(blocks) if b.type == "tool_use" and b.name == tool["name"]]
+    if not calls:
+        raise GenerationError("O Claude terminou sem entregar as questões. Tente de novo.", spent)
+    spent.questions = calls[-1].input["questoes"]
+    answer = {
+        "numero": {"type": "integer"},
+        "resposta": {"type": "string", "enum": LETTERS[format] + ["X"]},
+        "motivo": {"type": "string"},
+    }
+    schema = {"type": "json_schema", "schema": _strict({"respostas": _array(answer)})}
+    _, blocks = _run(
+        blind(spent.questions, format),
+        system=CHECK_SYSTEM,
+        output_config={"format": schema},
+        spent=spent,
+        deadline=deadline,
+        refused=REFUSED_QUESTIONS,
+    )
+    try:
+        spent.checks = json.loads(answer_text(blocks))["respostas"]
+    except (ValueError, KeyError, TypeError) as e:
+        raise GenerationError("A checagem das questões falhou. Tente de novo.", spent) from e
+    return spent
+
+
+def blind(questions, format) -> str:
+    """The questions as the check reads them: statement and options, never key or explanation."""
+    how = (
+        "Cada uma tem cinco alternativas, de A a E; responda a letra da correta."
+        if format == "choices"
+        else "Julgue cada item: responda C se estiver certo e E se estiver errado."
+    )
+    parts = [f"Resolva as {len(questions)} questões abaixo. {how} Em motivo, uma frase."]
+    for number, q in enumerate(questions, 1):
+        options = zip(LETTERS["choices"], q.get("alternativas", []), strict=False)
+        lines = [f"Questão {number}", q["enunciado"], *(f"{x}) {text}" for x, text in options)]
+        parts.append("\n".join(lines))
+    return "\n\n".join(parts)
+
+
+REFUSED = "O Claude recusou escrever este tema. Mude o tema ou copie o pedido para outra IA."
+REFUSED_QUESTIONS = "O Claude recusou escrever questões sobre este assunto. Mude o assunto."
+
+
+def _run(
+    request,
+    *,
+    system,
+    tools=None,
+    output_config=None,
+    spent=None,
+    deadline=None,
+    refused=REFUSED,
+):
+    """One turn of Claude on `request`, resumed after each pause; the usage and the blocks."""
     client = anthropic.Anthropic(timeout=120)
     messages = [{"role": "user", "content": request}]
-    spent = Result()
+    spent = spent or Result()
     blocks = []
-    extra = {}
-    deadline = time.monotonic() + DEADLINE
+    extra = {"tools": tools} if tools else {}
+    deadline = deadline or time.monotonic() + DEADLINE
     try:
         for _ in range(RESUMES + 1):
             with client.beta.messages.stream(
                 model=MODEL,
                 max_tokens=64000,
-                system=SYSTEM,
+                system=system,
                 messages=messages,
-                tools=TOOLS,
                 thinking={"type": "adaptive"},
-                output_config={"effort": "high"},
+                output_config={"effort": "high", **(output_config or {})},
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
                 **extra,
@@ -107,7 +227,7 @@ def generate(request: str) -> Result:
             blocks += message.content
             if message.container:
                 # The web tools filter results in a container; a resumed turn needs the same one.
-                extra = {"container": message.container.id}
+                extra["container"] = message.container.id
             if message.stop_reason != "pause_turn":
                 break
             messages.append({"role": "assistant", "content": message.content})
@@ -123,23 +243,28 @@ def generate(request: str) -> Result:
             "Não foi possível falar com a Anthropic. Tente de novo.", spent
         ) from e
     if message.stop_reason == "refusal":
-        raise GenerationError(
-            "O Claude recusou escrever este tema. Mude o tema ou copie o pedido para outra IA.",
-            spent,
-        )
-    spent.text = answer_text(blocks)
-    return spent
+        raise GenerationError(refused, spent)
+    return spent, blocks
+
+
+def after_fallback(blocks):
+    """What a declined model wrote before a refusal fallback is its partial answer, so it goes."""
+    kept = []
+    for block in blocks:
+        if block.type == "fallback":
+            kept = []
+        else:
+            kept.append(block)
+    return kept
 
 
 def answer_text(blocks) -> str:
     """The text blocks in order. Citations split a paragraph into several blocks, which join as
     they are; a tool call between two stretches of text starts a new paragraph. Text written
-    before a refusal fallback is the declined model's partial answer, so it goes."""
+    before a refusal fallback is dropped."""
     stretches = [[]]
-    for block in blocks:
-        if block.type == "fallback":
-            stretches = [[]]
-        elif block.type == "text":
+    for block in after_fallback(blocks):
+        if block.type == "text":
             stretches[-1].append(block.text)
         elif block.type != "thinking" and stretches[-1]:
             stretches.append([])

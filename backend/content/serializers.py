@@ -2,10 +2,11 @@ import base64
 import binascii
 import re
 
+from organization.models import Subtopic
 from organization.owners import OwnedRelations
 from rest_framework import serializers
 
-from .models import Block, Content, Flashcard, Generation
+from .models import Block, Content, Flashcard, Generation, ObjectiveQuestion
 
 
 class BlockSerializer(serializers.ModelSerializer):
@@ -63,13 +64,61 @@ class ReportSerializer(serializers.Serializer):
 class GenerationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Generation
-        fields = ["id", "status", "answer", "error", "created_at"]
+        fields = ["id", "kind", "status", "answer", "error", "created_at"]
 
 
 class GenerationRequestSerializer(serializers.Serializer):
     # The "Novo tema" request is about 5,000 characters; the cap keeps the key from serving
     # anything much larger.
     request = serializers.CharField(max_length=20000, trim_whitespace=False)
+
+
+class QuestionRequestSerializer(OwnedRelations, serializers.Serializer):
+    """What "Gerar questões" asks for (D-050). From a subtopic, its concept is the subject."""
+
+    discipline = serializers.CharField(max_length=120, **OPTIONAL)
+    subject = serializers.CharField(max_length=160, **OPTIONAL)
+    board = serializers.CharField(max_length=80)
+    format = serializers.ChoiceField(ObjectiveQuestion.Format.choices)
+    subtopic = serializers.PrimaryKeyRelatedField(
+        queryset=Subtopic.objects.all(), required=False, allow_null=True, default=None
+    )
+
+    def validate(self, data):
+        if data["subtopic"] is None and not (data["discipline"] and data["subject"]):
+            raise serializers.ValidationError("Diga a disciplina e o assunto.")
+        return data
+
+
+class BankFilterSerializer(serializers.Serializer):
+    """The bank's filters, from the query string the screen keeps in its URL."""
+
+    discipline = serializers.IntegerField(required=False)
+    subject = serializers.IntegerField(required=False)
+    board = serializers.CharField(max_length=80, required=False)
+    difficulty = serializers.ChoiceField(ObjectiveQuestion.Difficulty.choices, required=False)
+    state = serializers.ChoiceField(["todas", "nao-respondidas", "erradas"], default="todas")
+
+
+class ObjectiveQuestionSerializer(serializers.ModelSerializer):
+    """A question as shown before answering: never its key, explanation or basis."""
+
+    discipline = serializers.CharField(source="concept.area.name")
+    subject = serializers.CharField(source="concept.name")
+
+    class Meta:
+        model = ObjectiveQuestion
+        fields = [
+            "id",
+            "discipline",
+            "subject",
+            "format",
+            "statement",
+            "options",
+            "board",
+            "difficulty",
+            "generated_by",
+        ]
 
 
 class MarkdownSerializer(serializers.Serializer):

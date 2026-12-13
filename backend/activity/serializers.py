@@ -1,6 +1,15 @@
 from dataclasses import asdict
 
-from content.models import Attempt, Block, Image, PracticeQuestion, ReviewLog
+from content.ai import LETTERS
+from content.models import (
+    Attempt,
+    Block,
+    Image,
+    ObjectiveAnswer,
+    ObjectiveQuestion,
+    PracticeQuestion,
+    ReviewLog,
+)
 from content.parser import IMAGE_RE, split_segments, without_reference_answers
 from organization.owners import OwnedRelations
 from rest_framework import serializers
@@ -41,6 +50,36 @@ class ReviewSerializer(OwnedRelations, serializers.ModelSerializer):
         model = ReviewLog
         fields = ["id", "event", "flashcard", "rating", "reviewed_at"]
         read_only_fields = ["reviewed_at"]
+
+
+class ObjectiveAnswerSerializer(OwnedRelations, serializers.ModelSerializer):
+    """The answer, and then what the question kept until now: key, explanation and basis."""
+
+    event = serializers.PrimaryKeyRelatedField(queryset=SessionEvent.objects.all(), write_only=True)
+    question = serializers.PrimaryKeyRelatedField(queryset=ObjectiveQuestion.objects.all())
+    key = serializers.CharField(source="question.key", read_only=True)
+    explanation = serializers.CharField(source="question.explanation", read_only=True)
+    basis = serializers.CharField(source="question.basis", read_only=True)
+
+    class Meta:
+        model = ObjectiveAnswer
+        fields = [
+            "id",
+            "event",
+            "question",
+            "choice",
+            "correct",
+            "answered_at",
+            "key",
+            "explanation",
+            "basis",
+        ]
+        read_only_fields = ["correct", "answered_at"]
+
+    def validate(self, data):
+        if data["choice"] not in LETTERS[data["question"].format]:
+            raise serializers.ValidationError({"choice": "Escolha uma das respostas da questão."})
+        return data
 
 
 class PracticeQuestionSerializer(serializers.ModelSerializer):

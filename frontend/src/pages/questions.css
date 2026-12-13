@@ -1,0 +1,183 @@
+/* Questões: the filters across the top, then the question beside "Gerar questões" on a wide
+   screen; one column, question first, below 1100px. From 360px up the question and its answers fit without sideways scrolling
+   (plan-testers 3.6). */
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--layout-aside-width);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 1099px) {
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.questions__intro {
+  max-width: var(--measure-reading);
+}
+
+.questions__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-4);
+}
+
+.questions__generate-title,
+.question__position {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-heading);
+}
+
+.question__position {
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+.question__position:focus-visible,
+.question__verdict:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* The statement is read, so it gets the reading voice and measure. */
+.question__statement {
+  max-width: var(--measure-reading);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+  color: var(--color-ink);
+}
+
+.question__options {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question__option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration) var(--motion-easing),
+    background-color var(--motion-duration) var(--motion-easing);
+}
+
+.question__option:hover {
+  border-color: var(--color-control-border);
+}
+
+/* Before the answer only: afterwards the key and a wrong choice show their own state. */
+.question__option:not([data-state]):has(input:checked) {
+  border-color: var(--color-bronze);
+  background: var(--color-selected);
+}
+
+.question__option:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.question__options:disabled .question__option {
+  cursor: default;
+}
+
+.question__option input {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin: var(--space-1) 0 0;
+  accent-color: var(--color-bronze);
+}
+
+.question__letter {
+  font-weight: var(--weight-semibold);
+  color: var(--color-bronze);
+}
+
+.question__text {
+  overflow-wrap: anywhere;
+}
+
+/* After the answer: the key and a wrong choice each carry a word and an icon, never color alone. */
+.question__mark {
+  grid-column: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
+}
+
+.question__option[data-state="key"] {
+  border-color: var(--color-success);
+  background: var(--color-success-tint);
+}
+
+.question__option[data-state="key"] .question__mark {
+  color: var(--color-success);
+}
+
+.question__option[data-state="wrong"] {
+  border-color: var(--color-error);
+  background: var(--color-error-tint);
+}
+
+.question__option[data-state="wrong"] .question__mark {
+  color: var(--color-error);
+}
+
+.question__answered {
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.question__verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+}
+
+.question__verdict[data-correct="true"] {
+  color: var(--color-success);
+}
+
+.question__verdict[data-correct="false"] {
+  color: var(--color-error);
+}
+
+.question__subtitle {
+  font-family: var(--font-body);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+/* On a phone the panel and the options give their padding back to the text. */
+@media (max-width: 767px) {
+  .question {
+    padding: var(--space-4);
+  }
+
+  .question__option {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+}

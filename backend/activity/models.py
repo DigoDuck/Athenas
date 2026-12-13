@@ -14,6 +14,7 @@ class SessionEvent(models.Model):
         QUESTION = "question", "pergunta"
         EXPLANATION = "explanation", "explicação"
         REVIEW_SESSION = "review_session", "sessão de revisão"
+        OBJECTIVE = "objective", "questão objetiva"
         APP_OPENED = "app_opened", "app aberto"
 
     OWNER = "owner"

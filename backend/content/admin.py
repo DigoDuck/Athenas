@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Flashcard, Generation
+from .models import Flashcard, Generation, ObjectiveQuestion
 
 
 class ReadOnly(admin.ModelAdmin):
@@ -31,6 +31,7 @@ class GenerationAdmin(ReadOnly):
     list_display = [
         "created_at",
         "owner",
+        "kind",
         "status",
         "model",
         "input_tokens",
@@ -38,4 +39,24 @@ class GenerationAdmin(ReadOnly):
         "searches",
         "cost_usd",
     ]
-    list_filter = ["status", "owner"]
+    list_filter = ["kind", "status", "owner"]
+
+
+@admin.register(ObjectiveQuestion)
+class ObjectiveQuestionAdmin(ReadOnly):
+    """Read only: the discarded and the reported questions, for review (D-050)."""
+
+    list_display = [
+        "id",
+        "statement",
+        "status",
+        "key",
+        "check_answer",
+        "check_note",
+        "report_note",
+        "board",
+        "concept",
+    ]
+    list_filter = ["status", "format", "difficulty"]
+    search_fields = ["statement", "check_note", "report_note"]
+    list_select_related = ["concept"]
