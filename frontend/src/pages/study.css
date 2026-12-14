@@ -1,9 +1,10 @@
-/* Reading screen (D-051): title and the subtopic's parts, the whole text on one white sheet and,
-   beside it, the sections with their read marks. The sheet holds the line length. */
+/* Reading screen (D-051, D-052): unified subtopic station header, the whole text on one white
+   sheet, code blocks with language and copy, source inspector, and active study aids beside it. */
 
 .study {
+  --study-scale: 1;
   display: grid;
-  grid-template-columns: minmax(0, 62rem) minmax(17rem, 21rem);
+  grid-template-columns: minmax(0, 62rem) minmax(18rem, 22rem);
   justify-content: space-between;
   grid-template-areas:
     "head head"
@@ -13,15 +14,99 @@
   color: var(--color-ink);
 }
 
+[data-focus-mode="on"] .study {
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
 .study__head {
   grid-area: head;
+}
+
+.study__crumb-bar {
+  min-height: 36px;
+}
+
+.study__sibling-picker .ui-popover__trigger {
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--text-meta);
+  color: var(--color-ink);
+}
+
+.study__sibling-picker .ui-popover__trigger:hover,
+.study__sibling-picker .ui-popover__trigger[aria-expanded="true"] {
+  border-color: var(--color-bronze);
+  background: var(--color-selected);
+}
+
+.study__siblings {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.study__sibling-item svg {
+  color: var(--color-text-muted);
+}
+
+.study__sibling-item[aria-current] svg {
+  color: var(--color-bronze);
+}
+
+.study__title-group {
+  align-items: baseline;
+}
+
+.study__head-actions {
+  flex: none;
+}
+
+.study__controls {
+  align-items: center;
+}
+
+.study__scale {
+  display: inline-flex;
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.study__scale-btn {
+  min-width: 44px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
+  color: var(--color-heading);
+  cursor: pointer;
+}
+
+.study__scale-btn + .study__scale-btn {
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+.study__scale-btn:hover:not(:disabled) {
+  background: var(--color-selected);
+}
+
+.study__scale-btn:disabled {
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
 }
 
 .study .ui-badge,
 .notebook .ui-badge {
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  font-size: var(--text-lead);
+  font-size: var(--text-meta);
 }
 
 .study__provenance {
@@ -38,10 +123,11 @@
   color: var(--color-ink);
 }
 
-/* The parts of a subtopic: links drawn as the house tabs. */
+/* The parts of a subtopic: links drawn as the house tabs, with live counts. */
 .study__parts {
   display: flex;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
   margin-top: var(--space-2);
   border-bottom: var(--border-width) solid var(--color-border);
 }
@@ -56,7 +142,8 @@
   font-size: var(--text-lead);
   color: var(--color-ink-muted);
   text-decoration: none;
-  transition: color var(--motion-duration) var(--motion-easing),
+  transition:
+    color var(--motion-duration) var(--motion-easing),
     border-color var(--motion-duration) var(--motion-easing);
 }
 
@@ -74,9 +161,29 @@
   color: var(--color-copper);
 }
 
+.study__part-count {
+  padding: 0.1rem var(--space-2);
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.study__part-count--pending {
+  background: var(--color-warning-tint);
+  color: var(--color-warning);
+  font-weight: var(--weight-semibold);
+}
+
 .study__column {
   grid-area: main;
-  font-size: var(--text-reading);
+  font-size: calc(var(--text-reading) * var(--study-scale, 1));
+}
+
+/* Force reading prose inside scaled column to follow the user's chosen scale. */
+.study__column .t-reading {
+  font-size: 1em;
 }
 
 /* The sheet: every section in a row, with air between them instead of a button. */
@@ -114,6 +221,10 @@
   font-weight: var(--weight-bold);
 }
 
+.study__section-action {
+  color: var(--color-bronze);
+}
+
 /* Measures the end of a section without taking room. */
 .study__end {
   position: absolute;
@@ -122,10 +233,10 @@
   width: 1px;
 }
 
-/* The objective opens the text as a lead line; the key idea is the one thing to keep. */
+/* Section hierarchy by contract role. */
 .study__section[data-kind="Objetivo"] .t-reading {
   font-family: var(--font-display);
-  font-size: calc(var(--text-reading) * 1.2);
+  font-size: 1.2em;
   font-style: italic;
   line-height: var(--leading-section-title);
   color: var(--color-heading);
@@ -140,17 +251,34 @@
   color: var(--color-ink-muted);
 }
 
-.study__section[data-kind="Ideia central"],
-.study__section[data-kind="Prática"] {
+.study__section[data-kind="Ideia central"] {
   padding: var(--space-6);
   border: var(--border-width) solid var(--color-board-edge);
+  border-top: 3px solid var(--color-copper);
   border-radius: var(--radius-panel);
   background: var(--color-board);
 }
 
+.study__section[data-kind="Confusões comuns"] {
+  padding: var(--space-5) var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-warning-tint) 38%, var(--color-surface));
+}
+
+.study__section[data-kind="Resumo para o caderno"] {
+  padding: var(--space-5) var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-background);
+}
+
 .study__section[data-kind="Prática"] {
-  justify-items: start;
-  border-color: var(--color-border);
+  max-width: none;
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
   background: var(--color-surface-muted);
 }
 
@@ -158,16 +286,101 @@
   font-size: var(--text-ui);
 }
 
-/* A numbered note to a source: small, out of the sentence's way, still a 24px target. */
+.study__practice-head {
+  width: 100%;
+}
+
+.study__practice-preview {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.study__practice-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-ui);
+}
+
+.study__practice-prompt {
+  flex: 1 1 20rem;
+  line-height: var(--leading-ui);
+  color: var(--color-heading);
+}
+
+.study__practice-label {
+  margin-right: var(--space-2);
+  font-weight: var(--weight-semibold);
+  color: var(--color-bronze);
+}
+
+/* Fenced code block with language bar and copy button. */
+.study__code {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.study__code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface-muted) 60%, var(--color-surface));
+}
+
+.study__code-lang {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-text-muted);
+}
+
+.study__code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: var(--text-meta);
+  color: var(--color-bronze);
+  cursor: pointer;
+}
+
+.study__code-copy:hover {
+  background: var(--color-selected);
+}
+
+.study__code pre {
+  border-radius: 0;
+}
+
+/* A numbered note to a source: small, out of the sentence's way, still easy to click. */
 .ui-markdown__note {
   line-height: 0;
 }
 
 .ui-markdown__note a {
   display: inline-block;
-  padding: 0 0.15em;
+  padding: 0 0.2em;
   font-family: var(--font-body);
-  font-size: 0.7em;
+  font-size: 0.72em;
   font-weight: var(--weight-semibold);
   line-height: 1.6;
   text-align: center;
@@ -209,9 +422,89 @@
   color: var(--color-ink-muted);
 }
 
+/* Floating source inspector when clicking a `[1]` citation, keeping the reading position intact. */
+.study__cite-inspector {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  z-index: 15;
+  display: grid;
+  gap: var(--space-3);
+  width: min(38rem, calc(100vw - 2 * var(--space-5)));
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-bronze);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.study__cite-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.study__cite-num {
+  flex: none;
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-selected);
+  font-weight: var(--weight-semibold);
+  color: var(--color-bronze);
+}
+
+.study__cite-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.study__cite-title {
+  font-weight: var(--weight-semibold);
+  color: var(--color-heading);
+}
+
+.study__cite-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study__cite-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.study__cite-close:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-heading);
+}
+
+.study__cite-btn {
+  gap: var(--space-2);
+}
+
+.study__return-pill {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  z-index: 14;
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--radius-control);
+}
+
 /* Where the reading points to the cards, which live in their own part. */
 .study__cards-teaser {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-5);
   max-width: none;
@@ -227,7 +520,7 @@
 }
 
 .study__cards-teaser > div {
-  flex: 1;
+  flex: 1 1 16rem;
   display: grid;
   gap: var(--space-1);
 }
@@ -257,6 +550,10 @@
   color: var(--color-ink);
 }
 
+.study__finish-done {
+  flex: 1 1 24rem;
+}
+
 .study__link {
   padding: 0;
   border: 0;
@@ -268,14 +565,17 @@
   cursor: pointer;
 }
 
-/* Beside the text: the sections with their read marks, then the aids. */
+/* Beside the text: the sections with their read marks, key idea reminder, scratchpad, and flag. */
 .study__aside {
   grid-area: aside;
   position: sticky;
   top: var(--space-5);
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-5));
+  overflow-y: auto;
   padding-left: var(--space-5);
+  padding-right: var(--space-1);
   border-left: var(--border-width) solid var(--color-border);
 }
 
@@ -296,7 +596,8 @@
   color: var(--color-ink);
 }
 
-.study__outline {
+.study__outline,
+.study__suboutline {
   display: grid;
   padding: 0;
   list-style: none;
@@ -307,7 +608,7 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 40px;
+  min-height: 38px;
   padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-control);
@@ -320,7 +621,8 @@
   transition: background-color var(--motion-duration) var(--motion-easing);
 }
 
-.study__outline-item:hover {
+.study__outline-item:hover,
+.study__suboutline-item:hover {
   background: var(--color-surface-muted);
 }
 
@@ -339,20 +641,101 @@
   font-weight: var(--weight-semibold);
 }
 
+.study__suboutline {
+  margin-left: calc(20px + var(--space-3));
+  padding-left: var(--space-2);
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+.study__suboutline-item {
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  font-size: var(--text-meta);
+  text-align: left;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+/* Collapsible study tools inside the sticky aside (Key Idea peek & Live Scratchpad). */
+.study__tool-card {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.study__tool-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
+  color: var(--color-heading);
+  list-style: none;
+  cursor: pointer;
+}
+
+.study__tool-summary::-webkit-details-marker {
+  display: none;
+}
+
+.study__tool-summary > .ui-icon:first-child {
+  color: var(--color-bronze);
+}
+
+.study__tool-summary > .study__chevron {
+  margin-left: auto;
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+details[open] > .study__tool-summary > .study__chevron {
+  transform: rotate(180deg);
+}
+
+.study__tool-body {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: var(--text-ui);
+}
+
+.study__idea-preview .t-reading {
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+.study__tool-body .ui-input--area {
+  min-height: 6.5rem;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.study__scratch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: end;
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
+}
+
 .study__support {
   padding: 0;
   list-style: none;
-}
-
-.study__support > li {
-  border-bottom: var(--border-width) solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .study__support-row {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-2);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
   color: var(--color-ink);
   text-decoration: none;
   cursor: pointer;
@@ -364,18 +747,9 @@
   background: var(--color-surface-muted);
 }
 
-.study__support-row > .ui-icon:first-child {
-  color: var(--color-ink);
-}
-
 .study__support-row .t-meta {
-  font-size: var(--text-ui);
+  font-size: var(--text-meta);
   color: var(--color-ink-muted);
-}
-
-.study__support-row > .ui-icon:last-child:not(:first-child) {
-  margin-left: auto;
-  margin-top: var(--space-1);
 }
 
 .study__support-text {
@@ -384,16 +758,17 @@
 }
 
 .study__support-title {
-  font-size: var(--text-lead);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
   line-height: var(--leading-ui);
   color: var(--color-heading);
 }
 
 .study__check {
   flex: none;
-  width: 28px;
-  height: 28px;
-  margin: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
   accent-color: var(--color-bronze);
   cursor: pointer;
 }
@@ -414,7 +789,6 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
-/* Narrower windows: the support moves under the block. */
 @media (max-width: 1099px) {
   .study {
     grid-template-columns: minmax(0, 1fr);
@@ -423,6 +797,7 @@
 
   .study__aside {
     position: static;
+    max-height: none;
     padding-left: 0;
     border-left: 0;
   }
@@ -444,9 +819,21 @@
   font-size: var(--text-lead);
 }
 
-/* Cards part (D-051): the goal, then the cards, each front with its back folded. */
+/* Cards part (D-051, D-052): the goal, inline creation, pending approval, and active accordion. */
 .cards__goal .t-reading {
   color: var(--color-ink);
+}
+
+.cards__create {
+  max-width: none;
+  padding: var(--space-5) var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-background);
+}
+
+.cards__status {
+  color: var(--color-success);
 }
 
 .cards__list {
@@ -462,7 +849,7 @@
 
 .cards__list summary {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   min-height: var(--target-size);
@@ -481,8 +868,31 @@
   background: var(--color-surface-muted);
 }
 
-.cards__list details > p {
-  padding: 0 var(--space-2) var(--space-4) calc(3rem + var(--space-5));
+.cards__front {
+  font-weight: var(--weight-semibold);
+}
+
+.cards__front p {
+  margin: 0;
+}
+
+.cards__detail {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-4) calc(4rem + var(--space-5));
   font-size: var(--text-ui);
   color: var(--color-ink);
+}
+
+.cards__back {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}
+
+.cards__inline-form {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
 }

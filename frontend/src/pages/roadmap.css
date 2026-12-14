@@ -161,6 +161,86 @@
   min-height: calc(2em * var(--leading-section-title));
 }
 
+.roadmap__step-inspect .ui-popover__trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.roadmap__step-inspect .ui-popover__trigger:hover .roadmap__number,
+.roadmap__step-inspect .ui-popover__trigger[aria-expanded="true"] .roadmap__number {
+  border-color: var(--color-bronze);
+  box-shadow: 0 0 0 3px var(--color-selected);
+}
+
+.roadmap__inspect-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.roadmap__step-inspect .ui-popover__panel {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(26rem, 86vw);
+  text-align: left;
+}
+
+.roadmap__inspector {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+.roadmap__inspector-head {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.roadmap__inspector-title {
+  font-family: var(--font-display);
+  font-size: var(--text-subsection-title);
+  font-weight: var(--weight-semibold);
+  color: var(--color-heading);
+}
+
+.roadmap__subtopics {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.roadmap__subtopic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.roadmap__subtopic-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+  color: var(--color-heading);
+}
+
+.roadmap__subtopic-info svg {
+  flex: none;
+  color: var(--color-bronze);
+}
+
+.roadmap__quick-link {
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
+}
+
 .roadmap__step-menu .ui-popover__trigger {
   min-height: 32px;
   min-width: 44px;

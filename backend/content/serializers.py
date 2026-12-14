@@ -24,9 +24,47 @@ class ContentSerializer(serializers.ModelSerializer):
 
 
 class FlashcardSerializer(serializers.ModelSerializer):
+    area_name = serializers.SerializerMethodField()
+    concept_name = serializers.SerializerMethodField()
+    subtopic_name = serializers.SerializerMethodField()
+    generated_by = serializers.SerializerMethodField()
+
     class Meta:
         model = Flashcard
-        fields = ["id", "origin", "subtopic", "concept", "label", "front", "back", "state"]
+        fields = [
+            "id",
+            "origin",
+            "subtopic",
+            "concept",
+            "label",
+            "front",
+            "back",
+            "state",
+            "area_name",
+            "concept_name",
+            "subtopic_name",
+            "generated_by",
+        ]
+
+    def _concept(self, card):
+        return card.subtopic.concept if card.subtopic_id else card.concept
+
+    def get_area_name(self, card):
+        return self._concept(card).area.name
+
+    def get_concept_name(self, card):
+        return self._concept(card).name
+
+    def get_subtopic_name(self, card):
+        return card.subtopic.name if card.subtopic_id else ""
+
+    def get_generated_by(self, card):
+        if not card.subtopic_id:
+            return ""
+        try:
+            return card.subtopic.content.generated_by
+        except Content.DoesNotExist:
+            return ""
 
 
 OPTIONAL = {"required": False, "allow_blank": True, "default": ""}
@@ -55,6 +93,21 @@ class ManualCardSerializer(OwnedRelations, serializers.ModelSerializer):
     class Meta:
         model = Flashcard
         fields = ["subtopic", "concept", "front", "back"]
+
+
+class ManualCardUpdateSerializer(serializers.Serializer):
+    front = serializers.CharField()
+    back = serializers.CharField()
+
+    def validate_front(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Escreva a frente do cartão.")
+        return value.strip()
+
+    def validate_back(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Escreva o verso do cartão.")
+        return value.strip()
 
 
 class ReportSerializer(serializers.Serializer):

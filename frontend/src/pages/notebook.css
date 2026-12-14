@@ -50,6 +50,10 @@
   outline: none;
 }
 
+.notebook__print-head {
+  display: none;
+}
+
 @media (max-width: 1099px) {
   .notebook__sheet {
     padding: var(--space-5);
@@ -58,6 +62,13 @@
 
 /* On paper the sheet is the page: no frame and no width cap. */
 @media print {
+  .notebook__print-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
   .notebook__sheet {
     max-width: none;
     padding: 0;

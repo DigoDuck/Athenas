@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { api } from "../api.js";
 import {
@@ -7,32 +7,38 @@ import {
   Button,
   GeneratedByBadge,
   Inline,
+  Markdown,
+  markdownLinks,
   Panel,
   Stack,
   StateMessage,
   TextArea,
 } from "../ui/index.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
-import { SubtopicParts } from "./Study.jsx";
 import { ActionError } from "./forms.jsx";
+import { Segments, siteName } from "./Study.jsx";
+import SubtopicHeader, { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
 import "./practice.css";
 import "./study.css";
 
-// Practice (spec 4.8.3, DECISIONS.md D-021): one item open at a time. "Responder" starts a
-// question or explanation event; the reference answer and earlier attempts appear only after
-// sending; the self-assessment saves the attempt and completes the event in one request.
-// The draft lives in localStorage, so closing the browser loses nothing (spec 4.8.4).
+// Practice (spec 4.8.3, DECISIONS.md D-021, D-052): active recall with Markdown rendering,
+// side-by-side comparison after submit, a structured Rubber Duck mirror for free explanations
+// (zero AI in the loop), keyboard shortcuts (Ctrl+Enter, 1/2/3), and 1-click card creation.
 
 const ASSESSMENTS = [
-  { value: "wrong", label: "Errei", icon: "close", tone: "neutral" },
-  { value: "partial", label: "Parcial", icon: "circle", tone: "warning" },
-  { value: "right", label: "Acertei", icon: "check-circle", tone: "success" },
+  { value: "wrong", label: "Errei", icon: "close", tone: "neutral", key: "1" },
+  { value: "partial", label: "Parcial", icon: "circle", tone: "warning", key: "2" },
+  { value: "right", label: "Acertei", icon: "check-circle", tone: "success", key: "3" },
 ];
 const assessmentOf = (value) => ASSESSMENTS.find((a) => a.value === value);
 
 const draftKey = (subtopicId, item) => `athenas:pratica:${subtopicId}:${item.key}`;
 
-// Storage can be full or blocked; the screen still works, only the draft is not kept.
+function readRequestedItem() {
+  const [, query = ""] = window.location.hash.split("?");
+  return new URLSearchParams(query).get("item");
+}
+
 function readDraft(key) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? null;
@@ -51,24 +57,47 @@ function writeDraft(key, draft) {
   }
 }
 
-const time = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const time = (iso) =>
+  new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const dateTime = (iso) =>
   new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
 export default function Practice({ subtopicId }) {
   const [practice, setPractice] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [openKey, setOpenKey] = useState(null);
+  const [openKey, setOpenKey] = useState(readRequestedItem);
   const [saved, setSaved] = useState(null);
 
   const load = useCallback(
-    () => api.get(`/api/subtopics/${subtopicId}/practice/`).then(setPractice, setLoadError),
+    () =>
+      api.get(`/api/subtopics/${subtopicId}/practice/`).then((data) => {
+        setPractice(data);
+        setLoadError(null);
+      }, setLoadError),
     [subtopicId],
   );
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    function syncRequested() {
+      const requested = readRequestedItem();
+      if (requested) setOpenKey(requested);
+    }
+    window.addEventListener("hashchange", syncRequested);
+    return () => window.removeEventListener("hashchange", syncRequested);
+  }, []);
+
+  const sources = useMemo(() => {
+    if (!practice?.sources_blocks) return [];
+    return markdownLinks(
+      practice.sources_blocks
+        .flatMap((b) => b.segments.map((s) => s.text))
+        .join("\n"),
+    );
+  }, [practice]);
 
   if (loadError || !practice) {
     return (
@@ -111,7 +140,7 @@ export default function Practice({ subtopicId }) {
       key: "explicacao",
       kind: "explanation",
       title: "Explicar com minhas palavras",
-      prompt: `Explique ${practice.subtopic} como se estivesse ensinando alguém.`,
+      prompt: `Explique ${practice.subtopic} como se estivesse ensinando alguém, sem olhar o texto.`,
       field: "Sua explicação",
       noun: "explicação",
     },
@@ -122,6 +151,8 @@ export default function Practice({ subtopicId }) {
       generatedBy: practice.generated_by,
       title: q.label,
       prompt: q.prompt,
+      promptSegments: q.prompt_segments,
+      referenceSegments: q.reference_segments,
       field: "Sua resposta",
       noun: "resposta",
     })),
@@ -133,36 +164,42 @@ export default function Practice({ subtopicId }) {
     );
   }
 
+  function nextUnansweredAfter(itemKey) {
+    const idx = items.findIndex((i) => i.key === itemKey);
+    const ordered = idx >= 0 ? [...items.slice(idx + 1), ...items.slice(0, idx)] : items;
+    return ordered.find((candidate) => candidate.kind === "question" && attemptsOf(candidate).length === 0);
+  }
+
   function onSaved(item, attempt) {
-    if (attempt) setPractice((p) => ({ ...p, attempts: [attempt, ...p.attempts] }));
-    else load();
+    if (attempt) {
+      load();
+    } else {
+      load();
+    }
     setOpenKey(null);
     setSaved(item.key);
   }
 
+  const nextQuestion = saved ? nextUnansweredAfter(saved) : null;
+
   return (
-    <Stack gap={6}>
-      <Breadcrumb
-        items={[
-          { label: "Biblioteca", href: "#/biblioteca" },
-          { label: practice.concept, href: "#/biblioteca" },
-          { label: practice.subtopic, href: `#/estudo/${subtopicId}` },
-          { label: "Prática" },
-        ]}
+    <div className="study study--practice">
+      <SubtopicHeader
+        subtopicId={subtopicId}
+        current="pratica"
+        data={practice}
+        provenanceNote="Responda sem consultar. A resposta de referência aparece depois do envio."
+        actions={
+          <Button variant="secondary" icon="list" href={`#/questoes?subtema=${subtopicId}`}>
+            Gerar questões objetivas deste subtema
+          </Button>
+        }
       />
       <Stack gap={6} className="study__column">
-        <Stack gap={3}>
-          <h1>Prática: {practice.subtopic}</h1>
-          <p className="t-meta">
-            Responda sem consultar o conteúdo. A resposta de referência aparece depois que você enviar.
-          </p>
-          <SubtopicParts subtopicId={subtopicId} current="pratica" />
-          <Inline>
-            <Button variant="tertiary" icon="list" href={`#/questoes?subtema=${subtopicId}`}>
-              Gerar questões objetivas deste subtema
-            </Button>
-          </Inline>
-        </Stack>
+        <p className="t-meta practice__intro">
+          Responda sem consultar o conteúdo. A resposta de referência e o espelho do subtema
+          aparecem depois que você enviar.
+        </p>
         <Panel raised as="div" className="practice">
           <ol className="practice__list">
             {items.map((item) => (
@@ -170,55 +207,111 @@ export default function Practice({ subtopicId }) {
                 key={item.key}
                 item={item}
                 subtopicId={subtopicId}
+                subtopicName={practice.subtopic}
                 attempts={attemptsOf(item)}
+                mirrorBlocks={practice.mirror_blocks ?? []}
+                referenceBlocks={practice.reference_blocks ?? []}
+                sources={sources}
                 open={openKey === item.key}
                 justSaved={saved === item.key}
-                onOpen={() => {
+                nextItem={saved === item.key ? nextQuestion : null}
+                onOpen={(targetKey = item.key) => {
                   setSaved(null);
-                  setOpenKey(item.key);
+                  setOpenKey(targetKey);
                 }}
                 onClose={() => setOpenKey(null)}
                 onSaved={(attempt) => onSaved(item, attempt)}
+                onCardCreated={load}
               />
             ))}
           </ol>
           {practice.questions.length === 0 && (
             <p className="t-meta practice__note">
-              Este subtema ainda não tem perguntas com resposta de referência. Elas vêm do bloco
+              Este subtema ainda não tem perguntas com resposta de referência. Elas vêm da seção
               Prática do Markdown, em Conteúdo, na Biblioteca.
             </p>
           )}
         </Panel>
-        {/* A new key per saved attempt asks the server again (DECISIONS.md D-024). */}
-        {saved && <CompletionSuggestion key={practice.attempts.length} subtopicId={subtopicId} />}
+        <CompletionSuggestion
+          key={`${practice.attempts.length}:${practice.study_status}`}
+          subtopicId={subtopicId}
+          onCompleted={load}
+        />
+        {practice.study_status === "completed" && (
+          <Panel className="practice__completed-bar">
+            <Inline justify="between" gap={4}>
+              <p className="t-meta">Subtema concluído. Escolha o próximo passo:</p>
+              <NextUpActions
+                nextUp={practice.next_up}
+                pendingCards={practice.progress?.cards_pending ?? 0}
+                subtopicId={subtopicId}
+              />
+            </Inline>
+          </Panel>
+        )}
       </Stack>
-    </Stack>
+    </div>
   );
 }
 
-function PracticeItem({ item, subtopicId, attempts, open, justSaved, onOpen, onClose, onSaved }) {
+function PracticeItem({
+  item,
+  subtopicId,
+  subtopicName,
+  attempts,
+  mirrorBlocks,
+  referenceBlocks,
+  sources,
+  open,
+  justSaved,
+  nextItem,
+  onOpen,
+  onClose,
+  onSaved,
+  onCardCreated,
+}) {
   const key = draftKey(subtopicId, item);
   const [hasDraft, setHasDraft] = useState(() => readDraft(key) !== null);
   const last = attempts[0] && assessmentOf(attempts[0].self_assessment);
   const headingId = `pratica-${item.key}`;
+  const itemRef = useRef(null);
 
   return (
-    <li className="practice__item" aria-labelledby={headingId}>
+    <li ref={itemRef} className="practice__item" aria-labelledby={headingId}>
       <Stack gap={3}>
-        <h2 id={headingId} className="practice__title">
-          {item.kind === "question" && <span className="practice__label">{item.title}</span>}
-          {item.kind === "question" ? item.prompt : item.title}
-        </h2>
-        {item.kind === "explanation" && <p className="t-reading">{item.prompt}</p>}
+        <div id={headingId} className="practice__title">
+          {item.kind === "question" ? (
+            <div className="practice__question-head">
+              <span className="practice__label">{item.title}</span>
+              <div className="practice__prompt">
+                {item.promptSegments?.length ? (
+                  <Segments segments={item.promptSegments} />
+                ) : (
+                  <Markdown text={item.prompt} />
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              <h2 className="practice__explanation-title">{item.title}</h2>
+              <p className="t-reading practice__explanation-sub">{item.prompt}</p>
+            </>
+          )}
+        </div>
         {open ? (
           <AnswerForm
             item={item}
             subtopicId={subtopicId}
+            subtopicName={subtopicName}
             draftStorage={key}
             attempts={attempts}
+            mirrorBlocks={mirrorBlocks}
+            referenceBlocks={referenceBlocks}
+            sources={sources}
             onDraft={setHasDraft}
             onClose={onClose}
             onSaved={onSaved}
+            onCardCreated={onCardCreated}
           />
         ) : (
           <Inline justify="between">
@@ -239,27 +332,60 @@ function PracticeItem({ item, subtopicId, attempts, open, justSaved, onOpen, onC
                 </Badge>
               )}
             </Inline>
-            <Button variant="secondary" iconEnd="arrow-right" onClick={onOpen} aria-describedby={headingId}>
+            <Button
+              variant="secondary"
+              iconEnd="arrow-right"
+              onClick={() => onOpen(item.key)}
+              aria-describedby={headingId}
+            >
               {hasDraft ? "Continuar" : "Responder"}
             </Button>
           </Inline>
         )}
         {justSaved && !open && (
-          <p className="t-meta practice__saved" role="status">
-            Tentativa salva.
-          </p>
+          <Inline justify="between" gap={3} className="practice__saved-row">
+            <p className="t-meta practice__saved" role="status">
+              Tentativa salva.
+            </p>
+            {nextItem && (
+              <Button
+                variant="secondary"
+                iconEnd="arrow-right"
+                onClick={() => onOpen(nextItem.key)}
+              >
+                Responder próxima ({nextItem.title})
+              </Button>
+            )}
+          </Inline>
         )}
       </Stack>
     </li>
   );
 }
 
-function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose, onSaved }) {
-  const [draft, setDraft] = useState(() => readDraft(draftStorage) ?? { text: "", submitted: false });
+function AnswerForm({
+  item,
+  subtopicId,
+  subtopicName,
+  draftStorage,
+  attempts,
+  mirrorBlocks,
+  referenceBlocks,
+  sources,
+  onDraft,
+  onClose,
+  onSaved,
+  onCardCreated,
+}) {
+  const [draft, setDraft] = useState(
+    () => readDraft(draftStorage) ?? { text: "", submitted: false },
+  );
   const [event, setEvent] = useState(null);
   const [busy, setBusy] = useState("open");
   const [error, setError] = useState(null);
   const [storageFailed, setStorageFailed] = useState(false);
+  const [creatingCard, setCreatingCard] = useState(false);
+  const [cardSaved, setCardSaved] = useState(false);
   const field = useRef(null);
   const revealed = useRef(null);
 
@@ -278,7 +404,6 @@ function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose
     setBusy(null);
   }, [item, subtopicId]);
 
-  // One event per opening; StrictMode's second run in dev must not start another.
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
@@ -291,38 +416,57 @@ function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose
   }, [draft.submitted]);
 
   function save(next) {
-    const stored = next.text || next.submitted ? { ...next, savedAt: new Date().toISOString() } : null;
+    const stored =
+      next.text || next.submitted ? { ...next, savedAt: new Date().toISOString() } : null;
     setDraft(stored ?? next);
     setStorageFailed(!writeDraft(draftStorage, stored));
     onDraft(stored !== null);
   }
 
-  async function assess(value) {
-    setBusy(value);
-    setError(null);
-    try {
-      const attempt = await api.post("/api/attempts/", {
-        event: event.id,
-        text: draft.text.trim(),
-        self_assessment: value,
-      });
-      writeDraft(draftStorage, null);
-      onDraft(false);
-      onSaved(attempt);
-      return;
-    } catch (e) {
-      if (e.status === 409) {
-        // The event is already completed: an earlier send saved the attempt but its answer was
-        // lost. Saving again would need a new event and record the same attempt twice (D-039).
+  const assess = useCallback(
+    async (value) => {
+      if (!event || busy !== null) return;
+      setBusy(value);
+      setError(null);
+      try {
+        const attempt = await api.post("/api/attempts/", {
+          event: event.id,
+          text: draft.text.trim(),
+          self_assessment: value,
+        });
         writeDraft(draftStorage, null);
         onDraft(false);
-        onSaved(null);
+        onSaved(attempt);
         return;
+      } catch (e) {
+        if (e.status === 409) {
+          writeDraft(draftStorage, null);
+          onDraft(false);
+          onSaved(null);
+          return;
+        }
+        setError(`Não foi possível salvar a tentativa. ${e.message}`);
       }
-      setError(`Não foi possível salvar a tentativa. ${e.message}`);
+      setBusy(null);
+    },
+    [event, busy, draft.text, draftStorage, onDraft, onSaved],
+  );
+
+  // Number shortcuts 1 (Errei), 2 (Parcial) and 3 (Acertei) once the answer is submitted.
+  useEffect(() => {
+    if (!draft.submitted) return undefined;
+    function onKeyDown(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      const choice = ASSESSMENTS.find((a) => a.key === e.key);
+      if (choice) {
+        e.preventDefault();
+        assess(choice.value);
+      }
     }
-    setBusy(null);
-  }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [draft.submitted, assess]);
 
   const status = storageFailed
     ? "Não foi possível guardar o rascunho neste navegador."
@@ -331,21 +475,31 @@ function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose
       : undefined;
 
   if (!draft.submitted) {
+    const submitDraft = () => {
+      if (draft.text.trim()) save({ ...draft, submitted: true });
+    };
     return (
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (draft.text.trim()) save({ ...draft, submitted: true });
+          submitDraft();
         }}
       >
         <Stack gap={4}>
           <TextArea
             ref={field}
             label={item.field}
+            help="Atalho: Ctrl+Enter envia para comparar com a referência."
             rows={8}
             value={draft.text}
             status={status}
             onChange={(e) => save({ ...draft, text: e.target.value })}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                e.preventDefault();
+                submitDraft();
+              }
+            }}
           />
           <ActionError>{error}</ActionError>
           <Inline justify="between" className="study__actions">
@@ -361,23 +515,103 @@ function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose
     );
   }
 
+  const sourceUrls = sources.map((s) => s.url);
+  const ideaMirror = mirrorBlocks.find((b) => b.kind === "Ideia central");
+  const summaryMirror = mirrorBlocks.find((b) => b.kind === "Resumo para o caderno");
+  const defaultCardFront =
+    item.kind === "question"
+      ? item.prompt
+      : `Qual é a ideia central de ${subtopicName}?`;
+  const defaultCardBack =
+    item.kind === "question"
+      ? item.question.reference_answer
+      : ideaMirror?.segments?.map((s) => s.text).join("\n\n") || draft.text.trim();
+
   return (
     <Stack gap={5}>
-      <section aria-label={item.field}>
-        <p className="practice__subtitle">{item.field}</p>
-        <div className="t-reading study__body">{draft.text}</div>
-      </section>
-      {item.kind === "question" && (
-        <section className="practice__reference" aria-labelledby={`${item.key}-ref`}>
-          <Inline gap={2}>
-            <p id={`${item.key}-ref`} ref={revealed} tabIndex={-1} className="practice__subtitle">
-              Resposta de referência
-            </p>
-            {item.generatedBy && <GeneratedByBadge by={item.generatedBy} />}
-          </Inline>
-          <div className="t-reading study__body">{item.question.reference_answer}</div>
+      <div className="practice__compare">
+        <section className="practice__user-box" aria-label={item.field}>
+          <p className="practice__subtitle">{item.field}</p>
+          <div className="t-reading study__body">
+            <Markdown text={draft.text} />
+          </div>
         </section>
+
+        {item.kind === "question" ? (
+          <section className="practice__reference" aria-labelledby={`${item.key}-ref`}>
+            <Inline justify="between" gap={2} className="practice__ref-head">
+              <p id={`${item.key}-ref`} ref={revealed} tabIndex={-1} className="practice__subtitle">
+                Resposta de referência
+              </p>
+              {item.generatedBy && <GeneratedByBadge by={item.generatedBy} />}
+            </Inline>
+            {item.referenceSegments?.length ? (
+              <Segments segments={item.referenceSegments} sources={sourceUrls} />
+            ) : (
+              <div className="t-reading study__body">
+                <Markdown text={item.question.reference_answer} sources={sourceUrls} />
+              </div>
+            )}
+            {sources.length > 0 && (
+              <ul className="practice__ref-sources" aria-label="Fontes citadas">
+                {sources.map((src, idx) => (
+                  <li key={src.url}>
+                    <a href={src.url} target="_blank" rel="noreferrer">
+                      [{idx + 1}] {src.label ?? siteName(src.url)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : (
+          <section className="practice__reference practice__rubber-duck" aria-labelledby="espelho-subtema">
+            <p id="espelho-subtema" ref={revealed} tabIndex={-1} className="practice__subtitle">
+              Espelho do subtema para autochecagem
+            </p>
+            {ideaMirror || summaryMirror ? (
+              <Stack gap={4}>
+                {ideaMirror && (
+                  <div>
+                    <p className="t-meta practice__mirror-label">Ideia central</p>
+                    <Segments segments={ideaMirror.segments} sources={sourceUrls} />
+                  </div>
+                )}
+                {summaryMirror && (
+                  <div>
+                    <p className="t-meta practice__mirror-label">Resumo para o caderno</p>
+                    <Segments segments={summaryMirror.segments} sources={sourceUrls} />
+                  </div>
+                )}
+              </Stack>
+            ) : (
+              <p className="t-meta">
+                Compare sua explicação com o que você estudou na leitura deste subtema.
+              </p>
+            )}
+            <ul className="practice__duck-checks">
+              <li>Expliquei a ideia central sem depender de decorar frases prontas?</li>
+              <li>Mostrei como funciona na prática ou dei um exemplo concreto?</li>
+              <li>Evitei os enganos mais comuns deste tópico?</li>
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {referenceBlocks.length > 0 && (
+        <details className="practice__lookup">
+          <summary>Conferir Explicação e Exemplos do subtema</summary>
+          <div className="practice__lookup-body">
+            {referenceBlocks.map((blk) => (
+              <section key={blk.order} className="practice__lookup-section">
+                <h3>{blk.heading}</h3>
+                <Segments segments={blk.segments} sources={sourceUrls} />
+              </section>
+            ))}
+          </div>
+        </details>
       )}
+
       {attempts.length > 0 && (
         <details className="practice__history">
           <summary>Tentativas anteriores ({attempts.length})</summary>
@@ -392,17 +626,52 @@ function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose
                       {label}
                     </Badge>
                   </Inline>
-                  <div className="study__body">{a.text}</div>
+                  <div className="study__body">
+                    <Markdown text={a.text} />
+                  </div>
                 </li>
               );
             })}
           </ol>
         </details>
       )}
+
+      {creatingCard ? (
+        <QuickCardFromPractice
+          subtopicId={subtopicId}
+          initialFront={defaultCardFront}
+          initialBack={defaultCardBack}
+          onCancel={() => setCreatingCard(false)}
+          onCreated={() => {
+            setCreatingCard(false);
+            setCardSaved(true);
+            onCardCreated?.();
+          }}
+        />
+      ) : (
+        <Inline justify="between" gap={3} className="practice__card-bridge">
+          {cardSaved ? (
+            <p className="t-meta practice__saved" role="status">
+              Cartão criado na revisão deste subtema.
+            </p>
+          ) : (
+            <span className="t-meta">Errou ou ficou em dúvida em um detalhe?</span>
+          )}
+          <Button
+            variant="tertiary"
+            icon="cards"
+            onClick={() => {
+              setCardSaved(false);
+              setCreatingCard(true);
+            }}
+          >
+            Criar cartão deste ponto
+          </Button>
+        </Inline>
+      )}
+
       <fieldset className="practice__assess">
-        <legend ref={item.kind === "question" ? undefined : revealed} tabIndex={-1}>
-          Como foi a sua {item.noun}?
-        </legend>
+        <legend>Como foi a sua {item.noun}?</legend>
         <ActionError>{error}</ActionError>
         <Inline gap={3}>
           {ASSESSMENTS.map((a) => (
@@ -414,16 +683,73 @@ function AnswerForm({ item, subtopicId, draftStorage, attempts, onDraft, onClose
               disabled={!event || (busy !== null && busy !== a.value)}
               onClick={() => assess(a.value)}
             >
-              {a.label}
+              {a.label} <kbd>{a.key}</kbd>
             </Button>
           ))}
         </Inline>
+        <p className="t-meta">Atalhos: 1 errei, 2 parcial e 3 acertei.</p>
         {!event && busy === null && (
           <Button variant="tertiary" onClick={start}>
             Tentar começar de novo
           </Button>
         )}
       </fieldset>
+    </Stack>
+  );
+}
+
+function QuickCardFromPractice({ subtopicId, initialFront, initialBack, onCancel, onCreated }) {
+  const [front, setFront] = useState(initialFront);
+  const [back, setBack] = useState(initialBack);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!front.trim() || !back.trim()) {
+      setError("Preencha a frente e o verso do cartão.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      await api.post("/api/flashcards/", {
+        subtopic: subtopicId,
+        front: front.trim(),
+        back: back.trim(),
+      });
+      notifyCountsChanged();
+      onCreated();
+    } catch (failure) {
+      setError(`Não foi possível criar o cartão. ${failure.message}`);
+    }
+    setSaving(false);
+  }
+
+  return (
+    <Stack as="form" gap={3} onSubmit={submit} className="practice__quick-card">
+      <p className="practice__subtitle">Novo cartão para fixar este ponto</p>
+      <TextArea
+        label="Frente"
+        rows={2}
+        value={front}
+        onChange={(e) => setFront(e.target.value)}
+      />
+      <TextArea
+        label="Verso"
+        rows={3}
+        value={back}
+        onChange={(e) => setBack(e.target.value)}
+      />
+      <ActionError>{error}</ActionError>
+      <Inline gap={3}>
+        <Button type="submit" variant="secondary" icon="check" loading={saving} loadingLabel="Criando…">
+          Salvar cartão
+        </Button>
+        <Button variant="tertiary" onClick={onCancel}>
+          Cancelar
+        </Button>
+      </Inline>
     </Stack>
   );
 }

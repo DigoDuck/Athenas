@@ -106,6 +106,7 @@ class Segment:
     text: str
     source: str | None = None
     image: str | None = None
+    language: str = ""
 
 
 @dataclass
@@ -367,17 +368,28 @@ def _parse_callouts(body: str) -> list[Callout]:
     return [Callout(s.text, s.source) for s in split_segments(body) if s.kind == "ia"]
 
 
+def _fence_open(line: str) -> tuple[str, str] | None:
+    """Opening fence marker and language name (first word of info string, if any)."""
+    fence = FENCE_RE.match(line)
+    if not fence:
+        return None
+    info = fence[2].strip()
+    return fence[1][:3], (info.split()[0] if info else "")
+
+
 def split_segments(body: str) -> list[Segment]:
     """A body cut, in order, into plain text, fenced code and `> [!ia]` callouts."""
     segments: list[Segment] = []
-    kind, lines, fence = "text", [], None
+    kind, lines, fence, language = "text", [], None, ""
 
     def close():
         text = "\n".join(lines)
         if kind == "ia":
             source = SOURCE_RE.search(text)
             segments.append(Segment("ia", text, source.group(1) if source else None))
-        elif kind == "code" or text.strip():
+        elif kind == "code":
+            segments.append(Segment("code", text.strip("\n"), language=language))
+        elif text.strip():
             segments.append(Segment(kind, text.strip("\n")))
 
     for line in body.split("\n"):
@@ -386,12 +398,13 @@ def split_segments(body: str) -> list[Segment]:
         if fence:
             if marker == fence:
                 close()
-                kind, lines, fence = "text", [], None
+                kind, lines, fence, language = "text", [], None, ""
             else:
                 lines.append(line)
-        elif marker:
+        elif opened := _fence_open(line):
             close()
-            kind, lines, fence = "code", [], marker
+            kind, lines = "code", []
+            fence, language = opened
         elif image := IMAGE_RE.match(stripped):
             close()
             segments.append(Segment("image", stripped, image=image[2]))

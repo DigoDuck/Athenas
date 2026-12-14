@@ -82,10 +82,40 @@ class ObjectiveAnswerSerializer(OwnedRelations, serializers.ModelSerializer):
         return data
 
 
+def serialize_segments(body, owner):
+    segments = [asdict(segment) for segment in split_segments(body)]
+    names = [s["image"] for s in segments if s["kind"] == "image"]
+    if names and owner is not None:
+        images = Image.objects.filter(owner=owner, name__in=names)
+        found = {i.name: i for i in images.defer("data")}
+    else:
+        found = {}
+    for segment in segments:
+        if segment["kind"] == "image":
+            segment["image"] = _figure(segment, found.get(segment["image"]))
+    return segments
+
+
 class PracticeQuestionSerializer(serializers.ModelSerializer):
+    prompt_segments = serializers.SerializerMethodField()
+    reference_segments = serializers.SerializerMethodField()
+
     class Meta:
         model = PracticeQuestion
-        fields = ["id", "label", "prompt", "reference_answer"]
+        fields = [
+            "id",
+            "label",
+            "prompt",
+            "reference_answer",
+            "prompt_segments",
+            "reference_segments",
+        ]
+
+    def get_prompt_segments(self, question):
+        return serialize_segments(question.prompt, self.context.get("owner"))
+
+    def get_reference_segments(self, question):
+        return serialize_segments(question.reference_answer, self.context.get("owner"))
 
 
 class ReadingBlockSerializer(serializers.ModelSerializer):
@@ -104,14 +134,7 @@ class ReadingBlockSerializer(serializers.ModelSerializer):
         body = block.body
         if block.kind == "Prática":
             body = without_reference_answers(body)
-        segments = [asdict(segment) for segment in split_segments(body)]
-        names = [s["image"] for s in segments if s["kind"] == "image"]
-        images = Image.objects.filter(owner=self.context["owner"], name__in=names)
-        found = {i.name: i for i in images.defer("data")}
-        for segment in segments:
-            if segment["kind"] == "image":
-                segment["image"] = _figure(segment, found.get(segment["image"]))
-        return segments
+        return serialize_segments(body, self.context["owner"])
 
 
 def _figure(segment, image):

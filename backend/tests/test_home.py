@@ -169,3 +169,61 @@ def test_home_leads_with_the_last_block_opened_and_each_tracks_next_step(owner, 
             "subtopic_name": "Herança",
         }
     ]
+    # Adaptive resume moves past the completed subtopic to the next uncompleted one.
+    assert home["resume"]["action"] == "next"
+    assert home["resume"]["subtopic"] == other.pk
+    assert home["resume"]["subtopic_name"] == "Herança"
+
+
+def test_smart_resume_guides_through_reading_practice_completion_and_next_step(owner, subtopic):
+    from activity.services import record_attempt
+    from content.models import Block
+
+    other = Subtopic.objects.create(concept=subtopic.concept, name="Polimorfismo")
+    other.review_needed = True
+    other.save()
+
+    first = start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=0)
+    complete_activity(first)
+    home = open_home(owner)
+    assert home["resume"]["action"] == "read"
+    assert home["resume"]["subtopic"] == subtopic.pk
+    assert [f["id"] for f in home["flagged_subtopics"]] == [other.pk]
+
+    for blk in Block.objects.filter(content__subtopic=subtopic, read_at=None):
+        complete_activity(
+            start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=blk.order)
+        )
+    home = open_home(owner)
+    assert home["resume"]["action"] == "practice"
+    assert home["resume"]["subtopic"] == subtopic.pk
+
+    explanation = start_activity(Kind.EXPLANATION, owner=owner, subtopic=subtopic)
+    record_attempt(explanation, text="Esconde o estado interno.", self_assessment="right")
+    home = open_home(owner)
+    assert home["resume"]["action"] == "complete"
+    assert home["resume"]["subtopic"] == subtopic.pk
+
+    # Unapproved cards on a completed subtopic stay visible while advancing to the next subtopic.
+    Flashcard.objects.filter(subtopic=subtopic).update(state=Flashcard.State.PENDING)
+    subtopic.study_status = Subtopic.StudyStatus.COMPLETED
+    subtopic.save()
+    home = open_home(owner)
+    assert home["resume"]["action"] == "next"
+    assert home["resume"]["subtopic"] == other.pk
+    assert home["resume"]["pending_notice"] == {
+        "subtopic": subtopic.pk,
+        "subtopic_name": "Encapsulamento",
+        "count": 10,
+    }
+
+
+def test_return_session_hides_flagged_subtopics_just_like_next_steps(owner, subtopic):
+    subtopic.review_needed = True
+    subtopic.save()
+    session_at(owner, MONDAY, subtopic=subtopic)
+
+    home = open_home(owner, now=FRIDAY)
+
+    assert home["return_session"] is True
+    assert home["flagged_subtopics"] == []

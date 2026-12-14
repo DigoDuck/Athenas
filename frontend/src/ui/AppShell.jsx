@@ -32,13 +32,23 @@ function NavList({ items, current }) {
     <ul className="ui-nav__list">
       {items.map((item) => (
         <li key={item.id}>
+          {item.sectionBefore && (
+            <p className="ui-nav__section" aria-hidden="true">
+              {item.sectionBefore}
+            </p>
+          )}
           <a
             className="ui-nav__item"
             href={item.href}
             aria-current={item.id === current ? "page" : undefined}
           >
             <Icon name={item.icon} size={28} />
-            {item.label}
+            <span className="ui-nav__label">{item.label}</span>
+            {item.badge > 0 && (
+              <span className="ui-nav__badge" aria-label={`${item.badge} para hoje`}>
+                {item.badge}
+              </span>
+            )}
           </a>
         </li>
       ))}

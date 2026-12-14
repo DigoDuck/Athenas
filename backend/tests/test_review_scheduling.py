@@ -152,12 +152,21 @@ def test_8_the_api_shows_only_the_capped_count_never_overdue_totals(subtopic, cl
 
     today = client.get("/api/reviews/today/").json()
     home = client.post("/api/home/", content_type="application/json").json()
+    nav = client.get("/api/nav-summary/").json()
 
-    assert today["count"] == home["reviews_today"] == 20
+    assert today["count"] == home["reviews_today"] == nav["reviews_today"] == 20
     # Only N and the cards: no overdue total, and no due date to count days overdue from.
     assert set(today) == {"count", "cards"}
     assert not {"due", "fsrs_card"} & set(today["cards"][0])
-    assert set(home) == {"return_session", "last_stop", "next_steps", "reviews_today"}
+    assert set(home) == {
+        "return_session",
+        "last_stop",
+        "resume",
+        "next_steps",
+        "flagged_subtopics",
+        "reviews_today",
+    }
+    assert set(nav) == {"reviews_today", "pending_cards", "studied_pending_cards"}
 
 
 def test_9_changing_the_review_cap_changes_todays_remaining_count(owner, subtopic):

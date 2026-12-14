@@ -10,6 +10,7 @@ from content.models import (
     Attempt,
     Block,
     DailyReviewQueue,
+    Flashcard,
     ObjectiveAnswer,
     ObjectiveQuestion,
     PracticeQuestion,
@@ -22,7 +23,7 @@ from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 from organization.models import Concept, Subtopic, Track
 from organization.owners import owned
-from organization.services import next_step
+from organization.services import PASSING, completion_suggested, next_for_subtopic, next_step
 
 from .models import SessionEvent
 
@@ -252,16 +253,69 @@ def review_cap_today(owner, *, now=None):
     return RETURN_SESSION_REVIEWS if in_return_session(owner, now=now) else None
 
 
+def subtopic_station(subtopic, owner) -> dict:
+    """Shared station metadata across reading, practice, cards and notebook."""
+    blocks = list(Block.objects.filter(content__subtopic=subtopic))
+    visible = [b for b in blocks if b.kind != "Flashcards"]
+    questions = list(
+        PracticeQuestion.objects.filter(subtopic=subtopic, archived=False).exclude(
+            reference_answer=""
+        )
+    )
+    answered = set(
+        subtopic.attempts.filter(question__in=questions).values_list("question_id", flat=True)
+    )
+    has_passing = subtopic.attempts.filter(self_assessment__in=PASSING).exists()
+    cards = Counter(
+        subtopic.flashcards.filter(
+            state__in=(Flashcard.State.PENDING, Flashcard.State.ACTIVE)
+        ).values_list("state", flat=True)
+    )
+    siblings = [
+        {
+            "id": item.pk,
+            "name": item.name,
+            "order": item.order,
+            "study_status": item.study_status,
+        }
+        for item in subtopic.concept.subtopics.order_by("order", "id")
+    ]
+    return {
+        "area": subtopic.concept.area.name,
+        "area_id": subtopic.concept.area_id,
+        "concept_id": subtopic.concept_id,
+        "study_status": subtopic.study_status,
+        "review_needed": subtopic.review_needed,
+        "completion_suggested": completion_suggested(subtopic),
+        "siblings": siblings,
+        "progress": {
+            "blocks_total": len(blocks),
+            "blocks_read": sum(1 for b in blocks if b.read_at is not None),
+            "sections_total": len(visible),
+            "sections_read": sum(1 for b in visible if b.read_at is not None),
+            "questions_total": len(questions),
+            "questions_answered": len(answered),
+            "has_passing_attempt": has_passing,
+            "cards_pending": cards[Flashcard.State.PENDING],
+            "cards_active": cards[Flashcard.State.ACTIVE],
+        },
+        "next_up": next_for_subtopic(subtopic, owner),
+    }
+
+
 def open_home(owner, *, now=None) -> dict:
     """Records `app_opened` (spec Q2) and returns what the home screen shows (spec 4.5.2)."""
     returning = in_return_session(owner, now=now)
     start_activity(Kind.APP_OPENED, owner=owner)
     cap = RETURN_SESSION_REVIEWS if returning else None
+    steps = [] if returning else _next_steps(owner)
     return {
         "return_session": returning,
         "last_stop": _last_stop(owner),
+        "resume": _smart_resume(owner, steps),
         # The return session is only the point where Diogo stopped and its reviews (spec 4.7).
-        "next_steps": [] if returning else _next_steps(owner),
+        "next_steps": steps,
+        "flagged_subtopics": [] if returning else _flagged_subtopics(owner),
         "reviews_today": reviews_today(owner, now=now, cap=cap),
     }
 
@@ -286,6 +340,136 @@ def _last_stop(owner):
         # A preamble block has no heading (D-014); a re-import may have left no block at all.
         "block_heading": (block.heading or block.kind) if block else "",
     }
+
+
+def _smart_resume(owner, next_steps=None):
+    """Adaptive resume action so a completed subtopic never traps the home screen."""
+    latest = (
+        SessionEvent.objects.filter(owner=owner)
+        .exclude(kind__in=(Kind.APP_OPENED, Kind.REVIEW_SESSION, Kind.OBJECTIVE))
+        .select_related("subtopic__concept__area", "question__subtopic__concept__area")
+        .order_by("-started_at", "-id")
+        .first()
+    )
+    subtopic = latest and (latest.subtopic or (latest.question and latest.question.subtopic))
+    steps = next_steps if next_steps is not None else _next_steps(owner)
+    if subtopic is None:
+        first = next((s for s in steps if s["subtopic"]), None)
+        if first:
+            return {
+                "action": "start_track",
+                "subtopic": first["subtopic"],
+                "subtopic_name": first["subtopic_name"],
+                "concept_name": first["concept_name"],
+                "track_name": first["track_name"],
+            }
+        return None
+
+    blocks = list(Block.objects.filter(content__subtopic=subtopic))
+    visible = [b for b in blocks if b.kind != "Flashcards"]
+    sections_total = len(visible)
+    sections_read = sum(1 for b in visible if b.read_at is not None)
+    all_read = bool(blocks) and all(b.read_at is not None for b in blocks)
+    pending_cards = subtopic.flashcards.filter(state=Flashcard.State.PENDING).count()
+
+    if subtopic.study_status != Subtopic.StudyStatus.COMPLETED:
+        if all_read:
+            return {
+                "action": "complete" if completion_suggested(subtopic) else "practice",
+                "subtopic": subtopic.pk,
+                "subtopic_name": subtopic.name,
+                "concept_name": subtopic.concept.name,
+                "sections_read": sections_read,
+                "sections_total": sections_total,
+                "pending_cards": pending_cards,
+            }
+        order = resume_block_order(subtopic)
+        block = next((b for b in blocks if b.order == order), None)
+        return {
+            "action": "read",
+            "subtopic": subtopic.pk,
+            "subtopic_name": subtopic.name,
+            "concept_name": subtopic.concept.name,
+            "block_heading": (block.heading or block.kind) if block else "",
+            "sections_read": sections_read,
+            "sections_total": sections_total,
+            "pending_cards": pending_cards,
+        }
+
+    pending_notice = (
+        {
+            "subtopic": subtopic.pk,
+            "subtopic_name": subtopic.name,
+            "count": pending_cards,
+        }
+        if pending_cards > 0
+        else None
+    )
+    nxt = next_for_subtopic(subtopic, owner)
+    if nxt and nxt.get("subtopic"):
+        return {
+            "action": "next",
+            "subtopic": nxt["subtopic"],
+            "subtopic_name": nxt["subtopic_name"],
+            "concept_name": nxt["concept_name"],
+            "track_name": nxt.get("track_name", ""),
+            "completed_subtopic": subtopic.name,
+            "pending_notice": pending_notice,
+        }
+    if nxt and nxt["kind"] == "track_concept":
+        return {
+            "action": "prepare_concept",
+            "track": nxt["track"],
+            "track_name": nxt["track_name"],
+            "concept_name": nxt["concept_name"],
+            "area_name": nxt["area_name"],
+            "completed_subtopic": subtopic.name,
+            "pending_notice": pending_notice,
+        }
+    other_step = next((s for s in steps if s["subtopic"]), None)
+    if other_step:
+        return {
+            "action": "next",
+            "subtopic": other_step["subtopic"],
+            "subtopic_name": other_step["subtopic_name"],
+            "concept_name": other_step["concept_name"],
+            "track_name": other_step["track_name"],
+            "completed_subtopic": subtopic.name,
+            "pending_notice": pending_notice,
+        }
+    if pending_cards > 0:
+        return {
+            "action": "cards",
+            "subtopic": subtopic.pk,
+            "subtopic_name": subtopic.name,
+            "concept_name": subtopic.concept.name,
+            "pending_cards": pending_cards,
+        }
+    return {
+        "action": "all_done",
+        "subtopic": subtopic.pk,
+        "subtopic_name": subtopic.name,
+        "concept_name": subtopic.concept.name,
+        "completed_subtopic": subtopic.name,
+    }
+
+
+def _flagged_subtopics(owner):
+    """Subtopics marked by the person with 'Marcado para revisar' (spec 3.2)."""
+    rows = (
+        owned(Subtopic.objects.filter(review_needed=True), owner)
+        .select_related("concept")
+        .order_by("concept__name", "order", "id")[:6]
+    )
+    return [
+        {
+            "id": row.pk,
+            "name": row.name,
+            "concept_name": row.concept.name,
+            "study_status": row.study_status,
+        }
+        for row in rows
+    ]
 
 
 def _next_steps(owner):

@@ -50,14 +50,29 @@ const ACTIONS = {
 };
 
 function loadDraft() {
+  const [, query = ""] = window.location.hash.split("?");
+  const params = new URLSearchParams(query);
+  const urlArea = params.get("area");
+  const urlTrack = params.get("trilha");
   try {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY)) ?? {};
     // Only the known text fields: an old or hand-edited draft never breaks the screen.
     const known = Object.entries(saved).filter(([k, v]) => k in EMPTY && typeof v === "string");
     const draft = { ...EMPTY, ...Object.fromEntries(known) };
-    return LEVELS.some(([value]) => value === draft.level) ? draft : { ...draft, level: EMPTY.level };
+    const normalized = LEVELS.some(([value]) => value === draft.level)
+      ? draft
+      : { ...draft, level: EMPTY.level };
+    return {
+      ...normalized,
+      ...(urlArea ? { area: urlArea } : {}),
+      ...(urlTrack ? { track: urlTrack } : {}),
+    };
   } catch {
-    return EMPTY;
+    return {
+      ...EMPTY,
+      ...(urlArea ? { area: urlArea } : {}),
+      ...(urlTrack ? { track: urlTrack } : {}),
+    };
   }
 }
 

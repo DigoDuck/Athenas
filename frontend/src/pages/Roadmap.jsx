@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
 import {
+  Badge,
   Button,
+  CardsDueBadge,
   Icon,
+  Inline,
   Panel,
   Popover,
   Select,
@@ -26,7 +29,6 @@ export default function Roadmap({ trackId = null }) {
   const [selected, setSelected] = useState(trackId);
   const [actionError, setActionError] = useState(null);
 
-  // Runs a write and reloads. Returns the error message, or null when it worked.
   async function run(write) {
     try {
       const result = await write();
@@ -43,7 +45,6 @@ export default function Roadmap({ trackId = null }) {
     setActionError(failure ?? null);
   }
 
-  // The title stays in place while loading or failing, so the page does not jump.
   if (error || !data) {
     return (
       <div className="scenic">
@@ -131,7 +132,6 @@ export default function Roadmap({ trackId = null }) {
         <Track
           key={track.id}
           track={track}
-          concepts={concepts}
           subtopics={subtopics}
           act={act}
           actionError={actionError}
@@ -214,7 +214,6 @@ function TrackMenu({ track, concepts, areaName, act, onRemove }) {
 
 function Track({ track, subtopics, act, actionError }) {
   const done = track.steps.filter((s) => s.concept_status === "completed").length;
-  // Same rule as the home screen: the first subtopic of the next concept still to finish.
   const nextIndex = track.steps.findIndex((s) => s.id === track.next_step);
   const nextStep = track.steps[nextIndex];
   const nextSubtopic =
@@ -222,14 +221,11 @@ function Track({ track, subtopics, act, actionError }) {
     subtopics.find((s) => s.concept === nextStep.concept && s.study_status !== "completed");
   const last = track.steps.length - 1;
 
-  // The step whose menu button gets focus back once the reloaded track is on screen; 0 means
-  // the track picker (the step left the track). Set before the write, read on the new track.
   const refocus = useRef(null);
 
-  // Moving a step re-renders the list and drops focus, so it goes back to the same step's menu.
   useEffect(() => {
     if (refocus.current === null) return;
-    const target = document.querySelector(`#etapa-${refocus.current} .ui-popover__trigger`);
+    const target = document.querySelector(`#etapa-${refocus.current} .roadmap__step-menu .ui-popover__trigger`);
     refocus.current = null;
     (target ?? document.getElementById("roadmap-trilha"))?.focus();
   }, [track]);
@@ -258,7 +254,7 @@ function Track({ track, subtopics, act, actionError }) {
             <div className="roadmap__status">
               <StudyStatusBadge status={nextStep.concept_status} />
             </div>
-            <div className="scenic__action">
+            <Inline gap={3} className="scenic__action">
               {nextSubtopic ? (
                 <Button
                   href={`#/estudo/${nextSubtopic.id}`}
@@ -268,15 +264,23 @@ function Track({ track, subtopics, act, actionError }) {
                   Continuar
                 </Button>
               ) : (
-                <Button
-                  variant="secondary"
-                  href="#/biblioteca"
-                  aria-label={`Preparar ${nextStep.concept_name} na Biblioteca`}
-                >
-                  Preparar na Biblioteca
-                </Button>
+                <>
+                  <Button
+                    href={`#/novo-tema?area=${encodeURIComponent(nextStep.area_name)}&trilha=${encodeURIComponent(track.name)}`}
+                    iconEnd="arrow-right"
+                  >
+                    Gerar conteúdo
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    href="#/biblioteca"
+                    aria-label={`Preparar ${nextStep.concept_name} na Biblioteca`}
+                  >
+                    Preparar na Biblioteca
+                  </Button>
+                </>
               )}
-            </div>
+            </Inline>
           </>
         ) : (
           <>
@@ -297,69 +301,75 @@ function Track({ track, subtopics, act, actionError }) {
             <h2 id="roadmap-percurso">Seu percurso</h2>
             <p className="t-meta">
               {done} de {track.steps.length}{" "}
-              {track.steps.length === 1 ? "conceito concluído" : "conceitos concluídos"}
+              {track.steps.length === 1 ? "conceito concluído" : "conceitos concluídos"} · clique
+              em uma etapa para abrir seus subtemas
             </p>
           </div>
           <ol className="roadmap__steps">
-            {track.steps.map((step, index) => (
-              <li
-                key={step.id}
-                id={`etapa-${step.id}`}
-                className="roadmap__step"
-                aria-current={step === nextStep ? "step" : undefined}
-              >
-                <span className="roadmap__number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="roadmap__name">{step.concept_name}</p>
-                <StudyStatusBadge status={step.concept_status} />
-                <Popover
-                  className="roadmap__step-menu"
-                  label={`Ações de ${step.concept_name}`}
-                  trigger={<Icon name="more" size={24} />}
+            {track.steps.map((step, index) => {
+              const stepSubtopics = subtopics.filter((s) => s.concept === step.concept);
+              return (
+                <li
+                  key={step.id}
+                  id={`etapa-${step.id}`}
+                  className="roadmap__step"
+                  aria-current={step === nextStep ? "step" : undefined}
                 >
-                  {(close) => (
-                    <>
-                      <button
-                        type="button"
-                        className="ui-popover__item"
-                        disabled={index === 0}
-                        onClick={() => {
-                          close();
-                          move(step, "up");
-                        }}
-                      >
-                        <Icon name="arrow-left" />
-                        Mover para antes
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-popover__item"
-                        disabled={index === last}
-                        onClick={() => {
-                          close();
-                          move(step, "down");
-                        }}
-                      >
-                        <Icon name="arrow-right" />
-                        Mover para depois
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-popover__item ui-popover__item--danger"
-                        onClick={() => {
-                          close();
-                          removeStep(step);
-                        }}
-                      >
-                        <Icon name="close" />
-                        Tirar da trilha
-                      </button>
-                    </>
-                  )}
-                </Popover>
-              </li>
-            ))}
+                  <StepInspector
+                    step={step}
+                    index={index}
+                    trackName={track.name}
+                    subtopics={stepSubtopics}
+                  />
+                  <StudyStatusBadge status={step.concept_status} />
+                  <Popover
+                    className="roadmap__step-menu"
+                    label={`Ações de ${step.concept_name}`}
+                    trigger={<Icon name="more" size={24} />}
+                  >
+                    {(close) => (
+                      <>
+                        <button
+                          type="button"
+                          className="ui-popover__item"
+                          disabled={index === 0}
+                          onClick={() => {
+                            close();
+                            move(step, "up");
+                          }}
+                        >
+                          <Icon name="arrow-left" />
+                          Mover para antes
+                        </button>
+                        <button
+                          type="button"
+                          className="ui-popover__item"
+                          disabled={index === last}
+                          onClick={() => {
+                            close();
+                            move(step, "down");
+                          }}
+                        >
+                          <Icon name="arrow-right" />
+                          Mover para depois
+                        </button>
+                        <button
+                          type="button"
+                          className="ui-popover__item ui-popover__item--danger"
+                          onClick={() => {
+                            close();
+                            removeStep(step);
+                          }}
+                        >
+                          <Icon name="close" />
+                          Tirar da trilha
+                        </button>
+                      </>
+                    )}
+                  </Popover>
+                </li>
+              );
+            })}
           </ol>
           <ActionError>{actionError && `Não foi possível concluir. ${actionError}`}</ActionError>
         </Panel>
@@ -368,5 +378,93 @@ function Track({ track, subtopics, act, actionError }) {
         <ActionError>{actionError && `Não foi possível concluir. ${actionError}`}</ActionError>
       )}
     </>
+  );
+}
+
+// Opens a floating panel above the foliage (D-035) so the board height stays fixed.
+function StepInspector({ step, index, trackName, subtopics }) {
+  const completedCount = subtopics.filter((s) => s.study_status === "completed").length;
+  return (
+    <Popover
+      className="roadmap__step-inspect"
+      label={`Ver subtemas de ${step.concept_name}`}
+      trigger={
+        <span className="roadmap__inspect-trigger">
+          <span className="roadmap__number" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="roadmap__name">{step.concept_name}</span>
+        </span>
+      }
+    >
+      {(close) => (
+        <div className="roadmap__inspector">
+          <div className="roadmap__inspector-head">
+            <p className="roadmap__inspector-title">{step.concept_name}</p>
+            <p className="t-meta">
+              {subtopics.length === 0
+                ? "Nenhum subtema ainda"
+                : `${completedCount} de ${subtopics.length} ${subtopics.length === 1 ? "subtema concluído" : "subtemas concluídos"}`}
+            </p>
+          </div>
+          {subtopics.length === 0 ? (
+            <Inline gap={2}>
+              <Button
+                variant="secondary"
+                href={`#/novo-tema?area=${encodeURIComponent(step.area_name)}&trilha=${encodeURIComponent(trackName)}`}
+                onClick={close}
+              >
+                Gerar em Novo tema
+              </Button>
+              <Button variant="tertiary" href="#/biblioteca" onClick={close}>
+                Biblioteca
+              </Button>
+            </Inline>
+          ) : (
+            <ul className="roadmap__subtopics">
+              {subtopics.map((s) => (
+                <li key={s.id} className="roadmap__subtopic-row">
+                  <div className="roadmap__subtopic-info">
+                    <Icon
+                      name={
+                        s.study_status === "completed"
+                          ? "check-circle"
+                          : s.study_status === "in_progress"
+                            ? "clock"
+                            : "circle"
+                      }
+                      size={18}
+                    />
+                    <span>{s.name}</span>
+                  </div>
+                  <Inline gap={2}>
+                    {s.has_cards_due && <CardsDueBadge />}
+                    {s.pending_cards_count > 0 && (
+                      <Badge tone="warning" icon="cards">
+                        {s.pending_cards_count} pend.
+                      </Badge>
+                    )}
+                    <a
+                      className="roadmap__quick-link"
+                      href={`#/estudo/${s.id}`}
+                      onClick={close}
+                    >
+                      Estudar
+                    </a>
+                    <a
+                      className="roadmap__quick-link"
+                      href={`#/pratica/${s.id}`}
+                      onClick={close}
+                    >
+                      Praticar
+                    </a>
+                  </Inline>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </Popover>
   );
 }

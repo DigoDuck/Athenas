@@ -22,6 +22,7 @@ from .serializers import (
     GenerationSerializer,
     ImageUploadSerializer,
     ManualCardSerializer,
+    ManualCardUpdateSerializer,
     MarkdownSerializer,
     ObjectiveQuestionSerializer,
     QuestionRequestSerializer,
@@ -43,9 +44,11 @@ from .services import (
     report_card,
     review_queue,
     reviews_today,
+    reviews_today_peek,
     save_image,
     start_course,
     start_generation,
+    update_manual_card,
 )
 
 NO_KEY = (
@@ -156,9 +159,15 @@ class ImageView(APIView):
 
 class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = FlashcardSerializer
+    lookup_value_regex = r"\d+"
 
     def get_queryset(self):
-        cards = owned(Flashcard.objects.all(), self.request.user)
+        cards = owned(
+            Flashcard.objects.select_related(
+                "subtopic__concept__area", "subtopic__content", "concept__area"
+            ),
+            self.request.user,
+        )
         if subtopic := self.request.query_params.get("subtopic"):
             if not subtopic.isdigit():
                 raise ValidationError({"subtopic": "Informe o id do subtema."})
@@ -176,6 +185,22 @@ class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(FlashcardSerializer(card).data, status=status.HTTP_201_CREATED)
+
+    def partial_update(self, request, pk=None):
+        """Edit a manual card's front or back while keeping its history intact (spec 3.3)."""
+        card = self.get_object()
+        serializer = ManualCardUpdateSerializer(
+            data={
+                "front": request.data.get("front", card.front),
+                "back": request.data.get("back", card.back),
+            }
+        )
+        serializer.is_valid(raise_exception=True)
+        try:
+            update_manual_card(card, **serializer.validated_data)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(FlashcardSerializer(card).data)
 
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
@@ -208,6 +233,24 @@ class ReviewTodayView(APIView):
         cap = review_cap_today(request.user)
         cards = FlashcardSerializer(review_queue(request.user, cap=cap), many=True).data
         return Response({"count": reviews_today(request.user, cap=cap), "cards": cards})
+
+
+class NavSummaryView(APIView):
+    """Read-only counts for the navigation bar; never writes DailyReviewQueue (D-041)."""
+
+    def get(self, request):
+        cap = review_cap_today(request.user)
+        pending = owned(Flashcard.objects.filter(state=Flashcard.State.PENDING), request.user)
+        studied_pending = pending.exclude(
+            subtopic__study_status=Subtopic.StudyStatus.NOT_STARTED
+        ).count()
+        return Response(
+            {
+                "reviews_today": reviews_today_peek(request.user, cap=cap),
+                "pending_cards": pending.count(),
+                "studied_pending_cards": studied_pending,
+            }
+        )
 
 
 class CourseListView(APIView):

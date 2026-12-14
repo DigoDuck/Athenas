@@ -2,14 +2,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { api } from "../api.js";
-import { Button, Icon, Inline, Panel, Select, Stack, StateMessage, TextArea } from "../ui/index.js";
+import {
+  Button,
+  GeneratedByBadge,
+  Icon,
+  Inline,
+  Markdown,
+  Panel,
+  ProgressBar,
+  Select,
+  Stack,
+  StateMessage,
+  Tag,
+  TextArea,
+} from "../ui/index.js";
 import { ActionError, toOptions } from "./forms.jsx";
+import { notifyCountsChanged } from "./SubtopicHeader.jsx";
 import "./review.css";
 import "./study.css";
 
-// Review (spec 4.6, DECISIONS.md D-025): today's queue one card at a time. Showing a card starts
-// a review event; the rating saves the review and completes that event in one request. After
-// each rating the queue is asked again, so a failed card returns when Py-FSRS says it is due.
+// Review (spec 4.6, DECISIONS.md D-025, D-052): today's queue one card at a time. Showing a card
+// starts a review event; the rating saves the review and completes that event in one request.
+// After each rating the queue is asked again, so a failed card returns when Py-FSRS says it is due.
 
 const RATINGS = [
   { value: "again", label: "Errei", icon: "close", key: "1" },
@@ -22,27 +36,38 @@ export default function Review() {
   const [loadError, setLoadError] = useState(null);
   // Counts ratings, so a card shown again after a rating is a new showing with a new event.
   const [round, setRound] = useState(0);
+  // Highest remaining count seen during this visit, used for calm session progress (never overdue totals).
+  const [sessionTotal, setSessionTotal] = useState(0);
+  const [studiedPending, setStudiedPending] = useState(0);
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
   const [newCard, setNewCard] = useState({ front: "", back: "" });
 
-  const load = useCallback(
-    () =>
-      api.get("/api/reviews/today/").then(
-        (data) => {
-          setQueue(data);
-          setLoadError(null);
-        },
-        setLoadError,
-      ),
-    [],
-  );
+  const loadSummary = useCallback(() => {
+    api.get("/api/nav-summary/").then(
+      (summary) => setStudiedPending(summary.studied_pending_cards ?? 0),
+      () => {},
+    );
+  }, []);
+
+  const load = useCallback(() => {
+    loadSummary();
+    return api.get("/api/reviews/today/").then(
+      (data) => {
+        setQueue(data);
+        setSessionTotal((prev) => Math.max(prev, data.count ?? 0));
+        setLoadError(null);
+      },
+      setLoadError,
+    );
+  }, [loadSummary]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function onRated() {
+    notifyCountsChanged();
     await load();
     setRound((n) => n + 1);
   }
@@ -52,9 +77,21 @@ export default function Review() {
   return (
     <div className="reviews">
       <header className="reviews__head">
-        <Stack gap={2}>
+        <Stack gap={2} className="reviews__title-block">
           <h1>Revisões</h1>
-          {queue && <p className="t-meta">Revisões de hoje: {queue.count}</p>}
+          {queue && (
+            <div className="reviews__progress">
+              <p className="t-meta">Revisões de hoje: {queue.count}</p>
+              {sessionTotal > 0 && (
+                <ProgressBar
+                  value={Math.max(0, sessionTotal - queue.count)}
+                  max={sessionTotal}
+                  unit="concluídos nesta sessão"
+                  label="Progresso das revisões de hoje"
+                />
+              )}
+            </div>
+          )}
         </Stack>
         <Button
           variant="secondary"
@@ -68,7 +105,15 @@ export default function Review() {
       </header>
       {/* Reloading under a card on screen could swap it for the new one and abandon its event. */}
       {creating && (
-        <ManualCardForm text={newCard} onText={setNewCard} onCreated={() => !card && load()} />
+        <ManualCardForm
+          text={newCard}
+          onText={setNewCard}
+          onCreated={() => {
+            notifyCountsChanged();
+            loadSummary();
+            if (!card) load();
+          }}
+        />
       )}
       {loadError ? (
         <StateMessage
@@ -101,10 +146,22 @@ export default function Review() {
         <Icon name="info" size={32} />
         <div>
           <p>Cartões importados só entram na revisão após aprovação.</p>
-          <p className="t-meta">Cartões manuais e os de cursos prontos entram diretamente na revisão.</p>
+          <p className="t-meta">
+            Cartões manuais e os de cursos prontos entram diretamente na revisão.
+          </p>
+          {studiedPending > 0 && (
+            <p className="t-meta reviews__pending-hint">
+              {studiedPending === 1
+                ? "Há 1 cartão pendente em um subtema já iniciado."
+                : `Há ${studiedPending} cartões pendentes em subtemas já iniciados.`}
+            </p>
+          )}
         </div>
-        <a href="#/biblioteca" className="reviews__note-link">
-          Conferir na Biblioteca
+        <a
+          href={studiedPending > 0 ? "#/biblioteca?filtro=pendentes" : "#/biblioteca"}
+          className="reviews__note-link"
+        >
+          {studiedPending > 0 ? "Aprovar pendentes na Biblioteca" : "Conferir na Biblioteca"}
           <Icon name="arrow-right" />
         </a>
       </aside>
@@ -113,15 +170,19 @@ export default function Review() {
 }
 
 function ReviewCard({ card, focusOnShow, onRated }) {
+  const [currentCard, setCurrentCard] = useState(card);
   const [event, setEvent] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState("open");
   const [error, setError] = useState(null);
-  const [reporting, setReporting] = useState(false);
+  const [mode, setMode] = useState(null); // "report" | "edit" | null
   const [note, setNote] = useState("");
+  const [editDraft, setEditDraft] = useState({ front: card.front, back: card.back });
+  const [editErrors, setEditErrors] = useState({});
   const front = useRef(null);
   const back = useRef(null);
   const reportButton = useRef(null);
+  const editButton = useRef(null);
 
   const start = useCallback(async () => {
     setBusy("open");
@@ -153,7 +214,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
       setBusy(rating);
       setError(null);
       try {
-        await api.post("/api/reviews/", { event: event.id, flashcard: card.id, rating });
+        await api.post("/api/reviews/", { event: event.id, flashcard: currentCard.id, rating });
         await onRated();
         return;
       } catch (e) {
@@ -163,7 +224,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
       }
       setBusy(null);
     },
-    [event, busy, card.id, onRated],
+    [event, busy, currentCard.id, onRated],
   );
 
   // "Reportar erro" (D-048): the card leaves this person's review until its text changes.
@@ -172,12 +233,39 @@ function ReviewCard({ card, focusOnShow, onRated }) {
     setBusy("report");
     setError(null);
     try {
-      await api.post(`/api/flashcards/${card.id}/report/`, { note: note.trim() });
+      await api.post(`/api/flashcards/${currentCard.id}/report/`, { note: note.trim() });
       await onRated();
       return;
     } catch (e) {
       if (e.status === 409) return onRated();
       setError(`Não foi possível reportar o cartão. ${e.message}`);
+    }
+    setBusy(null);
+  }
+
+  // Inline manual card edit (D-052): updates text in place without erasing ReviewLog or abandoning the event.
+  async function saveEdit(e) {
+    e.preventDefault();
+    const missing = {
+      front: !editDraft.front.trim() && "Escreva a frente do cartão.",
+      back: !editDraft.back.trim() && "Escreva o verso do cartão.",
+    };
+    setEditErrors(missing);
+    if (Object.values(missing).some(Boolean)) return;
+    setBusy("edit");
+    setError(null);
+    try {
+      const updated = await api.patch(`/api/flashcards/${currentCard.id}/`, {
+        front: editDraft.front.trim(),
+        back: editDraft.back.trim(),
+      });
+      flushSync(() => {
+        setCurrentCard(updated);
+        setMode(null);
+      });
+      editButton.current?.focus();
+    } catch (e) {
+      setError(`Não foi possível atualizar o cartão. ${e.message}`);
     }
     setBusy(null);
   }
@@ -205,14 +293,31 @@ function ReviewCard({ card, focusOnShow, onRated }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [revealed, rate]);
 
+  const contextParts = [
+    currentCard.area_name,
+    currentCard.concept_name,
+    currentCard.subtopic_name,
+  ].filter(Boolean);
+  const showContext =
+    contextParts.length > 0 || Boolean(currentCard.generated_by) || currentCard.origin === "manual";
+
   return (
     <Panel raised as="section" className="review" aria-label="Cartão">
       <Stack gap={5}>
+        {showContext && (
+          <header className="review__context">
+            <p className="t-meta review__origin">{contextParts.join(" · ")}</p>
+            <Inline gap={2}>
+              {currentCard.origin === "manual" && <Tag>Cartão manual</Tag>}
+              {currentCard.generated_by && <GeneratedByBadge by={currentCard.generated_by} />}
+            </Inline>
+          </header>
+        )}
         <div>
           <p className="review__label">Pergunta</p>
-          <p ref={front} tabIndex={-1} className="t-reading study__text">
-            {card.front}
-          </p>
+          <div ref={front} tabIndex={-1} className="t-reading study__text review__body">
+            <Markdown text={currentCard.front} />
+          </div>
         </div>
         {revealed ? (
           <>
@@ -220,9 +325,9 @@ function ReviewCard({ card, focusOnShow, onRated }) {
               <p ref={back} tabIndex={-1} className="review__label">
                 Resposta
               </p>
-              <p className="t-reading study__text">
-                {card.back}
-              </p>
+              <div className="t-reading study__text review__body">
+                <Markdown text={currentCard.back} />
+              </div>
             </div>
             <fieldset className="review__assess">
               <legend>Como foi?</legend>
@@ -241,7 +346,55 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                 ))}
               </Inline>
             </fieldset>
-            {reporting ? (
+            {mode === "edit" ? (
+              <Stack
+                as="form"
+                gap={3}
+                onSubmit={saveEdit}
+                className="review__report"
+                aria-label="Editar cartão manual"
+                noValidate
+              >
+                <TextArea
+                  label="Frente"
+                  required
+                  rows={3}
+                  autoFocus
+                  value={editDraft.front}
+                  error={editErrors.front || undefined}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, front: e.target.value }))}
+                />
+                <TextArea
+                  label="Verso"
+                  required
+                  rows={4}
+                  value={editDraft.back}
+                  error={editErrors.back || undefined}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, back: e.target.value }))}
+                />
+                <Inline gap={3}>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    icon="check"
+                    loading={busy === "edit"}
+                    loadingLabel="Salvando…"
+                    disabled={busy !== null && busy !== "edit"}
+                  >
+                    Salvar alterações
+                  </Button>
+                  <Button
+                    variant="tertiary"
+                    onClick={() => {
+                      flushSync(() => setMode(null));
+                      editButton.current?.focus();
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                </Inline>
+              </Stack>
+            ) : mode === "report" ? (
               <Stack as="form" gap={3} onSubmit={report} className="review__report" aria-label="Reportar erro">
                 <TextArea
                   label="O que está errado?"
@@ -266,7 +419,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                     variant="tertiary"
                     onClick={() => {
                       // Back to the button that opened it, so keyboard users keep their place.
-                      flushSync(() => setReporting(false));
+                      flushSync(() => setMode(null));
                       reportButton.current?.focus();
                     }}
                   >
@@ -275,8 +428,36 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                 </Inline>
               </Stack>
             ) : (
-              <Inline>
-                <Button ref={reportButton} variant="tertiary" icon="alert-circle" onClick={() => setReporting(true)}>
+              <Inline gap={3} className="review__tools">
+                {currentCard.subtopic && (
+                  <Button
+                    variant="tertiary"
+                    icon="library"
+                    href={`#/estudo/${currentCard.subtopic}`}
+                  >
+                    Abrir leitura do subtema
+                  </Button>
+                )}
+                {currentCard.origin === "manual" && (
+                  <Button
+                    ref={editButton}
+                    variant="tertiary"
+                    icon="pencil"
+                    onClick={() => {
+                      setEditDraft({ front: currentCard.front, back: currentCard.back });
+                      setEditErrors({});
+                      setMode("edit");
+                    }}
+                  >
+                    Editar cartão
+                  </Button>
+                )}
+                <Button
+                  ref={reportButton}
+                  variant="tertiary"
+                  icon="alert-circle"
+                  onClick={() => setMode("report")}
+                >
                   Reportar erro
                 </Button>
               </Inline>
