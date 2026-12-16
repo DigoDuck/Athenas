@@ -253,18 +253,16 @@
 
 .study__section[data-kind="Ideia central"] {
   padding: var(--space-6);
-  border: var(--border-width) solid var(--color-board-edge);
-  border-top: 3px solid var(--color-copper);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-copper) 45%, var(--color-board-edge));
   border-radius: var(--radius-panel);
   background: var(--color-board);
 }
 
 .study__section[data-kind="Confusões comuns"] {
   padding: var(--space-5) var(--space-6);
-  border: var(--border-width) solid var(--color-border);
-  border-left: 3px solid var(--color-warning);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-warning) 35%, var(--color-warning-tint));
   border-radius: var(--radius-panel);
-  background: color-mix(in srgb, var(--color-warning-tint) 38%, var(--color-surface));
+  background: var(--color-warning-tint);
 }
 
 .study__section[data-kind="Resumo para o caderno"] {

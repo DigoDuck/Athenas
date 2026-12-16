@@ -1736,3 +1736,134 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     `backend/tests/test_home.py`, `backend/tests/test_owner_isolation.py` and
     `backend/tests/test_review_scheduling.py`.
 
+
+### D-053: The navigation shows a dot for today's reviews, and no box carries a side stripe
+
+- Date: 2026-12-16. Source: four items the review of PR #59 left open (D-052), closed in this
+  thread's first slice. Diogo chose on 2026-12-16 to build the question bank slices before the
+  testers start; D-054 to D-056 are reserved by the next slices of the same PR.
+- Decision:
+  - The "Revisões" item in the navigation shows a dot when there are cards for today, with
+    "(há cartões para hoje)" for screen readers, instead of D-052's count. The count stays on
+    Início and in Revisões, which record the day's queue (D-041). `/api/nav-summary/` keeps its
+    fields.
+  - A jump inside the reading (a section from "Neste subtema", a citation to "Fontes" and back)
+    keeps the read marks paused until the scroll ends (`scrollend`, with a 2 second fallback for
+    a jump that does not move), instead of a fixed 750 ms that a long smooth scroll outlasted. A
+    trip to a source and back still marks nothing.
+  - Cartões also lists, under "Fora da revisão", the manual cards on the subtopic's concept that
+    were reported before D-052, so they can be edited back into review; they had no screen.
+  - "Ideia central", "Confusões comuns" and the callouts (including `[!ia]`) lose their 3 px top
+    or side rule and keep a full hairline in their own color over their tint.
+- Why: a number always on screen pulls against reviewing without pressure, and a day that opened
+  straight into a subtopic showed it without recording the queue. The other three were defects:
+  sections marked read by a jump nobody read, cards stuck with no way back, and a stripe pattern
+  `docs/design-system.md` already ruled out for quotes.
+- Cost and risks: a reader who never opens Início or Revisões learns only that there is
+  something, not how much. A browser without `scrollend` holds the marks up to 2 seconds after a
+  jump. A concept with no subtopic still has no Cartões screen for its manual cards. Frontend
+  only, no migration and no new test; checked by hand in Chromium.
+
+### D-054: The question bank filters by format, by a right latest answer and by words in the statement
+
+- Date: 2026-12-16. Source: "Banco de Questões com filtros avançados" in Diogo's vault, second
+  slice of the question bank plan he chose that day.
+- Decision:
+  - Questões adds three filters to D-050's: Formato ("A a E" or "Certo ou Errado"), "Acertadas"
+    in Situação (the latest answer was right, the mirror of "Erradas") and a search in the
+    statement. All of them live in the URL like the others, so a filtered bank is still a link.
+  - The API names the format filter `question_format`, because DRF reads `?format=` as the
+    response format. The search is `q`, at most 100 characters, trimmed; a blank one filters
+    nothing.
+  - The search runs when the person presses Buscar or Enter, not on each key, because every
+    change reloads the bank and goes back to its first question.
+  - It ignores case but not accents: "acao" does not find "ação". Matching without accents
+    needs the Postgres `unaccent` extension and a migration, which this slice does not take.
+  - A question links only to its concept (subject), never to a subtopic, so there is no
+    subtopic filter. "Gerar questões objetivas deste subtema" in Prática now opens the bank on
+    the subtopic's subject, where the questions it generates land. A subject with no question
+    yet shows as "Ainda sem questões" in Assunto instead of a blank choice.
+- Why: the vault asked to find the questions worth redoing (wrong ones, right ones to confirm,
+  one format the exam uses) without going through the whole bank. The subtopic link would only
+  work for questions generated from now on and would make "Remover subtema" choose between
+  blocking (409) and losing the link; the subject already answers "questions about what I just
+  read".
+- Cost and risks: a question generated from one subtopic shows up with every question of its
+  subject. A search with a typo or a missing accent finds nothing and says so with the usual
+  "Nenhuma questão com estes filtros". No migration. The agent wrote the new test assertions in
+  `backend/tests/test_objective_questions.py`.
+
+### D-055: Desempenho counts the first answer of each question per day, by discipline and subject
+
+- Date: 2026-12-16. Source: "Estatísticas e Gráficos de desempenho" in Diogo's vault and T8 in
+  `docs/plan-testers.md`. The plan held T8 until the testers asked for it; Diogo chose on
+  2026-12-16 to build it before they start.
+- Decision:
+  - Questões gains part links, "Banco" and "Desempenho", like a subtopic's station; the
+    navigation keeps "Questões" marked and gets no new entry. Desempenho lives at
+    `#/desempenho` and reads `GET /api/objective-questions/performance/`, which writes nothing.
+  - For each discipline and each of its subjects it shows answers and accuracy over the last 7
+    and the last 30 days in `America/Bahia` (today and the 6 or 29 days before).
+  - One answer counts per question per day, the first. The key shows right after each answer
+    (D-050) and "Erradas" invites an answer again at once, so counting every answer would
+    measure memory of a key just seen; counting only the latest would hide the mistakes. A
+    retry on another day counts again. This is the rule `late_card_accuracy` uses for cards.
+  - A percentage shows only from 5 answers; below that the screen shows how many answers there
+    were. The rule lives on the server (`questions.MIN_ANSWERS`), with the count always shown.
+  - Questions reported with "Gabarito errado" leave the count, since their key is in doubt;
+    their answers stay in history.
+  - Order is by name, never by accuracy. The bar is one color whatever the score and repeats
+    the number beside it, hidden from screen readers. No chart of days, so a day without
+    answers never shows as a gap. Each subject links to its wrong questions in the bank.
+  - The screen works from 360 px wide, like the bank.
+- Why: the vault asked to see where the knowledge stands per discipline before an exam. Counting
+  the first answer of the day is the most honest number that still lets a later retry show
+  progress.
+- Cost and risks: the number of answers is lower than the clicks a person remembers, and the
+  intro says why. A reported question that the admin reactivates brings its old answers back
+  with their old result. Tests written by the agent in `backend/tests/test_objective_questions.py`
+  (Bahia day edges, first answer per day, the 5-answer minimum and name order, reported
+  questions, another person's answers). No migration.
+
+### D-056: Cadernos freeze the bank's questions under a name, and a simulado hides the key until it is handed in
+
+- Date: 2026-12-16. Source: "Cadernos de Questões Personalizados" and "Gerador de Simulados" in
+  Diogo's vault, and T9 in `docs/plan-testers.md`. Diogo's choice that day named "cadernos com
+  simulados", which is his ok for the scope: `docs/plan-testers.md` section 2 had left saved
+  question notebooks out ("the filter lives in the URL"); this entry supersedes that line.
+- Decision:
+  - Names. A "caderno de questões" is `QuestionCollection` in the code, because "caderno"
+    already names notebook mode (D-036, `#/caderno/<id>`); the screen always says "caderno"
+    inside Questões. A simulado is `MockExam`. Both live in the `content` app, each with an
+    `OWNER` path, so isolation, the personal export and the backup take them in.
+  - Caderno. "Salvar como caderno" in the bank freezes, under a name unique per person, the
+    questions the current filters show (at most 200), so its size and progress stay put while
+    the bank grows. Choosing it in the new "Caderno" filter shows only its questions, and the
+    other filters still work inside it. Deleting a caderno keeps its questions, every answer and
+    the simulados drawn from it.
+  - Simulado. Under the new part link "Simulados", a simulado draws at random up to 10, 20, 30 or
+    50 questions from the whole bank or one caderno, with no time limit or with 30 minutes to 4
+    hours. All its questions are on one page; each choice is saved as a draft that can change,
+    and nothing shows the key, the explanation or the basis until it is handed in. The server
+    holds the end time: a choice after it is refused, and the first read after it hands the
+    simulado in with what was marked.
+  - Handing in turns each marked choice into an ordinary `ObjectiveAnswer`, each with its own
+    completed `objective` event, through the bank's `record_objective_answer`. So a simulado
+    counts for the day of use like the bank, feeds Desempenho and moves questions between
+    "Erradas" and "Acertadas". `ObjectiveAnswer` gets no new column: the link lives on the
+    simulado's item, which keeps the draft choice and points at the answer.
+  - The result shows right answers over the questions that count, in all and per discipline,
+    then each question with its key, the person's choice, the explanation and the basis, and
+    "Gabarito errado". A blank counts as wrong. A question taken out of the bank while the
+    simulado was open is skipped and does not count, and the result says so.
+- Why: a frozen caderno is what concurseiros know from the sites the testers use, and it is the
+  natural source for a simulado; a saved filter would change under the person's feet. Drafts on
+  the simulado keep history create-only: an answer exists only once it is final.
+- Cost and risks: a simulado's answers carry the moment it was handed in, so one left open with a
+  time limit and read days later counts as answered on that later day. A simulado without a time
+  limit that is never handed in records nothing. Choices are saved one request at a time; a
+  failed save shows under its question and is undone on screen. One additive migration (content
+  0013, four new tables, no change to an existing column). Tests written by the agent in
+  `backend/tests/test_mock_exams.py` (the frozen caderno, the hidden key and the answers at the
+  end, the time limit, a question reported mid-simulado, drawing from a caderno, another
+  person's rows, the export).

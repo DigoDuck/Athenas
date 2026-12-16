@@ -15,6 +15,10 @@ urlpatterns = [
     path("attempts/", views.AttemptView.as_view()),
     path("reviews/", views.ReviewView.as_view()),
     path("objective-answers/", views.ObjectiveAnswerView.as_view()),
+    path("mock-exams/", views.MockExamListView.as_view()),
+    path("mock-exams/<int:pk>/", views.MockExamDetailView.as_view()),
+    path("mock-exams/<int:pk>/choose/", views.MockExamChoiceView.as_view()),
+    path("mock-exams/<int:pk>/finish/", views.MockExamFinishView.as_view()),
     path("home/", views.HomeView.as_view()),
     path("", include(router.urls)),
 ]

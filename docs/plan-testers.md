@@ -169,6 +169,11 @@ does not exist until T4's drill passes.
 Update 2026-12-10 (D-045, `docs/plan-courses.md`): pre-built courses join this plan as slices C1
 to C3, and T6 is replaced by G1 ("Gerar com IA" in "Novo tema"), which now comes before T7.
 
+Update 2026-12-16 (D-054 to D-056): Diogo chose to finish the question bank before L1. T8 is
+built (D-055), T9 is built together with saved question notebooks, "cadernos de questões"
+(D-056), which section 2 had left out, and the bank gained format, right answers and a search
+(D-054).
+
 Why T7 before T6: the question bank is what the sites the testers know are built around, and T7
 creates the discipline and subject when they do not exist yet, so a tester can start without
 organizing a library first ("pouco tempo administrando material").

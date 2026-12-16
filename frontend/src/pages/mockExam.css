@@ -1,0 +1,55 @@
+/* A simulado: the questions in one column, then a bar that stays at the bottom of the screen
+   with how many are answered, the time left and the hand-in button. The result reuses the
+   bars of Desempenho. */
+.exam__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.exam__status {
+  margin: 0;
+}
+
+.exam__score {
+  margin: 0;
+  font-size: var(--text-lead);
+}
+
+.exam__discipline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+}
+
+.exam__details summary {
+  cursor: pointer;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
+  color: var(--color-bronze);
+}
+
+.exam__details[open] summary {
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 699px) {
+  .exam__discipline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exam__bar {
+    padding: var(--space-3) var(--space-4);
+  }
+}

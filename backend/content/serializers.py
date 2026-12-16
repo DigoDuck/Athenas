@@ -151,7 +151,19 @@ class BankFilterSerializer(serializers.Serializer):
     subject = serializers.IntegerField(required=False)
     board = serializers.CharField(max_length=80, required=False)
     difficulty = serializers.ChoiceField(ObjectiveQuestion.Difficulty.choices, required=False)
-    state = serializers.ChoiceField(["todas", "nao-respondidas", "erradas"], default="todas")
+    # Not "format": DRF reads that query parameter as the response format.
+    question_format = serializers.ChoiceField(ObjectiveQuestion.Format.choices, required=False)
+    q = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    collection = serializers.IntegerField(required=False)
+    state = serializers.ChoiceField(
+        ["todas", "nao-respondidas", "erradas", "acertadas"], default="todas"
+    )
+
+
+class QuestionCollectionSerializer(BankFilterSerializer):
+    """A new caderno: its name and the bank filters whose questions it freezes (D-056)."""
+
+    name = serializers.CharField(max_length=80)
 
 
 class ObjectiveQuestionSerializer(serializers.ModelSerializer):

@@ -1,17 +1,32 @@
 """The objective question bank (T7, DECISIONS.md D-050): the request Claude gets, what the blind
 check keeps, and the "gabarito errado" report. The run itself is `services.run_generation`."""
 
+import random
 import re
+from datetime import timedelta
 
-from django.db.models import OuterRef, Subquery
+from django.db import transaction
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from organization.models import Area, Concept
 from organization.owners import owned
 
 from .ai import LETTERS
-from .models import Content, ObjectiveAnswer, ObjectiveQuestion
+from .models import (
+    Content,
+    MockExam,
+    MockExamItem,
+    ObjectiveAnswer,
+    ObjectiveQuestion,
+    QuestionCollection,
+    QuestionCollectionItem,
+)
 
 PER_RUN = 10
+MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
+COLLECTION_MAX = 200
+WHOLE_BANK = "Todo o banco"
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
     ObjectiveQuestion.Format.CHOICES: "cinco alternativas (A a E), só uma correta",
@@ -116,9 +131,20 @@ def report(question, note="") -> None:
         raise ValueError("Esta questão já saiu do banco.")
 
 
-def bank(owner, *, discipline=None, subject=None, board="", difficulty="", state="todas"):
-    """The person's questions in the bank that match the filters, oldest first. "Erradas" are
-    those whose latest answer was wrong, so one answered right again leaves the list."""
+def bank(
+    owner,
+    *,
+    discipline=None,
+    subject=None,
+    board="",
+    difficulty="",
+    question_format="",
+    q="",
+    collection=None,
+    state="todas",
+):
+    """The person's questions in the bank that match the filters, oldest first. "Erradas" and
+    "acertadas" follow the latest answer, so a question answered again can change lists."""
     rows = owned(ObjectiveQuestion.objects.filter(status=ObjectiveQuestion.Status.ACTIVE), owner)
     if discipline:
         rows = rows.filter(concept__area_id=discipline)
@@ -128,13 +154,22 @@ def bank(owner, *, discipline=None, subject=None, board="", difficulty="", state
         rows = rows.filter(board__iexact=board)
     if difficulty:
         rows = rows.filter(difficulty=difficulty)
+    if question_format:
+        rows = rows.filter(format=question_format)
+    if collection:
+        rows = rows.filter(collection_items__collection_id=collection)
+    if q:
+        # Case is ignored, accents are not: "acao" does not find "ação" (D-054).
+        rows = rows.filter(statement__icontains=q)
     if state == "nao-respondidas":
         rows = rows.filter(answers__isnull=True)
-    elif state == "erradas":
+    elif state in ("erradas", "acertadas"):
         latest = ObjectiveAnswer.objects.filter(question=OuterRef("pk")).order_by(
             "-answered_at", "-id"
         )
-        rows = rows.annotate(last=Subquery(latest.values("correct")[:1])).filter(last=False)
+        rows = rows.annotate(last=Subquery(latest.values("correct")[:1])).filter(
+            last=state == "acertadas"
+        )
     return rows
 
 
@@ -153,4 +188,141 @@ def facets(owner) -> dict:
         "disciplines": [{"id": i, "name": n} for i, n in areas],
         "subjects": [{"id": i, "name": n, "discipline": a} for i, n, a in concepts],
         "boards": sorted(boards.values(), key=str.lower),
+    }
+
+
+def score(flags) -> dict:
+    """How many answers and the share that was right, with no percentage under MIN_ANSWERS."""
+    answered = len(flags)
+    accuracy = round(100 * sum(flags) / answered) if answered >= MIN_ANSWERS else None
+    return {"answered": answered, "accuracy": accuracy}
+
+
+def performance(owner, *, now=None) -> dict:
+    """Answers and accuracy per discipline and subject over the last 7 and 30 Bahia days (D-055).
+
+    One answer counts per question per day, the first: the key shows right after an answer, so a
+    same-day retry tests the memory of it. Reported questions leave the count, since their key is
+    in doubt. Sorted by name, never by accuracy, so nothing reads as a ranking.
+    """
+    today = timezone.localdate(now)
+    week = today - timedelta(days=6)
+    rows = (
+        owned(
+            ObjectiveAnswer.objects.filter(question__status=ObjectiveQuestion.Status.ACTIVE), owner
+        )
+        .annotate(day=TruncDate("answered_at"))
+        .filter(day__range=(today - timedelta(days=29), today))
+        .order_by("question_id", "day", "answered_at", "id")
+        .distinct("question_id", "day")
+        .values_list(
+            "question__concept__area_id",
+            "question__concept__area__name",
+            "question__concept_id",
+            "question__concept__name",
+            "day",
+            "correct",
+        )
+    )
+    areas = {}
+    for area_id, area_name, concept_id, concept_name, day, correct in rows:
+        area = areas.setdefault(
+            area_id, {"id": area_id, "name": area_name, "week": [], "month": [], "subjects": {}}
+        )
+        subject = area["subjects"].setdefault(
+            concept_id, {"id": concept_id, "name": concept_name, "week": [], "month": []}
+        )
+        for node in (area, subject):
+            node["month"].append(correct)
+            if day >= week:
+                node["week"].append(correct)
+
+    def windows(node):
+        return {
+            "id": node["id"],
+            "name": node["name"],
+            "last_7": score(node["week"]),
+            "last_30": score(node["month"]),
+        }
+
+    def by_name(node):
+        return node["name"].lower()
+
+    return {
+        "min_answers": MIN_ANSWERS,
+        "disciplines": [
+            {
+                **windows(area),
+                "subjects": [windows(s) for s in sorted(area["subjects"].values(), key=by_name)],
+            }
+            for area in sorted(areas.values(), key=by_name)
+        ],
+    }
+
+
+def save_collection(owner, *, name, **filters) -> QuestionCollection:
+    """Freezes the questions the filters show now under a name (D-056)."""
+    if owned(QuestionCollection.objects.filter(name__iexact=name), owner).exists():
+        raise ValueError("Já existe um caderno com este nome.")
+    ids = list(bank(owner, **filters).values_list("id", flat=True)[:COLLECTION_MAX])
+    if not ids:
+        raise ValueError("Nenhuma questão com estes filtros para guardar.")
+    with transaction.atomic():
+        collection = QuestionCollection.objects.create(owner=owner, name=name)
+        QuestionCollectionItem.objects.bulk_create(
+            QuestionCollectionItem(collection=collection, question_id=pk) for pk in ids
+        )
+    return collection
+
+
+def collections(owner):
+    """The person's cadernos with how many of their questions are still in the bank."""
+    active = Q(items__question__status=ObjectiveQuestion.Status.ACTIVE)
+    rows = owned(QuestionCollection.objects.all(), owner)
+    return rows.annotate(size=Count("items", filter=active))
+
+
+def start_exam(owner, *, size, collection=None, time_limit=None, now=None) -> MockExam:
+    """Draws up to `size` questions at random from the bank or a caderno (D-056)."""
+    rows = bank(owner, collection=collection.pk) if collection else bank(owner)
+    ids = list(rows.values_list("id", flat=True))
+    if not ids:
+        raise ValueError("Não há questões no banco para um simulado.")
+    now = now or timezone.now()
+    with transaction.atomic():
+        exam = MockExam.objects.create(
+            owner=owner,
+            source=collection.name if collection else WHOLE_BANK,
+            time_limit=time_limit,
+            started_at=now,
+            ends_at=now + timedelta(minutes=time_limit) if time_limit else None,
+        )
+        MockExamItem.objects.bulk_create(
+            MockExamItem(exam=exam, question_id=pk, position=n)
+            for n, pk in enumerate(random.sample(ids, min(size, len(ids))), start=1)
+        )
+    return exam
+
+
+def exam_result(items) -> dict:
+    """Right answers over the questions that count, in all and per discipline. A blank counts
+    as wrong; a question taken out of the bank before the end does not count."""
+    counted = [i for i in items if i.answer_id or not i.choice]
+    groups = {}
+    for item in counted:
+        area = item.question.concept.area
+        groups.setdefault(area.id, {"name": area.name, "flags": []})["flags"].append(
+            bool(item.answer_id) and item.answer.correct
+        )
+
+    def tally(flags):
+        return {"correct": sum(flags), "total": len(flags)}
+
+    return {
+        **tally([f for g in groups.values() for f in g["flags"]]),
+        "dropped": len(items) - len(counted),
+        "disciplines": [
+            {"name": g["name"], **tally(g["flags"])}
+            for g in sorted(groups.values(), key=lambda g: g["name"].lower())
+        ],
     }

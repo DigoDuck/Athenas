@@ -25,6 +25,7 @@ from .serializers import (
     ManualCardUpdateSerializer,
     MarkdownSerializer,
     ObjectiveQuestionSerializer,
+    QuestionCollectionSerializer,
     QuestionRequestSerializer,
     ReportSerializer,
     ThemeSerializer,
@@ -376,6 +377,42 @@ class ObjectiveQuestionReportView(APIView):
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class QuestionCollectionListView(APIView):
+    """Cadernos de questões (D-056): list them, or freeze the bank's current filters as one."""
+
+    def get(self, request):
+        rows = questions.collections(request.user)
+        return Response([{"id": c.pk, "name": c.name, "size": c.size} for c in rows])
+
+    def post(self, request):
+        serializer = QuestionCollectionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            collection = questions.save_collection(request.user, **serializer.validated_data)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        size = collection.items.count()
+        return Response(
+            {"id": collection.pk, "name": collection.name, "size": size},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class QuestionCollectionDetailView(APIView):
+    """Deleting a caderno keeps its questions and every answer; simulados keep their copy."""
+
+    def delete(self, request, pk):
+        get_object_or_404(questions.collections(request.user), pk=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ObjectiveQuestionPerformanceView(APIView):
+    """Desempenho (D-055): answers and accuracy per discipline and subject, read only."""
+
+    def get(self, request):
+        return Response(questions.performance(request.user))
 
 
 class ObjectiveQuestionGenerateView(APIView):

@@ -34,7 +34,7 @@ const navItems = [
   { id: "inicio", label: "Início", icon: "home", href: "#design" },
   { id: "biblioteca", label: "Biblioteca", icon: "library", href: "#design" },
   { id: "roadmap", label: "Roadmap", icon: "roadmap", href: "#design" },
-  { id: "revisoes", label: "Revisões", icon: "reviews", href: "#design" },
+  { id: "revisoes", label: "Revisões", icon: "reviews", href: "#design", badge: true },
 ];
 const secondaryItems = [{ id: "config", label: "Configurações", icon: "settings", href: "#design" }];
 

@@ -337,3 +337,92 @@ class ObjectiveAnswer(models.Model):
 
     def __str__(self):
         return f"{self.question_id} {self.choice}"
+
+
+class QuestionCollection(models.Model):
+    """A "caderno de questões" (D-056): questions of the bank picked by its filters and frozen
+    under a name, so its count and progress stay put while the bank grows. Not the notebook
+    mode, which the app also calls caderno."""
+
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    name = models.CharField(max_length=80)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "name"], name="question_collection_name_unique_per_owner"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class QuestionCollectionItem(models.Model):
+    OWNER = "collection__" + QuestionCollection.OWNER
+
+    collection = models.ForeignKey(
+        QuestionCollection, on_delete=models.CASCADE, related_name="items"
+    )
+    question = models.ForeignKey(
+        ObjectiveQuestion, on_delete=models.PROTECT, related_name="collection_items"
+    )
+
+    class Meta:
+        ordering = ["collection_id", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["collection", "question"], name="question_once_per_collection"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.collection_id} {self.question_id}"
+
+
+class MockExam(models.Model):
+    """A "simulado" (D-056): a sample of questions answered with the key hidden until the end.
+    The choices stay drafts until it ends; then each becomes an ordinary ObjectiveAnswer."""
+
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    # Where the questions came from, as named when it started: a caderno may change later.
+    source = models.CharField(max_length=80)
+    time_limit = models.PositiveSmallIntegerField(null=True, blank=True)  # minutes
+    started_at = models.DateTimeField(default=timezone.now)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at", "-id"]
+
+    def __str__(self):
+        return f"{self.pk} {self.source}"
+
+
+class MockExamItem(models.Model):
+    OWNER = "exam__" + MockExam.OWNER
+
+    exam = models.ForeignKey(MockExam, on_delete=models.PROTECT, related_name="items")
+    question = models.ForeignKey(
+        ObjectiveQuestion, on_delete=models.PROTECT, related_name="exam_items"
+    )
+    position = models.PositiveSmallIntegerField()
+    choice = models.CharField(max_length=1, blank=True, default="")
+    answer = models.OneToOneField(
+        ObjectiveAnswer, null=True, blank=True, on_delete=models.PROTECT, related_name="exam_item"
+    )
+
+    class Meta:
+        ordering = ["exam_id", "position"]
+        constraints = [
+            models.UniqueConstraint(fields=["exam", "position"], name="exam_position_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.exam_id} {self.position}"

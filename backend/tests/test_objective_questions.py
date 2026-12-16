@@ -5,16 +5,17 @@ Written by the agent; `tests/acceptance/` stays Diogo's.
 """
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import anthropic
 import pytest
 from activity.models import SessionEvent
 from activity.services import session_days
-from content import ai, services
-from content.models import Content, Generation, ObjectiveQuestion
+from content import ai, questions, services
+from content.models import Content, Generation, ObjectiveAnswer, ObjectiveQuestion
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from organization.models import Area, Concept, Subtopic
@@ -268,13 +269,14 @@ def test_the_bank_never_shows_a_key_before_the_answer_and_filters_by_what_was_ty
     first = make(owner, difficulty="dificil")
     area = Area.objects.create(owner=owner, name="Informática")
     second = make(owner, Concept.objects.create(area=area, name="Redes"), board="cebraspe")
+    third = make(owner, format="true_false", options=[], key="E", statement="A CRASE 100% ocorre.")
     make(owner, status="discarded")
     make(owner, status="reported")
 
     everything = bank(client)
     shown = client.get(f"/api/objective-questions/{first.id}/").json()
 
-    assert everything["ids"] == [first.id, second.id]
+    assert everything["ids"] == [first.id, second.id, third.id]
     assert everything["disciplines"] == [
         {"id": area.id, "name": "Informática"},
         {"id": first.concept.area_id, "name": "Português"},
@@ -288,10 +290,15 @@ def test_the_bank_never_shows_a_key_before_the_answer_and_filters_by_what_was_ty
         "claude",
     )
     assert bank(client, f"discipline={area.id}")["ids"] == [second.id]
-    assert bank(client, f"subject={first.concept_id}")["ids"] == [first.id]
+    assert bank(client, f"subject={first.concept_id}")["ids"] == [first.id, third.id]
     assert bank(client, "board=CEBRASPE")["ids"] == [second.id]
     assert bank(client, "difficulty=dificil")["ids"] == [first.id]
+    assert bank(client, "question_format=true_false")["ids"] == [third.id]
+    assert bank(client, "q=%20crase%20")["ids"] == [third.id]
+    assert bank(client, "q=100%25")["ids"] == [third.id]
+    assert bank(client, "q=%20%20")["ids"] == everything["ids"]
     assert client.get("/api/objective-questions/?difficulty=extrema").status_code == 400
+    assert client.get(f"/api/objective-questions/?q={'a' * 101}").status_code == 400
 
 
 def test_answering_reveals_the_key_records_history_and_counts_as_a_day_of_use(client, owner):
@@ -325,7 +332,7 @@ def test_an_answer_needs_a_letter_of_its_format_and_ends_one_event_once(client, 
     assert list(q.answers.values_list("choice", flat=True)) == ["E"]
 
 
-def test_not_answered_and_wrong_follow_the_latest_answer(client, owner):
+def test_not_answered_wrong_and_right_follow_the_latest_answer(client, owner):
     untouched, missed, fixed = make(owner), make(owner), make(owner)
     answer(client, missed.id, "B")
     answer(client, fixed.id, "B")
@@ -333,6 +340,7 @@ def test_not_answered_and_wrong_follow_the_latest_answer(client, owner):
 
     assert bank(client, "state=nao-respondidas")["ids"] == [untouched.id]
     assert bank(client, "state=erradas")["ids"] == [missed.id]
+    assert bank(client, "state=acertadas")["ids"] == [fixed.id]
 
 
 def test_gabarito_errado_takes_the_question_out_of_the_bank_and_keeps_it(client, owner):
@@ -493,3 +501,93 @@ def test_no_questions_or_an_unreadable_check_fail_with_what_was_spent(api):
     outcomes.append(message(stop_reason="refusal"))
     with pytest.raises(ai.GenerationError, match="questões sobre este assunto"):
         ai.write_questions("pedido", "choices")
+
+
+BAHIA = ZoneInfo("America/Bahia")
+NOW = datetime(2026, 12, 16, 10, 0, tzinfo=BAHIA)
+
+
+def answered(q, when, correct=True):
+    """An answer already in history; the event is not what these tests are about."""
+    return ObjectiveAnswer.objects.create(
+        question=q, choice="A" if correct else "B", correct=correct, answered_at=when
+    )
+
+
+def only_subject(owner):
+    (discipline,) = questions.performance(owner, now=NOW)["disciplines"]
+    (subject,) = discipline["subjects"]
+    return subject
+
+
+def test_performance_counts_bahia_days_over_7_and_30_days(owner):
+    for when in (
+        datetime(2026, 12, 9, 23, 30, tzinfo=BAHIA),  # 02:30 UTC on the 10th, still the 9th here
+        datetime(2026, 12, 10, 0, 30, tzinfo=BAHIA),
+        datetime(2026, 11, 17, 0, 30, tzinfo=BAHIA),
+        datetime(2026, 11, 16, 23, 30, tzinfo=BAHIA),
+        datetime(2026, 12, 17, 0, 30, tzinfo=BAHIA),  # after NOW: never counted
+    ):
+        answered(make(owner), when)
+
+    subject = only_subject(owner)
+
+    assert subject["last_7"] == {"answered": 1, "accuracy": None}
+    assert subject["last_30"] == {"answered": 3, "accuracy": None}
+
+
+def test_performance_counts_the_first_answer_of_each_question_per_day(owner):
+    q = make(owner)
+    answered(q, NOW - timedelta(hours=1), correct=False)
+    answered(q, NOW - timedelta(minutes=55))  # right after seeing the key
+    answered(q, NOW - timedelta(days=2))
+
+    subject = only_subject(owner)
+
+    assert subject["last_7"]["answered"] == 2
+    for i in range(3):
+        answered(make(owner), NOW - timedelta(days=i))
+    assert only_subject(owner)["last_7"] == {"answered": 5, "accuracy": 80}
+
+
+def test_performance_shows_a_percentage_from_5_answers_and_sorts_by_name(owner):
+    area = Area.objects.create(owner=owner, name="Informática")
+    redes, bancos = (Concept.objects.create(area=area, name=n) for n in ("redes", "Bancos"))
+    for i in range(4):
+        answered(make(owner, redes), NOW - timedelta(hours=i))
+    for i in range(5):
+        answered(make(owner, bancos), NOW - timedelta(hours=i), correct=i == 0)
+    answered(make(owner), NOW)
+
+    disciplines = questions.performance(owner, now=NOW)["disciplines"]
+
+    assert [d["name"] for d in disciplines] == ["Informática", "Português"]
+    informatica = disciplines[0]
+    assert [s["name"] for s in informatica["subjects"]] == ["Bancos", "redes"]
+    assert informatica["subjects"][0]["last_7"] == {"answered": 5, "accuracy": 20}
+    assert informatica["subjects"][1]["last_7"] == {"answered": 4, "accuracy": None}
+    assert informatica["last_30"] == {"answered": 9, "accuracy": 56}
+
+
+def test_a_reported_question_leaves_performance_and_keeps_its_answer(client, owner):
+    q = make(owner)
+    answer(client, q.id, "A")
+    assert client.get("/api/objective-questions/performance/").json()["disciplines"] != []
+
+    send(client, f"/api/objective-questions/{q.id}/report/", {"note": "Gabarito duvidoso."})
+
+    performance = client.get("/api/objective-questions/performance/").json()
+    assert performance == {"min_answers": 5, "disciplines": []}
+    assert q.answers.count() == 1
+
+
+def test_performance_never_shows_another_persons_answers(client, owner):
+    bruno = get_user_model().objects.create_user("bruno")
+    area = Area.objects.create(owner=bruno, name="Dele")
+    theirs = make(bruno, Concept.objects.create(area=area, name="Dele"))
+    answered(theirs, timezone.now())
+
+    response = client.get("/api/objective-questions/performance/")
+
+    assert response.status_code == 200
+    assert response.json()["disciplines"] == []

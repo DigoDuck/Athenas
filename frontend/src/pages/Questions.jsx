@@ -16,6 +16,7 @@ import {
   TextField,
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
+import QuestionsNav from "./QuestionsNav.jsx";
 import "./questions.css";
 
 // Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
@@ -24,19 +25,32 @@ import "./questions.css";
 // asks Claude for a batch that a second call checks blind before it reaches the bank.
 
 const FILTERS = {
+  caderno: "collection",
   disciplina: "discipline",
   assunto: "subject",
   banca: "board",
   dificuldade: "difficulty",
+  formato: "question_format",
+  busca: "q",
   situacao: "state",
 };
-const DIFFICULTIES = { facil: "Fácil", media: "Média", dificil: "Difícil" };
-const STATES = { "nao-respondidas": "Não respondidas", erradas: "Erradas", todas: "Todas" };
+export const DIFFICULTIES = { facil: "Fácil", media: "Média", dificil: "Difícil" };
+const STATES = {
+  "nao-respondidas": "Não respondidas",
+  erradas: "Erradas",
+  acertadas: "Acertadas",
+  todas: "Todas",
+};
 const FORMATS = { choices: "A a E", true_false: "Certo ou Errado" };
-const TRUE_FALSE = [
+export const TRUE_FALSE = [
   { letter: "C", text: "Certo" },
   { letter: "E", text: "Errado" },
 ];
+// The letters and texts a question offers: A to E, or Certo and Errado.
+export const optionsOf = (question) =>
+  question.format === "true_false"
+    ? TRUE_FALSE
+    : question.options.map((text, i) => ({ letter: "ABCDE"[i], text }));
 const POLL_MS = 5000;
 const REQUEST_KEY = "athenas:questoes:pedido";
 
@@ -53,19 +67,29 @@ function writeQuery(query) {
   window.history.replaceState(null, "", `#/questoes?${new URLSearchParams(kept)}`);
 }
 
-function bankUrl(query) {
-  const params = Object.entries(FILTERS)
+const bankParams = (query) =>
+  Object.entries(FILTERS)
     .filter(([name]) => query[name])
     .map(([name, api]) => [api, query[name]]);
-  return `/api/objective-questions/?${new URLSearchParams(params)}`;
-}
+
+const bankUrl = (query) => `/api/objective-questions/?${new URLSearchParams(bankParams(query))}`;
 
 export default function Questions() {
   const [query, setQuery] = useState(readQuery);
   const [bank, setBank] = useState(null);
   const [error, setError] = useState(null);
   const [index, setIndex] = useState(0);
+  const [collections, setCollections] = useState([]);
   const current = bank?.ids[index];
+
+  // Without the list the bank still works; only the Caderno choice is missing.
+  const loadCollections = useCallback(
+    () => api.get("/api/question-collections/").then(setCollections, () => {}),
+    [],
+  );
+  useEffect(() => {
+    loadCollections();
+  }, [loadCollections]);
 
   const load = useCallback(
     (keep) =>
@@ -85,15 +109,25 @@ export default function Questions() {
   }, [load]);
 
   function change(name, value) {
-    const next = { ...query, [name]: value, ...(name === "disciplina" && { assunto: "" }) };
+    // A caderno is its own set of questions, so choosing one starts from it alone.
+    const cleared =
+      name === "caderno" && Object.fromEntries(Object.keys(FILTERS).map((key) => [key, ""]));
+    const next = {
+      ...query,
+      ...cleared,
+      [name]: value,
+      ...(name === "disciplina" && { assunto: "" }),
+      ...(name === "caderno" && { situacao: query.situacao }),
+    };
     setQuery(next);
     writeQuery(next);
   }
 
   return (
     <Stack gap={6}>
-      <Stack gap={2}>
+      <Stack gap={4}>
         <h1>Questões</h1>
+        <QuestionsNav current="questoes" />
         <p className="t-meta questions__intro">
           Questões objetivas inéditas, no estilo da banca, escritas pelo Claude a partir da lei ou da obra
           que ele abriu. Uma segunda chamada resolve cada uma sem ver o gabarito, e só as que batem entram
@@ -112,7 +146,23 @@ export default function Questions() {
         <p className="t-meta">Carregando…</p>
       ) : (
         <Stack gap={5}>
-          {bank.disciplines.length > 0 && <Filters bank={bank} query={query} onChange={change} />}
+          {bank.disciplines.length > 0 && (
+            <Stack gap={3}>
+              <Filters bank={bank} query={query} collections={collections} onChange={change} />
+              <CollectionActions
+                query={query}
+                collection={collections.find((c) => String(c.id) === query.caderno)}
+                onSaved={(saved) => {
+                  loadCollections();
+                  change("caderno", String(saved.id));
+                }}
+                onDeleted={() => {
+                  loadCollections();
+                  change("caderno", "");
+                }}
+              />
+            </Stack>
+          )}
           <div className="questions">
             {current !== undefined ? (
               <QuestionCard
@@ -139,8 +189,14 @@ export default function Questions() {
   );
 }
 
-function Filters({ bank, query, onChange }) {
-  const subjects = bank.subjects.filter((s) => !query.disciplina || String(s.discipline) === query.disciplina);
+function Filters({ bank, query, collections, onChange }) {
+  const subjects = bank.subjects
+    .filter((s) => !query.disciplina || String(s.discipline) === query.disciplina)
+    .map((s) => ({ value: String(s.id), label: s.name }));
+  // Prática opens the bank on its subject, which the bank does not list until it has a question.
+  if (query.assunto && !subjects.some((s) => s.value === query.assunto)) {
+    subjects.push({ value: query.assunto, label: "Ainda sem questões" });
+  }
   const select = (name, label, options, placeholder) => (
     <Select
       label={label}
@@ -152,18 +208,41 @@ function Filters({ bank, query, onChange }) {
   );
   return (
     <div className="questions__filters" role="group" aria-label="Filtros">
+      {/* Applied on submit, not per key: every change reloads the bank and goes back to its start. */}
+      <form
+        key={query.busca}
+        role="search"
+        className="questions__search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onChange("busca", e.currentTarget.elements.busca.value.trim());
+        }}
+      >
+        <TextField
+          label="Buscar no enunciado"
+          name="busca"
+          type="search"
+          defaultValue={query.busca}
+          maxLength={100}
+        />
+        <Button type="submit" variant="secondary" icon="search">
+          Buscar
+        </Button>
+      </form>
+      {collections.length > 0 &&
+        select(
+          "caderno",
+          "Caderno",
+          collections.map((c) => ({ value: String(c.id), label: `${c.name} (${c.size})` })),
+          "Nenhum",
+        )}
       {select(
         "disciplina",
         "Disciplina",
         bank.disciplines.map((d) => ({ value: String(d.id), label: d.name })),
         "Todas",
       )}
-      {select(
-        "assunto",
-        "Assunto",
-        subjects.map((s) => ({ value: String(s.id), label: s.name })),
-        "Todos",
-      )}
+      {select("assunto", "Assunto", subjects, "Todos")}
       {select(
         "banca",
         "Banca",
@@ -171,8 +250,127 @@ function Filters({ bank, query, onChange }) {
         "Todas",
       )}
       {select("dificuldade", "Dificuldade", asOptions(DIFFICULTIES), "Todas")}
+      {select("formato", "Formato", asOptions(FORMATS), "Todos")}
       {select("situacao", "Situação", asOptions(STATES))}
     </div>
+  );
+}
+
+// Cadernos (D-056): the questions the filters show now, frozen under a name.
+function CollectionActions({ query, collection, onSaved, onDeleted }) {
+  const [mode, setMode] = useState(null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [saved, setSaved] = useState(null);
+
+  function open(next) {
+    setMode(next);
+    setError(null);
+    setSaved(null);
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError("Dê um nome ao caderno.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await api.post("/api/question-collections/", {
+        name,
+        ...Object.fromEntries(bankParams(query)),
+      });
+      setMode(null);
+      setName("");
+      setSaved(`Caderno "${created.name}" salvo com ${created.size} ${created.size === 1 ? "questão" : "questões"}.`);
+      onSaved(created);
+    } catch (err) {
+      setError(err.data?.name?.[0] ?? err.message);
+    }
+    setBusy(false);
+  }
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.delete(`/api/question-collections/${collection.id}/`);
+      setMode(null);
+      onDeleted();
+    } catch (err) {
+      setError(`Não foi possível excluir. ${err.message}`);
+    }
+    setBusy(false);
+  }
+
+  if (mode === "save") {
+    return (
+      <form className="questions__collection" onSubmit={save} noValidate>
+        <TextField
+          label="Nome do caderno"
+          help="Guarda as questões que estes filtros mostram agora; as que chegarem depois ficam fora."
+          value={name}
+          maxLength={80}
+          autoFocus
+          error={error}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <Inline>
+          <Button type="submit" variant="secondary" loading={busy} loadingLabel="Salvando…">
+            Salvar caderno
+          </Button>
+          <Button variant="tertiary" onClick={() => setMode(null)} disabled={busy}>
+            Cancelar
+          </Button>
+        </Inline>
+      </form>
+    );
+  }
+  if (mode === "delete" && collection) {
+    return (
+      <Stack gap={3} className="questions__collection">
+        <p>
+          Excluir o caderno &ldquo;{collection.name}&rdquo;? As questões e as suas respostas continuam no banco.
+        </p>
+        <ActionError>{error}</ActionError>
+        <Inline>
+          <Button variant="secondary" loading={busy} loadingLabel="Excluindo…" onClick={remove}>
+            Excluir caderno
+          </Button>
+          <Button variant="tertiary" onClick={() => setMode(null)} disabled={busy}>
+            Cancelar
+          </Button>
+        </Inline>
+      </Stack>
+    );
+  }
+  return (
+    <Stack gap={2}>
+      {saved && (
+        <p className="t-meta" role="status">
+          {saved}
+        </p>
+      )}
+      <Inline gap={3}>
+        {collection ? (
+          <>
+            <Button variant="tertiary" icon="hourglass" href={`#/simulados?caderno=${collection.id}`}>
+              Simulado deste caderno
+            </Button>
+            <Button variant="tertiary" icon="close" onClick={() => open("delete")}>
+              Excluir caderno
+            </Button>
+          </>
+        ) : (
+          <Button variant="tertiary" icon="bookmark" onClick={() => open("save")}>
+            Salvar como caderno
+          </Button>
+        )}
+      </Inline>
+    </Stack>
   );
 }
 
@@ -205,7 +403,8 @@ function BankEnd({ bank, query, onAgain, onAll }) {
       title="Você passou por todas as questões deste filtro."
       action={<Button onClick={onAgain}>Recomeçar</Button>}
     >
-      Recomeçar busca o banco de novo: em Não respondidas e em Erradas, só ficam as que ainda faltam.
+      Recomeçar busca o banco de novo: em Não respondidas, Erradas e Acertadas, a lista segue a sua última
+      resposta.
     </StateMessage>
   );
 }
@@ -265,10 +464,7 @@ function QuestionCard({ id, position, total, onNext }) {
   }
   if (!question) return <p className="t-meta">Carregando a questão…</p>;
 
-  const options =
-    question.format === "true_false"
-      ? TRUE_FALSE
-      : question.options.map((text, i) => ({ letter: "ABCDE"[i], text }));
+  const options = optionsOf(question);
   const keyText = options.find((o) => o.letter === result?.key);
 
   return (
@@ -332,7 +528,7 @@ function QuestionCard({ id, position, total, onNext }) {
   );
 }
 
-function Option({ name, letter, text, checked, state, chosen, onChange }) {
+export function Option({ name, letter, text, checked, state, chosen, onChange }) {
   return (
     <label className="question__option" data-state={state || undefined}>
       <input type="radio" name={name} checked={checked} onChange={onChange} />
@@ -356,30 +552,11 @@ function Option({ name, letter, text, checked, state, chosen, onChange }) {
 }
 
 function Answered({ result, keyText, id, format, onNext }) {
-  const [reporting, setReporting] = useState(false);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const [reported, setReported] = useState(false);
   const verdict = useRef(null);
   // The key's option is marked above, so the verdict names only its letter or word.
   const key = format === "true_false" ? keyText?.text : result.key;
 
   useEffect(() => verdict.current?.focus(), []);
-
-  async function report(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await api.post(`/api/objective-questions/${id}/report/`, { note });
-      setReported(true);
-      setReporting(false);
-    } catch (err) {
-      setError(`Não foi possível enviar. ${err.message}`);
-    }
-    setBusy(false);
-  }
 
   return (
     <Stack gap={5} className="question__answered">
@@ -396,6 +573,40 @@ function Answered({ result, keyText, id, format, onNext }) {
         <h3 className="question__subtitle">Base</h3>
         <Markdown text={result.basis} />
       </Stack>
+      <ReportKey id={id}>
+        <Button iconEnd="arrow-right" onClick={onNext}>
+          Próxima questão
+        </Button>
+      </ReportKey>
+    </Stack>
+  );
+}
+
+// "Gabarito errado" (D-050): takes the question out of the bank and keeps it for review.
+// `children` are the actions shown beside it while the form is closed.
+export function ReportKey({ id, children }) {
+  const [reporting, setReporting] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [reported, setReported] = useState(false);
+
+  async function report(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post(`/api/objective-questions/${id}/report/`, { note });
+      setReported(true);
+      setReporting(false);
+    } catch (err) {
+      setError(`Não foi possível enviar. ${err.message}`);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <>
       {reported && (
         <p className="t-meta" role="status">
           Questão retirada do seu banco. Ela fica guardada para revisão.
@@ -425,9 +636,7 @@ function Answered({ result, keyText, id, format, onNext }) {
         </form>
       ) : (
         <Inline justify="between">
-          <Button iconEnd="arrow-right" onClick={onNext}>
-            Próxima questão
-          </Button>
+          {children}
           {!reported && (
             <Button variant="tertiary" icon="alert-circle" onClick={() => setReporting(true)}>
               Gabarito errado
@@ -435,7 +644,7 @@ function Answered({ result, keyText, id, format, onNext }) {
           )}
         </Inline>
       )}
-    </Stack>
+    </>
   );
 }
 
