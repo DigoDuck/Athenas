@@ -54,6 +54,14 @@
   --color-shadow-ink: #73634f; /* the olive-leaf shadow on quiet screens, always faded */
   --color-disabled-bg: #ecede8;
   --color-disabled-text: #62675d;
+  --color-on-amber: #34392f; /* the arrow in the amber disc */
+  --color-nav-current: var(--color-primary); /* the pill of the current page */
+  --color-nav-current-text: var(--color-text-inverse);
+  --color-emblem: #b0612a; /* the owl, drawn as a mask */
+
+  /* The photograph behind Início and Roadmap, and its foliage: untouched in the light theme. */
+  --scene-filter: brightness(1);
+  color-scheme: light;
 
   /* Typography */
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
@@ -108,6 +116,10 @@
   --border-width: 1px;
   --shadow-panel: 0 4px 16px rgba(52, 57, 47, 0.06);
   --shadow-overlay: 0 12px 32px rgba(52, 57, 47, 0.14); /* a popover above the page */
+  /* The board over the panorama: a lit top edge, its thickness, then its shadow on the scene. */
+  --shadow-board:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 0 -3px var(--color-board-edge),
+    0 15px 0 -3px rgba(52, 57, 47, 0.12), 0 30px 40px -12px rgba(52, 57, 47, 0.45);
 
   /* Controls */
   --control-height: 48px;
@@ -130,6 +142,73 @@
   --layout-max-width: 1440px;
   --layout-margin: var(--space-7);
   --layout-aside-width: 360px;
+}
+
+/*
+ * Dark theme "Grafite e Lavanda" (DECISIONS.md D-058), chosen in Configurações and set as
+ * data-theme on <html>. Only colors, shadows and the scene filter change; type, spacing and
+ * shapes are shared. Lavender marks actions, navigation and progress; the feedback colors keep
+ * their meaning. Contrast ratios are against --color-surface (#292931).
+ */
+/* Screen only: printing (the notebook) keeps the light tokens and saves ink. */
+@media screen {
+  :root[data-theme="dark"] {
+    --color-background: #1c1c23; /* graphite */
+    --color-surface: #292931; /* raised mineral charcoal */
+    --color-surface-muted: #222229;
+    --color-selected: #3b3449;
+
+    --color-text: #e3dfe8; /* 11.0:1 */
+    --color-heading: #f0edf3; /* 12.4:1, pearl */
+    --color-ink: #f0edf3;
+    --color-ink-muted: #cdc6d6; /* 8.7:1 */
+    --color-text-muted: #b9b2c2; /* 7.0:1, grey lilac */
+    --color-text-inverse: #1c1c23;
+
+    --color-border: #49444f; /* decorative separators only */
+    --color-control-border: #8c8597; /* 4.1:1 */
+
+    --color-gold: #c5b6da;
+    --color-sunset: #dcd1ea;
+    --color-amber: #e3daef; /* the lighter lavender cap of the way forward */
+    --color-copper: #8e81a3; /* the navigation line and rings */
+
+    --color-bronze: #c5b6da; /* 7.6:1, dusty lavender: links, active icons, focus */
+    --color-rust: #ddd0ee; /* 9.8:1 */
+
+    --color-success: #9dd3a6;
+    --color-success-tint: #1f3526;
+    --color-error: #f2a69b;
+    --color-error-hover: #f6bdb4;
+    --color-error-tint: #3d2427;
+    --color-warning: #e8c47c;
+    --color-warning-tint: #302818;
+    --color-info: #a8c2f0;
+    --color-info-tint: #252f47;
+
+    --color-primary: #c5b6da; /* pale lavender with graphite text, 8.9:1 */
+    --color-primary-hover: #d3c7e4;
+    --color-primary-pressed: #b6a5cd;
+    --color-board: #292931;
+    --color-board-edge: #3a3643;
+    --color-shadow-ink: #0a0a0e;
+    --color-disabled-bg: #303038;
+    --color-disabled-text: #8f899a;
+    --color-on-amber: #1c1c23;
+    --color-nav-current: #4b415d; /* muted aubergine */
+    --color-nav-current-text: #f0edf3;
+    --color-emblem: #c5b6da;
+
+    /* The sunset photographs turn to a graphite and mauve dusk. */
+    --scene-filter: brightness(0.5) saturate(0.55) hue-rotate(-18deg) contrast(1.05);
+    color-scheme: dark;
+
+    --shadow-panel: 0 4px 16px rgba(0, 0, 0, 0.28);
+    --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow-board:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 0 -3px var(--color-board-edge),
+      0 15px 0 -3px rgba(0, 0, 0, 0.3), 0 30px 40px -12px rgba(0, 0, 0, 0.6);
+  }
 }
 
 @media (max-width: 1199px) {

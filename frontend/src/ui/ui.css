@@ -94,7 +94,7 @@
   margin-left: var(--space-3);
   border-radius: 50%;
   background: var(--color-amber);
-  color: var(--color-text);
+  color: var(--color-on-amber);
   transition: transform var(--motion-duration) var(--motion-easing);
 }
 
@@ -820,6 +820,13 @@ a.ui-list__title:hover {
   text-decoration: none;
 }
 
+.ui-brand__emblem {
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+  background: var(--color-emblem);
+  mask: var(--emblem) center / contain no-repeat;
+}
+
 .ui-brand--compact {
   flex-direction: row;
   gap: var(--space-3);
@@ -901,6 +908,7 @@ a.ui-list__title:hover {
 
 .ui-shell__scene {
   background-color: var(--color-background);
+  filter: var(--scene-filter);
 }
 
 .ui-shell__scene::after {
@@ -942,7 +950,7 @@ a.ui-list__title:hover {
 /* What stands in front of the board casts a soft shadow on it, so it reads as in front. */
 .ui-shell__foliage {
   z-index: 2;
-  filter: drop-shadow(-8px 10px 12px color-mix(in srgb, var(--color-shadow-ink) 55%, transparent));
+  filter: var(--scene-filter) drop-shadow(-8px 10px 12px color-mix(in srgb, var(--color-shadow-ink) 55%, transparent));
 }
 
 .ui-shell__foliage--home {
@@ -1040,8 +1048,8 @@ a.ui-list__title:hover {
 }
 
 .ui-nav__item[aria-current="page"] {
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
+  background: var(--color-nav-current);
+  color: var(--color-nav-current-text);
 }
 
 .ui-nav__item[aria-current="page"] .ui-icon {

@@ -124,8 +124,8 @@ The full rules are in the spec. These are the ones a careless change breaks:
 - Foreign keys from history use `on_delete=PROTECT`. A delete blocked by history answers 409
   through `ProtectedDeleteMixin`.
 - Frontend: colors, spacing and type only through the tokens; reuse `frontend/src/ui/` before
-  writing a component; no new UI dependency without Diogo's ok. Desktop only and light theme only
-  in v1. Keep accessible names and the focus, disabled, loading and error states.
+  writing a component; no new UI dependency without Diogo's ok. Desktop only in v1. Two themes,
+  light (default) and dark (D-058): a new color goes into both blocks of `tokens.css`. Keep accessible names and the focus, disabled, loading and error states.
 - Comment only the why the code cannot show, in one line. A manual task done twice becomes a
   Python script.
 

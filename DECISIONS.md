@@ -1904,3 +1904,38 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   minutes. With two workers the real limit is up to ten misses, and a restart clears the count.
   Diogo is the only way to recover access. Tests written by the agent:
   `backend/tests/test_access_link.py`, `test_delete_owner.py` and three in `test_login.py`.
+
+### D-058: A second theme, Grafite e Lavanda, chosen in Configurações and kept in the browser
+
+- Date: 2026-12-16. Source: Diogo asked for "um outro tema para o site, seguindo essa versão mais
+  escura", with four reference images and a palette from his Codex session (Início, Roadmap,
+  Biblioteca, Revisões). This lifts the "light theme only in v1" rule of `AGENTS.md` on his
+  request. D-057 is reserved by the login plan (PR #61).
+- Decision:
+  - The light theme stays the default. The dark one is the same set of color tokens redefined
+    under `:root[data-theme="dark"]` in `tokens.css`: graphite `#1C1C23`, raised `#292931`,
+    divider `#49444F`, pearl `#F0EDF3`, grey lilac `#B9B2C2`, dusty lavender `#C5B6DA` for
+    actions, links, focus and progress, aubergine `#4B415D` for the current page in the
+    navigation. Type, spacing, shapes and components are shared; no screen has its own dark rule.
+  - Success, error, warning and info keep their hues, lightened for the dark surface, so lavender
+    never stands in for a state.
+  - Four tokens were added so the screens stay token-only in both themes: `--color-on-amber` (the
+    arrow in the way-forward disc), `--color-nav-current` and `--color-nav-current-text` (the
+    current page, which the light theme keeps on the primary green), `--color-emblem` (the owl,
+    now a CSS mask instead of an `<img>`), plus `--shadow-board` and `--scene-filter`.
+  - Início and Roadmap keep their panoramas: in the dark theme a CSS filter (brightness, less
+    saturation, a small hue shift) turns the sunset into a graphite and mauve dusk, on the photo
+    and its foliage alike, so they stay aligned. No new image.
+  - Configurações has an "Aparência" panel with one switch. The choice is saved in the browser
+    (`localStorage`, key `athenas-theme`), not in the API, and an inline script in `index.html`
+    applies it before the first paint, so any screen, including one shown before an account
+    exists, opens in the chosen theme without a flash.
+  - The dark tokens apply on screen only: printing the notebook keeps the light tokens.
+- Why: redefining tokens is the shortest change that themes every screen at once, because the
+  screens already use only tokens. A browser preference needs no migration in the month of use
+  and works before login.
+- Cost and risks: the theme does not follow the person to another browser and is not in "Baixar
+  meus dados". The filtered panoramas approximate the reference images, which show a painted
+  dusk; a dedicated dusk photograph per scene would be closer. The theme does not follow the
+  system's `prefers-color-scheme`. Frontend only, no migration and no new test; checked by hand
+  in Chromium at 1440x900 in both themes.
