@@ -55,10 +55,36 @@ class ConceptViewSet(OwnedMixin, ProtectedDeleteMixin, viewsets.ModelViewSet):
 
 
 class SubtopicViewSet(OwnedMixin, ProtectedDeleteMixin, viewsets.ModelViewSet):
-    queryset = Subtopic.objects.all()
+    queryset = Subtopic.objects.select_related("concept__area")
 
     def get_serializer_class(self):
         return SubtopicSerializer if self.action == "list" else SubtopicDetailSerializer
+
+    def get_serializer_context(self):
+        from activity.services import review_cap_today
+        from content.models import Flashcard
+        from content.services import today_queue_peek
+        from django.db.models import Count
+
+        context = super().get_serializer_context()
+        # Only the list shows these badges; a write or a detail read skips the queue.
+        if self.action != "list":
+            return context
+        user = self.request.user
+        cap = review_cap_today(user)
+        context["due_subtopics"] = {
+            card.subtopic_id
+            for card in today_queue_peek(user, cap=cap)
+            if card.subtopic_id is not None
+        }
+        pending = (
+            owned(Flashcard.objects.filter(state=Flashcard.State.PENDING), user)
+            .exclude(subtopic=None)
+            .values("subtopic_id")
+            .annotate(total=Count("id"))
+        )
+        context["pending_counts"] = dict(pending.values_list("subtopic_id", "total"))
+        return context
 
     @action(detail=True, methods=["post"])
     def complete(self, request, pk=None):

@@ -50,15 +50,26 @@ const ACTIONS = {
 };
 
 function loadDraft() {
+  const [, query = ""] = window.location.hash.split("?");
+  const params = new URLSearchParams(query);
+  const fromLink = {
+    ...(params.get("area") ? { area: params.get("area") } : {}),
+    ...(params.get("trilha") ? { track: params.get("trilha") } : {}),
+  };
+  let draft = EMPTY;
   try {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY)) ?? {};
     // Only the known text fields: an old or hand-edited draft never breaks the screen.
     const known = Object.entries(saved).filter(([k, v]) => k in EMPTY && typeof v === "string");
-    const draft = { ...EMPTY, ...Object.fromEntries(known) };
-    return LEVELS.some(([value]) => value === draft.level) ? draft : { ...draft, level: EMPTY.level };
+    draft = { ...EMPTY, ...Object.fromEntries(known) };
+    if (!LEVELS.some(([value]) => value === draft.level)) draft = { ...draft, level: EMPTY.level };
   } catch {
-    return EMPTY;
+    // An unreadable draft starts empty.
   }
+  // A link fills area and track unless an answer is pasted or a run is going: those were made for
+  // the draft's own track. The theme alone stays from the last round, so it does not count.
+  const underWay = draft.answer.trim() || draft.job;
+  return underWay ? draft : { ...draft, ...fromLink };
 }
 
 const sameName = (a, b) => a.toLowerCase() === b.trim().toLowerCase();

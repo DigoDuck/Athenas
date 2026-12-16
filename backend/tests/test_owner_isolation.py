@@ -84,9 +84,16 @@ def test_lists_show_none_of_another_persons_rows(ana, bruno):
     for url in ["/api/areas/", "/api/concepts/", "/api/subtopics/", "/api/tracks/"]:
         assert bruno.get(url).json() == [], url
     assert bruno.get("/api/flashcards/").json() == []
+    assert bruno.get("/api/nav-summary/").json() == {
+        "reviews_today": 0,
+        "pending_cards": 0,
+        "studied_pending_cards": 0,
+    }
+    assert not DailyReviewQueue.objects.filter(owner=bruno.user).exists()
     assert bruno.get("/api/reviews/today/").json() == {"count": 0, "cards": []}
     home = send(bruno, "post", "/api/home/").json()
     assert (home["last_stop"], home["next_steps"], home["reviews_today"]) == (None, [], 0)
+    assert (home["resume"], home["flagged_subtopics"]) == (None, [])
     assert bruno.get("/api/settings/").json()["review_cap"] == 20
 
 
@@ -113,6 +120,7 @@ DETAIL = [
     ("delete", "/api/tracks/{track}/"),
     ("post", "/api/steps/{step}/move/"),
     ("delete", "/api/steps/{step}/"),
+    ("patch", "/api/flashcards/{card}/"),
     ("post", "/api/flashcards/{card}/approve/"),
     ("post", "/api/flashcards/{card}/reject/"),
     ("post", "/api/events/{event}/complete/"),

@@ -44,6 +44,23 @@ function clock(ms) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+// Starts a focus round from another screen (such as Home's "Iniciar com foco") and notifies the bar.
+// A focus already running keeps its time: going on with the study is not a new round.
+export async function startFocusSession() {
+  const running = settle(readTimer(), Date.now());
+  if (running?.phase === "focus") return running;
+  const settings = await api.get("/api/settings/");
+  const at = Date.now();
+  const next = {
+    phase: "focus",
+    endsAt: at + settings.pomodoro_focus_minutes * MINUTE,
+    breakMinutes: settings.pomodoro_break_minutes,
+  };
+  writeTimer(next);
+  window.dispatchEvent(new CustomEvent("athenas:pomodoro-changed"));
+  return next;
+}
+
 export default function Pomodoro() {
   // A phase that ended while the app was closed settles silently: the notice is for the moment.
   const [timer, setTimer] = useState(() => settle(readTimer(), Date.now()));
@@ -65,20 +82,25 @@ export default function Pomodoro() {
   }
 
   useEffect(() => {
-    function onStorage(e) {
-      if (e.key !== KEY) return;
+    function syncFromStorage() {
       const at = Date.now();
       const stored = settle(readTimer(), at);
       const own = settle(current.current, at);
-      // Another tab settled the phase this tab settles on its next tick: that tick gives the notice.
       if (stored?.phase === own?.phase && stored?.endsAt === own?.endsAt) return;
       setNow(at);
       setNotice(null);
       setError(null);
       setTimer(stored);
     }
+    function onStorage(e) {
+      if (e.key === KEY) syncFromStorage();
+    }
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener("athenas:pomodoro-changed", syncFromStorage);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("athenas:pomodoro-changed", syncFromStorage);
+    };
   }, []);
 
   useEffect(() => {

@@ -30,6 +30,9 @@ class ConceptSerializer(OwnedRelations, serializers.ModelSerializer):
 
 
 class SubtopicSerializer(OwnedRelations, serializers.ModelSerializer):
+    has_cards_due = serializers.SerializerMethodField()
+    pending_cards_count = serializers.SerializerMethodField()
+
     class Meta:
         model = Subtopic
         fields = [
@@ -41,9 +44,21 @@ class SubtopicSerializer(OwnedRelations, serializers.ModelSerializer):
             "perceived_difficulty",
             "study_status",
             "review_needed",
+            "has_cards_due",
+            "pending_cards_count",
         ]
         # Only the rules of spec 4.4 change it (DECISIONS.md D-024).
         read_only_fields = ["order", "study_status"]
+
+    def get_has_cards_due(self, subtopic):
+        due = self.context.get("due_subtopics")
+        return subtopic.pk in due if due is not None else False
+
+    def get_pending_cards_count(self, subtopic):
+        counts = self.context.get("pending_counts")
+        if counts is not None:
+            return counts.get(subtopic.pk, 0)
+        return subtopic.flashcards.filter(state="pending").count()
 
     def create(self, validated_data):
         # Appended after the existing subtopics of the concept.
@@ -57,15 +72,20 @@ class SubtopicSerializer(OwnedRelations, serializers.ModelSerializer):
 
 
 class SubtopicDetailSerializer(SubtopicSerializer):
-    """Adds the suggestion, which costs a few queries, to one subtopic at a time."""
+    """Adds the suggestion and continuation target, computed for one subtopic at a time."""
 
     completion_suggested = serializers.SerializerMethodField()
+    next_up = serializers.SerializerMethodField()
 
     class Meta(SubtopicSerializer.Meta):
-        fields = [*SubtopicSerializer.Meta.fields, "completion_suggested"]
+        fields = [*SubtopicSerializer.Meta.fields, "completion_suggested", "next_up"]
 
     def get_completion_suggested(self, subtopic):
         return services.completion_suggested(subtopic)
+
+    def get_next_up(self, subtopic):
+        owner = self.context["request"].user if "request" in self.context else self.context["owner"]
+        return services.next_for_subtopic(subtopic, owner)
 
 
 class StepSerializer(OwnedRelations, serializers.ModelSerializer):

@@ -497,6 +497,22 @@ def create_manual_card(*, front, back, subtopic=None, concept=None) -> Flashcard
     return card
 
 
+def update_manual_card(card, *, front, back) -> Flashcard:
+    """Edit a manual card's text while keeping its review history and FSRS state (spec 3.3)."""
+    if card.origin != Flashcard.Origin.MANUAL:
+        raise ValueError("Cartões do Markdown são editados no conteúdo do subtema.")
+    fields = ["front", "back"]
+    # A reported card returns to review once its text changes, as a re-import does (D-048).
+    if card.reported_at is not None and (front, back) != (card.front, card.back):
+        card.state = card.state_before_suspension or Flashcard.State.ACTIVE
+        card.state_before_suspension = ""
+        card.reported_at, card.report_note = None, ""
+        fields += ["state", "state_before_suspension", "reported_at", "report_note"]
+    card.front, card.back = front, back
+    card.save(update_fields=fields)
+    return card
+
+
 def report_card(card, note="") -> None:
     """Reportar erro: out of its owner's review until its text changes (D-045, D-048)."""
     if card.state != Flashcard.State.ACTIVE:
@@ -565,12 +581,28 @@ def reviews_today(owner, *, now=None, cap=None) -> int:
     return len(_today(owner, now, cap)[1])
 
 
-def _today(owner, now, cap):
+def today_queue_peek(owner, *, now=None, cap=None) -> list[Flashcard]:
+    """Read-only peek of today's queue for badges, without writing DailyReviewQueue (D-041)."""
+    repeats, picks = _today(owner, now, cap, record_offer=False)
+    return repeats + picks
+
+
+def reviews_today_peek(owner, *, now=None, cap=None) -> int:
+    """Read-only peek of today's remaining count for the navigation, without writing D-041's row."""
+    return len(_today(owner, now, cap, record_offer=False)[1])
+
+
+def _today(owner, now, cap, *, record_offer=True):
     now = _utc(now)
     start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))
     end = start + timedelta(days=1)
     settings = Settings.load(owner)
-    active = owned(Flashcard.objects.filter(state=Flashcard.State.ACTIVE), owner)
+    active = owned(
+        Flashcard.objects.filter(state=Flashcard.State.ACTIVE).select_related(
+            "subtopic__concept__area", "subtopic__content", "concept__area"
+        ),
+        owner,
+    )
     logs = owned(ReviewLog.objects.all(), owner)
 
     logs_today = logs.filter(reviewed_at__gte=start, reviewed_at__lt=end)
@@ -596,7 +628,8 @@ def _today(owner, now, cap):
     # Overflow stays due with its stored date untouched and competes again tomorrow (D-011).
     due = sorted(due, key=lambda card: (retrievability(card), card.id))[: free - len(new)]
     repeats = list(active.filter(id__in=seen_today, due__lte=now).order_by("due", "id"))
-    _record_offer(owner, start.date(), len(seen_today) + len(new) + len(due))
+    if record_offer:
+        _record_offer(owner, start.date(), len(seen_today) + len(new) + len(due))
     return repeats, new + due
 
 

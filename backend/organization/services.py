@@ -61,3 +61,52 @@ def next_step(track):
     return next(
         (s for s in track.steps.all() if concept_status(s.concept) != Status.COMPLETED), None
     )
+
+
+def next_for_subtopic(subtopic, owner) -> dict | None:
+    """Where the reader goes next after finishing `subtopic`: sibling first, then track step."""
+    from .models import Track
+
+    siblings = list(subtopic.concept.subtopics.order_by("order", "id"))
+    later = [s for s in siblings if (s.order, s.pk) > (subtopic.order, subtopic.pk)]
+    earlier = [s for s in siblings if s.pk != subtopic.pk and s not in later]
+    for candidate in (*later, *earlier):
+        if candidate.study_status != Status.COMPLETED:
+            return {
+                "kind": "subtopic",
+                "subtopic": candidate.pk,
+                "subtopic_name": candidate.name,
+                "concept_name": subtopic.concept.name,
+            }
+    tracks = Track.objects.filter(owner=owner, steps__concept=subtopic.concept).prefetch_related(
+        "steps__concept__area", "steps__concept__subtopics"
+    )
+    for track in tracks.distinct():
+        steps = list(track.steps.all())
+        idx = next((i for i, step in enumerate(steps) if step.concept_id == subtopic.concept_id), 0)
+        ordered = [*steps[idx + 1 :], *steps[:idx]]
+        for step in ordered:
+            if concept_status(step.concept) == Status.COMPLETED:
+                continue
+            target = next(
+                (s for s in step.concept.subtopics.all() if s.study_status != Status.COMPLETED),
+                None,
+            )
+            if target:
+                return {
+                    "kind": "track_subtopic",
+                    "track": track.pk,
+                    "track_name": track.name,
+                    "concept_name": step.concept.name,
+                    "subtopic": target.pk,
+                    "subtopic_name": target.name,
+                }
+            return {
+                "kind": "track_concept",
+                "track": track.pk,
+                "track_name": track.name,
+                "concept_id": step.concept_id,
+                "concept_name": step.concept.name,
+                "area_name": step.concept.area.name,
+            }
+    return None

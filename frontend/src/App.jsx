@@ -20,9 +20,14 @@ import { AppShell, Button, StateMessage } from "./ui/index.js";
 const PAGES = {
   inicio: { label: "Início", icon: "home", Component: Home },
   roadmap: { label: "Roadmap", icon: "roadmap", Component: Roadmap },
-  biblioteca: { label: "Biblioteca", icon: "library", Component: Library },
   revisoes: { label: "Revisões", icon: "reviews", Component: Review },
   questoes: { label: "Questões", icon: "list", Component: Questions },
+  biblioteca: {
+    label: "Biblioteca",
+    icon: "library",
+    sectionBefore: "Acervo",
+    Component: Library,
+  },
   cursos: { label: "Cursos", icon: "graduation", Component: Courses },
   "novo-tema": { label: "Novo tema", icon: "plus", Component: NewTheme },
 };
@@ -35,7 +40,13 @@ const SECONDARY_PAGES = {
 const ALL_PAGES = { ...PAGES, ...SECONDARY_PAGES };
 
 const navItems = (pages) =>
-  Object.entries(pages).map(([id, { label, icon }]) => ({ id, label, icon, href: `#/${id}` }));
+  Object.entries(pages).map(([id, { label, icon, sectionBefore }]) => ({
+    id,
+    label,
+    icon,
+    sectionBefore,
+    href: `#/${id}`,
+  }));
 const NAV_ITEMS = navItems(PAGES);
 const SECONDARY_NAV_ITEMS = navItems(SECONDARY_PAGES);
 
@@ -45,11 +56,12 @@ const SCENES = { inicio: "home", roadmap: "roadmap" };
 // "#/estudo/<subtopic id>" is reading, "#/caderno/<subtopic id>" notebook mode and
 // "#/pratica/<subtopic id>" practice and "#/cartoes/<subtopic id>" its cards; the nav keeps
 // Biblioteca marked. "#/roadmap/<track id>" opens the Roadmap on that track. A query after "?"
-// belongs to the page (Questões keeps its filters there).
+// belongs to the page (Questões, Biblioteca, Prática and Novo tema read parameters there).
 const SUBTOPIC_PAGES = { estudo: Study, caderno: Notebook, pratica: Practice, cartoes: Cards };
 
 function currentRoute() {
-  const [key, id] = window.location.hash.replace("#/", "").split("?")[0].split("/");
+  const [path] = window.location.hash.replace("#/", "").split("?");
+  const [key, id] = path.split("/");
   if (key in SUBTOPIC_PAGES && /^\d+$/.test(id ?? "")) {
     return { page: "biblioteca", Subpage: SUBTOPIC_PAGES[key], subtopic: Number(id), key };
   }
@@ -99,21 +111,38 @@ export default function App() {
 
 function SignedIn() {
   const [route, setRoute] = useState(currentRoute);
+  const [reviewsToday, setReviewsToday] = useState(0);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(currentRoute());
+    const refreshNav = () =>
+      api.get("/api/nav-summary/").then(
+        (summary) => setReviewsToday(summary.reviews_today ?? 0),
+        () => {},
+      );
+    const onHashChange = () => {
+      setRoute(currentRoute());
+      refreshNav();
+    };
+    refreshNav();
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("athenas:counts-changed", refreshNav);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("athenas:counts-changed", refreshNav);
+    };
   }, []);
 
   const { Component } = ALL_PAGES[route.page];
+  const items = NAV_ITEMS.map((item) =>
+    item.id === "revisoes" ? { ...item, badge: reviewsToday } : item,
+  );
 
   // A full reload after leaving drops every screen's state, so nothing of this session lingers.
   const signOut = () => api.post("/api/auth/logout/").finally(() => window.location.reload());
 
   return (
     <AppShell
-      items={NAV_ITEMS}
+      items={items}
       secondaryItems={SECONDARY_NAV_ITEMS}
       navFooter={
         <>

@@ -1,6 +1,25 @@
-/* Practice: one sheet with the items in a list, the open one expanded in place. */
+/* Practice (D-052): unified subtopic header, full-width sheet for side-by-side comparison,
+   Rubber Duck self-check mirror, and inline flashcard creation. */
+
+.study--practice,
+.study--cards {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "main";
+}
+
+.study--practice .study__column,
+.study--cards .study__column {
+  max-width: 72rem;
+}
+
+.practice__intro {
+  font-size: var(--text-ui);
+}
+
 .practice {
-  padding: var(--space-6);
+  padding: var(--space-6) var(--space-7);
 }
 
 .practice__list,
@@ -25,16 +44,42 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
-/* Prompts are read, not announced: reading size, not a section title (design system 3). */
-.practice__title {
+.practice__question-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.practice__prompt {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-body);
   font-size: var(--text-reading);
   line-height: var(--leading-reading);
+  color: var(--color-heading);
+}
+
+.practice__prompt .t-reading {
   max-width: var(--measure-reading);
 }
 
+.practice__explanation-title {
+  font-size: var(--text-section-title);
+}
+
+.practice__explanation-sub {
+  margin-top: var(--space-2);
+  color: var(--color-ink);
+}
+
 .practice__label {
-  margin-right: var(--space-2);
+  flex: none;
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-selected);
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
   color: var(--color-bronze);
 }
 
@@ -42,20 +87,106 @@
   margin-bottom: var(--space-2);
   font-size: var(--text-meta);
   font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--color-text-muted);
 }
 
-.practice__reference {
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-muted);
+/* Side-by-side mirror after submit on desktop; stacks cleanly on narrower windows. */
+.practice__compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--space-5);
+  align-items: start;
 }
 
-.practice__history summary {
-  cursor: pointer;
+.practice__user-box {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-background);
+}
+
+.practice__reference {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-board-edge);
+  border-radius: var(--radius-panel);
+  background: var(--color-board);
+}
+
+.practice__ref-head .practice__subtitle {
+  margin-bottom: 0;
+}
+
+.practice__ref-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) 0 0;
+  border-top: var(--border-width) solid var(--color-border);
+  list-style: none;
   font-size: var(--text-meta);
+}
+
+/* Where a `[n]` note lands, as on the reading screen. */
+.practice__ref-sources li:focus {
+  outline: none;
+  border-radius: var(--radius-control);
+  background: var(--color-selected);
+}
+
+.practice__mirror-label {
+  margin-bottom: var(--space-1);
   font-weight: var(--weight-semibold);
   color: var(--color-bronze);
+}
+
+.practice__duck-checks {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) 0 0 var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--text-ui);
+  color: var(--color-ink);
+}
+
+.practice__lookup,
+.practice__history {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+
+.practice__lookup summary,
+.practice__history summary {
+  cursor: pointer;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
+  color: var(--color-bronze);
+}
+
+.practice__lookup-body {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.practice__lookup-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.practice__lookup-section h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-subsection-title);
+  color: var(--color-heading);
 }
 
 .practice__attempts {
@@ -66,10 +197,25 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3) 0;
+  font-size: var(--text-ui);
 }
 
 .practice__attempts > li + li {
   border-top: var(--border-width) solid var(--color-border);
+}
+
+.practice__card-bridge {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+  font-size: var(--text-ui);
+}
+
+.practice__quick-card {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-bronze);
+  border-radius: var(--radius-panel);
+  background: var(--color-background);
 }
 
 .practice__assess {
@@ -85,9 +231,23 @@
   float: left;
   width: 100%;
   padding: 0;
+  font-size: var(--text-lead);
   font-weight: var(--weight-semibold);
+  color: var(--color-heading);
 }
 
 .practice__saved {
+  font-weight: var(--weight-semibold);
   color: var(--color-success);
+}
+
+.practice__completed-bar {
+  background: var(--color-board);
+  border-color: var(--color-board-edge);
+}
+
+@media (max-width: 767px) {
+  .practice {
+    padding: var(--space-5);
+  }
 }

@@ -3,12 +3,14 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
 import {
+  Badge,
   Breadcrumb,
   Button,
   Callout,
   calloutBody,
   GeneratedByBadge,
   Icon,
+  Inline,
   Markdown,
   markdownLinks,
   safeUrl,
@@ -16,24 +18,111 @@ import {
   ProgressBar,
   Stack,
   StateMessage,
+  TextArea,
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
+import SubtopicHeader, { NextUpActions, SubtopicParts } from "./SubtopicHeader.jsx";
 import "./study.css";
+
+export { SubtopicParts };
+
+const FOCUS_KEY = "athenas:modo-foco";
+const SCALE_KEY = "athenas:escala-leitura";
+const SCALES = [1, 1.1, 1.2];
+
+const ASSESSMENT_BADGE = {
+  right: { label: "Acertei", tone: "success", icon: "check-circle" },
+  partial: { label: "Parcial", tone: "warning", icon: "circle" },
+  wrong: { label: "Errei", tone: "neutral", icon: "close" },
+};
+
+function readBool(key) {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function readScale() {
+  try {
+    const idx = Number(localStorage.getItem(SCALE_KEY));
+    return idx >= 0 && idx < SCALES.length ? idx : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function explanationDraftKey(subtopicId) {
+  return `athenas:pratica:${subtopicId}:explicacao`;
+}
+
+function readExplanationDraft(subtopicId) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(explanationDraftKey(subtopicId)));
+    return parsed?.text ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function writeExplanationDraft(subtopicId, text) {
+  try {
+    const key = explanationDraftKey(subtopicId);
+    if (text.trim()) {
+      const existing = JSON.parse(localStorage.getItem(key) || "null");
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          text,
+          submitted: Boolean(existing?.submitted && existing?.text === text),
+          savedAt: new Date().toISOString(),
+        }),
+      );
+    } else {
+      localStorage.removeItem(key);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Extracts `###` subheadings from a block's text segments so long explanations show in the outline.
+function extractSubheadings(block) {
+  const headings = [];
+  for (const seg of block.segments ?? []) {
+    if (seg.kind !== "text") continue;
+    for (const line of seg.text.split("\n")) {
+      const m = line.trim().match(/^###\s+(.+)$/);
+      if (m) headings.push(m[1].replace(/[*_`]/g, "").trim());
+    }
+  }
+  return headings;
+}
 
 // Reading: the whole subtopic on one sheet, in document order (spec 4.8.1, DECISIONS.md D-051).
 // Each section still has its own reading event (D-020): it starts when the section reaches the
-// reader and is completed once its end is on screen, so scrolling replaces "Li este bloco".
-// Reopening the subtopic scrolls back to the last section reached, so closing the browser loses
-// nothing. The cards are a part of their own (#/cartoes), not a section to read through.
+// reader and completes once its end is read through, while programmatic jumps guard against
+// marking skipped sections read by accident.
 export default function Study({ subtopicId }) {
   const [reading, setReading] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
   const [current, setCurrent] = useState(null);
-  const [cardCount, setCardCount] = useState(null);
+  const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_KEY));
+  const [scaleIndex, setScaleIndex] = useState(readScale);
+  const [inspectedNote, setInspectedNote] = useState(null);
+  const [returnAnchor, setReturnAnchor] = useState(null);
+
   const sections = useRef(new Map());
   const events = useRef(new Map());
   const done = useRef(new Set());
+  const reached = useRef(new Set());
+  const jumping = useRef(false);
+  const jumpTimer = useRef(null);
+  const recheckEnds = useRef(null);
+  const focusToggle = useRef(null);
 
   const fetchReading = useCallback(
     () => api.get(`/api/subtopics/${subtopicId}/reading/`),
@@ -51,15 +140,48 @@ export default function Study({ subtopicId }) {
 
   useEffect(() => {
     fetchReading().then(setReading, setLoadError);
-    api.get(`/api/flashcards/?subtopic=${subtopicId}`).then(
-      (cards) => setCardCount(cards.filter((c) => ["pending", "active"].includes(c.state)).length),
-      () => {},
-    );
   }, [fetchReading, subtopicId]);
+
+  useEffect(() => {
+    document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
+    try {
+      localStorage.setItem(FOCUS_KEY, focusMode ? "1" : "0");
+    } catch {
+      // Kept in memory only.
+    }
+    return () => {
+      document.documentElement.dataset.focusMode = "off";
+    };
+  }, [focusMode]);
+
+  function changeScale(next) {
+    const clamped = Math.max(0, Math.min(SCALES.length - 1, next));
+    setScaleIndex(clamped);
+    try {
+      localStorage.setItem(SCALE_KEY, String(clamped));
+    } catch {
+      // Kept in memory only.
+    }
+  }
+
+  // `lookup` is a trip to a source and back: it reads nothing, so it never marks where it lands.
+  const guardJump = useCallback((fn, lookup = false) => {
+    jumping.current = true;
+    clearTimeout(jumpTimer.current);
+    fn();
+    jumpTimer.current = setTimeout(() => {
+      jumping.current = false;
+      // The observer stays silent for ends that were already on screen when the jump landed.
+      if (!lookup) recheckEnds.current?.();
+    }, 750);
+  }, []);
+
+  useEffect(() => () => clearTimeout(jumpTimer.current), []);
 
   // One event per section and visit; a failed start is retried the next time it is needed.
   const start = useCallback(
     (order) => {
+      reached.current.add(order);
       if (!events.current.has(order)) {
         const event = api.post("/api/events/", {
           kind: "reading",
@@ -81,9 +203,6 @@ export default function Study({ subtopicId }) {
       try {
         const event = await start(order);
         await api.post(`/api/events/${event.id}/complete/`);
-        // The server decides whether the block was marked read (D-023).
-        // shortcut: the text was fetched before the event started, so a re-import in between
-        // can mark a section read whose new text this visit never showed; reload if it matters.
         setReading(await fetchReading());
       } catch (e) {
         done.current.delete(order);
@@ -100,7 +219,9 @@ export default function Study({ subtopicId }) {
     const placed = [...sections.current.entries()];
     if (placed.length === 0) return;
     const resume = placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
-    if (resume && resume[0] > 0) resume[1].scrollIntoView({ block: "start" });
+    if (resume && resume[0] > 0) {
+      guardJump(() => resume[1].scrollIntoView({ block: "start" }));
+    }
 
     // The section whose top passed the upper third of the window is the one being read.
     let frame = 0;
@@ -111,24 +232,70 @@ export default function Study({ subtopicId }) {
         const above = placed.filter(([, node]) => node.getBoundingClientRect().top < line);
         const [order] = above.at(-1) ?? placed[0];
         setCurrent(order);
-        start(order);
+        if (!jumping.current) start(order);
       });
     };
     spy();
     document.addEventListener("scroll", spy, { capture: true, passive: true });
-    // A section's end on screen means it was read through.
+
+    // A section's end on screen means it was read through, except while a programmatic jump flies past it.
+    const readThrough = (end) => {
+      const order = Number(end.dataset.order);
+      const node = sections.current.get(order);
+      const topVisible = node && node.getBoundingClientRect().top >= -40;
+      if (reached.current.has(order) || topVisible) finish(order);
+    };
     const ends = new IntersectionObserver((entries) =>
-      entries.forEach((entry) => entry.isIntersecting && finish(Number(entry.target.dataset.order))),
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !jumping.current) readThrough(entry.target);
+      }),
     );
-    document.querySelectorAll(".study__end").forEach((node) => ends.observe(node));
+    const endNodes = document.querySelectorAll(".study__end");
+    endNodes.forEach((node) => ends.observe(node));
+    recheckEnds.current = () => {
+      spy();
+      endNodes.forEach((end) => {
+        const { top, bottom } = end.getBoundingClientRect();
+        if (bottom >= 0 && top <= window.innerHeight) readThrough(end);
+      });
+    };
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("scroll", spy, { capture: true });
       ends.disconnect();
+      recheckEnds.current = null;
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
+
+  // Keyboard shortcuts: F toggles focus mode, Escape closes the source inspector or focus mode.
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (e.key === "Escape") {
+        if (inspectedNote) {
+          e.preventDefault();
+          const anchor = inspectedNote.anchor;
+          setInspectedNote(null);
+          anchor?.focus();
+          return;
+        }
+        if (focusMode) {
+          e.preventDefault();
+          setFocusMode(false);
+        }
+        return;
+      }
+      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setFocusMode((v) => !v);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [inspectedNote, focusMode]);
 
   if (loadError || !reading) {
     const missing = loadError?.status === 404;
@@ -167,27 +334,106 @@ export default function Study({ subtopicId }) {
       .join("\n"),
   );
   const unread = blocks.filter((b) => !b.read_at);
-  const jump = (order) => sections.current.get(order)?.scrollIntoView({ behavior: "smooth" });
+  const pendingCards = reading.progress?.cards_pending ?? 0;
+  const activeCards = reading.progress?.cards_active ?? 0;
+  const totalCards = pendingCards + activeCards;
+  const ideaBlock = blocks.find((b) => b.kind === "Ideia central");
+
+  function jump(order, subheadingIndex = null) {
+    const sectionNode = sections.current.get(order);
+    if (!sectionNode) return;
+    setReturnAnchor(null);
+    guardJump(() => {
+      if (subheadingIndex !== null) {
+        const subNodes = sectionNode.querySelectorAll("h3");
+        if (subNodes[subheadingIndex]) {
+          subNodes[subheadingIndex].scrollIntoView({ behavior: "smooth", block: "start" });
+          reached.current.add(order);
+          start(order);
+          return;
+        }
+      }
+      sectionNode.scrollIntoView({ behavior: "smooth", block: "start" });
+      reached.current.add(order);
+      start(order);
+    });
+  }
+
+  function onCiteClick(number, anchor) {
+    const source = sources[number - 1];
+    if (!source) return;
+    setInspectedNote({ number, source, anchor });
+  }
+
+  function jumpToBibliography() {
+    if (!inspectedNote) return;
+    const target = document.getElementById(`fonte-${inspectedNote.number}`);
+    const origin = inspectedNote.anchor;
+    setInspectedNote(null);
+    if (!target) return;
+    setReturnAnchor(origin);
+    guardJump(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+    }, true);
+  }
+
+  function backToQuote() {
+    if (!returnAnchor) return;
+    const anchor = returnAnchor;
+    setReturnAnchor(null);
+    guardJump(() => {
+      anchor.scrollIntoView({ behavior: "smooth", block: "center" });
+      anchor.focus({ preventScroll: true });
+    }, true);
+  }
 
   return (
-    <div className="study">
-      <Stack gap={4} className="study__head">
-        <Breadcrumb
-          items={[
-            { label: "Biblioteca", href: "#/biblioteca" },
-            { label: reading.concept, href: "#/biblioteca" },
-            { label: reading.subtopic },
-          ]}
-        />
-        <h1>{reading.subtopic}</h1>
-        {reading.generated_by && (
-          <div className="study__provenance">
-            <GeneratedByBadge by={reading.generated_by} />
-            <p className="t-meta">Confira o conteúdo nas fontes numeradas.</p>
-          </div>
-        )}
-        <SubtopicParts subtopicId={subtopicId} current="estudo" cards={cardCount} />
-      </Stack>
+    <div
+      className="study"
+      style={scaleIndex > 0 ? { "--study-scale": SCALES[scaleIndex] } : undefined}
+    >
+      <SubtopicHeader
+        subtopicId={subtopicId}
+        current="estudo"
+        data={reading}
+        provenanceNote="Confira o conteúdo nas fontes numeradas: clique no número para inspecionar sem perder o parágrafo."
+        actions={
+          blocks.length > 0 && (
+            <Inline gap={2} className="study__controls">
+              <div className="study__scale" role="group" aria-label="Tamanho do texto de leitura">
+                <button
+                  type="button"
+                  className="study__scale-btn"
+                  disabled={scaleIndex === 0}
+                  aria-label="Diminuir tamanho do texto"
+                  onClick={() => changeScale(scaleIndex - 1)}
+                >
+                  A-
+                </button>
+                <button
+                  type="button"
+                  className="study__scale-btn"
+                  disabled={scaleIndex === SCALES.length - 1}
+                  aria-label="Aumentar tamanho do texto"
+                  onClick={() => changeScale(scaleIndex + 1)}
+                >
+                  A+
+                </button>
+              </div>
+              <Button
+                ref={focusToggle}
+                variant="secondary"
+                icon={focusMode ? "minimize" : "maximize"}
+                aria-pressed={focusMode}
+                onClick={() => setFocusMode(!focusMode)}
+              >
+                {focusMode ? "Sair do foco" : "Modo foco"} <kbd>F</kbd>
+              </Button>
+            </Inline>
+          )
+        }
+      />
       {blocks.length === 0 ? (
         <div className="study__column">
           <StateMessage
@@ -205,8 +451,11 @@ export default function Study({ subtopicId }) {
                 key={block.order}
                 block={block}
                 sources={sources}
+                questions={reading.questions ?? []}
                 subtopicId={subtopicId}
-                cards={cardCount}
+                cards={totalCards}
+                pendingCards={pendingCards}
+                onCiteClick={onCiteClick}
                 ref={(node) =>
                   node ? sections.current.set(block.order, node) : sections.current.delete(block.order)
                 }
@@ -224,16 +473,26 @@ export default function Study({ subtopicId }) {
                   </button>
                 </p>
               ) : (
-                <Stack gap={4}>
+                <Stack gap={4} className="study__finish-done">
                   <p className="t-meta">
-                    Você leu todo o subtema. Agora, veja o que ficou respondendo sem consultar.
+                    {reading.study_status === "completed"
+                      ? "Subtema concluído. Você pode reler qualquer seção ou seguir adiante."
+                      : "Você leu todo o subtema. Agora, veja o que ficou respondendo sem consultar."}
                   </p>
-                  <CompletionSuggestion subtopicId={subtopicId} />
+                  <CompletionSuggestion subtopicId={subtopicId} onCompleted={load} />
                 </Stack>
               )}
-              <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
-                Praticar
-              </Button>
+              {reading.study_status === "completed" ? (
+                <NextUpActions
+                  nextUp={reading.next_up}
+                  pendingCards={pendingCards}
+                  subtopicId={subtopicId}
+                />
+              ) : (
+                <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
+                  Praticar
+                </Button>
+              )}
             </footer>
           </Panel>
           <Aside
@@ -241,63 +500,112 @@ export default function Study({ subtopicId }) {
             current={current}
             onJump={jump}
             subtopicId={subtopicId}
+            ideaBlock={ideaBlock}
+            onExitFocus={
+              focusMode
+                ? () => {
+                    // This button leaves with focus mode; the header toggle keeps the keyboard place.
+                    focusToggle.current?.focus({ preventScroll: true });
+                    setFocusMode(false);
+                  }
+                : null
+            }
           />
         </>
+      )}
+
+      {inspectedNote && (
+        <div
+          className="study__cite-inspector"
+          role="region"
+          aria-label={`Fonte ${inspectedNote.number}`}
+        >
+          <div className="study__cite-head">
+            <span className="study__cite-num">[{inspectedNote.number}]</span>
+            <div className="study__cite-info">
+              <p className="study__cite-title">
+                {inspectedNote.source.label ?? siteName(inspectedNote.source.url)}
+              </p>
+              <p className="t-meta study__cite-url">{inspectedNote.source.url}</p>
+            </div>
+            <button
+              type="button"
+              className="study__cite-close"
+              aria-label="Fechar fonte"
+              onClick={() => {
+                const anchor = inspectedNote.anchor;
+                setInspectedNote(null);
+                anchor?.focus();
+              }}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+          <Inline gap={3}>
+            <a
+              className="ui-button ui-button--secondary study__cite-btn"
+              href={inspectedNote.source.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Abrir fonte <Icon name="external-link" size={18} />
+            </a>
+            <Button variant="tertiary" onClick={jumpToBibliography}>
+              Ver na lista de Fontes
+            </Button>
+          </Inline>
+        </div>
+      )}
+
+      {returnAnchor && !inspectedNote && (
+        <div className="study__return-pill">
+          <Button variant="secondary" icon="arrow-left" onClick={backToQuote}>
+            Voltar ao trecho citado
+          </Button>
+        </div>
       )}
     </div>
   );
 }
 
-// The parts of a subtopic, as tabs that are links: reading, practice and the cards to review.
-export function SubtopicParts({ subtopicId, current, cards }) {
-  const parts = [
-    ["estudo", "Leitura", "library"],
-    ["pratica", "Prática", "pencil"],
-    ["cartoes", cards ? `Cartões (${cards})` : "Cartões", "cards"],
-  ];
-  return (
-    <nav className="study__parts" aria-label="Partes do subtema">
-      {parts.map(([key, label, icon]) => (
-        <a
-          key={key}
-          href={`#/${key}/${subtopicId}`}
-          className="study__part"
-          aria-current={key === current ? "page" : undefined}
-        >
-          <Icon name={icon} size={22} />
-          {label}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
-const Section = forwardRef(function Section({ block, sources, subtopicId, cards }, ref) {
+const Section = forwardRef(function Section(
+  { block, sources, questions, subtopicId, cards, pendingCards, onCiteClick },
+  ref,
+) {
   const title = block.heading || "Introdução";
   const end = <span className="study__end" data-order={block.order} aria-hidden="true" />;
+  const sourceUrls = sources.map((s) => s.url);
+
   if (block.kind === "Flashcards") {
-    // The cards are a part of their own; reading reaches only this pointer to them.
+    const subtitle =
+      pendingCards > 0
+        ? `${pendingCards} ${pendingCards === 1 ? "cartão aguarda" : "cartões aguardam"} sua conferência antes de entrar na revisão.`
+        : cards > 0
+          ? `${cards === 1 ? "1 cartão ativo" : `${cards} cartões ativos`} para lembrar o essencial sem consultar.`
+          : "Os cartões guardam o essencial para lembrar sem consultar.";
     return (
       <section ref={ref} className="study__section study__cards-teaser" aria-label="Cartões">
         <Icon name="cards" size={30} />
         <div>
           <p className="study__teaser-title">Revisão deste subtema</p>
-          <p className="t-meta">
-            {cards
-              ? `${cards === 1 ? "1 cartão" : `${cards} cartões`} para lembrar o essencial sem consultar.`
-              : "Os cartões guardam o essencial para lembrar sem consultar."}
-          </p>
+          <p className="t-meta">{subtitle}</p>
         </div>
         <Button variant="secondary" href={`#/cartoes/${subtopicId}`} iconEnd="arrow-right">
-          Abrir cartões
+          {pendingCards > 0 ? "Conferir cartões" : "Abrir cartões"}
         </Button>
         {end}
       </section>
     );
   }
+
   if (block.kind === "Fontes") {
     return (
-      <section ref={ref} className="study__section" data-kind="Fontes" aria-labelledby={`secao-${block.order}`}>
+      <section
+        ref={ref}
+        className="study__section"
+        data-kind="Fontes"
+        aria-labelledby={`secao-${block.order}`}
+      >
         <h2 id={`secao-${block.order}`}>{title}</h2>
         {sources.length ? (
           <ol className="study__bibliography">
@@ -317,6 +625,61 @@ const Section = forwardRef(function Section({ block, sources, subtopicId, cards 
       </section>
     );
   }
+
+  if (block.kind === "Prática" && questions.length > 0) {
+    return (
+      <section
+        ref={ref}
+        className="study__section"
+        data-kind="Prática"
+        aria-labelledby={`secao-${block.order}`}
+      >
+        <Inline justify="between" align="baseline" className="study__practice-head">
+          <h2 id={`secao-${block.order}`}>{title}</h2>
+          <span className="t-meta">Responda sem consultar para testar o que ficou</span>
+        </Inline>
+        {/* The block as written: its intro and every prompt, including those with no reference. */}
+        <Segments segments={block.segments} sources={sourceUrls} onCiteClick={onCiteClick} />
+        <ol className="study__practice-preview" aria-label="Responder na Prática">
+          {questions.map((q) => {
+            const badge = q.last_assessment && ASSESSMENT_BADGE[q.last_assessment];
+            return (
+              <li key={q.id} className="study__practice-card">
+                <span className="study__practice-prompt study__practice-label">{q.label}</span>
+                <Inline gap={3}>
+                  {badge ? (
+                    <Badge tone={badge.tone} icon={badge.icon}>
+                      {badge.label}
+                    </Badge>
+                  ) : (
+                    <span className="t-meta">Sem tentativa</span>
+                  )}
+                  <Button
+                    variant="secondary"
+                    href={`#/pratica/${subtopicId}?item=p${q.id}`}
+                    iconEnd="arrow-right"
+                  >
+                    {q.attempts_count > 0 ? "Nova tentativa" : `Responder ${q.label}`}
+                  </Button>
+                </Inline>
+              </li>
+            );
+          })}
+        </ol>
+        <Inline gap={3}>
+          <Button
+            variant="tertiary"
+            icon="pencil"
+            href={`#/pratica/${subtopicId}?item=explicacao`}
+          >
+            Explicar com minhas palavras
+          </Button>
+        </Inline>
+        {end}
+      </section>
+    );
+  }
+
   return (
     <section
       ref={ref}
@@ -324,11 +687,18 @@ const Section = forwardRef(function Section({ block, sources, subtopicId, cards 
       data-kind={block.kind}
       aria-labelledby={`secao-${block.order}`}
     >
-      {/* Text before the first heading is an extra block with no heading (D-014). */}
-      <h2 id={`secao-${block.order}`} className={block.heading ? undefined : "visually-hidden"}>
-        {title}
-      </h2>
-      <Segments segments={block.segments} sources={sources.map((s) => s.url)} />
+      <Inline justify="between" align="baseline">
+        {/* Text before the first heading is an extra block with no heading (D-014). */}
+        <h2 id={`secao-${block.order}`} className={block.heading ? undefined : "visually-hidden"}>
+          {title}
+        </h2>
+        {block.kind === "Resumo para o caderno" && (
+          <a className="t-meta study__section-action" href={`#/caderno/${subtopicId}`}>
+            Abrir Modo caderno
+          </a>
+        )}
+      </Inline>
+      <Segments segments={block.segments} sources={sourceUrls} onCiteClick={onCiteClick} />
       {block.kind === "Prática" && (
         <Button variant="secondary" href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
           Responder na Prática
@@ -339,49 +709,129 @@ const Section = forwardRef(function Section({ block, sources, subtopicId, cards 
   );
 });
 
-// Beside the text: where the reader is, what was read, and the aids that are not a part.
-function Aside({ blocks, current, onJump, subtopicId }) {
+// Beside the text: where the reader is, what was read, a peek at the key idea, and a live scratchpad.
+function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) {
   const listed = blocks.filter((b) => b.kind !== "Flashcards");
   const read = listed.filter((b) => b.read_at).length;
+
   return (
     <aside className="study__aside" aria-label="Apoio ao estudo">
+      {onExitFocus && (
+        // Focus mode hides the navigation and the header scrolls away; the sticky aside repeats the
+        // way out.
+        <Button
+          variant="secondary"
+          icon="minimize"
+          className="study__focus-exit"
+          data-print="hide"
+          onClick={onExitFocus}
+        >
+          Sair do foco <kbd>F</kbd>
+        </Button>
+      )}
       <nav aria-label="Seções do subtema">
         <p className="study__aside-title">Neste subtema</p>
         <ProgressBar value={read} max={listed.length} unit="lidas" label="Seções lidas" />
         <ol className="study__outline">
-          {listed.map((b) => (
-            <li key={b.order}>
-              <button
-                type="button"
-                className="study__outline-item"
-                aria-current={b.order === current ? "location" : undefined}
-                data-read={b.read_at ? "" : undefined}
-                onClick={() => onJump(b.order)}
-              >
-                <Icon name={b.read_at ? "check-circle" : "circle"} size={20} />
-                <span>{b.heading || "Introdução"}</span>
-                {b.read_at && <span className="visually-hidden"> (lida)</span>}
-              </button>
-            </li>
-          ))}
+          {listed.map((b) => {
+            const subs = b.kind === "Explicação" ? extractSubheadings(b) : [];
+            const isActive = b.order === current;
+            return (
+              <li key={b.order}>
+                <button
+                  type="button"
+                  className="study__outline-item"
+                  aria-current={isActive ? "location" : undefined}
+                  data-read={b.read_at ? "" : undefined}
+                  onClick={() => onJump(b.order)}
+                >
+                  <Icon name={b.read_at ? "check-circle" : "circle"} size={20} />
+                  <span>{b.heading || "Introdução"}</span>
+                  {b.read_at && <span className="visually-hidden"> (lida)</span>}
+                </button>
+                {subs.length > 0 && (
+                  <ol className="study__suboutline">
+                    {subs.map((sub, idx) => (
+                      <li key={idx}>
+                        <button
+                          type="button"
+                          className="study__suboutline-item"
+                          onClick={() => onJump(b.order, idx)}
+                        >
+                          {sub}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </nav>
+
+      {ideaBlock && (
+        <details className="study__tool-card">
+          <summary className="study__tool-summary">
+            <Icon name="info" size={20} />
+            <span>Relembrar Ideia central</span>
+            <Icon name="chevron-down" size={18} className="study__chevron" />
+          </summary>
+          <div className="study__tool-body study__idea-preview">
+            <Segments segments={ideaBlock.segments} />
+          </div>
+        </details>
+      )}
+
+      <LiveScratchpad key={subtopicId} subtopicId={subtopicId} />
+
       <ul className="study__support">
-        <li>
-          <a className="study__support-row" href={`#/caderno/${subtopicId}`}>
-            <Icon name="bookmark" size={26} />
-            <span className="study__support-text">
-              <span className="study__support-title">Modo caderno</span>
-              <span className="t-meta">O essencial para copiar no papel</span>
-            </span>
-            <Icon name="chevron-right" size={22} />
-          </a>
-        </li>
         <li>
           <ReviewFlag subtopicId={subtopicId} />
         </li>
       </ul>
     </aside>
+  );
+}
+
+// Synced with Practice's "Explicar com minhas palavras" draft in localStorage.
+function LiveScratchpad({ subtopicId }) {
+  const [text, setText] = useState(() => readExplanationDraft(subtopicId));
+  const [saved, setSaved] = useState(false);
+  // Opens by itself only when a draft is waiting; afterwards it stays as the reader leaves it.
+  const [open, setOpen] = useState(() => Boolean(text.trim()));
+
+  function onChange(e) {
+    const next = e.target.value;
+    setText(next);
+    setSaved(writeExplanationDraft(subtopicId, next));
+  }
+
+  return (
+    <details
+      className="study__tool-card"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary className="study__tool-summary">
+        <Icon name="pencil" size={20} />
+        <span>Rascunhar minha explicação</span>
+        <Icon name="chevron-down" size={18} className="study__chevron" />
+      </summary>
+      <div className="study__tool-body">
+        <TextArea
+          label="Notas com suas palavras"
+          help="Fica salvo automaticamente na Prática para quando você for explicar sem consultar."
+          rows={4}
+          value={text}
+          status={saved && text.trim() ? "Salvo para a Prática." : undefined}
+          onChange={onChange}
+        />
+        <a className="study__scratch-link" href={`#/pratica/${subtopicId}?item=explicacao`}>
+          Continuar na Prática <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </details>
   );
 }
 
@@ -400,7 +850,6 @@ function ReviewFlag({ subtopicId }) {
   }, [subtopicId]);
 
   async function toggle(e) {
-    // Ignored while saving rather than disabled, so focus stays on the box.
     if (saving) return;
     const next = e.target.checked;
     setSaving(true);
@@ -435,7 +884,7 @@ function ReviewFlag({ subtopicId }) {
   );
 }
 
-function siteName(url) {
+export function siteName(url) {
   try {
     return new URL(url, window.location.href).hostname.replace(/^www\./, "");
   } catch {
@@ -443,8 +892,7 @@ function siteName(url) {
   }
 }
 
-// A stored image with its credit, which lives with the image so it is never left out: a diagram
-// an AI drew carries the D-032 badge, a real picture its author, license and page (D-033).
+// A stored image with its credit, which lives with the image so it is never left out (D-033).
 function Figure({ image }) {
   const credit = image.generated_by ? (
     <GeneratedByBadge by={image.generated_by} />
@@ -478,26 +926,61 @@ function Figure({ image }) {
   );
 }
 
-// The body as the API cut it: Markdown text, fenced code, `[!ia]` callouts, which carry
-// "complemento sem fonte" when they have no source (spec 4.2.8), and images. Notebook mode
-// shows its blocks with it too.
-export function Segments({ segments, sources }) {
-  if (segments.length === 0) return <p className="t-meta">Este bloco não tem texto.</p>;
+function CodeSegment({ text, language }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="study__code">
+      <div className="study__code-bar" data-print="hide">
+        <span className="study__code-lang">{language || "código"}</span>
+        <button type="button" className="study__code-copy" onClick={copy}>
+          <Icon name={copied ? "check" : "copy"} size={16} />
+          <span>{copied ? "Copiado" : "Copiar"}</span>
+        </button>
+      </div>
+      <pre>
+        <code>{text}</code>
+      </pre>
+    </div>
+  );
+}
+
+// The body as the API cut it: Markdown text, fenced code with language and copy, `[!ia]`
+// callouts, and images. Notebook mode and Practice render their formatted content with it too.
+export function Segments({ segments, sources, onCiteClick }) {
+  if (!segments || segments.length === 0) return <p className="t-meta">Este bloco não tem texto.</p>;
   return (
     <div className="t-reading">
       {segments.map((segment, index) =>
         segment.kind === "code" ? (
-          <pre key={index}>
-            <code>{segment.text}</code>
-          </pre>
+          <CodeSegment key={index} text={segment.text} language={segment.language} />
         ) : segment.kind === "ia" ? (
           <Callout key={index} variant="ai" source={segment.source}>
-            <Markdown text={calloutBody(segment.text)} sources={sources} />
+            <Markdown
+              text={calloutBody(segment.text)}
+              sources={sources}
+              onCiteClick={onCiteClick}
+            />
           </Callout>
         ) : segment.kind === "image" ? (
           <Figure key={index} image={segment.image} />
         ) : (
-          <Markdown key={index} text={segment.text} sources={sources} />
+          <Markdown
+            key={index}
+            text={segment.text}
+            sources={sources}
+            onCiteClick={onCiteClick}
+          />
         ),
       )}
     </div>

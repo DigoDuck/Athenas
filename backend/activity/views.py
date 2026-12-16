@@ -25,6 +25,7 @@ from .services import (
     record_review,
     resume_block_order,
     start_activity,
+    subtopic_station,
 )
 
 
@@ -56,7 +57,7 @@ class SessionEventViewSet(viewsets.GenericViewSet):
 
 
 def _subtopic(request, pk):
-    subtopics = owned(Subtopic.objects.select_related("concept"), request.user)
+    subtopics = owned(Subtopic.objects.select_related("concept__area"), request.user)
     return get_object_or_404(subtopics, pk=pk)
 
 
@@ -68,6 +69,31 @@ def _generated_by(subtopic):
     # Shown next to the text so generated content never reads as checked (D-032).
     content = Content.objects.filter(subtopic=subtopic).values_list("generated_by", flat=True)
     return content.first() or ""
+
+
+def _reading_questions(subtopic):
+    """Question prompts and latest self-assessment, never the reference answer (spec 4.8.3)."""
+    questions = list(
+        PracticeQuestion.objects.filter(subtopic=subtopic, archived=False).exclude(
+            reference_answer=""
+        )
+    )
+    attempts = list(subtopic.attempts.filter(question__in=questions).order_by("-created_at", "-id"))
+    by_question = {}
+    counts = {}
+    for attempt in attempts:
+        counts[attempt.question_id] = counts.get(attempt.question_id, 0) + 1
+        by_question.setdefault(attempt.question_id, attempt.self_assessment)
+    return [
+        {
+            "id": q.pk,
+            "label": q.label,
+            "prompt": q.prompt,
+            "attempts_count": counts.get(q.pk, 0),
+            "last_assessment": by_question.get(q.pk),
+        }
+        for q in questions
+    ]
 
 
 class ReadingView(APIView):
@@ -83,7 +109,9 @@ class ReadingView(APIView):
                 "concept": subtopic.concept.name,
                 "generated_by": _generated_by(subtopic),
                 "blocks": _blocks(blocks, request),
+                "questions": _reading_questions(subtopic),
                 "resume_block_order": resume_block_order(subtopic),
+                **subtopic_station(subtopic, request.user),
             }
         )
 
@@ -103,7 +131,9 @@ class NotebookView(APIView):
                 "blocks": _blocks(page["blocks"], request),
                 "missing": page["missing"],
                 # Never the reference answer: the prompt is answered without looking (4.8.2).
-                "question": question and {"label": question.label, "prompt": question.prompt},
+                "question": question
+                and {"id": question.pk, "label": question.label, "prompt": question.prompt},
+                **subtopic_station(subtopic, request.user),
             }
         )
 
@@ -117,13 +147,26 @@ class PracticeView(APIView):
             reference_answer=""
         )
         attempts = subtopic.attempts.order_by("-created_at", "-id")
+        mirror = Block.objects.filter(
+            content__subtopic=subtopic, kind__in=("Ideia central", "Resumo para o caderno")
+        )
+        reference_blocks = Block.objects.filter(
+            content__subtopic=subtopic, kind__in=("Explicação", "Exemplo", "Confusões comuns")
+        )
+        sources = Block.objects.filter(content__subtopic=subtopic, kind="Fontes")
         return Response(
             {
                 "subtopic": subtopic.name,
                 "concept": subtopic.concept.name,
                 "generated_by": _generated_by(subtopic),
-                "questions": PracticeQuestionSerializer(questions, many=True).data,
+                "questions": PracticeQuestionSerializer(
+                    questions, many=True, context={"owner": request.user}
+                ).data,
                 "attempts": AttemptSerializer(attempts, many=True).data,
+                "mirror_blocks": _blocks(mirror, request),
+                "reference_blocks": _blocks(reference_blocks, request),
+                "sources_blocks": _blocks(sources, request),
+                **subtopic_station(subtopic, request.user),
             }
         )
 

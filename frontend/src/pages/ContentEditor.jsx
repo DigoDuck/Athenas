@@ -10,11 +10,13 @@ import {
   Inline,
   List,
   ListRow,
+  Markdown,
   Stack,
   StateMessage,
   TextArea,
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
+import { notifyCountsChanged } from "./SubtopicHeader.jsx";
 import "./content.css";
 
 // Paste the subtopic's Markdown, see what the import will make of it, then save (spec 4.2.1).
@@ -323,6 +325,7 @@ export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
       await api.post(`/api/flashcards/${card.id}/${action}/`);
       setCards((list) => list.slice(1));
       setError(null);
+      notifyCountsChanged();
       onDecide?.();
     } catch (e) {
       setError(e.message);
@@ -369,9 +372,13 @@ export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
       )}
       <dl className="card-approval__card">
         <dt className="t-meta">{card.label} · Frente</dt>
-        <dd>{card.front}</dd>
+        <dd>
+          <Markdown text={card.front} />
+        </dd>
         <dt className="t-meta">Verso</dt>
-        <dd>{card.back}</dd>
+        <dd>
+          <Markdown text={card.back} />
+        </dd>
       </dl>
       <Inline>
         <Button

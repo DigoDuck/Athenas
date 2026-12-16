@@ -6,12 +6,14 @@ import {
   Button,
   GeneratedByBadge,
   Inline,
+  Markdown,
   Panel,
   Stack,
   StateMessage,
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
 import { Segments } from "./Study.jsx";
+import SubtopicHeader from "./SubtopicHeader.jsx";
 import "./study.css";
 import "./notebook.css";
 
@@ -124,24 +126,30 @@ export default function Notebook({ subtopicId }) {
   const prompt = question
     ? `${question.label}: ${question.prompt}`
     : `Explique ${page.subtopic} com suas palavras, como se estivesse ensinando alguém.`;
+  const practiceHref = question?.id
+    ? `#/pratica/${subtopicId}?item=p${question.id}`
+    : `#/pratica/${subtopicId}?item=explicacao`;
 
   return (
     <Stack gap={6} className="notebook">
-      <Stack gap={4}>
-        <div data-print="hide">
-          <Breadcrumb items={crumbs} />
-        </div>
+      <SubtopicHeader
+        subtopicId={subtopicId}
+        current="caderno"
+        data={page}
+        hideOnPrint
+        actions={
+          blocks.length > 0 ? (
+            <Button variant="secondary" icon="printer" onClick={() => window.print()}>
+              Imprimir / PDF
+            </Button>
+          ) : null
+        }
+      />
+      {/* Print-only title and provenance, since SubtopicHeader hides its tabs and chrome on paper (D-036). */}
+      <div className="notebook__print-head">
         <h1>{page.subtopic}</h1>
-        {page.generated_by && (
-          <div className="study__provenance">
-            <GeneratedByBadge by={page.generated_by} />
-            {/* The sources are not on the printed sheet. */}
-            <p className="t-meta" data-print="hide">
-              Confira o conteúdo nas fontes.
-            </p>
-          </div>
-        )}
-      </Stack>
+        {page.generated_by && <GeneratedByBadge by={page.generated_by} />}
+      </div>
       {blocks.length === 0 ? (
         <StateMessage
           title="Ainda não há o que copiar deste subtema."
@@ -153,18 +161,29 @@ export default function Notebook({ subtopicId }) {
       ) : (
         <Panel raised className="notebook__sheet">
           {blocks.map((block) => (
-            <section key={block.order} aria-labelledby={`caderno-${block.order}`} className="notebook__section">
+            <section
+              key={block.order}
+              aria-labelledby={`caderno-${block.order}`}
+              className="notebook__section"
+            >
               <h2 id={`caderno-${block.order}`}>{block.heading}</h2>
               <Segments segments={block.segments} />
             </section>
           ))}
           <section aria-labelledby="caderno-pratica" className="notebook__section notebook__prompt">
             <h2 id="caderno-pratica">Responda sem consultar</h2>
-            <p className="t-reading">{prompt}</p>
-            <p className="t-meta" data-print="hide">
-              Escreva a resposta no caderno. Para comparar com a resposta de referência, responda
-              também na Prática.
-            </p>
+            <div className="t-reading">
+              <Markdown text={prompt} />
+            </div>
+            <Inline justify="between" gap={3} data-print="hide">
+              <p className="t-meta">
+                Escreva a resposta no caderno. Para comparar com a resposta de referência, responda
+                também na Prática.
+              </p>
+              <Button variant="tertiary" href={practiceHref} iconEnd="arrow-right">
+                Abrir esta pergunta na Prática
+              </Button>
+            </Inline>
           </section>
           {missing.length > 0 && (
             <p className="t-meta">Este subtema não tem {listFormat.format(missing)}.</p>
@@ -180,8 +199,8 @@ export default function Notebook({ subtopicId }) {
                       <Button variant="secondary" href={`#/estudo/${subtopicId}`}>
                         Voltar à leitura
                       </Button>
-                      <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
-                        Praticar
+                      <Button href={practiceHref} iconEnd="arrow-right">
+                        Responder na Prática
                       </Button>
                     </Inline>
                   }

@@ -151,9 +151,46 @@
   font-size: var(--text-lead);
 }
 
-/* "Reportar erro" opens under the ratings as an inset well, like the library's drawers. */
+/* "Reportar erro" and manual card edit open under the ratings as an inset well. */
 .review__report {
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-control);
   background: var(--color-surface-muted);
 }
+
+.review__context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.review__origin {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.review__body:focus {
+  outline: none;
+}
+
+.reviews__title-block {
+  flex: 1;
+  min-width: 0;
+  max-width: 34rem;
+}
+
+.reviews__progress {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.reviews__pending-hint {
+  margin-top: var(--space-1);
+  color: var(--color-warning);
+  font-weight: var(--weight-semibold);
+}
+
