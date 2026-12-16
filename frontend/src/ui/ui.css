@@ -595,7 +595,6 @@ a.ui-list__title:hover {
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
   border: var(--border-width) solid var(--color-border);
-  border-left: 3px solid var(--color-bronze);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   max-width: var(--measure-reading);
@@ -607,7 +606,7 @@ a.ui-list__title:hover {
 
 .ui-callout--ai,
 .ui-callout--info {
-  border-left-color: var(--color-info);
+  border-color: color-mix(in srgb, var(--color-info) 30%, var(--color-info-tint));
   background: var(--color-info-tint);
 }
 
@@ -1062,19 +1061,16 @@ a.ui-list__title:hover {
   flex: 1;
 }
 
-.ui-nav__badge {
-  padding: 0.08rem var(--space-2);
-  border-radius: 999px;
-  background: var(--color-selected);
-  font-size: var(--text-meta);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-bronze);
+/* A dot, not a count: the number of reviews lives on Início and Revisões (D-053). */
+.ui-nav__dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-bronze);
 }
 
-.ui-nav__item[aria-current="page"] .ui-nav__badge {
-  background: var(--color-amber);
-  color: var(--color-heading);
+.ui-nav__item[aria-current="page"] .ui-nav__dot {
+  background: var(--color-sunset);
 }
 
 .ui-nav__item[aria-current="page"]::before {

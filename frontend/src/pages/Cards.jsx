@@ -35,10 +35,18 @@ export default function Cards({ subtopicId }) {
 
   const loadAll = useCallback(
     () =>
-      Promise.all([api.get(`/api/subtopics/${subtopicId}/reading/`), fetchCards()]).then(
-        ([readingData, cardsData]) => {
+      Promise.all([
+        api.get(`/api/subtopics/${subtopicId}/reading/`),
+        fetchCards(),
+        api.get("/api/flashcards/?state=suspended"),
+      ]).then(
+        ([readingData, cardsData, suspended]) => {
           setReading(readingData);
-          setCards(cardsData);
+          // A manual card on the concept, reported before D-052, has no other screen to be edited on.
+          const conceptCards = suspended.filter(
+            (c) => c.origin === "manual" && c.subtopic === null && c.concept === readingData.concept_id,
+          );
+          setCards([...cardsData, ...conceptCards]);
           setError(null);
         },
         setError,
@@ -306,7 +314,7 @@ function CardRow({ card, onChanged }) {
     <li>
       <details>
         <summary>
-          <span className="t-meta">{card.label || "Manual"}</span>
+          <span className="t-meta">{card.label || (card.subtopic ? "Manual" : "Manual · conceito")}</span>
           <div className="cards__front">
             <CardText card={card} side="front" />
           </div>

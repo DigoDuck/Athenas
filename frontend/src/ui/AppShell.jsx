@@ -5,7 +5,8 @@ import Icon from "./Icon.jsx";
 
 // Desktop layout: 224px side navigation, flexible work area with a 32px margin.
 // Below 1200px (a snapped window, for example) the navigation collapses behind a labelled button.
-// items: [{ id, label, icon, href }]; `current` is the active item id.
+// items: [{ id, label, icon, href, badge }]; `badge` (boolean) adds a quiet dot; `current` is the
+// active item id.
 // Routing is left to the caller: items are plain links. `navFooter` sits at the bottom of the
 // navigation, above the secondary items, for a quiet tool such as the pomodoro.
 //
@@ -44,10 +45,11 @@ function NavList({ items, current }) {
           >
             <Icon name={item.icon} size={28} />
             <span className="ui-nav__label">{item.label}</span>
-            {item.badge > 0 && (
-              <span className="ui-nav__badge" aria-label={`${item.badge} para hoje`}>
-                {item.badge}
-              </span>
+            {item.badge && (
+              <>
+                <span className="ui-nav__dot" aria-hidden="true" />
+                <span className="visually-hidden"> (há cartões para hoje)</span>
+              </>
             )}
           </a>
         </li>

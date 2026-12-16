@@ -121,6 +121,7 @@ export default function Study({ subtopicId }) {
   const reached = useRef(new Set());
   const jumping = useRef(false);
   const jumpTimer = useRef(null);
+  const jumpRelease = useRef(null);
   const recheckEnds = useRef(null);
   const focusToggle = useRef(null);
 
@@ -165,18 +166,32 @@ export default function Study({ subtopicId }) {
   }
 
   // `lookup` is a trip to a source and back: it reads nothing, so it never marks where it lands.
+  // The guard holds until the scroll ends, since a long smooth scroll outlasts any fixed delay.
   const guardJump = useCallback((fn, lookup = false) => {
     jumping.current = true;
     clearTimeout(jumpTimer.current);
-    fn();
-    jumpTimer.current = setTimeout(() => {
+    window.removeEventListener("scrollend", jumpRelease.current);
+    const release = () => {
+      clearTimeout(jumpTimer.current);
+      window.removeEventListener("scrollend", release);
       jumping.current = false;
       // The observer stays silent for ends that were already on screen when the jump landed.
       if (!lookup) recheckEnds.current?.();
-    }, 750);
+    };
+    jumpRelease.current = release;
+    window.addEventListener("scrollend", release);
+    fn();
+    // A jump that does not move fires no scrollend; Chromium caps a smooth scroll near 1.5 s.
+    jumpTimer.current = setTimeout(release, 2000);
   }, []);
 
-  useEffect(() => () => clearTimeout(jumpTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(jumpTimer.current);
+      window.removeEventListener("scrollend", jumpRelease.current);
+    },
+    [],
+  );
 
   // One event per section and visit; a failed start is retried the next time it is needed.
   const start = useCallback(

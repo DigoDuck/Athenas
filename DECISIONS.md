@@ -1736,3 +1736,30 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     `backend/tests/test_home.py`, `backend/tests/test_owner_isolation.py` and
     `backend/tests/test_review_scheduling.py`.
 
+
+### D-053: The navigation shows a dot for today's reviews, and no box carries a side stripe
+
+- Date: 2026-12-16. Source: four items the review of PR #59 left open (D-052), closed in this
+  thread's first slice. Diogo chose on 2026-12-16 to build the question bank slices before the
+  testers start; D-054 to D-056 are reserved by the next slices of the same PR.
+- Decision:
+  - The "Revisões" item in the navigation shows a dot when there are cards for today, with
+    "(há cartões para hoje)" for screen readers, instead of D-052's count. The count stays on
+    Início and in Revisões, which record the day's queue (D-041). `/api/nav-summary/` keeps its
+    fields.
+  - A jump inside the reading (a section from "Neste subtema", a citation to "Fontes" and back)
+    keeps the read marks paused until the scroll ends (`scrollend`, with a 2 second fallback for
+    a jump that does not move), instead of a fixed 750 ms that a long smooth scroll outlasted. A
+    trip to a source and back still marks nothing.
+  - Cartões also lists, under "Fora da revisão", the manual cards on the subtopic's concept that
+    were reported before D-052, so they can be edited back into review; they had no screen.
+  - "Ideia central", "Confusões comuns" and the callouts (including `[!ia]`) lose their 3 px top
+    or side rule and keep a full hairline in their own color over their tint.
+- Why: a number always on screen pulls against reviewing without pressure, and a day that opened
+  straight into a subtopic showed it without recording the queue. The other three were defects:
+  sections marked read by a jump nobody read, cards stuck with no way back, and a stripe pattern
+  `docs/design-system.md` already ruled out for quotes.
+- Cost and risks: a reader who never opens Início or Revisões learns only that there is
+  something, not how much. A browser without `scrollend` holds the marks up to 2 seconds after a
+  jump. A concept with no subtopic still has no Cartões screen for its manual cards. Frontend
+  only, no migration and no new test; checked by hand in Chromium.

@@ -134,7 +134,7 @@ function SignedIn() {
 
   const { Component } = ALL_PAGES[route.page];
   const items = NAV_ITEMS.map((item) =>
-    item.id === "revisoes" ? { ...item, badge: reviewsToday } : item,
+    item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
 
   // A full reload after leaving drops every screen's state, so nothing of this session lingers.
