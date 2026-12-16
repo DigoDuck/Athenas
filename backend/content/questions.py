@@ -116,9 +116,19 @@ def report(question, note="") -> None:
         raise ValueError("Esta questão já saiu do banco.")
 
 
-def bank(owner, *, discipline=None, subject=None, board="", difficulty="", state="todas"):
-    """The person's questions in the bank that match the filters, oldest first. "Erradas" are
-    those whose latest answer was wrong, so one answered right again leaves the list."""
+def bank(
+    owner,
+    *,
+    discipline=None,
+    subject=None,
+    board="",
+    difficulty="",
+    question_format="",
+    q="",
+    state="todas",
+):
+    """The person's questions in the bank that match the filters, oldest first. "Erradas" and
+    "acertadas" follow the latest answer, so a question answered again can change lists."""
     rows = owned(ObjectiveQuestion.objects.filter(status=ObjectiveQuestion.Status.ACTIVE), owner)
     if discipline:
         rows = rows.filter(concept__area_id=discipline)
@@ -128,13 +138,20 @@ def bank(owner, *, discipline=None, subject=None, board="", difficulty="", state
         rows = rows.filter(board__iexact=board)
     if difficulty:
         rows = rows.filter(difficulty=difficulty)
+    if question_format:
+        rows = rows.filter(format=question_format)
+    if q:
+        # Case is ignored, accents are not: "acao" does not find "ação" (D-054).
+        rows = rows.filter(statement__icontains=q)
     if state == "nao-respondidas":
         rows = rows.filter(answers__isnull=True)
-    elif state == "erradas":
+    elif state in ("erradas", "acertadas"):
         latest = ObjectiveAnswer.objects.filter(question=OuterRef("pk")).order_by(
             "-answered_at", "-id"
         )
-        rows = rows.annotate(last=Subquery(latest.values("correct")[:1])).filter(last=False)
+        rows = rows.annotate(last=Subquery(latest.values("correct")[:1])).filter(
+            last=state == "acertadas"
+        )
     return rows
 
 

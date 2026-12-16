@@ -1763,3 +1763,32 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   something, not how much. A browser without `scrollend` holds the marks up to 2 seconds after a
   jump. A concept with no subtopic still has no Cartões screen for its manual cards. Frontend
   only, no migration and no new test; checked by hand in Chromium.
+
+### D-054: The question bank filters by format, by a right latest answer and by words in the statement
+
+- Date: 2026-12-16. Source: "Banco de Questões com filtros avançados" in Diogo's vault, second
+  slice of the question bank plan he chose that day.
+- Decision:
+  - Questões adds three filters to D-050's: Formato ("A a E" or "Certo ou Errado"), "Acertadas"
+    in Situação (the latest answer was right, the mirror of "Erradas") and a search in the
+    statement. All of them live in the URL like the others, so a filtered bank is still a link.
+  - The API names the format filter `question_format`, because DRF reads `?format=` as the
+    response format. The search is `q`, at most 100 characters, trimmed; a blank one filters
+    nothing.
+  - The search runs when the person presses Buscar or Enter, not on each key, because every
+    change reloads the bank and goes back to its first question.
+  - It ignores case but not accents: "acao" does not find "ação". Matching without accents
+    needs the Postgres `unaccent` extension and a migration, which this slice does not take.
+  - A question links only to its concept (subject), never to a subtopic, so there is no
+    subtopic filter. "Gerar questões objetivas deste subtema" in Prática now opens the bank on
+    the subtopic's subject, where the questions it generates land. A subject with no question
+    yet shows as "Ainda sem questões" in Assunto instead of a blank choice.
+- Why: the vault asked to find the questions worth redoing (wrong ones, right ones to confirm,
+  one format the exam uses) without going through the whole bank. The subtopic link would only
+  work for questions generated from now on and would make "Remover subtema" choose between
+  blocking (409) and losing the link; the subject already answers "questions about what I just
+  read".
+- Cost and risks: a question generated from one subtopic shows up with every question of its
+  subject. A search with a typo or a missing accent finds nothing and says so with the usual
+  "Nenhuma questão com estes filtros". No migration. The agent wrote the new test assertions in
+  `backend/tests/test_objective_questions.py`.

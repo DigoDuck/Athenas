@@ -28,10 +28,17 @@ const FILTERS = {
   assunto: "subject",
   banca: "board",
   dificuldade: "difficulty",
+  formato: "question_format",
+  busca: "q",
   situacao: "state",
 };
 const DIFFICULTIES = { facil: "Fácil", media: "Média", dificil: "Difícil" };
-const STATES = { "nao-respondidas": "Não respondidas", erradas: "Erradas", todas: "Todas" };
+const STATES = {
+  "nao-respondidas": "Não respondidas",
+  erradas: "Erradas",
+  acertadas: "Acertadas",
+  todas: "Todas",
+};
 const FORMATS = { choices: "A a E", true_false: "Certo ou Errado" };
 const TRUE_FALSE = [
   { letter: "C", text: "Certo" },
@@ -140,7 +147,13 @@ export default function Questions() {
 }
 
 function Filters({ bank, query, onChange }) {
-  const subjects = bank.subjects.filter((s) => !query.disciplina || String(s.discipline) === query.disciplina);
+  const subjects = bank.subjects
+    .filter((s) => !query.disciplina || String(s.discipline) === query.disciplina)
+    .map((s) => ({ value: String(s.id), label: s.name }));
+  // Prática opens the bank on its subject, which the bank does not list until it has a question.
+  if (query.assunto && !subjects.some((s) => s.value === query.assunto)) {
+    subjects.push({ value: query.assunto, label: "Ainda sem questões" });
+  }
   const select = (name, label, options, placeholder) => (
     <Select
       label={label}
@@ -152,18 +165,33 @@ function Filters({ bank, query, onChange }) {
   );
   return (
     <div className="questions__filters" role="group" aria-label="Filtros">
+      {/* Applied on submit, not per key: every change reloads the bank and goes back to its start. */}
+      <form
+        role="search"
+        className="questions__search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onChange("busca", e.currentTarget.elements.busca.value.trim());
+        }}
+      >
+        <TextField
+          label="Buscar no enunciado"
+          name="busca"
+          type="search"
+          defaultValue={query.busca}
+          maxLength={100}
+        />
+        <Button type="submit" variant="secondary" icon="search">
+          Buscar
+        </Button>
+      </form>
       {select(
         "disciplina",
         "Disciplina",
         bank.disciplines.map((d) => ({ value: String(d.id), label: d.name })),
         "Todas",
       )}
-      {select(
-        "assunto",
-        "Assunto",
-        subjects.map((s) => ({ value: String(s.id), label: s.name })),
-        "Todos",
-      )}
+      {select("assunto", "Assunto", subjects, "Todos")}
       {select(
         "banca",
         "Banca",
@@ -171,6 +199,7 @@ function Filters({ bank, query, onChange }) {
         "Todas",
       )}
       {select("dificuldade", "Dificuldade", asOptions(DIFFICULTIES), "Todas")}
+      {select("formato", "Formato", asOptions(FORMATS), "Todos")}
       {select("situacao", "Situação", asOptions(STATES))}
     </div>
   );
@@ -205,7 +234,8 @@ function BankEnd({ bank, query, onAgain, onAll }) {
       title="Você passou por todas as questões deste filtro."
       action={<Button onClick={onAgain}>Recomeçar</Button>}
     >
-      Recomeçar busca o banco de novo: em Não respondidas e em Erradas, só ficam as que ainda faltam.
+      Recomeçar busca o banco de novo: em Não respondidas, Erradas e Acertadas, a lista segue a sua última
+      resposta.
     </StateMessage>
   );
 }

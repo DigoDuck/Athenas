@@ -186,7 +186,7 @@ export default function Practice({ subtopicId }) {
         data={practice}
         provenanceNote="Responda sem consultar. A resposta de referência aparece depois do envio."
         actions={
-          <Button variant="secondary" icon="list" href={`#/questoes?subtema=${subtopicId}`}>
+          <Button variant="secondary" icon="list" href={`#/questoes?subtema=${subtopicId}&assunto=${practice.concept_id}`}>
             Gerar questões objetivas deste subtema
           </Button>
         }

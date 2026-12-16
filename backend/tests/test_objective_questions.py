@@ -268,13 +268,14 @@ def test_the_bank_never_shows_a_key_before_the_answer_and_filters_by_what_was_ty
     first = make(owner, difficulty="dificil")
     area = Area.objects.create(owner=owner, name="Informática")
     second = make(owner, Concept.objects.create(area=area, name="Redes"), board="cebraspe")
+    third = make(owner, format="true_false", options=[], key="E", statement="A CRASE 100% ocorre.")
     make(owner, status="discarded")
     make(owner, status="reported")
 
     everything = bank(client)
     shown = client.get(f"/api/objective-questions/{first.id}/").json()
 
-    assert everything["ids"] == [first.id, second.id]
+    assert everything["ids"] == [first.id, second.id, third.id]
     assert everything["disciplines"] == [
         {"id": area.id, "name": "Informática"},
         {"id": first.concept.area_id, "name": "Português"},
@@ -288,10 +289,15 @@ def test_the_bank_never_shows_a_key_before_the_answer_and_filters_by_what_was_ty
         "claude",
     )
     assert bank(client, f"discipline={area.id}")["ids"] == [second.id]
-    assert bank(client, f"subject={first.concept_id}")["ids"] == [first.id]
+    assert bank(client, f"subject={first.concept_id}")["ids"] == [first.id, third.id]
     assert bank(client, "board=CEBRASPE")["ids"] == [second.id]
     assert bank(client, "difficulty=dificil")["ids"] == [first.id]
+    assert bank(client, "question_format=true_false")["ids"] == [third.id]
+    assert bank(client, "q=%20crase%20")["ids"] == [third.id]
+    assert bank(client, "q=100%25")["ids"] == [third.id]
+    assert bank(client, "q=%20%20")["ids"] == everything["ids"]
     assert client.get("/api/objective-questions/?difficulty=extrema").status_code == 400
+    assert client.get(f"/api/objective-questions/?q={'a' * 101}").status_code == 400
 
 
 def test_answering_reveals_the_key_records_history_and_counts_as_a_day_of_use(client, owner):
@@ -325,7 +331,7 @@ def test_an_answer_needs_a_letter_of_its_format_and_ends_one_event_once(client, 
     assert list(q.answers.values_list("choice", flat=True)) == ["E"]
 
 
-def test_not_answered_and_wrong_follow_the_latest_answer(client, owner):
+def test_not_answered_wrong_and_right_follow_the_latest_answer(client, owner):
     untouched, missed, fixed = make(owner), make(owner), make(owner)
     answer(client, missed.id, "B")
     answer(client, fixed.id, "B")
@@ -333,6 +339,7 @@ def test_not_answered_and_wrong_follow_the_latest_answer(client, owner):
 
     assert bank(client, "state=nao-respondidas")["ids"] == [untouched.id]
     assert bank(client, "state=erradas")["ids"] == [missed.id]
+    assert bank(client, "state=acertadas")["ids"] == [fixed.id]
 
 
 def test_gabarito_errado_takes_the_question_out_of_the_bank_and_keeps_it(client, owner):
