@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
-import { Button, Inline, Panel, StateMessage, TextField } from "../ui/index.js";
+import { Button, Inline, Panel, StateMessage, Switch, TextField } from "../ui/index.js";
 import "./settings.css";
 
 // Configurações (spec 3.2, DECISIONS.md D-037). The API checks the bounds and names the field.
@@ -68,7 +68,21 @@ const toApi = (form) => ({
   desired_retention: form.desired_retention === "" ? "" : Math.round(Number(form.desired_retention)) / 100,
 });
 
+// The theme lives in this browser, not in the API: index.html reads it before the first paint,
+// even on screens that load before any account exists (D-058).
+const THEME_KEY = "athenas-theme";
+
+function saveTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  try {
+    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+  } catch {
+    // Private mode or storage off: the theme still changes for this visit.
+  }
+}
+
 export default function Settings() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const [form, setForm] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [errors, setErrors] = useState({});
@@ -173,6 +187,20 @@ export default function Settings() {
           </Inline>
         </Panel>
       )}
+      <Panel className="settings__data" aria-labelledby="settings-look">
+        <h2 id="settings-look" className="t-section-title">
+          Aparência
+        </h2>
+        <Switch
+          label="Tema escuro Grafite e Lavanda"
+          description="Muda na hora e vale para este navegador."
+          checked={dark}
+          onChange={(on) => {
+            saveTheme(on);
+            setDark(on);
+          }}
+        />
+      </Panel>
       {form && (
         <Panel className="settings__data" aria-labelledby="settings-data">
           <h2 id="settings-data" className="t-section-title">
