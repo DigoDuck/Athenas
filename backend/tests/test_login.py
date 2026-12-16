@@ -116,7 +116,8 @@ def test_five_wrong_passwords_lock_the_username_in_the_app_and_the_admin(django_
     locked = sign_in(browser, token)
     assert locked.status_code == 429
     assert locked.json() == {"detail": "Muitas tentativas. Tente de novo em 15 minutos."}
-    assert Client().post("/admin/login/", admin_login).status_code == 200  # the form again, not the redirect a sign-in gives
+    # The form again, not the redirect a sign-in gives.
+    assert Client().post("/admin/login/", admin_login).status_code == 200
 
     body = {"username": "bia", "password": PASSWORD}
     assert post_json(browser, "/api/auth/login/", body, HTTP_X_CSRFTOKEN=token).status_code == 200

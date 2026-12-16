@@ -45,7 +45,7 @@ def owner_counts(owner):
 
 
 def delete_owner(owner):
-    """A deletion on request (LGPD, D-057): every row of `owner`, history included, then the account.
+    """Deletion on request (LGPD, D-057): every row of `owner`, history included, and the account.
 
     Children before parents, so `PROTECT` never stops it; each step reaches only `owner`'s rows.
     """

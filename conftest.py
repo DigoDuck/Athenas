@@ -35,5 +35,5 @@ def client(owner):
 
 @pytest.fixture(autouse=True)
 def _fresh_cache():
-    """The login lock counts failures in the cache (docs/plan-login.md 3.5); no test inherits them."""
+    """The login lock counts failures in the cache (plan-login 3.5); no test inherits them."""
     cache.clear()
