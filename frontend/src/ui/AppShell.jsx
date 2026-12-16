@@ -22,7 +22,12 @@ import Icon from "./Icon.jsx";
 export function Brand({ compact = false }) {
   return (
     <a className={`ui-brand${compact ? " ui-brand--compact" : ""}`} href="/">
-      <img className="ui-brand__emblem" src={emblem} alt="" width={compact ? 32 : 72} height={compact ? 32 : 72} />
+      {/* A mask, so the owl takes the theme's --color-emblem. */}
+      <span
+        className="ui-brand__emblem"
+        aria-hidden="true"
+        style={{ "--emblem": `url("${emblem}")`, "--emblem-size": compact ? "32px" : "72px" }}
+      />
       <span className="ui-brand__word">Athenas</span>
     </a>
   );
