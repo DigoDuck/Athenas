@@ -158,11 +158,11 @@
     --color-surface-muted: #222229;
     --color-selected: #3b3449;
 
-    --color-text: #e3dfe8; /* 11.7:1 */
-    --color-heading: #f0edf3; /* 13.0:1, pearl */
+    --color-text: #e3dfe8; /* 11.0:1 */
+    --color-heading: #f0edf3; /* 12.4:1, pearl */
     --color-ink: #f0edf3;
-    --color-ink-muted: #cdc6d6; /* 9.5:1 */
-    --color-text-muted: #b9b2c2; /* 7.6:1, grey lilac */
+    --color-ink-muted: #cdc6d6; /* 8.7:1 */
+    --color-text-muted: #b9b2c2; /* 7.0:1, grey lilac */
     --color-text-inverse: #1c1c23;
 
     --color-border: #49444f; /* decorative separators only */
@@ -173,8 +173,8 @@
     --color-amber: #e3daef; /* the lighter lavender cap of the way forward */
     --color-copper: #8e81a3; /* the navigation line and rings */
 
-    --color-bronze: #c5b6da; /* 7.8:1, dusty lavender: links, active icons, focus */
-    --color-rust: #ddd0ee; /* 10.1:1 */
+    --color-bronze: #c5b6da; /* 7.6:1, dusty lavender: links, active icons, focus */
+    --color-rust: #ddd0ee; /* 9.8:1 */
 
     --color-success: #9dd3a6;
     --color-success-tint: #1f3526;
