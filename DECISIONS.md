@@ -1792,3 +1792,35 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   subject. A search with a typo or a missing accent finds nothing and says so with the usual
   "Nenhuma questão com estes filtros". No migration. The agent wrote the new test assertions in
   `backend/tests/test_objective_questions.py`.
+
+### D-055: Desempenho counts the first answer of each question per day, by discipline and subject
+
+- Date: 2026-12-16. Source: "Estatísticas e Gráficos de desempenho" in Diogo's vault and T8 in
+  `docs/plan-testers.md`. The plan held T8 until the testers asked for it; Diogo chose on
+  2026-12-16 to build it before they start.
+- Decision:
+  - Questões gains part links, "Banco" and "Desempenho", like a subtopic's station; the
+    navigation keeps "Questões" marked and gets no new entry. Desempenho lives at
+    `#/desempenho` and reads `GET /api/objective-questions/performance/`, which writes nothing.
+  - For each discipline and each of its subjects it shows answers and accuracy over the last 7
+    and the last 30 days in `America/Bahia` (today and the 6 or 29 days before).
+  - One answer counts per question per day, the first. The key shows right after each answer
+    (D-050) and "Erradas" invites an answer again at once, so counting every answer would
+    measure memory of a key just seen; counting only the latest would hide the mistakes. A
+    retry on another day counts again. This is the rule `late_card_accuracy` uses for cards.
+  - A percentage shows only from 5 answers; below that the screen shows how many answers there
+    were. The rule lives on the server (`questions.MIN_ANSWERS`), with the count always shown.
+  - Questions reported with "Gabarito errado" leave the count, since their key is in doubt;
+    their answers stay in history.
+  - Order is by name, never by accuracy. The bar is one color whatever the score and repeats
+    the number beside it, hidden from screen readers. No chart of days, so a day without
+    answers never shows as a gap. Each subject links to its wrong questions in the bank.
+  - The screen works from 360 px wide, like the bank.
+- Why: the vault asked to see where the knowledge stands per discipline before an exam. Counting
+  the first answer of the day is the most honest number that still lets a later retry show
+  progress.
+- Cost and risks: the number of answers is lower than the clicks a person remembers, and the
+  intro says why. A reported question that the admin reactivates brings its old answers back
+  with their old result. Tests written by the agent in `backend/tests/test_objective_questions.py`
+  (Bahia day edges, first answer per day, the 5-answer minimum and name order, reported
+  questions, another person's answers). No migration.

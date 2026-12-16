@@ -5,16 +5,17 @@ Written by the agent; `tests/acceptance/` stays Diogo's.
 """
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import anthropic
 import pytest
 from activity.models import SessionEvent
 from activity.services import session_days
-from content import ai, services
-from content.models import Content, Generation, ObjectiveQuestion
+from content import ai, questions, services
+from content.models import Content, Generation, ObjectiveAnswer, ObjectiveQuestion
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from organization.models import Area, Concept, Subtopic
@@ -500,3 +501,93 @@ def test_no_questions_or_an_unreadable_check_fail_with_what_was_spent(api):
     outcomes.append(message(stop_reason="refusal"))
     with pytest.raises(ai.GenerationError, match="questões sobre este assunto"):
         ai.write_questions("pedido", "choices")
+
+
+BAHIA = ZoneInfo("America/Bahia")
+NOW = datetime(2026, 12, 16, 10, 0, tzinfo=BAHIA)
+
+
+def answered(q, when, correct=True):
+    """An answer already in history; the event is not what these tests are about."""
+    return ObjectiveAnswer.objects.create(
+        question=q, choice="A" if correct else "B", correct=correct, answered_at=when
+    )
+
+
+def only_subject(owner):
+    (discipline,) = questions.performance(owner, now=NOW)["disciplines"]
+    (subject,) = discipline["subjects"]
+    return subject
+
+
+def test_performance_counts_bahia_days_over_7_and_30_days(owner):
+    for when in (
+        datetime(2026, 12, 9, 23, 30, tzinfo=BAHIA),  # 02:30 UTC on the 10th, still the 9th here
+        datetime(2026, 12, 10, 0, 30, tzinfo=BAHIA),
+        datetime(2026, 11, 17, 0, 30, tzinfo=BAHIA),
+        datetime(2026, 11, 16, 23, 30, tzinfo=BAHIA),
+        datetime(2026, 12, 17, 0, 30, tzinfo=BAHIA),  # after NOW: never counted
+    ):
+        answered(make(owner), when)
+
+    subject = only_subject(owner)
+
+    assert subject["last_7"] == {"answered": 1, "accuracy": None}
+    assert subject["last_30"] == {"answered": 3, "accuracy": None}
+
+
+def test_performance_counts_the_first_answer_of_each_question_per_day(owner):
+    q = make(owner)
+    answered(q, NOW - timedelta(hours=1), correct=False)
+    answered(q, NOW - timedelta(minutes=55))  # right after seeing the key
+    answered(q, NOW - timedelta(days=2))
+
+    subject = only_subject(owner)
+
+    assert subject["last_7"]["answered"] == 2
+    for i in range(3):
+        answered(make(owner), NOW - timedelta(days=i))
+    assert only_subject(owner)["last_7"] == {"answered": 5, "accuracy": 80}
+
+
+def test_performance_shows_a_percentage_from_5_answers_and_sorts_by_name(owner):
+    area = Area.objects.create(owner=owner, name="Informática")
+    redes, bancos = (Concept.objects.create(area=area, name=n) for n in ("redes", "Bancos"))
+    for i in range(4):
+        answered(make(owner, redes), NOW - timedelta(hours=i))
+    for i in range(5):
+        answered(make(owner, bancos), NOW - timedelta(hours=i), correct=i == 0)
+    answered(make(owner), NOW)
+
+    disciplines = questions.performance(owner, now=NOW)["disciplines"]
+
+    assert [d["name"] for d in disciplines] == ["Informática", "Português"]
+    informatica = disciplines[0]
+    assert [s["name"] for s in informatica["subjects"]] == ["Bancos", "redes"]
+    assert informatica["subjects"][0]["last_7"] == {"answered": 5, "accuracy": 20}
+    assert informatica["subjects"][1]["last_7"] == {"answered": 4, "accuracy": None}
+    assert informatica["last_30"] == {"answered": 9, "accuracy": 56}
+
+
+def test_a_reported_question_leaves_performance_and_keeps_its_answer(client, owner):
+    q = make(owner)
+    answer(client, q.id, "A")
+    assert client.get("/api/objective-questions/performance/").json()["disciplines"] != []
+
+    send(client, f"/api/objective-questions/{q.id}/report/", {"note": "Gabarito duvidoso."})
+
+    performance = client.get("/api/objective-questions/performance/").json()
+    assert performance == {"min_answers": 5, "disciplines": []}
+    assert q.answers.count() == 1
+
+
+def test_performance_never_shows_another_persons_answers(client, owner):
+    bruno = get_user_model().objects.create_user("bruno")
+    area = Area.objects.create(owner=bruno, name="Dele")
+    theirs = make(bruno, Concept.objects.create(area=area, name="Dele"))
+    answered(theirs, timezone.now())
+
+    response = client.get("/api/objective-questions/performance/")
+
+    assert response.status_code == 200
+    assert response.json()["disciplines"] == []

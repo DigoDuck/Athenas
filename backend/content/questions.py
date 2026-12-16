@@ -2,8 +2,10 @@
 check keeps, and the "gabarito errado" report. The run itself is `services.run_generation`."""
 
 import re
+from datetime import timedelta
 
 from django.db.models import OuterRef, Subquery
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from organization.models import Area, Concept
 from organization.owners import owned
@@ -12,6 +14,7 @@ from .ai import LETTERS
 from .models import Content, ObjectiveAnswer, ObjectiveQuestion
 
 PER_RUN = 10
+MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
     ObjectiveQuestion.Format.CHOICES: "cinco alternativas (A a E), só uma correta",
@@ -170,4 +173,73 @@ def facets(owner) -> dict:
         "disciplines": [{"id": i, "name": n} for i, n in areas],
         "subjects": [{"id": i, "name": n, "discipline": a} for i, n, a in concepts],
         "boards": sorted(boards.values(), key=str.lower),
+    }
+
+
+def score(flags) -> dict:
+    """How many answers and the share that was right, with no percentage under MIN_ANSWERS."""
+    answered = len(flags)
+    accuracy = round(100 * sum(flags) / answered) if answered >= MIN_ANSWERS else None
+    return {"answered": answered, "accuracy": accuracy}
+
+
+def performance(owner, *, now=None) -> dict:
+    """Answers and accuracy per discipline and subject over the last 7 and 30 Bahia days (D-055).
+
+    One answer counts per question per day, the first: the key shows right after an answer, so a
+    same-day retry tests the memory of it. Reported questions leave the count, since their key is
+    in doubt. Sorted by name, never by accuracy, so nothing reads as a ranking.
+    """
+    today = timezone.localdate(now)
+    week = today - timedelta(days=6)
+    rows = (
+        owned(
+            ObjectiveAnswer.objects.filter(question__status=ObjectiveQuestion.Status.ACTIVE), owner
+        )
+        .annotate(day=TruncDate("answered_at"))
+        .filter(day__range=(today - timedelta(days=29), today))
+        .order_by("question_id", "day", "answered_at", "id")
+        .distinct("question_id", "day")
+        .values_list(
+            "question__concept__area_id",
+            "question__concept__area__name",
+            "question__concept_id",
+            "question__concept__name",
+            "day",
+            "correct",
+        )
+    )
+    areas = {}
+    for area_id, area_name, concept_id, concept_name, day, correct in rows:
+        area = areas.setdefault(
+            area_id, {"id": area_id, "name": area_name, "week": [], "month": [], "subjects": {}}
+        )
+        subject = area["subjects"].setdefault(
+            concept_id, {"id": concept_id, "name": concept_name, "week": [], "month": []}
+        )
+        for node in (area, subject):
+            node["month"].append(correct)
+            if day >= week:
+                node["week"].append(correct)
+
+    def windows(node):
+        return {
+            "id": node["id"],
+            "name": node["name"],
+            "last_7": score(node["week"]),
+            "last_30": score(node["month"]),
+        }
+
+    def by_name(node):
+        return node["name"].lower()
+
+    return {
+        "min_answers": MIN_ANSWERS,
+        "disciplines": [
+            {
+                **windows(area),
+                "subjects": [windows(s) for s in sorted(area["subjects"].values(), key=by_name)],
+            }
+            for area in sorted(areas.values(), key=by_name)
+        ],
     }

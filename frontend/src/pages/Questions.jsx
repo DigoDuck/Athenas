@@ -16,6 +16,7 @@ import {
   TextField,
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
+import QuestionsNav from "./QuestionsNav.jsx";
 import "./questions.css";
 
 // Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
@@ -99,8 +100,9 @@ export default function Questions() {
 
   return (
     <Stack gap={6}>
-      <Stack gap={2}>
+      <Stack gap={4}>
         <h1>Questões</h1>
+        <QuestionsNav current="questoes" />
         <p className="t-meta questions__intro">
           Questões objetivas inéditas, no estilo da banca, escritas pelo Claude a partir da lei ou da obra
           que ele abriu. Uma segunda chamada resolve cada uma sem ver o gabarito, e só as que batem entram

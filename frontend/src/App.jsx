@@ -7,6 +7,7 @@ import Library from "./pages/Library.jsx";
 import Login from "./pages/Login.jsx";
 import NewTheme from "./pages/NewTheme.jsx";
 import Notebook from "./pages/Notebook.jsx";
+import Performance from "./pages/Performance.jsx";
 import Pomodoro from "./pages/Pomodoro.jsx";
 import Practice from "./pages/Practice.jsx";
 import Questions from "./pages/Questions.jsx";
@@ -58,12 +59,17 @@ const SCENES = { inicio: "home", roadmap: "roadmap" };
 // Biblioteca marked. "#/roadmap/<track id>" opens the Roadmap on that track. A query after "?"
 // belongs to the page (Questões, Biblioteca, Prática and Novo tema read parameters there).
 const SUBTOPIC_PAGES = { estudo: Study, caderno: Notebook, pratica: Practice, cartoes: Cards };
+// Screens reached from the part links of Questões; the nav keeps Questões marked (D-055).
+const QUESTION_PAGES = { desempenho: Performance };
 
 function currentRoute() {
   const [path] = window.location.hash.replace("#/", "").split("?");
   const [key, id] = path.split("/");
   if (key in SUBTOPIC_PAGES && /^\d+$/.test(id ?? "")) {
     return { page: "biblioteca", Subpage: SUBTOPIC_PAGES[key], subtopic: Number(id), key };
+  }
+  if (Object.hasOwn(QUESTION_PAGES, key)) {
+    return { page: "questoes", Component: QUESTION_PAGES[key], key };
   }
   return {
     page: Object.hasOwn(ALL_PAGES, key) ? key : "inicio",
@@ -132,7 +138,7 @@ function SignedIn() {
     };
   }, []);
 
-  const { Component } = ALL_PAGES[route.page];
+  const Component = route.Component ?? ALL_PAGES[route.page].Component;
   const items = NAV_ITEMS.map((item) =>
     item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
@@ -158,7 +164,7 @@ function SignedIn() {
       {route.Subpage ? (
         <route.Subpage key={`${route.key}/${route.subtopic}`} subtopicId={route.subtopic} />
       ) : (
-        <Component key={route.id} trackId={route.id} />
+        <Component key={route.key ?? route.id} trackId={route.id} />
       )}
     </AppShell>
   );

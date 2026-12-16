@@ -378,6 +378,13 @@ class ObjectiveQuestionReportView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class ObjectiveQuestionPerformanceView(APIView):
+    """Desempenho (D-055): answers and accuracy per discipline and subject, read only."""
+
+    def get(self, request):
+        return Response(questions.performance(request.user))
+
+
 class ObjectiveQuestionGenerateView(APIView):
     """Starts a run of 10 questions, checked blind before they reach the bank."""
 
