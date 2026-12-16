@@ -58,6 +58,8 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.environ.get("DJANGO_SECURE_COOKI
 SECURE_HSTS_SECONDS = 86400 if SESSION_COOKIE_SECURE else 0
 
 AUTHENTICATION_BACKENDS = ["config.auth.ThrottledBackend"]
+# The first-access link travels by chat: two days instead of Django's three (plan-login 3.2).
+PASSWORD_RESET_TIMEOUT = 2 * 24 * 60 * 60
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

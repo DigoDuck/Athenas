@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+
+import { api } from "../api.js";
+import { Brand, Button, Panel, Stack, StateMessage, Switch, TextField } from "../ui/index.js";
+import "./login.css";
+
+// First access and recovery (D-057): "#/acesso/<uid>/<token>", a one-time link Diogo makes in the
+// admin. The person picks their own password here; saving signs them in.
+export default function Access({ uid, token, onSignedIn }) {
+  const [username, setUsername] = useState(undefined);
+  const [linkError, setLinkError] = useState(null);
+  const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState(null);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    // A link opened in a fresh browser has no CSRF cookie yet: /me sets it, even when it says 403.
+    api
+      .get("/api/auth/me/")
+      .catch(() => null)
+      .then(() => api.post("/api/auth/access/", { uid, token }))
+      .then(
+      (data) => setUsername(data.username),
+      (err) => setLinkError(err.message),
+    );
+  }, [uid, token]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (password !== repeat) {
+      setError("As duas senhas não são iguais.");
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      onSignedIn(await api.post("/api/auth/access/", { uid, token, password }));
+    } catch (err) {
+      setError(err.message);
+      setSending(false);
+    }
+  }
+
+  if (linkError) {
+    return (
+      <main className="login">
+        <StateMessage kind="error" title="Link de acesso inválido">
+          {linkError}
+        </StateMessage>
+      </main>
+    );
+  }
+  if (username === undefined) return null;
+
+  const type = showPassword ? "text" : "password";
+  return (
+    <main className="login">
+      <Panel className="login__panel" raised>
+        <Brand />
+        <form onSubmit={submit}>
+          <Stack>
+            <h1 className="t-section-title">Criar sua senha</h1>
+            <p>
+              Seu usuário é <strong>{username}</strong>. Use-o para entrar daqui em diante.
+            </p>
+            <TextField
+              label="Nova senha"
+              name="new-password"
+              type={type}
+              autoComplete="new-password"
+              help="Pelo menos 12 caracteres, que não sejam só números."
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <TextField
+              label="Repita a senha"
+              name="repeat-password"
+              type={type}
+              autoComplete="new-password"
+              required
+              value={repeat}
+              error={error}
+              onChange={(e) => setRepeat(e.target.value)}
+            />
+            <Switch label="Mostrar senha" checked={showPassword} onChange={setShowPassword} />
+            <div className="login__note">
+              <h2 className="t-subsection-title">Seus dados</h2>
+              <p className="t-meta">
+                O Athenas guarda seu usuário, o que você estuda, suas respostas, revisões e o
+                conteúdo gerado para você, num servidor do Railway. No app, só você vê esses dados;
+                o Diogo, como administrador, consegue ler o banco. Para apagar tudo, peça ao
+                Diogo: a conta e os dados saem na hora, e as cópias de segurança diárias que ainda
+                os tiverem são apagadas em até 30 dias.
+              </p>
+            </div>
+            <Button type="submit" loading={sending} loadingLabel="Salvando…">
+              Criar senha e entrar
+            </Button>
+          </Stack>
+        </form>
+      </Panel>
+    </main>
+  );
+}

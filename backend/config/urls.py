@@ -22,6 +22,7 @@ urlpatterns = [
     path("api/auth/me/", auth.me),
     path("api/auth/login/", auth.login_view),
     path("api/auth/logout/", auth.logout_view),
+    path("api/auth/access/", auth.access_view),
     path("admin/", admin.site.urls),
     # shortcut: Django serves the admin's own CSS and JS; fine for one admin, move to nginx if
     # the app ever ships static files of its own.

@@ -4,6 +4,7 @@ import Cards from "./pages/Cards.jsx";
 import Courses from "./pages/Courses.jsx";
 import Home from "./pages/Home.jsx";
 import Library from "./pages/Library.jsx";
+import Access from "./pages/Access.jsx";
 import Login from "./pages/Login.jsx";
 import MockExam from "./pages/MockExam.jsx";
 import MockExams from "./pages/MockExams.jsx";
@@ -99,8 +100,27 @@ function useSession() {
   return { user, setUser, ask };
 }
 
+// "#/acesso/<uid>/<token>": a first-access or recovery link (D-057), open with or without a session.
+const accessLink = () => window.location.hash.match(/^#\/acesso\/([^/]+)\/([^/?]+)$/);
+
 export default function App() {
   const { user, setUser, ask } = useSession();
+  // A link pasted into an open tab only changes the hash: render again to catch it.
+  const [, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+  const link = accessLink();
+  if (link) {
+    // Drop the token from the address and the history once it has been used.
+    const signedIn = (account) => {
+      window.history.replaceState(null, "", "/");
+      setUser(account);
+    };
+    return <Access uid={link[1]} token={link[2]} onSignedIn={signedIn} />;
+  }
   if (user === undefined) return null;
   if (user instanceof Error) {
     return (

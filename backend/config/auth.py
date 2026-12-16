@@ -1,9 +1,13 @@
 import logging
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.backends import ModelBackend
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, permission_classes
@@ -83,3 +87,48 @@ def login_view(request):
 def logout_view(request):
     logout(request._request)
     return Response(status=204)
+
+
+def access_link(request, user):
+    """A one-time link for `user` to set their own password (docs/plan-login.md 3.2).
+
+    Django's reset token: it dies when the password changes, at the next sign-in, or after
+    PASSWORD_RESET_TIMEOUT. It sits after the "#", so no server log or Referer ever holds it.
+    """
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    return request.build_absolute_uri(f"/#/acesso/{uid}/{token}")
+
+
+def _link_user(uid, token):
+    User = get_user_model()
+    try:
+        user = User.objects.get(pk=urlsafe_base64_decode(str(uid)).decode(), is_active=True)
+    except (ValueError, TypeError, OverflowError, User.DoesNotExist):
+        return None
+    return user if default_token_generator.check_token(user, str(token)) else None
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def access_view(request):
+    """Body {uid, token}: whose link it is. With "password" too: sets it and signs in.
+
+    POST, so the token travels in the body and stays out of the access logs.
+    """
+    SessionAuthentication().enforce_csrf(request)
+    user = _link_user(request.data.get("uid", ""), request.data.get("token", ""))
+    if user is None:
+        return Response({"detail": "Este link não vale mais. Peça um novo ao Diogo."}, status=400)
+    if "password" not in request.data:
+        return Response({"username": user.get_username()})
+    password = str(request.data["password"])
+    try:
+        validate_password(password, user)
+    except ValidationError as error:
+        return Response({"detail": " ".join(error.messages)}, status=400)
+    user.set_password(password)
+    user.save(update_fields=["password"])
+    cache.delete(_failures_key(user.get_username()))
+    login(request._request, user)
+    return Response({"username": user.get_username()})
