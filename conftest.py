@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db.models.signals import pre_save
 from django.test import Client
 
@@ -30,3 +31,9 @@ def client(owner):
     signed_in = Client()
     signed_in.force_login(owner)
     return signed_in
+
+
+@pytest.fixture(autouse=True)
+def _fresh_cache():
+    """The login lock counts failures in the cache (docs/plan-login.md 3.5); no test inherits them."""
+    cache.clear()
