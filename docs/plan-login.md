@@ -1,6 +1,7 @@
 # Login area for the testers: plan
 
-Status: proposed, 2026-12-16. Diogo asked for it in the project chat ("planeje a área de login"),
+Status: A1, A2 and A4 accepted by Diogo ("siga") and built on 2026-12-16 (D-057); A3 and A5
+wait for the testers' first week. Proposed 2026-12-16. Diogo asked for it in the project chat ("planeje a área de login"),
 after asking whether the testers can already create accounts. This file plans what slice L1 of
 `docs/plan-testers.md` needs around signing in. It changes no code; each slice below is its own
 PR. Every choice has a recommended option; until Diogo answers section 6, slices follow it.
@@ -97,9 +98,10 @@ ask for deletion (a message to Diogo) and how long a deletion takes. The same te
 Configurações, "Seus dados".
 
 The deletion it promises needs gap 5 closed first: a management command
-`delete_owner --user <name>` that exports that person's rows, deletes them from the leaves up and
-deletes the account, with a test that checks no other person's row changes. Without it, the note
-must not promise deletion.
+`delete_owner <name>` that lists that person's rows, deletes them from the leaves up with
+`--confirm` and deletes the account, with a test that checks no other person's row changes. It
+keeps no copy of what it deletes (a copy would defeat the request); the daily exports still hold
+the data until they expire after 30 days, and the note says so.
 
 ### 3.5 Limiting login attempts
 
