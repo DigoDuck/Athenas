@@ -210,6 +210,7 @@ function Filters({ bank, query, collections, onChange }) {
     <div className="questions__filters" role="group" aria-label="Filtros">
       {/* Applied on submit, not per key: every change reloads the bank and goes back to its start. */}
       <form
+        key={query.busca}
         role="search"
         className="questions__search"
         onSubmit={(e) => {
