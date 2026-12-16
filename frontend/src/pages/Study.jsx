@@ -121,6 +121,8 @@ export default function Study({ subtopicId }) {
   const reached = useRef(new Set());
   const jumping = useRef(false);
   const jumpTimer = useRef(null);
+  const recheckEnds = useRef(null);
+  const focusToggle = useRef(null);
 
   const fetchReading = useCallback(
     () => api.get(`/api/subtopics/${subtopicId}/reading/`),
@@ -162,12 +164,15 @@ export default function Study({ subtopicId }) {
     }
   }
 
-  const guardJump = useCallback((fn) => {
+  // `lookup` is a trip to a source and back: it reads nothing, so it never marks where it lands.
+  const guardJump = useCallback((fn, lookup = false) => {
     jumping.current = true;
     clearTimeout(jumpTimer.current);
     fn();
     jumpTimer.current = setTimeout(() => {
       jumping.current = false;
+      // The observer stays silent for ends that were already on screen when the jump landed.
+      if (!lookup) recheckEnds.current?.();
     }, 750);
   }, []);
 
@@ -234,20 +239,31 @@ export default function Study({ subtopicId }) {
     document.addEventListener("scroll", spy, { capture: true, passive: true });
 
     // A section's end on screen means it was read through, except while a programmatic jump flies past it.
+    const readThrough = (end) => {
+      const order = Number(end.dataset.order);
+      const node = sections.current.get(order);
+      const topVisible = node && node.getBoundingClientRect().top >= -40;
+      if (reached.current.has(order) || topVisible) finish(order);
+    };
     const ends = new IntersectionObserver((entries) =>
       entries.forEach((entry) => {
-        if (!entry.isIntersecting || jumping.current) return;
-        const order = Number(entry.target.dataset.order);
-        const node = sections.current.get(order);
-        const topVisible = node && node.getBoundingClientRect().top >= -40;
-        if (reached.current.has(order) || topVisible) finish(order);
+        if (entry.isIntersecting && !jumping.current) readThrough(entry.target);
       }),
     );
-    document.querySelectorAll(".study__end").forEach((node) => ends.observe(node));
+    const endNodes = document.querySelectorAll(".study__end");
+    endNodes.forEach((node) => ends.observe(node));
+    recheckEnds.current = () => {
+      spy();
+      endNodes.forEach((end) => {
+        const { top, bottom } = end.getBoundingClientRect();
+        if (bottom >= 0 && top <= window.innerHeight) readThrough(end);
+      });
+    };
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("scroll", spy, { capture: true });
       ends.disconnect();
+      recheckEnds.current = null;
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -359,7 +375,7 @@ export default function Study({ subtopicId }) {
     guardJump(() => {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
       target.focus({ preventScroll: true });
-    });
+    }, true);
   }
 
   function backToQuote() {
@@ -369,7 +385,7 @@ export default function Study({ subtopicId }) {
     guardJump(() => {
       anchor.scrollIntoView({ behavior: "smooth", block: "center" });
       anchor.focus({ preventScroll: true });
-    });
+    }, true);
   }
 
   return (
@@ -406,6 +422,7 @@ export default function Study({ subtopicId }) {
                 </button>
               </div>
               <Button
+                ref={focusToggle}
                 variant="secondary"
                 icon={focusMode ? "minimize" : "maximize"}
                 aria-pressed={focusMode}
@@ -484,6 +501,15 @@ export default function Study({ subtopicId }) {
             onJump={jump}
             subtopicId={subtopicId}
             ideaBlock={ideaBlock}
+            onExitFocus={
+              focusMode
+                ? () => {
+                    // This button leaves with focus mode; the header toggle keeps the keyboard place.
+                    focusToggle.current?.focus({ preventScroll: true });
+                    setFocusMode(false);
+                  }
+                : null
+            }
           />
         </>
       )}
@@ -612,15 +638,14 @@ const Section = forwardRef(function Section(
           <h2 id={`secao-${block.order}`}>{title}</h2>
           <span className="t-meta">Responda sem consultar para testar o que ficou</span>
         </Inline>
-        <ol className="study__practice-preview">
+        {/* The block as written: its intro and every prompt, including those with no reference. */}
+        <Segments segments={block.segments} sources={sourceUrls} onCiteClick={onCiteClick} />
+        <ol className="study__practice-preview" aria-label="Responder na Prática">
           {questions.map((q) => {
             const badge = q.last_assessment && ASSESSMENT_BADGE[q.last_assessment];
             return (
               <li key={q.id} className="study__practice-card">
-                <div className="study__practice-prompt">
-                  <span className="study__practice-label">{q.label}</span>
-                  <span>{q.prompt}</span>
-                </div>
+                <span className="study__practice-prompt study__practice-label">{q.label}</span>
                 <Inline gap={3}>
                   {badge ? (
                     <Badge tone={badge.tone} icon={badge.icon}>
@@ -685,13 +710,25 @@ const Section = forwardRef(function Section(
 });
 
 // Beside the text: where the reader is, what was read, a peek at the key idea, and a live scratchpad.
-function Aside({ blocks, current, onJump, subtopicId, ideaBlock }) {
+function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) {
   const listed = blocks.filter((b) => b.kind !== "Flashcards");
   const read = listed.filter((b) => b.read_at).length;
-  const pastIdea = ideaBlock && current !== null && current > ideaBlock.order;
 
   return (
     <aside className="study__aside" aria-label="Apoio ao estudo">
+      {onExitFocus && (
+        // Focus mode hides the navigation and the header scrolls away; the sticky aside repeats the
+        // way out.
+        <Button
+          variant="secondary"
+          icon="minimize"
+          className="study__focus-exit"
+          data-print="hide"
+          onClick={onExitFocus}
+        >
+          Sair do foco <kbd>F</kbd>
+        </Button>
+      )}
       <nav aria-label="Seções do subtema">
         <p className="study__aside-title">Neste subtema</p>
         <ProgressBar value={read} max={listed.length} unit="lidas" label="Seções lidas" />
@@ -734,7 +771,7 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock }) {
       </nav>
 
       {ideaBlock && (
-        <details className="study__tool-card" open={pastIdea ? undefined : false}>
+        <details className="study__tool-card">
           <summary className="study__tool-summary">
             <Icon name="info" size={20} />
             <span>Relembrar Ideia central</span>
@@ -761,6 +798,8 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock }) {
 function LiveScratchpad({ subtopicId }) {
   const [text, setText] = useState(() => readExplanationDraft(subtopicId));
   const [saved, setSaved] = useState(false);
+  // Opens by itself only when a draft is waiting; afterwards it stays as the reader leaves it.
+  const [open, setOpen] = useState(() => Boolean(text.trim()));
 
   function onChange(e) {
     const next = e.target.value;
@@ -769,7 +808,11 @@ function LiveScratchpad({ subtopicId }) {
   }
 
   return (
-    <details className="study__tool-card" open={Boolean(text.trim()) || undefined}>
+    <details
+      className="study__tool-card"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="study__tool-summary">
         <Icon name="pencil" size={20} />
         <span>Rascunhar minha explicação</span>

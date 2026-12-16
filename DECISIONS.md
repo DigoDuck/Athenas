@@ -1670,27 +1670,35 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     and a copy button; clicking a citation `[n]` opens an inline source inspector card with a link
     to `#fonte-n` and a return jump to the cited passage, and programmatic jumps pause the scroll
     observer briefly so skipped sections are never marked read by accident; `###` subheadings under
-    `Explicação` appear indented under `"Neste subtema"`; Focus Mode (`F` hides the sidebar), reading
+    `Explicação` appear indented under `"Neste subtema"`; Focus Mode (`F` hides the sidebar, and the
+    sticky aside repeats `"Sair do foco"` at its top), reading
     scale (`A-` / `A+`), a collapsible `"Ideia central"` reminder and a synthesis scratchpad live in
     `localStorage`, the scratchpad sharing the `"Explicar com minhas palavras"` draft key with
     Practice.
-  - Rich Practice: question prompts, reference answers and attempts render `Segments` and
-    `Markdown` (`prompt_segments`, `reference_segments`), keeping D-050's `"Gerar questões objetivas
+  - Rich Practice: question prompts and reference answers render `Segments` and `Markdown`
+    (`prompt_segments`, `reference_segments`), while Diogo's own answer and past attempts stay
+    plain text with their line breaks, keeping D-050's `"Gerar questões objetivas
     deste subtema"` action in the station header; on desktop, a submitted answer and its
     reference answer sit side by side; submitting `"Explicar com minhas palavras"` reveals a
     deterministic self-check mirror built from the subtopic's own `Ideia central`, `Resumo para o
     caderno` and three self-check prompts (no AI call in the study loop, D-030); post-submit tools
     let the learner consult the subtopic's `Explicação` and `Fontes` or create a manual card on the
-    subtopic (`QuickCardFromPractice`), with `Ctrl+Enter` to submit, `1`/`2`/`3` to self-rate,
+    subtopic (`QuickCardFromPractice`, front prefilled, back left for Diogo to write since a manual
+    card enters review at once), with `Ctrl+Enter` to submit, `1`/`2`/`3` to self-rate,
     `?item=` deep links from Reading and Notebook, and a one-click jump to the next unanswered
     question.
   - Adaptive `Início`, grouped navigation and Roadmap inspector: `POST /api/home/` adds `resume`
     and `flagged_subtopics` (empty during a return session, D-026) while keeping `last_stop` and
-    `next_steps` unchanged. `resume` ignores non-subtopic events (`app_opened`, `review_session`,
-    `objective`) and never traps the learner on a completed subtopic: it moves from
-    reading to Practice when all blocks are read, to completion when ready, to pending card curation
-    or to the next subtopic/track step, and offers `"Iniciar com foco"` to start the Pomodoro
-    alongside navigation. The sidebar groups daily routine links (`Início`, `Roadmap`, `Revisões`,
+    `next_steps` unchanged. `resume` follows the subtopic last read, the same reading event as
+    `last_stop`, so opening Prática or Cartões elsewhere does not move it, and it is null during a
+    return session, which shows only the point where Diogo stopped (spec 4.7). It never traps the
+    learner on a completed subtopic: it moves from reading to Practice when all blocks are read, to
+    completion when ready, then to the next subtopic still to finish in its concept and along its
+    track (or to preparing that track's next concept when it has no subtopic yet), then any
+    track's next step, any other subtopic, any track concept still to prepare, or pending card
+    curation, and says all is done only when none of these is left (spec 4.5.2 now says so). It
+    offers `"Iniciar com foco"`, which starts the Pomodoro unless a focus round is already
+    running, alongside navigation. The sidebar groups daily routine links (`Início`, `Roadmap`, `Revisões`,
     `Questões`) above `Acervo` and shows today's due count from `GET /api/nav-summary/`. Clicking a
     step on `Roadmap` opens a floating `Popover` inspector with its subtopics, leaving
     `.scenic__board` at its fixed height so D-035's foliage cutout stays aligned.
@@ -1700,7 +1708,13 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     `ReviewFlagBadge`, spec 3.2 Q5) without writing `DailyReviewQueue` rows outside `Início` and
     `Revisões` (D-041). `PATCH /api/flashcards/<id>/` (`lookup_value_regex = r"\d+"`) updates `front`
     and `back` on `manual` cards only, leaving `ReviewLog`, `fsrs_card` and `due` untouched
-    (spec 3.3). `Revisões` shows `Área · Conceito · Subtema`, `GeneratedByBadge`, `Markdown`,
+    (spec 3.3). A manual card is fixed by editing it, so `Revisões` and `Cartões` offer
+    `"Editar cartão"` on it instead of D-048's `"Reportar erro"`; a manual card reported before
+    this entry returns to review once its text changes, as a re-import does for a Markdown card,
+    and `Cartões` lists those under `"Fora da revisão"` with only the edit. A manual card never
+    carries the subtopic's `generated_by`.
+    `Revisões` shows `Área · Conceito · Subtema`, `GeneratedByBadge`, `Markdown` for cards from the
+    Markdown (a manual card shows as typed),
     session progress within today's capped queue (never overdue totals, spec 4.6.4), a post-reveal
     link to the subtopic's reading and inline manual card editing. `Biblioteca` adds search,
     URL-synced filter chips (`?filtro=`), collapsible concepts and a compact row `Popover` menu.
@@ -1718,7 +1732,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     today.
   - Manual card text edits keep earlier `ReviewLog` rows attached to the edited wording, matching
     spec 3.3's rule that editing a card never erases its history.
-  - Tests: the agent wrote `backend/tests/test_study_station.py` (5 tests) and extended
+  - Tests: the agent wrote `backend/tests/test_study_station.py` (8 tests) and extended
     `backend/tests/test_home.py`, `backend/tests/test_owner_isolation.py` and
     `backend/tests/test_review_scheduling.py`.
 

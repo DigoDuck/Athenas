@@ -6,7 +6,6 @@ import {
   Button,
   Icon,
   Inline,
-  Markdown,
   Panel,
   Stack,
   StateMessage,
@@ -14,6 +13,7 @@ import {
 } from "../ui/index.js";
 import { CardApproval } from "./ContentEditor.jsx";
 import { ActionError } from "./forms.jsx";
+import { CardText } from "./Review.jsx";
 import SubtopicHeader, { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
 import "./study.css";
 
@@ -72,6 +72,8 @@ export default function Cards({ subtopicId }) {
 
   const active = cards.filter((c) => c.state === "active");
   const pending = cards.filter((c) => c.state === "pending");
+  // A manual card reported before D-052 has no Markdown to fix it from: editing brings it back.
+  const reported = cards.filter((c) => c.state === "suspended" && c.origin === "manual");
   const count = active.length + pending.length;
   const refresh = () => setVersion((v) => v + 1);
 
@@ -115,7 +117,7 @@ export default function Cards({ subtopicId }) {
           />
         )}
 
-        {count === 0 ? (
+        {count + reported.length === 0 ? (
           <StateMessage
             title="Este subtema ainda não tem cartões."
             action={
@@ -151,7 +153,20 @@ export default function Cards({ subtopicId }) {
                 <h2>Na revisão ({active.length})</h2>
                 <ol className="cards__list">
                   {active.map((card) => (
-                    <ActiveCardRow key={card.id} card={card} onChanged={refresh} />
+                    <CardRow key={card.id} card={card} onChanged={refresh} />
+                  ))}
+                </ol>
+              </section>
+            )}
+            {reported.length > 0 && (
+              <section className="study__section">
+                <h2>Fora da revisão ({reported.length})</h2>
+                <p className="t-meta">
+                  Você reportou estes cartões. Corrija o texto e eles voltam para a revisão.
+                </p>
+                <ol className="cards__list">
+                  {reported.map((card) => (
+                    <CardRow key={card.id} card={card} onChanged={refresh} />
                   ))}
                 </ol>
               </section>
@@ -243,7 +258,7 @@ function SubtopicManualCardForm({ subtopicId, subtopicName, draft, onDraft, onCr
   );
 }
 
-function ActiveCardRow({ card, onChanged }) {
+function CardRow({ card, onChanged }) {
   const [mode, setMode] = useState(null); // "edit" | "report" | null
   const [front, setFront] = useState(card.front);
   const [back, setBack] = useState(card.back);
@@ -265,6 +280,7 @@ function ActiveCardRow({ card, onChanged }) {
         back: back.trim(),
       });
       setMode(null);
+      notifyCountsChanged();
       onChanged();
     } catch (failure) {
       setError(`Não foi possível salvar o cartão. ${failure.message}`);
@@ -292,13 +308,13 @@ function ActiveCardRow({ card, onChanged }) {
         <summary>
           <span className="t-meta">{card.label || "Manual"}</span>
           <div className="cards__front">
-            <Markdown text={card.front} />
+            <CardText card={card} side="front" />
           </div>
           <Icon name="chevron-down" size={22} className="study__chevron" />
         </summary>
         <div className="cards__detail">
           <div className="cards__back">
-            <Markdown text={card.back} />
+            <CardText card={card} side="back" />
           </div>
           {mode === "edit" ? (
             <Stack as="form" gap={3} onSubmit={saveEdit} className="cards__inline-form">
@@ -365,9 +381,11 @@ function ActiveCardRow({ card, onChanged }) {
                   Editar cartão
                 </Button>
               )}
-              <Button variant="tertiary" icon="alert-circle" onClick={() => setMode("report")}>
-                Reportar erro
-              </Button>
+              {card.state === "active" && card.origin !== "manual" && (
+                <Button variant="tertiary" icon="alert-circle" onClick={() => setMode("report")}>
+                  Reportar erro
+                </Button>
+              )}
             </Inline>
           )}
         </div>

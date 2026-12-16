@@ -227,3 +227,56 @@ def test_return_session_hides_flagged_subtopics_just_like_next_steps(owner, subt
 
     assert home["return_session"] is True
     assert home["flagged_subtopics"] == []
+
+
+def test_return_session_resumes_only_where_diogo_stopped(owner, subtopic):
+    Subtopic.objects.create(concept=subtopic.concept, name="Herança")
+    session_at(owner, MONDAY, subtopic=subtopic)
+    subtopic.study_status = Subtopic.StudyStatus.COMPLETED
+    subtopic.save()
+
+    home = open_home(owner, now=FRIDAY)
+
+    # Spec 4.7: the point where he stopped and the reviews, never the next subtopic.
+    assert home["return_session"] is True
+    assert home["resume"] is None
+    assert home["last_stop"]["subtopic"] == subtopic.pk
+
+
+def test_resume_follows_the_last_reading_not_another_part_opened_elsewhere(owner, subtopic):
+    other = Subtopic.objects.create(concept=subtopic.concept, name="Herança")
+    complete_activity(start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=0))
+    start_activity(Kind.NOTEBOOK, owner=owner, subtopic=other)
+    start_activity(Kind.EXPLANATION, owner=owner, subtopic=other)
+
+    home = open_home(owner)
+
+    assert home["last_stop"]["subtopic"] == subtopic.pk
+    assert (home["resume"]["action"], home["resume"]["subtopic"]) == ("read", subtopic.pk)
+
+
+def test_resume_says_all_done_only_when_nothing_is_left(owner, subtopic):
+    complete_activity(start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=0))
+    subtopic.study_status = Subtopic.StudyStatus.COMPLETED
+    subtopic.save()
+    # A subtopic outside any track, in another concept, is still to study.
+    networks = Concept.objects.create(area=subtopic.concept.area, name="Redes")
+    tcp = Subtopic.objects.create(concept=networks, name="TCP")
+
+    resume = open_home(owner)["resume"]
+    assert (resume["action"], resume["subtopic"]) == ("next", tcp.pk)
+
+    tcp.study_status = Subtopic.StudyStatus.COMPLETED
+    tcp.save()
+    # Every subtopic is done, but a track the finished subtopic is not on still has a concept with
+    # nothing written yet.
+    empty = Concept.objects.create(area=subtopic.concept.area, name="Arquitetura")
+    track = Track.objects.create(name="Back-end")
+    Step.objects.create(track=track, concept=empty, order=0)
+
+    resume = open_home(owner)["resume"]
+    assert resume["action"] == "prepare_concept"
+    assert (resume["concept_name"], resume["area_name"]) == ("Arquitetura", "Programação")
+
+    track.delete()
+    assert open_home(owner)["resume"]["action"] == "all_done"

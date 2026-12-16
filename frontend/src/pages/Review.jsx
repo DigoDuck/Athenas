@@ -316,7 +316,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
         <div>
           <p className="review__label">Pergunta</p>
           <div ref={front} tabIndex={-1} className="t-reading study__text review__body">
-            <Markdown text={currentCard.front} />
+            <CardText card={currentCard} side="front" />
           </div>
         </div>
         {revealed ? (
@@ -326,7 +326,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                 Resposta
               </p>
               <div className="t-reading study__text review__body">
-                <Markdown text={currentCard.back} />
+                <CardText card={currentCard} side="back" />
               </div>
             </div>
             <fieldset className="review__assess">
@@ -452,14 +452,17 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                     Editar cartão
                   </Button>
                 )}
-                <Button
-                  ref={reportButton}
-                  variant="tertiary"
-                  icon="alert-circle"
-                  onClick={() => setMode("report")}
-                >
-                  Reportar erro
-                </Button>
+                {/* A manual card is Diogo's own text: he fixes it by editing, never by reporting. */}
+                {currentCard.origin !== "manual" && (
+                  <Button
+                    ref={reportButton}
+                    variant="tertiary"
+                    icon="alert-circle"
+                    onClick={() => setMode("report")}
+                  >
+                    Reportar erro
+                  </Button>
+                )}
               </Inline>
             )}
           </>
@@ -616,4 +619,11 @@ function ManualCardForm({ text, onText, onCreated }) {
       </Stack>
     </Panel>
   );
+}
+
+// A manual card is Diogo's own text, shown as typed: `__init__` stays itself and line breaks hold.
+// Only a card that came from the Markdown carries formatting.
+export function CardText({ card, side }) {
+  if (card.origin === "manual") return <p className="study__text">{card[side]}</p>;
+  return <Markdown text={card[side]} />;
 }

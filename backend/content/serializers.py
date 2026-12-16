@@ -59,7 +59,8 @@ class FlashcardSerializer(serializers.ModelSerializer):
         return card.subtopic.name if card.subtopic_id else ""
 
     def get_generated_by(self, card):
-        if not card.subtopic_id:
+        # A manual card is Diogo's own text, whoever wrote the subtopic it sits on.
+        if card.origin == Flashcard.Origin.MANUAL or not card.subtopic_id:
             return ""
         try:
             return card.subtopic.content.generated_by

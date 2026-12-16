@@ -189,15 +189,11 @@ class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     def partial_update(self, request, pk=None):
         """Edit a manual card's front or back while keeping its history intact (spec 3.3)."""
         card = self.get_object()
-        serializer = ManualCardUpdateSerializer(
-            data={
-                "front": request.data.get("front", card.front),
-                "back": request.data.get("back", card.back),
-            }
-        )
+        serializer = ManualCardUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
+        text = {"front": card.front, "back": card.back, **serializer.validated_data}
         try:
-            update_manual_card(card, **serializer.validated_data)
+            update_manual_card(card, **text)
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
         return Response(FlashcardSerializer(card).data)

@@ -197,3 +197,45 @@ def test_completing_subtopic_returns_next_up_in_detail_payload(owner, client, st
     detail = client.get(f"/api/subtopics/{first.pk}/").json()
     assert detail["study_status"] == "completed"
     assert detail["next_up"]["subtopic"] == station_setup["second"].pk
+
+
+def test_a_reported_manual_card_returns_once_its_text_changes(owner, client, station_setup):
+    from content.services import report_card
+
+    card = create_manual_card(subtopic=station_setup["first"], front="Frente", back="Verso")
+    report_card(card, "verso errado")
+    url = f"/api/flashcards/{card.pk}/"
+
+    # The same text keeps it out of review, as a re-import does (D-048).
+    client.patch(url, {"front": "Frente", "back": "Verso"}, content_type="application/json")
+    card.refresh_from_db()
+    assert card.state == Flashcard.State.SUSPENDED
+
+    client.patch(url, {"back": "Verso corrigido"}, content_type="application/json")
+    card.refresh_from_db()
+    assert (card.state, card.back, card.reported_at, card.report_note) == (
+        Flashcard.State.ACTIVE,
+        "Verso corrigido",
+        None,
+        "",
+    )
+
+
+def test_editing_a_card_refuses_a_body_that_is_not_an_object(client, station_setup):
+    card = create_manual_card(subtopic=station_setup["first"], front="Frente", back="Verso")
+
+    response = client.patch(f"/api/flashcards/{card.pk}/", [1, 2], content_type="application/json")
+
+    assert response.status_code == 400
+
+
+def test_a_manual_card_never_carries_the_subtopics_generated_origin(client, station_setup):
+    first = station_setup["first"]
+    create_manual_card(subtopic=first, front="Minha pergunta", back="Minha resposta")
+
+    cards = client.get(f"/api/flashcards/?subtopic={first.pk}").json()
+
+    assert {(c["origin"], c["generated_by"]) for c in cards} == {
+        ("markdown", "claude"),
+        ("manual", ""),
+    }

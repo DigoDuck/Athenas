@@ -1051,7 +1051,7 @@ a.ui-list__title:hover {
 
 .ui-nav__section {
   margin: var(--space-2) 0 var(--space-2) var(--space-4);
-  font-size: 0.72rem;
+  font-size: var(--text-meta);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;

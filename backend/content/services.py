@@ -501,9 +501,15 @@ def update_manual_card(card, *, front, back) -> Flashcard:
     """Edit a manual card's text while keeping its review history and FSRS state (spec 3.3)."""
     if card.origin != Flashcard.Origin.MANUAL:
         raise ValueError("Cartões do Markdown são editados no conteúdo do subtema.")
-    card.front = front
-    card.back = back
-    card.save(update_fields=["front", "back"])
+    fields = ["front", "back"]
+    # A reported card returns to review once its text changes, as a re-import does (D-048).
+    if card.reported_at is not None and (front, back) != (card.front, card.back):
+        card.state = card.state_before_suspension or Flashcard.State.ACTIVE
+        card.state_before_suspension = ""
+        card.reported_at, card.report_note = None, ""
+        fields += ["state", "state_before_suspension", "reported_at", "report_note"]
+    card.front, card.back = front, back
+    card.save(update_fields=fields)
     return card
 
 

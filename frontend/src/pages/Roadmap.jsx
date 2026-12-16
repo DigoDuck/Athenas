@@ -29,6 +29,7 @@ export default function Roadmap({ trackId = null }) {
   const [selected, setSelected] = useState(trackId);
   const [actionError, setActionError] = useState(null);
 
+  // Runs a write and reloads. Returns the error message, or null when it worked.
   async function run(write) {
     try {
       const result = await write();
@@ -45,6 +46,7 @@ export default function Roadmap({ trackId = null }) {
     setActionError(failure ?? null);
   }
 
+  // The title stays in place while loading or failing, so the page does not jump.
   if (error || !data) {
     return (
       <div className="scenic">
@@ -214,6 +216,7 @@ function TrackMenu({ track, concepts, areaName, act, onRemove }) {
 
 function Track({ track, subtopics, act, actionError }) {
   const done = track.steps.filter((s) => s.concept_status === "completed").length;
+  // Same rule as the home screen: the first subtopic of the next concept still to finish.
   const nextIndex = track.steps.findIndex((s) => s.id === track.next_step);
   const nextStep = track.steps[nextIndex];
   const nextSubtopic =
@@ -221,8 +224,11 @@ function Track({ track, subtopics, act, actionError }) {
     subtopics.find((s) => s.concept === nextStep.concept && s.study_status !== "completed");
   const last = track.steps.length - 1;
 
+  // The step whose menu button gets focus back once the reloaded track is on screen; 0 means
+  // the track picker (the step left the track). Set before the write, read on the new track.
   const refocus = useRef(null);
 
+  // Moving a step re-renders the list and drops focus, so it goes back to the same step's menu.
   useEffect(() => {
     if (refocus.current === null) return;
     const target = document.querySelector(`#etapa-${refocus.current} .roadmap__step-menu .ui-popover__trigger`);

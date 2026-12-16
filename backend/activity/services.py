@@ -312,21 +312,25 @@ def open_home(owner, *, now=None) -> dict:
     return {
         "return_session": returning,
         "last_stop": _last_stop(owner),
-        "resume": _smart_resume(owner, steps),
         # The return session is only the point where Diogo stopped and its reviews (spec 4.7).
+        "resume": None if returning else _smart_resume(owner, steps),
         "next_steps": steps,
         "flagged_subtopics": [] if returning else _flagged_subtopics(owner),
         "reviews_today": reviews_today(owner, now=now, cap=cap),
     }
 
 
-def _last_stop(owner):
-    latest = (
+def _last_reading(owner):
+    return (
         SessionEvent.objects.filter(owner=owner, kind=Kind.READING)
         .select_related("subtopic__concept")
         .order_by("-started_at", "-id")
         .first()
     )
+
+
+def _last_stop(owner):
+    latest = _last_reading(owner)
     if latest is None:
         return None
     subtopic = latest.subtopic
@@ -344,14 +348,9 @@ def _last_stop(owner):
 
 def _smart_resume(owner, next_steps=None):
     """Adaptive resume action so a completed subtopic never traps the home screen."""
-    latest = (
-        SessionEvent.objects.filter(owner=owner)
-        .exclude(kind__in=(Kind.APP_OPENED, Kind.REVIEW_SESSION, Kind.OBJECTIVE))
-        .select_related("subtopic__concept__area", "question__subtopic__concept__area")
-        .order_by("-started_at", "-id")
-        .first()
-    )
-    subtopic = latest and (latest.subtopic or (latest.question and latest.question.subtopic))
+    # The subtopic last read, as `last_stop`: opening another part elsewhere does not move it.
+    latest = _last_reading(owner)
+    subtopic = latest and latest.subtopic
     steps = next_steps if next_steps is not None else _next_steps(owner)
     if subtopic is None:
         first = next((s for s in steps if s["subtopic"]), None)
@@ -437,6 +436,35 @@ def _smart_resume(owner, next_steps=None):
             "completed_subtopic": subtopic.name,
             "pending_notice": pending_notice,
         }
+    # Off every track: the subtopic still to finish, the ones already started first.
+    unfinished = (
+        owned(Subtopic.objects.exclude(study_status=Subtopic.StudyStatus.COMPLETED), owner)
+        .select_related("concept")
+        .order_by("study_status", "concept__area__name", "concept__name", "order", "id")
+        .first()
+    )
+    if unfinished:
+        return {
+            "action": "next",
+            "subtopic": unfinished.pk,
+            "subtopic_name": unfinished.name,
+            "concept_name": unfinished.concept.name,
+            "track_name": "",
+            "completed_subtopic": subtopic.name,
+            "pending_notice": pending_notice,
+        }
+    # Every subtopic is done, but a track's next concept has none written yet.
+    for track in Track.objects.filter(owner=owner).order_by("id"):
+        if step := next_step(track):
+            return {
+                "action": "prepare_concept",
+                "track": track.pk,
+                "track_name": track.name,
+                "concept_name": step.concept.name,
+                "area_name": step.concept.area.name,
+                "completed_subtopic": subtopic.name,
+                "pending_notice": pending_notice,
+            }
     if pending_cards > 0:
         return {
             "action": "cards",

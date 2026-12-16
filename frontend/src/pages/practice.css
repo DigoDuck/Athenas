@@ -131,6 +131,13 @@
   font-size: var(--text-meta);
 }
 
+/* Where a `[n]` note lands, as on the reading screen. */
+.practice__ref-sources li:focus {
+  outline: none;
+  border-radius: var(--radius-control);
+  background: var(--color-selected);
+}
+
 .practice__mirror-label {
   margin-bottom: var(--space-1);
   font-weight: var(--weight-semibold);

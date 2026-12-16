@@ -170,12 +170,8 @@ export default function Practice({ subtopicId }) {
     return ordered.find((candidate) => candidate.kind === "question" && attemptsOf(candidate).length === 0);
   }
 
-  function onSaved(item, attempt) {
-    if (attempt) {
-      load();
-    } else {
-      load();
-    }
+  function onSaved(item) {
+    load();
     setOpenKey(null);
     setSaved(item.key);
   }
@@ -220,7 +216,7 @@ export default function Practice({ subtopicId }) {
                   setOpenKey(targetKey);
                 }}
                 onClose={() => setOpenKey(null)}
-                onSaved={(attempt) => onSaved(item, attempt)}
+                onSaved={() => onSaved(item)}
                 onCardCreated={load}
               />
             ))}
@@ -516,25 +512,32 @@ function AnswerForm({
   }
 
   const sourceUrls = sources.map((s) => s.url);
+  // A `[n]` note scrolls to `#fonte-n`, so both kinds of answer carry the numbered list.
+  const sourceList = sources.length > 0 && (
+    <ul className="practice__ref-sources" aria-label="Fontes citadas">
+      {sources.map((src, idx) => (
+        <li key={src.url} id={`fonte-${idx + 1}`} tabIndex={-1}>
+          <a href={src.url} target="_blank" rel="noreferrer">
+            [{idx + 1}] {src.label ?? siteName(src.url)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
   const ideaMirror = mirrorBlocks.find((b) => b.kind === "Ideia central");
   const summaryMirror = mirrorBlocks.find((b) => b.kind === "Resumo para o caderno");
   const defaultCardFront =
     item.kind === "question"
       ? item.prompt
       : `Qual é a ideia central de ${subtopicName}?`;
-  const defaultCardBack =
-    item.kind === "question"
-      ? item.question.reference_answer
-      : ideaMirror?.segments?.map((s) => s.text).join("\n\n") || draft.text.trim();
 
   return (
     <Stack gap={5}>
       <div className="practice__compare">
         <section className="practice__user-box" aria-label={item.field}>
           <p className="practice__subtitle">{item.field}</p>
-          <div className="t-reading study__body">
-            <Markdown text={draft.text} />
-          </div>
+          {/* Diogo's own words, as typed: no Markdown, line breaks kept. */}
+          <p className="t-reading study__text">{draft.text}</p>
         </section>
 
         {item.kind === "question" ? (
@@ -552,17 +555,7 @@ function AnswerForm({
                 <Markdown text={item.question.reference_answer} sources={sourceUrls} />
               </div>
             )}
-            {sources.length > 0 && (
-              <ul className="practice__ref-sources" aria-label="Fontes citadas">
-                {sources.map((src, idx) => (
-                  <li key={src.url}>
-                    <a href={src.url} target="_blank" rel="noreferrer">
-                      [{idx + 1}] {src.label ?? siteName(src.url)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {sourceList}
           </section>
         ) : (
           <section className="practice__reference practice__rubber-duck" aria-labelledby="espelho-subtema">
@@ -594,6 +587,7 @@ function AnswerForm({
               <li>Mostrei como funciona na prática ou dei um exemplo concreto?</li>
               <li>Evitei os enganos mais comuns deste tópico?</li>
             </ul>
+            {sourceList}
           </section>
         )}
       </div>
@@ -626,9 +620,7 @@ function AnswerForm({
                       {label}
                     </Badge>
                   </Inline>
-                  <div className="study__body">
-                    <Markdown text={a.text} />
-                  </div>
+                  <p className="study__text">{a.text}</p>
                 </li>
               );
             })}
@@ -640,7 +632,6 @@ function AnswerForm({
         <QuickCardFromPractice
           subtopicId={subtopicId}
           initialFront={defaultCardFront}
-          initialBack={defaultCardBack}
           onCancel={() => setCreatingCard(false)}
           onCreated={() => {
             setCreatingCard(false);
@@ -698,9 +689,11 @@ function AnswerForm({
   );
 }
 
-function QuickCardFromPractice({ subtopicId, initialFront, initialBack, onCancel, onCreated }) {
+function QuickCardFromPractice({ subtopicId, initialFront, onCancel, onCreated }) {
   const [front, setFront] = useState(initialFront);
-  const [back, setBack] = useState(initialBack);
+  // A manual card enters review at once, so Diogo writes its answer: nothing is copied from a
+  // reference he has not checked (D-052).
+  const [back, setBack] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 

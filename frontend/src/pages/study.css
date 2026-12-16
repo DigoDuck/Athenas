@@ -343,7 +343,7 @@
 
 .study__code-lang {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--text-meta);
   letter-spacing: 0.04em;
   text-transform: lowercase;
   color: var(--color-text-muted);
@@ -577,6 +577,10 @@
   padding-left: var(--space-5);
   padding-right: var(--space-1);
   border-left: var(--border-width) solid var(--color-border);
+}
+
+.study__focus-exit {
+  justify-self: start;
 }
 
 .study__aside nav {

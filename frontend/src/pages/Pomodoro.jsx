@@ -45,7 +45,10 @@ function clock(ms) {
 }
 
 // Starts a focus round from another screen (such as Home's "Iniciar com foco") and notifies the bar.
+// A focus already running keeps its time: going on with the study is not a new round.
 export async function startFocusSession() {
+  const running = settle(readTimer(), Date.now());
+  if (running?.phase === "focus") return running;
   const settings = await api.get("/api/settings/");
   const at = Date.now();
   const next = {

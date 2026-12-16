@@ -286,10 +286,15 @@ none (`DECISIONS.md` D-032). An image is a line of its own,
 
 1. A track is an ordered list of concepts, each showing its status. The next step is the
    first concept in the track that is not completed.
-2. The home screen leads with "continue where I stopped": the last subtopic and block Diogo
-   was on. Then the next suggested step and "revisões de hoje: N" `[R2]`.
+2. The home screen leads with "continue where I stopped", taken from the subtopic Diogo last
+   read (D-052). While some block is unread, it resumes reading at the last block he was on.
+   Once every block is read, it points to Prática, or to confirming completion when 4.4.4 allows
+   it. A completed subtopic hands over to the next subtopic still to finish in its concept, then
+   along its track, where a next concept with no subtopic yet is offered for preparing; then to
+   the next step of any track, any other subtopic still to finish, any track concept still to
+   prepare, or its pending cards. Then the next suggested step and "revisões de hoje: N" `[R2]`.
 3. If 3 or more days passed without a session, the home screen opens in a return session
-   instead (4.7) `[R4]`.
+   instead (4.7) `[R4]`; there "continue" is only the point where Diogo stopped.
 4. A concept can be added to a track before it has content.
 
 ### 4.6 Review scheduling (Py-FSRS)

@@ -283,11 +283,12 @@ function inline(text, onCiteClick) {
   return out.map((part, n) => (typeof part === "string" ? <Fragment key={`t${n}`}>{part}</Fragment> : part));
 }
 
-// Navigation lives in the hash, so a note scrolls to its source instead of following the link.
+// Navigation lives in the hash, so a note scrolls to its source and never follows the link,
+// even when the page has no list to scroll to: `#fonte-1` is not a route.
 function toNote(event) {
+  event.preventDefault();
   const target = document.getElementById(event.currentTarget.hash.slice(1));
   if (!target) return;
-  event.preventDefault();
   target.scrollIntoView({ behavior: "smooth", block: "center" });
   target.focus({ preventScroll: true });
 }
