@@ -1868,6 +1868,43 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   end, the time limit, a question reported mid-simulado, drawing from a caderno, another
   person's rows, the export).
 
+### D-057: Testers set their own password from a one-time link, and a username locks after five misses
+
+- Date: 2026-12-16. Source: `docs/plan-login.md`, which Diogo accepted with "siga" the same day
+  (slices A1, A2 and A4). It amends D-044's "no password reset by link"; everything else in
+  D-044 holds.
+- Decision:
+  - Accounts are still made only by Diogo in `/admin/`, now without a password. The admin action
+    "Gerar link de acesso" shows a link `/#/acesso/<uid>/<token>` built with Django's
+    `default_token_generator`. The token sits after the "#", and the screen sends it in a POST
+    body to `POST /api/auth/access/`, so no access log holds it. It dies once the password
+    changes, at the next sign-in, or after `PASSWORD_RESET_TIMEOUT`, set to 2 days.
+  - The screen "Criar sua senha" shows the username, the password rules, "Mostrar senha" and the
+    data note (what is stored, where, who can read it, how to ask for deletion). Saving runs the
+    same validators as the admin and signs the person in. A forgotten password is the same action
+    again; the login screen says so. There is still no email and no sign-up page.
+  - Five wrong passwords for one username lock it for 15 minutes from the last try, in the app
+    (429, "Muitas tentativas...") and in `/admin/`, because the check lives in the auth backend
+    (`config.auth.ThrottledBackend`). The count lives in Django's default cache, per gunicorn
+    worker. A right password, or a new password from a link, clears it. Each miss is logged with
+    the username, never the password.
+  - No site may frame the app: `XFrameOptionsMiddleware` for Django's responses, the same header
+    from nginx for the screens. HSTS for one day over https; it rises to a year after a week
+    without problems.
+  - `manage.py delete_owner <username>` lists a person's rows per model and, with `--confirm`,
+    deletes them, children before parents, and then the account. It refuses a superuser. This is
+    the one place where attempts and review logs are deleted (spec 3.3 keeps the app from doing
+    it): an explicit request of the person, run by Diogo. Daily exports keep the data until they
+    expire (30 days), and the note says so.
+- Why: Diogo no longer types or sends anyone's password, a tester can recover with no email
+  service, and the first-access note can promise deletion because the tool exists. No new
+  dependency and no migration.
+- Cost and risks: a link read by someone else within 2 days takes the account (the tester then
+  sees "Este link não vale mais" and tells Diogo). Anyone who knows a username can lock it for 15
+  minutes. With two workers the real limit is up to ten misses, and a restart clears the count.
+  Diogo is the only way to recover access. Tests written by the agent:
+  `backend/tests/test_access_link.py`, `test_delete_owner.py` and three in `test_login.py`.
+
 ### D-058: A second theme, Grafite e Lavanda, chosen in Configurações and kept in the browser
 
 - Date: 2026-12-16. Source: Diogo asked for "um outro tema para o site, seguindo essa versão mais

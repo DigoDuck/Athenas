@@ -29,6 +29,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "config.middleware.JsonWritesOnly",
 ]
 
@@ -52,6 +53,13 @@ STATIC_URL = "static/"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Only over https: use mode on 127.0.0.1 is plain http and leaves it off.
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.environ.get("DJANGO_SECURE_COOKIES") == "1"
+# shortcut: one day while the host settles; raise to a year (31536000) after a week without
+# problems. No subdomains: the app lives on a host's subdomain it does not own.
+SECURE_HSTS_SECONDS = 86400 if SESSION_COOKIE_SECURE else 0
+
+AUTHENTICATION_BACKENDS = ["config.auth.ThrottledBackend"]
+# The first-access link travels by chat: two days instead of Django's three (plan-login 3.2).
+PASSWORD_RESET_TIMEOUT = 2 * 24 * 60 * 60
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

@@ -11,6 +11,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.core.serializers import serialize, sort_dependencies
+from django.db import transaction
 from django.db.models import Q
 from rest_framework import serializers
 
@@ -24,13 +25,34 @@ def owned(queryset, owner):
     return queryset.filter(query)
 
 
-def owner_export(owner):
-    """The backup's JSON cut to `owner`'s rows, without the account ("baixar meus dados")."""
-    models = sort_dependencies(
+def _owner_models():
+    """Every model that holds someone's data, parents before children."""
+    return sort_dependencies(
         [(apps.get_app_config(label), None) for label in ("organization", "content", "activity")]
     )
-    rows = (owned(model.objects.order_by("pk"), owner) for model in models)
+
+
+def owner_export(owner):
+    """The backup's JSON cut to `owner`'s rows, without the account ("baixar meus dados")."""
+    rows = (owned(model.objects.order_by("pk"), owner) for model in _owner_models())
     return serialize("json", chain.from_iterable(rows), indent=2)
+
+
+def owner_counts(owner):
+    """How many rows `owner` has in each model, for a look before a deletion."""
+    counts = {m._meta.label: owned(m.objects.all(), owner).count() for m in _owner_models()}
+    return {label: count for label, count in counts.items() if count}
+
+
+def delete_owner(owner):
+    """Deletion on request (LGPD, D-057): every row of `owner`, history included, and the account.
+
+    Children before parents, so `PROTECT` never stops it; each step reaches only `owner`'s rows.
+    """
+    with transaction.atomic():
+        for model in reversed(_owner_models()):
+            owned(model.objects.all(), owner).delete()
+        owner.delete()
 
 
 class OwnedRelations:

@@ -102,3 +102,39 @@ def test_ensure_superuser_does_nothing_without_a_username(monkeypatch, django_us
     monkeypatch.delenv("DJANGO_SUPERUSER_USERNAME", raising=False)
     call_command("ensure_superuser")
     assert not django_user_model.objects.exists()
+
+
+def test_five_wrong_passwords_lock_the_username_in_the_app_and_the_admin(django_user_model):
+    django_user_model.objects.create_user("ana", password=PASSWORD, is_staff=True)
+    django_user_model.objects.create_user("bia", password=PASSWORD)
+    admin_login = {"username": "ana", "password": PASSWORD}
+    assert Client().post("/admin/login/", admin_login).status_code == 302
+    browser, token = csrf_client()
+    for _ in range(5):
+        assert sign_in(browser, token, password="errada").status_code == 400
+
+    locked = sign_in(browser, token)
+    assert locked.status_code == 429
+    assert locked.json() == {"detail": "Muitas tentativas. Tente de novo em 15 minutos."}
+    # The form again, not the redirect a sign-in gives.
+    assert Client().post("/admin/login/", admin_login).status_code == 200
+
+    body = {"username": "bia", "password": PASSWORD}
+    assert post_json(browser, "/api/auth/login/", body, HTTP_X_CSRFTOKEN=token).status_code == 200
+
+
+def test_a_right_password_starts_the_count_again(user):
+    browser, token = csrf_client()
+    for _ in range(4):
+        sign_in(browser, token, password="errada")
+    assert sign_in(browser, token).status_code == 200
+
+    browser, token = csrf_client()
+    for _ in range(4):
+        sign_in(browser, token, password="errada")
+    assert sign_in(browser, token).status_code == 200
+
+
+def test_no_other_site_may_frame_the_api_or_the_admin():
+    assert Client().get("/api/health/")["X-Frame-Options"] == "DENY"
+    assert Client().get("/admin/login/")["X-Frame-Options"] == "DENY"

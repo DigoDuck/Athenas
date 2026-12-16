@@ -1,15 +1,17 @@
 import { useState } from "react";
 
 import { api } from "../api.js";
-import { Brand, Button, Panel, Stack, TextField } from "../ui/index.js";
+import { Brand, Button, Panel, Stack, Switch, TextField } from "../ui/index.js";
 import "./login.css";
 
-// Sign-in (DECISIONS.md D-044). Accounts are created by Diogo in the admin; there is no sign-up.
+// Sign-in (DECISIONS.md D-044, D-057). Accounts are created by Diogo in the admin; there is no
+// sign-up, and a forgotten password is a new access link from him (#/acesso, Access.jsx).
 export default function Login({ onSignedIn }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
@@ -42,16 +44,18 @@ export default function Login({ onSignedIn }) {
             <TextField
               label="Senha"
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
               value={password}
               error={error}
               onChange={(e) => setPassword(e.target.value)}
             />
+            <Switch label="Mostrar senha" checked={showPassword} onChange={setShowPassword} />
             <Button type="submit" loading={sending} loadingLabel="Entrando…">
               Entrar
             </Button>
+            <p className="t-meta">Esqueceu a senha? Peça um novo link de acesso ao Diogo.</p>
           </Stack>
         </form>
       </Panel>
