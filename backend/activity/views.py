@@ -1,5 +1,9 @@
-from content.models import Block, Content, PracticeQuestion
+from content import questions
+from content.ai import LETTERS
+from content.models import Block, Content, MockExam, PracticeQuestion, QuestionCollection
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from organization.models import Subtopic
 from organization.owners import owned
 from rest_framework import status, viewsets
@@ -10,14 +14,20 @@ from rest_framework.views import APIView
 from .models import SessionEvent
 from .serializers import (
     AttemptSerializer,
+    MockExamChoiceSerializer,
+    MockExamStartSerializer,
     ObjectiveAnswerSerializer,
     PracticeQuestionSerializer,
     ReadingBlockSerializer,
     ReviewSerializer,
     SessionEventSerializer,
+    mock_exam,
 )
 from .services import (
+    choose_in_exam,
     complete_activity,
+    expire_exam,
+    finish_exam,
     notebook,
     open_home,
     record_attempt,
@@ -215,3 +225,97 @@ class ObjectiveAnswerView(APIView):
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
         return Response(ObjectiveAnswerSerializer(answer).data, status=status.HTTP_201_CREATED)
+
+
+class MockExamListView(APIView):
+    """Simulados (D-056): the last ones, newest first, and starting a new one."""
+
+    def get(self, request):
+        exams = owned(MockExam.objects.all(), request.user)
+        for exam in exams.filter(finished_at=None, ends_at__lte=timezone.now()):
+            expire_exam(exam)
+        dropped = ~Q(items__choice="") & Q(items__answer=None)
+        rows = exams.annotate(
+            size=Count("items"),
+            right=Count("items", filter=Q(items__answer__correct=True)),
+            dropped=Count("items", filter=dropped),
+        )[:20]
+        return Response(
+            [
+                {
+                    "id": exam.pk,
+                    "source": exam.source,
+                    "size": exam.size,
+                    "started_at": exam.started_at,
+                    "ends_at": exam.ends_at,
+                    "finished_at": exam.finished_at,
+                    "correct": exam.right if exam.finished_at else None,
+                    "counted": exam.size - exam.dropped if exam.finished_at else None,
+                }
+                for exam in rows
+            ]
+        )
+
+    def post(self, request):
+        serializer = MockExamStartSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        collection = None
+        if data.get("collection"):
+            collection = (
+                owned(QuestionCollection.objects.all(), request.user)
+                .filter(pk=data["collection"])
+                .first()
+            )
+            if collection is None:
+                return Response(
+                    {"collection": ["Caderno não encontrado."]}, status=status.HTTP_400_BAD_REQUEST
+                )
+        try:
+            exam = questions.start_exam(
+                request.user,
+                size=data["size"],
+                collection=collection,
+                time_limit=data.get("time_limit"),
+            )
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(mock_exam(exam), status=status.HTTP_201_CREATED)
+
+
+def _exam(request, pk):
+    return expire_exam(get_object_or_404(owned(MockExam.objects.all(), request.user), pk=pk))
+
+
+class MockExamDetailView(APIView):
+    def get(self, request, pk):
+        return Response(mock_exam(_exam(request, pk)))
+
+
+class MockExamChoiceView(APIView):
+    """Saves one draft choice; the key stays hidden until the end."""
+
+    def post(self, request, pk):
+        exam = _exam(request, pk)
+        serializer = MockExamChoiceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        item = get_object_or_404(
+            exam.items.select_related("question", "exam"),
+            position=serializer.validated_data["position"],
+        )
+        choice = serializer.validated_data["choice"]
+        if choice and choice not in LETTERS[item.question.format]:
+            return Response(
+                {"choice": ["Escolha uma das respostas da questão."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            choose_in_exam(item, choice)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MockExamFinishView(APIView):
+    def post(self, request, pk):
+        return Response(mock_exam(finish_exam(_exam(request, pk))))

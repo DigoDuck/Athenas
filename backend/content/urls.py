@@ -23,6 +23,8 @@ urlpatterns = [
     path("objective-questions/", views.ObjectiveQuestionListView.as_view()),
     path("objective-questions/generate/", views.ObjectiveQuestionGenerateView.as_view()),
     path("objective-questions/performance/", views.ObjectiveQuestionPerformanceView.as_view()),
+    path("question-collections/", views.QuestionCollectionListView.as_view()),
+    path("question-collections/<int:pk>/", views.QuestionCollectionDetailView.as_view()),
     path("objective-questions/<int:pk>/", views.ObjectiveQuestionDetailView.as_view()),
     path("objective-questions/<int:pk>/report/", views.ObjectiveQuestionReportView.as_view()),
     path("", include(router.urls)),

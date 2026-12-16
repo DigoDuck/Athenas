@@ -1824,3 +1824,46 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   with their old result. Tests written by the agent in `backend/tests/test_objective_questions.py`
   (Bahia day edges, first answer per day, the 5-answer minimum and name order, reported
   questions, another person's answers). No migration.
+
+### D-056: Cadernos freeze the bank's questions under a name, and a simulado hides the key until it is handed in
+
+- Date: 2026-12-16. Source: "Cadernos de Questões Personalizados" and "Gerador de Simulados" in
+  Diogo's vault, and T9 in `docs/plan-testers.md`. Diogo's choice that day named "cadernos com
+  simulados", which is his ok for the scope: `docs/plan-testers.md` section 2 had left saved
+  question notebooks out ("the filter lives in the URL"); this entry supersedes that line.
+- Decision:
+  - Names. A "caderno de questões" is `QuestionCollection` in the code, because "caderno"
+    already names notebook mode (D-036, `#/caderno/<id>`); the screen always says "caderno"
+    inside Questões. A simulado is `MockExam`. Both live in the `content` app, each with an
+    `OWNER` path, so isolation, the personal export and the backup take them in.
+  - Caderno. "Salvar como caderno" in the bank freezes, under a name unique per person, the
+    questions the current filters show (at most 200), so its size and progress stay put while
+    the bank grows. Choosing it in the new "Caderno" filter shows only its questions, and the
+    other filters still work inside it. Deleting a caderno keeps its questions, every answer and
+    the simulados drawn from it.
+  - Simulado. Under the new part link "Simulados", a simulado draws at random up to 10, 20, 30 or
+    50 questions from the whole bank or one caderno, with no time limit or with 30 minutes to 4
+    hours. All its questions are on one page; each choice is saved as a draft that can change,
+    and nothing shows the key, the explanation or the basis until it is handed in. The server
+    holds the end time: a choice after it is refused, and the first read after it hands the
+    simulado in with what was marked.
+  - Handing in turns each marked choice into an ordinary `ObjectiveAnswer`, each with its own
+    completed `objective` event, through the bank's `record_objective_answer`. So a simulado
+    counts for the day of use like the bank, feeds Desempenho and moves questions between
+    "Erradas" and "Acertadas". `ObjectiveAnswer` gets no new column: the link lives on the
+    simulado's item, which keeps the draft choice and points at the answer.
+  - The result shows right answers over the questions that count, in all and per discipline,
+    then each question with its key, the person's choice, the explanation and the basis, and
+    "Gabarito errado". A blank counts as wrong. A question taken out of the bank while the
+    simulado was open is skipped and does not count, and the result says so.
+- Why: a frozen caderno is what concurseiros know from the sites the testers use, and it is the
+  natural source for a simulado; a saved filter would change under the person's feet. Drafts on
+  the simulado keep history create-only: an answer exists only once it is final.
+- Cost and risks: a simulado's answers carry the moment it was handed in, so one left open with a
+  time limit and read days later counts as answered on that later day. A simulado without a time
+  limit that is never handed in records nothing. Choices are saved one request at a time; a
+  failed save shows under its question and is undone on screen. One additive migration (content
+  0013, four new tables, no change to an existing column). Tests written by the agent in
+  `backend/tests/test_mock_exams.py` (the frozen caderno, the hidden key and the answers at the
+  end, the time limit, a question reported mid-simulado, drawing from a caderno, another
+  person's rows, the export).

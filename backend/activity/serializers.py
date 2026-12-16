@@ -11,6 +11,8 @@ from content.models import (
     ReviewLog,
 )
 from content.parser import IMAGE_RE, split_segments, without_reference_answers
+from content.questions import exam_result
+from content.serializers import ObjectiveQuestionSerializer
 from organization.owners import OwnedRelations
 from rest_framework import serializers
 
@@ -146,4 +148,55 @@ def _figure(segment, image):
         "caption": title or alt,
         "url": image and f"/api/images/{image.name}/",
         **{key: getattr(image, key, "") for key in credit},
+    }
+
+
+class MockExamStartSerializer(serializers.Serializer):
+    """A new simulado: from the whole bank or one caderno, its size and an optional limit."""
+
+    collection = serializers.IntegerField(required=False, allow_null=True)
+    size = serializers.IntegerField(min_value=5, max_value=100)
+    time_limit = serializers.IntegerField(
+        min_value=5, max_value=300, required=False, allow_null=True
+    )
+
+
+class MockExamChoiceSerializer(serializers.Serializer):
+    position = serializers.IntegerField(min_value=1)
+    # Blank clears the choice.
+    choice = serializers.CharField(max_length=1, allow_blank=True)
+
+
+def mock_exam(exam) -> dict:
+    """The simulado as the screen shows it. Key, explanation and basis come only after the end."""
+    over = exam.finished_at is not None
+    items = list(
+        exam.items.select_related("question__concept__area", "answer").order_by("position")
+    )
+    rows = []
+    for item in items:
+        row = {
+            "position": item.position,
+            "question": ObjectiveQuestionSerializer(item.question).data,
+            "choice": item.choice,
+        }
+        if over:
+            question = item.question
+            row |= {
+                "key": question.key,
+                "explanation": question.explanation,
+                "basis": question.basis,
+                "correct": bool(item.answer_id) and item.answer.correct,
+                "counted": bool(item.answer_id) or not item.choice,
+            }
+        rows.append(row)
+    return {
+        "id": exam.pk,
+        "source": exam.source,
+        "time_limit": exam.time_limit,
+        "started_at": exam.started_at,
+        "ends_at": exam.ends_at,
+        "finished_at": exam.finished_at,
+        "items": rows,
+        "result": exam_result(items) if over else None,
     }

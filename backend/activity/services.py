@@ -11,6 +11,8 @@ from content.models import (
     Block,
     DailyReviewQueue,
     Flashcard,
+    MockExam,
+    MockExamItem,
     ObjectiveAnswer,
     ObjectiveQuestion,
     PracticeQuestion,
@@ -121,6 +123,46 @@ def record_objective_answer(event, *, question, choice) -> ObjectiveAnswer:
     return ObjectiveAnswer.objects.create(
         question=question, choice=choice, correct=choice == question.key
     )
+
+
+def _over(exam, now=None):
+    return exam.finished_at is not None or (
+        exam.ends_at is not None and (now or timezone.now()) >= exam.ends_at
+    )
+
+
+def choose_in_exam(item, choice, *, now=None) -> None:
+    """A simulado's choice is a draft until the end, so it can change; history starts there."""
+    if _over(item.exam, now):
+        raise ValueError("Este simulado já terminou.")
+    MockExamItem.objects.filter(pk=item.pk, exam__finished_at=None).update(choice=choice)
+
+
+def finish_exam(exam, *, now=None) -> MockExam:
+    """Ends a simulado once: each chosen answer becomes an ObjectiveAnswer with its own event,
+    as in the bank, so it counts for the day, Desempenho and Erradas (D-056). A question
+    reported while the simulado was open is skipped and does not count."""
+    with transaction.atomic():
+        exam = MockExam.objects.select_for_update().get(pk=exam.pk)
+        if exam.finished_at is not None:
+            return exam
+        chosen = exam.items.select_related("question").exclude(choice="")
+        for item in chosen:
+            if item.question.status != ObjectiveQuestion.Status.ACTIVE:
+                continue
+            event = start_activity(Kind.OBJECTIVE, owner=exam.owner)
+            item.answer = record_objective_answer(event, question=item.question, choice=item.choice)
+            item.save(update_fields=["answer"])
+        exam.finished_at = now or timezone.now()
+        exam.save(update_fields=["finished_at"])
+    return exam
+
+
+def expire_exam(exam, *, now=None) -> MockExam:
+    """A simulado whose time ran out ends on the first read after it, as a stale run does."""
+    if exam.finished_at is None and _over(exam, now):
+        return finish_exam(exam, now=exam.ends_at)
+    return exam
 
 
 def resume_block_order(subtopic) -> int:

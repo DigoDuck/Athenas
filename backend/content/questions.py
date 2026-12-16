@@ -1,20 +1,32 @@
 """The objective question bank (T7, DECISIONS.md D-050): the request Claude gets, what the blind
 check keeps, and the "gabarito errado" report. The run itself is `services.run_generation`."""
 
+import random
 import re
 from datetime import timedelta
 
-from django.db.models import OuterRef, Subquery
+from django.db import transaction
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from organization.models import Area, Concept
 from organization.owners import owned
 
 from .ai import LETTERS
-from .models import Content, ObjectiveAnswer, ObjectiveQuestion
+from .models import (
+    Content,
+    MockExam,
+    MockExamItem,
+    ObjectiveAnswer,
+    ObjectiveQuestion,
+    QuestionCollection,
+    QuestionCollectionItem,
+)
 
 PER_RUN = 10
 MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
+COLLECTION_MAX = 200
+WHOLE_BANK = "Todo o banco"
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
     ObjectiveQuestion.Format.CHOICES: "cinco alternativas (A a E), só uma correta",
@@ -128,6 +140,7 @@ def bank(
     difficulty="",
     question_format="",
     q="",
+    collection=None,
     state="todas",
 ):
     """The person's questions in the bank that match the filters, oldest first. "Erradas" and
@@ -143,6 +156,8 @@ def bank(
         rows = rows.filter(difficulty=difficulty)
     if question_format:
         rows = rows.filter(format=question_format)
+    if collection:
+        rows = rows.filter(collection_items__collection_id=collection)
     if q:
         # Case is ignored, accents are not: "acao" does not find "ação" (D-054).
         rows = rows.filter(statement__icontains=q)
@@ -241,5 +256,73 @@ def performance(owner, *, now=None) -> dict:
                 "subjects": [windows(s) for s in sorted(area["subjects"].values(), key=by_name)],
             }
             for area in sorted(areas.values(), key=by_name)
+        ],
+    }
+
+
+def save_collection(owner, *, name, **filters) -> QuestionCollection:
+    """Freezes the questions the filters show now under a name (D-056)."""
+    if owned(QuestionCollection.objects.filter(name__iexact=name), owner).exists():
+        raise ValueError("Já existe um caderno com este nome.")
+    ids = list(bank(owner, **filters).values_list("id", flat=True)[:COLLECTION_MAX])
+    if not ids:
+        raise ValueError("Nenhuma questão com estes filtros para guardar.")
+    with transaction.atomic():
+        collection = QuestionCollection.objects.create(owner=owner, name=name)
+        QuestionCollectionItem.objects.bulk_create(
+            QuestionCollectionItem(collection=collection, question_id=pk) for pk in ids
+        )
+    return collection
+
+
+def collections(owner):
+    """The person's cadernos with how many of their questions are still in the bank."""
+    active = Q(items__question__status=ObjectiveQuestion.Status.ACTIVE)
+    rows = owned(QuestionCollection.objects.all(), owner)
+    return rows.annotate(size=Count("items", filter=active))
+
+
+def start_exam(owner, *, size, collection=None, time_limit=None, now=None) -> MockExam:
+    """Draws up to `size` questions at random from the bank or a caderno (D-056)."""
+    rows = bank(owner, collection=collection.pk) if collection else bank(owner)
+    ids = list(rows.values_list("id", flat=True))
+    if not ids:
+        raise ValueError("Não há questões no banco para um simulado.")
+    now = now or timezone.now()
+    with transaction.atomic():
+        exam = MockExam.objects.create(
+            owner=owner,
+            source=collection.name if collection else WHOLE_BANK,
+            time_limit=time_limit,
+            started_at=now,
+            ends_at=now + timedelta(minutes=time_limit) if time_limit else None,
+        )
+        MockExamItem.objects.bulk_create(
+            MockExamItem(exam=exam, question_id=pk, position=n)
+            for n, pk in enumerate(random.sample(ids, min(size, len(ids))), start=1)
+        )
+    return exam
+
+
+def exam_result(items) -> dict:
+    """Right answers over the questions that count, in all and per discipline. A blank counts
+    as wrong; a question taken out of the bank before the end does not count."""
+    counted = [i for i in items if i.answer_id or not i.choice]
+    groups = {}
+    for item in counted:
+        area = item.question.concept.area
+        groups.setdefault(area.id, {"name": area.name, "flags": []})["flags"].append(
+            bool(item.answer_id) and item.answer.correct
+        )
+
+    def tally(flags):
+        return {"correct": sum(flags), "total": len(flags)}
+
+    return {
+        **tally([f for g in groups.values() for f in g["flags"]]),
+        "dropped": len(items) - len(counted),
+        "disciplines": [
+            {"name": g["name"], **tally(g["flags"])}
+            for g in sorted(groups.values(), key=lambda g: g["name"].lower())
         ],
     }
