@@ -36,10 +36,9 @@ Resposta de referência: Evita acesso direto.
 """
 
 
-@pytest.fixture
-def ana(db):
-    """Ana's data, made through the services as the screens would."""
-    user = get_user_model().objects.create_user("ana")
+def study_setup(username):
+    """A person's whole study setup, made through the services as the screens would."""
+    user = get_user_model().objects.create_user(username)
     area = Area.objects.create(owner=user, name="Programação")
     concept = Concept.objects.create(area=area, name="Orientação a objetos")
     subtopic = Subtopic.objects.create(concept=concept, name="Encapsulamento")
@@ -65,6 +64,11 @@ def ana(db):
         "step": step,
         "event": event,
     }
+
+
+@pytest.fixture
+def ana(db):
+    return study_setup("ana")
 
 
 @pytest.fixture
