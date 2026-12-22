@@ -16,12 +16,7 @@ export default function Access({ uid, token, onSignedIn }) {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    // A link opened in a fresh browser has no CSRF cookie yet: /me sets it, even when it says 403.
-    api
-      .get("/api/auth/me/")
-      .catch(() => null)
-      .then(() => api.post("/api/auth/access/", { uid, token }))
-      .then(
+    api.post("/api/auth/access/", { uid, token }).then(
       (data) => setUsername(data.username),
       (err) => setLinkError(err.message),
     );

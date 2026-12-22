@@ -112,6 +112,9 @@ export default function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+  // First, even with a link: /me sets the CSRF cookie that Access sends back, and a second /me at
+  // the same time would replace it under the request.
+  if (user === undefined) return null;
   const link = accessLink();
   if (link) {
     // Drop the token from the address and the history once it has been used.
@@ -121,7 +124,6 @@ export default function App() {
     };
     return <Access uid={link[1]} token={link[2]} onSignedIn={signedIn} />;
   }
-  if (user === undefined) return null;
   if (user instanceof Error) {
     return (
       <main className="login">
