@@ -210,7 +210,7 @@
       "Os candidatos atrasados não fizeram, a prova."
     ],
     "key": "D",
-    "explanation": "Não se separa por vírgula o sujeito do verbo, por mais longo que ele seja, nem o verbo do objeto. A última opção errada separa o verbo \"disseram\" da oração que é o seu objeto direto.",
+    "explanation": "Não se separa por vírgula o sujeito do verbo, por mais longo que ele seja, nem o verbo do objeto. Em \"disseram, que não fizeram a prova\", a vírgula separa o verbo da oração que é o seu objeto direto.",
     "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
     "board": "Geral",
     "difficulty": "facil"

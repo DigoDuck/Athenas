@@ -22,6 +22,9 @@ bank files a question under its subject. `board` is shown as "Estilo ...": use `
 Certo/Errado and `Geral` for A to E when no board's style is claimed. Starting the course adds the
 statements the person's bank does not have yet, so reword a statement only to replace a question.
 
+A citation goes after a colon, never before it: the app shows `[1]:` raw, as Markdown reads it as a
+link definition.
+
 The folder name is the course's slug: lowercase letters, digits and `-`, never renamed once
 someone started it. Track names are unique across the catalog.
 

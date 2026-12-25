@@ -69,7 +69,7 @@ Agora troque "a que me referi" por "que mencionei". A preposição desaparece, p
 - "O livro que gostei." Gostar pede "de": "o livro de que gostei".
 
 ## Prática
-### P1: Complete com a preposição, se houver: "O cargo ___ que aspira exige dedicação" e "O perfume ___ que aspirou era forte".
+### P1: Complete com a preposição, se houver: "O cargo ...... que aspira exige dedicação" e "O perfume ...... que aspirou era forte".
 Resposta de referência: "O cargo a que aspira" (almejar pede "a"). "O perfume que aspirou" (cheirar é transitivo direto, sem preposição).
 
 ### P2: Reescreva em uma só frase, com pronome relativo: "Este é o regulamento. Todos devem obedecer ao regulamento."
@@ -84,7 +84,7 @@ Resposta de referência: "A medida visa à redução de gastos e implica demiss�
 - Implicar (acarretar): sem preposição.
 - Obedecer a; consistir em; devido a.
 - Informar: alguém de algo, ou algo a alguém.
-- Preferir isto a aquilo.
+- Preferir isto àquilo.
 - Preposição vem antes do relativo: o filme a que assisti.
 
 ## Fontes
@@ -95,6 +95,6 @@ Resposta de referência: "A medida visa à redução de gastos e implica demiss�
 ## Flashcards
 - C1: Na norma cobrada em provas, "implicar" no sentido de acarretar pede preposição? :: Não: é transitivo direto ("implica custos").
 - C2: Que preposição "aspirar" pede no sentido de almejar? :: "A": aspirar ao cargo.
-- C3: Como se completa "o filme ___ assisti", no sentido de ver? :: "A que": o filme a que assisti.
+- C3: Como se completa "o filme ...... assisti", no sentido de ver? :: "A que": o filme a que assisti.
 - C4: Quais são as duas construções corretas de "informar" com pessoa e fato? :: Informar alguém de algo ou informar algo a alguém ("informei-o de que", "informei-lhe que").
 - C5: Que preposição pede o verbo "obedecer"? :: "A": obedecer ao regulamento.

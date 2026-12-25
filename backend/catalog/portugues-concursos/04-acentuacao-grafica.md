@@ -75,7 +75,7 @@ Resposta de referência: Em "raízes" (ra-í-zes), o i tônico forma hiato e fic
 ### P2: Justifique o acento de "público", "também", "caráter" e "Piauí".
 Resposta de referência: "Público" é proparoxítona. "Também" é oxítona terminada em em. "Caráter" é paroxítona terminada em r. "Piauí" é oxítona com i tônico depois de ditongo, em posição final.
 
-### P3: Complete com "tem", "têm", "mantém" ou "mantêm": "Os fiscais ___ prazo curto, mas o órgão ___ a exigência."
+### P3: Complete com "tem", "têm", "mantém" ou "mantêm": "Os fiscais ...... prazo curto, mas o órgão ...... a exigência."
 Resposta de referência: "Os fiscais têm prazo curto, mas o órgão mantém a exigência." O circunflexo marca o plural; no singular, "mantém" leva agudo por ser oxítona terminada em em.
 
 ## Resumo para o caderno

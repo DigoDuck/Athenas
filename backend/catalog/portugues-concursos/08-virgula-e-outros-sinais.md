@@ -19,7 +19,7 @@ A vírgula não marca a pausa da fala: ela marca a estrutura da frase. A ordem d
 ### O que nunca se separa
 Não se usa vírgula entre o sujeito e o verbo, nem entre o verbo e seus objetos, por mais longo que seja o sujeito [1]. É tentador escrever "Os candidatos que chegaram depois do fechamento dos portões, não puderam entrar", porque a fala faz uma pausa ali. A vírgula está errada: ela separa "os candidatos" de "puderam".
 
-Também não há vírgula entre a oração principal e a oração substantiva que a completa [2]: "O ministro afirmou que haverá concurso", sem vírgula antes do "que".
+Também não há vírgula entre a oração principal e a oração substantiva que a completa: [2] "O ministro afirmou que haverá concurso", sem vírgula antes do "que".
 
 A proibição é contra **uma** vírgula. Duas vírgulas podem isolar um termo intercalado entre o sujeito e o verbo: "O ministro, **ontem**, afirmou que haverá concurso". Aí não há separação, há encaixe: retire o que está entre as vírgulas e a frase continua inteira. Por isso, vírgula de intercalação anda em par. Falta uma, a frase está errada.
 
@@ -30,13 +30,13 @@ A proibição é contra **uma** vírgula. Duas vírgulas podem isolar um termo i
 - **Oração adjetiva explicativa** [2]. "O Sol, que é uma estrela, ..."
 - **Oração adverbial antes da principal** [2]. "Quando a chuva parou, saímos."
 - **Adversativas**: antes de "mas", "porém", "contudo" [1]. "Estudou pouco, mas passou."
-- **Elipse do verbo** [1]: a vírgula fica no lugar do verbo omitido. "Eu trouxe o pão; ele, o café."
+- **Elipse do verbo**: [1] a vírgula fica no lugar do verbo omitido. "Eu trouxe o pão; ele, o café."
 - **Lugar antes da data** [2]. "Salvador, 25 de dezembro de 2026."
 
 ### Onde ela depende
 **Adjunto adverbial deslocado.** Se for longo, a vírgula é usada; se for curto, é facultativa [1]. "Ontem choveu" e "Ontem, choveu" estão certas. "Depois de três meses de negociação, o acordo saiu" pede a vírgula.
 
-**Antes do "e".** A regra geral é não usar entre orações ligadas por "e". Usa-se quando os sujeitos são diferentes [2]: "O juiz leu a sentença, e o réu chorou". Sem a vírgula, o leitor começa lendo "a sentença e o réu" como se fossem um par.
+**Antes do "e".** A regra geral é não usar entre orações ligadas por "e". Usa-se quando os sujeitos são diferentes: [2] "O juiz leu a sentença, e o réu chorou". Sem a vírgula, o leitor começa lendo "a sentença e o réu" como se fossem um par.
 
 **Orações adjetivas.** Não é facultativa: com vírgula, explica; sem vírgula, restringe. Trocar muda o sentido, como visto em "Período composto".
 

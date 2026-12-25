@@ -17,7 +17,7 @@
   },
   {
     "format": "choices",
-    "statement": "Assinale a opção que completa corretamente a frase: \"Já ___ dez anos que não ___ concursos na área, mas ainda ___ interessados\".",
+    "statement": "Assinale a opção que completa corretamente a frase: \"Já ...... dez anos que não ...... concursos na área, mas ainda ...... interessados\".",
     "options": [
       "faz, hão, existem",
       "faz, há, existem",
@@ -117,7 +117,7 @@
   },
   {
     "format": "choices",
-    "statement": "Assinale a opção que completa corretamente a frase: \"O cargo ___ ela aspira exige experiência, e a decisão ___ ele se referiu ainda não saiu\".",
+    "statement": "Assinale a opção que completa corretamente a frase: \"O cargo ...... ela aspira exige experiência, e a decisão ...... ele se referiu ainda não saiu\".",
     "options": [
       "que, que",
       "a que, de que",
@@ -217,7 +217,7 @@
   },
   {
     "format": "choices",
-    "statement": "Assinale a opção que completa corretamente a frase: \"O atendimento vai das 8h ___ 14h, de terça ___ sexta, e é aberto ___ qualquer cidadão\".",
+    "statement": "Assinale a opção que completa corretamente a frase: \"O atendimento vai das 8h ...... 14h, de terça ...... sexta, e é aberto ...... qualquer cidadão\".",
     "options": [
       "às, à, a",
       "às, a, a",

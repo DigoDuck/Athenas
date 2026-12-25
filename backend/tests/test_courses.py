@@ -207,6 +207,7 @@ def test_a_course_brings_its_objective_questions_once(client, owner, catalog):
     reported = f"/api/objective-questions/{rows.get(key='B').pk}/report/"
     assert client.post(reported, {}, content_type="application/json").status_code == 204
 
+    Concept.objects.filter(area__owner=owner, name="Frações").update(name="Outro nome")
     start(client)
 
     assert sorted(rows.values_list("key", "status")) == [("B", "reported"), ("E", "active")]

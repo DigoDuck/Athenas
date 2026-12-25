@@ -33,7 +33,7 @@
   },
   {
     "format": "choices",
-    "statement": "Assinale a opção que completa corretamente a frase: \"Os conselheiros ___ amanhã e ___ de decidir se o órgão ___ a multa\".",
+    "statement": "Assinale a opção que completa corretamente a frase: \"Os conselheiros ...... amanhã e ...... de decidir se o órgão ...... a multa\".",
     "options": [
       "vêm, têm, mantêm",
       "vêm, têm, mantém",
@@ -117,7 +117,7 @@
   },
   {
     "format": "choices",
-    "statement": "Assinale a opção que completa corretamente o texto: \"Não informaram ___ a obra parou. O ___ da demora segue em segredo, talvez ___ ninguém queira assumir a culpa\".",
+    "statement": "Assinale a opção que completa corretamente o texto: \"Não informaram ...... a obra parou. O ...... da demora segue em segredo, talvez ...... ninguém queira assumir a culpa\".",
     "options": [
       "porque, por que, porquê",
       "por que, por quê, porque",

@@ -43,7 +43,7 @@ Com partícula apassivadora, o verbo concorda com o sujeito: "**Vendem-se** apar
 O verbo **ser** foge da regra: com data, hora e distância, concorda com o predicativo ("Hoje **são** dez de julho"); com quantidade em "é muito", "é pouco", fica no singular ("Três semanas **é** muito") [2].
 
 ### Concordância nominal
-O adjetivo concorda com o substantivo. Os casos cobrados são de palavras que ora variam, ora não [3]:
+O adjetivo concorda com o substantivo. Os casos cobrados são de palavras que ora variam, ora não: [3]
 
 - **Bastante**: adjetivo varia ("bastantes motivos" = muitos motivos); advérbio não ("estão bastante cansados" = muito cansados).
 - **Meio**: adjetivo varia ("meia garrafa", "meio-dia e meia"); advérbio não ("ela está meio cansada").
@@ -75,7 +75,7 @@ Troque "havia" por "existir" e o verbo muda: "**Existiam** bastantes motivos". O
 ### P1: Reescreva "Há muitas dúvidas" usando os verbos "existir" e "dever haver".
 Resposta de referência: "Existem muitas dúvidas" (existir tem sujeito e vai ao plural). "Deve haver muitas dúvidas" (haver é impessoal, e o auxiliar fica no singular).
 
-### P2: Complete: "É ___ (proibido/proibida) a venda de bebidas" e "É ___ (proibido/proibida) venda de bebidas". Explique.
+### P2: Complete: "É ...... (proibido/proibida) a venda de bebidas" e "É ...... (proibido/proibida) venda de bebidas". Explique.
 Resposta de referência: "É proibida a venda": o sujeito tem artigo, e o adjetivo concorda. "É proibido venda": sem determinante, a expressão fica invariável.
 
 ### P3: Por que "Vendem-se casas" vai ao plural e "Precisa-se de casas" não?

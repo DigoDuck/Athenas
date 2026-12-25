@@ -107,8 +107,10 @@ def save(job, result) -> str:
 
 def add_from_course(concept, rows) -> None:
     """A course's questions for `concept` (D-059), already checked in the course's PR. The same
-    statement is the same question, whatever its status, so a reported one never comes back."""
-    known = set(concept.objective_questions.values_list("statement", flat=True))
+    statement anywhere in the person's bank is the same question, whatever its status: a reported
+    one never comes back, not even after the concept is renamed."""
+    bank = ObjectiveQuestion.objects.filter(concept__area__owner=concept.area.owner_id)
+    known = set(bank.values_list("statement", flat=True))
     ObjectiveQuestion.objects.bulk_create(
         ObjectiveQuestion(concept=concept, generated_by="claude", **row)
         for row in rows

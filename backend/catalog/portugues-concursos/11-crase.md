@@ -26,7 +26,7 @@ O Manual de Comunicação do Senado define a crase como a contração da preposi
 Com "aquele" e "aquilo", que são masculinos ou neutros, o teste não serve. A pergunta passa a ser só uma: o termo anterior pede "a"? "Refiro-me **àquele** caso", porque quem se refere, refere-se a.
 
 ### Onde a conta dá zero
-Não há crase quando a palavra seguinte não admite artigo feminino [1]:
+Não há crase quando a palavra seguinte não admite artigo feminino: [1]
 
 - antes de **masculino**: "a prazo", "a pé".
 - antes de **verbo**: "a partir de", "começou a chover".
@@ -46,7 +46,7 @@ Um caso que derruba muita gente é o "a" no singular antes de palavra no plural:
 Em lista com "de... a", olhe o paralelismo. "**Da** página 7 **à** página 11" tem artigo dos dois lados; "**de** segunda **a** sexta" não tem artigo em nenhum [3]. Misturar ("de segunda à sexta") é o erro.
 
 ### Onde é facultativa, e por quê
-A crase é facultativa quando o **artigo** é facultativo [1]:
+A crase é facultativa quando o **artigo** é facultativo: [1]
 
 - antes de **pronome possessivo feminino** no singular: "à sua emenda" ou "a sua emenda", como "o seu" e "seu".
 - antes de **nome próprio de mulher**: "à Eunice" ou "a Eunice".
@@ -82,7 +82,7 @@ Resposta de referência: Na primeira, não: o "a" no singular antes de plural é
 ### P2: Por que a crase é facultativa em "Enviei o ofício a sua secretária"?
 Resposta de referência: Porque o artigo antes do possessivo é facultativo. A preposição existe (enviar a). Com artigo, "à sua secretária"; sem artigo, "a sua secretária".
 
-### P3: Complete: "Vou ___ Curitiba amanhã e ___ Bahia no mês que vem."
+### P3: Complete: "Vou ...... Curitiba amanhã e ...... Bahia no mês que vem."
 Resposta de referência: "Vou a Curitiba" (volto de Curitiba, sem artigo) "e à Bahia" (volto da Bahia, com artigo).
 
 ## Resumo para o caderno

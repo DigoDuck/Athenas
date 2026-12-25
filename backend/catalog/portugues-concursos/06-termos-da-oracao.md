@@ -17,7 +17,7 @@ A análise começa sempre no verbo. Ele diz se há sujeito, de que complementos 
 
 ## Explicação
 ### Sujeito: quem concorda com o verbo
-O sujeito é o termo com que o verbo concorda. Ele não precisa vir antes nem praticar a ação: em "Chegaram ontem os documentos", o sujeito é "os documentos". Os tipos são [1]:
+O sujeito é o termo com que o verbo concorda. Ele não precisa vir antes nem praticar a ação: em "Chegaram ontem os documentos", o sujeito é "os documentos". Os tipos são: [1]
 
 - **Simples**: um núcleo. "O fiscal saiu."
 - **Composto**: mais de um núcleo. "O fiscal e o gerente saíram."
@@ -33,7 +33,7 @@ Esse é o ponto mais cobrado do assunto, e o critério é o verbo. Com verbo **t
 O teste é tentar a voz passiva. "Carros foram vendidos" existe; "De carros foram precisados" não existe.
 
 ### Predicado e predicativo
-O predicado muda de nome conforme o núcleo [1]:
+O predicado muda de nome conforme o núcleo: [1]
 
 - **Verbal**: o núcleo é um verbo de ação ou processo. "O menino caiu."
 - **Nominal**: verbo de ligação + predicativo, que é a característica atribuída ao sujeito. "O simulado está difícil."

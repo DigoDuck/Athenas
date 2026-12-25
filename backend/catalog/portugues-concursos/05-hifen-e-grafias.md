@@ -13,11 +13,11 @@ Decidir se uma palavra com prefixo leva hífen e escolher entre as formas que so
 Acentuação gráfica. Saber reconhecer um prefixo, como anti, auto, sub.
 
 ## Ideia central
-No hífen com prefixos, olhe para o encontro das letras: iguais se separam, diferentes se juntam, e o h sempre separa. Nos porquês, olhe para a função: pergunta ou motivo escondido pede "por que"; resposta pede "porque"; fim de frase leva acento; substantivo se escreve junto e com acento. São duas decisões mecânicas, desde que você faça a pergunta certa.
+No hífen com prefixos, olhe para o encontro das letras: iguais se separam, diferentes se juntam, e o h separa. As exceções são poucas e caem em prova. Nos porquês, olhe para a função: pergunta ou motivo escondido pede "por que"; resposta pede "porque"; fim de frase leva acento; substantivo se escreve junto e com acento. Nos dois casos, a decisão fica fácil quando você faz a pergunta certa.
 
 ## Explicação
 ### Hífen com prefixos: a letra final e a letra inicial
-O Acordo Ortográfico organiza o hífen com prefixos (Base XVI) pela letra em que o prefixo termina e pela letra em que a palavra seguinte começa [1]:
+O Acordo Ortográfico organiza o hífen com prefixos (Base XVI) pela letra em que o prefixo termina e pela letra em que a palavra seguinte começa: [1]
 
 - **Segunda palavra com h**: hífen. "Anti-higiênico", "super-homem", "pré-história".
 - **Vogais iguais**: hífen. "Micro-onda", "auto-observação", "anti-ibérico".
@@ -30,9 +30,9 @@ A dobra de r e s tem um motivo: entre vogais, um r só soa fraco (caro) e um s s
 
 Alguns prefixos levam hífen sempre: **ex** (no sentido de estado anterior), **vice**, **sota**, **soto**, e também **pré**, **pós** e **pró** quando são tônicos e a segunda palavra tem vida própria: "ex-presidente", "vice-reitor", "pós-graduação", "pré-natal" [1]. Quando o pre, o pos e o pro são átonos, se juntam: "prever", "pospor", "promover" [1].
 
-O caso limite é o **co**, que se junta mesmo diante de o: "coobrigação", "coordenar" [1]. É a exceção à regra das vogais iguais.
+O caso limite é o **co**, que se junta mesmo diante de o: "coobrigação", "coordenar" [1]. É a exceção à regra das vogais iguais. A regra do h também tem a sua: com **des** e **in**, a palavra perde o h e se escreve junto, como em "desumano" e "inábil" [1].
 
-> [!ia] Na prática, o prefixo "re" também se junta diante de e: "reescrever", "reeleger". O texto do Acordo não o cita entre as exceções, mas essa é a grafia que os dicionários registram.
+> [!ia] Na prática, o prefixo "re" também se junta diante de e: "reescrever", "reeleger". E "sub" leva hífen também diante de r, além de b e h: "sub-região", "sub-base", mas "subsolo". O texto do Acordo não cita nenhum dos dois casos, mas são essas as grafias que os dicionários registram.
 
 ### Hífen em compostos e locuções
 Palavras compostas que formam uma unidade de sentido e em que cada parte mantém o acento próprio levam hífen: "guarda-chuva", "decreto-lei", "arco-íris" [1]. Quando se perdeu a noção de composição, escreve-se junto: "girassol", "pontapé", "paraquedas", "mandachuva" [1].
@@ -42,7 +42,7 @@ As locuções, em geral, não levam hífen: "fim de semana" [2], "cão de guarda
 Nomes de espécies botânicas e zoológicas levam: "couve-flor", "erva-doce", "bem-te-vi" [1]. E também os compostos com **além, aquém, recém e sem**: "recém-nascido", "sem-vergonha" [1].
 
 ### Os quatro porquês
-O Manual de Comunicação do Senado resume assim [3]:
+O Manual de Comunicação do Senado resume assim: [3]
 
 - **Por que** (separado): em perguntas diretas e sempre que couber "por qual motivo" ou "pelo qual". "Por que ele saiu?", "Não sei por que ele saiu", "o caminho por que passei".
 - **Por quê** (separado, com acento): no fim da frase. "Ele saiu por quê?"
@@ -68,7 +68,7 @@ Corrija: "O ex presidente do conselho não explicou porque a reunião anti-racis
 
 Resultado: "O ex-presidente do conselho não explicou por que a reunião antirracismo foi adiada, senão teria de citar o vice-reitor."
 
-Mude o item 2 para "não explicou o ___ do adiamento". Entrou um artigo, a palavra virou substantivo, e agora a forma é "porquê".
+Mude o item 2 para "não explicou o ...... do adiamento". Entrou um artigo, a palavra virou substantivo, e agora a forma é "porquê".
 
 ## Confusões comuns
 - "Por que separado só em pergunta com ponto de interrogação." Também em pergunta indireta: "Quero saber por que você faltou."
@@ -80,7 +80,7 @@ Mude o item 2 para "não explicou o ___ do adiamento". Entrou um artigo, a palav
 ### P1: Escreva com ou sem hífen: auto + escola, contra + ataque, inter + regional, sub + solo, mini + saia.
 Resposta de referência: Autoescola (vogais diferentes), contra-ataque (vogais iguais), inter-regional (inter + r), subsolo (consoante diferente, junto), minissaia (vogal + s, dobra o s).
 
-### P2: Complete com a forma certa: "Ninguém sabe ___ a obra parou. O ___ da demora não foi divulgado. Parou ___?"
+### P2: Complete com a forma certa: "Ninguém sabe ...... a obra parou. O ...... da demora não foi divulgado. Parou ......?"
 Resposta de referência: "Ninguém sabe por que a obra parou" (por qual motivo). "O porquê da demora" (substantivo, com artigo). "Parou por quê?" (fim de frase).
 
 ### P3: Por que "coordenar" não leva hífen, se o prefixo termina em o e a palavra seguinte começa por o?
@@ -89,7 +89,8 @@ Resposta de referência: Porque o prefixo "co" é exceção à regra das vogais 
 ## Resumo para o caderno
 - Prefixo + h: hífen. Vogais iguais: hífen. Vogais diferentes: junto.
 - Vogal + r ou s: junto e dobra (antissocial, minissaia).
-- Hiper, inter, super + r: hífen.
+- Hiper, inter, super, sub + r: hífen (sub-região).
+- Des e in: junto, sem o h (desumano, inábil).
 - Ex, vice, pré, pós, pró tônicos: hífen sempre. Co: junto.
 - Locução sem hífen, menos as consagradas (cor-de-rosa, pé-de-meia).
 - Por que = por qual motivo. Por quê = fim de frase.
@@ -105,6 +106,6 @@ Resposta de referência: Porque o prefixo "co" é exceção à regra das vogais 
 ## Flashcards
 - C1: Prefixo terminado em vogal + palavra começada por r ou s: como se escreve? :: Tudo junto, com a consoante dobrada (antissemita, minissaia).
 - C2: Prefixo e palavra seguinte com vogais iguais no encontro: hífen ou junto? :: Hífen (micro-onda), exceto com "co" e "re" (coordenar, reescrever).
-- C3: Que forma se usa em "Não sei ___ ele saiu"? :: Por que (cabe "por qual motivo").
+- C3: Que forma se usa em "Não sei ...... ele saiu"? :: Por que (cabe "por qual motivo").
 - C4: Quando se escreve "porquê"? :: Quando é substantivo, sinônimo de "o motivo", em geral com artigo.
 - C5: "Senão" equivale a quê? :: A "do contrário" ou "a não ser"; "se não" equivale a "caso não".

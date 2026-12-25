@@ -22,7 +22,7 @@ A coesão aparece em marcas linguísticas presentes na superfície do texto; a c
 ### Retomar: a coesão referencial
 Para não repetir a mesma palavra, o texto ativa um referente e depois o reativa. Quando o termo aponta para trás, há **anáfora**; quando aponta para a frente, há **catáfora** [1]. Em "Ana saiu cedo; ela tinha prova", "ela" é anafórico. Em "Só peço isto: silêncio", "isto" é catafórico, porque o conteúdo vem depois.
 
-Os recursos para retomar são de dois tipos [1]:
+Os recursos para retomar são de dois tipos: [1]
 
 - **Gramaticais**: pronomes, numerais, advérbios como "lá" e "ali", artigos definidos. "Vi um cão na rua. O cão mancava": o artigo definido avisa que é o mesmo cão.
 - **Lexicais**: sinônimos, hiperônimos (o nome da classe no lugar do nome do membro), nomes genéricos e descrições. "O gato subiu no telhado. O animal ficou lá a noite toda."

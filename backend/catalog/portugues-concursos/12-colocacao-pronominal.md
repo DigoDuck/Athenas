@@ -20,7 +20,7 @@ O pronome átono se apoia no verbo e tem três posições: antes (próclise), no
 No Brasil, a tendência da fala é a próclise em quase tudo: "Me diga", "Te vi ontem" [1]. A norma formal seguiu outro caminho e trata a ênclise como a posição normal [2]. A prova cobra a distância entre as duas. Quem decide pelo ouvido erra justamente nas frases que soam bem.
 
 ### Próclise: a palavra que atrai
-A próclise é obrigatória quando há palavra atrativa antes do verbo, sem pausa entre as duas [2]:
+A próclise é obrigatória quando há palavra atrativa antes do verbo, sem pausa entre as duas: [2]
 
 - **Negação**: "**Nunca o** vi tão sereno", "**Não se** esqueça".
 - **Pronome ou advérbio interrogativo**: "**Quem lhe** disse isso?"
@@ -28,7 +28,7 @@ A próclise é obrigatória quando há palavra atrativa antes do verbo, sem paus
 - **Oração subordinada desenvolvida**, com conjunção ou pronome relativo: "Espero **que me** avise", "o livro **que lhe** dei".
 - **Gerúndio precedido de "em"**: "**Em se** tratando de prazos".
 
-A pausa desliga a atração. O Manual da FUNAG aponta que, com vírgula depois do advérbio, volta a ênclise [2]: "Agora **se** fala em acordo", mas "Agora, fala-**se** em acordo".
+A pausa desliga a atração. O Manual da FUNAG aponta que, com vírgula depois do advérbio, volta a ênclise: [2] "Agora **se** fala em acordo", mas "Agora, fala-**se** em acordo".
 
 ### Mesóclise: só no futuro
 Com o verbo no futuro do presente ou no futuro do pretérito, a ênclise é proibida [3]. "Farei-lhe" e "diria-se" são erros. Sobram dois caminhos: próclise, se houver palavra que a permita, ou mesóclise, com o pronome no meio do verbo: "**Far-lhe-ei** um favor", "**Dir-se-ia** que é fácil".
@@ -38,7 +38,7 @@ A palavra atrativa vence a mesóclise: "**Não lhe** farei", e nunca "Não far-l
 ### Ênclise: início de frase e outros casos
 Usa-se a ênclise quando o verbo abre a frase e não está no futuro: "**Diga-nos** a verdade" [4]. Também com imperativo afirmativo ("Peça-**lhe** desculpas") e com gerúndio sem palavra atrativa ("saiu, **deixando-a** só") [4].
 
-Com infinitivo, as duas posições são aceitas [2]: "para **ajudá-lo**" e "para **o ajudar**".
+Com infinitivo, as duas posições são aceitas: [2] "para **ajudá-lo**" e "para **o ajudar**".
 
 Com **particípio, nunca há ênclise**: "tinham queixado-se" está errado; diz-se "tinham **se** queixado" ou "tinham-**se** queixado" [3].
 

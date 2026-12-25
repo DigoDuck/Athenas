@@ -17,7 +17,7 @@ Período composto tem mais de um verbo ou locução verbal, e cada um abre uma o
 
 ## Explicação
 ### Coordenação: orações lado a lado
-As coordenadas não dependem uma da outra na estrutura. Podem vir sem conjunção (assindéticas: "Cheguei, sentei, esperei") ou com conjunção (sindéticas), classificadas pelo sentido [1]:
+As coordenadas não dependem uma da outra na estrutura. Podem vir sem conjunção (assindéticas: "Cheguei, sentei, esperei") ou com conjunção (sindéticas), classificadas pelo sentido: [1]
 
 - **Aditivas**: e, nem.
 - **Adversativas**: mas, porém, contudo, todavia, entretanto, no entanto.
