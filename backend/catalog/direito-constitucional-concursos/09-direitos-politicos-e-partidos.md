@@ -57,7 +57,7 @@ A **cassação** de direitos políticos é proibida. A perda ou a suspensão só
 - incapacidade civil absoluta;
 - condenação criminal transitada em julgado, enquanto durarem seus efeitos;
 - **prisão provisória, durante o período de recolhimento** (inciso III-A);
-- recusa de cumprir obrigação imposta a todos ou prestação alternativa;
+- recusa de cumprir obrigação imposta a todos **e** também a prestação alternativa, nos termos do art. 5º, VIII;
 - improbidade administrativa.
 
 O inciso **III-A** é novo: veio com a Emenda Constitucional 142, de dezembro de 2026 [2]. Até então, o preso provisório mantinha o direito de votar, e é isso que dizem os materiais mais antigos.

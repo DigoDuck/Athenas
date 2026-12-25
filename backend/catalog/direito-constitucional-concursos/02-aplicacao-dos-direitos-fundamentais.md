@@ -37,7 +37,7 @@ A armadilha está entre a contida e a limitada, porque as duas citam a lei. A di
 
 Mesmo a norma limitada produz algum efeito desde a promulgação. As programáticas revogam leis anteriores incompatíveis, servem de parâmetro para declarar inconstitucional a lei que as contrarie e orientam a interpretação [4]. Nenhuma norma constitucional é só um conselho.
 
-> [!ia] Exemplo muito cobrado de norma limitada: o direito de greve do servidor público, que será exercido "nos termos e nos limites definidos em lei específica" (art. 37, VII). Compare com a greve dos trabalhadores em geral (art. 9º), que já pode ser exercida.
+> [!ia] Exemplo muito cobrado de norma limitada: o direito de greve do servidor público, que será exercido "nos termos e nos limites definidos em lei específica" (art. 37, VII). Compare com a greve dos trabalhadores em geral (art. 9º), que não esperou lei. Isso não quer dizer que o servidor esteja proibido de fazer greve: enquanto a lei específica não vem, o STF mandou aplicar a ele, no que couber, a lei de greve do setor privado (Mandados de Injunção 670, 708 e 712).
 
 ### Tratados: três degraus possíveis
 O § 3º do art. 5º diz que os tratados e convenções internacionais **sobre direitos humanos** aprovados em cada Casa do Congresso, em **dois turnos**, por **três quintos** dos votos dos membros, equivalem às **emendas constitucionais** [1]. É preciso juntar os dois requisitos: o assunto e o rito.

@@ -34,6 +34,12 @@ A mudança não vale toda de uma vez: [2]
 
 A redução se aplica aos contratos em curso e não permite **nenhuma redução salarial** [2]. Se a questão pede o texto do inciso, são 40 horas. Se pede o que se aplica hoje, confira a data: durante a transição, são 42.
 
+A própria emenda abre exceções: [2]
+
+- **compensação do repouso** (art. 7º, § 2º): convenção ou acordo **coletivo** pode fixar a **média** de 2 dias por semana dentro do mês, garantido pelo menos 1 dia em cada semana;
+- **empregado com diploma superior** que ganha pelo menos **duas vezes e meia o teto** do Regime Geral de Previdência: as regras de duração do trabalho não se aplicam, mas o repouso, sim. A exceção não alcança o empregado público;
+- **contratos da administração pública** com mão de obra que já existiam na publicação: a nova jornada começa com o aditamento do contrato ou, sem ele, ao fim de um ano.
+
 O **turno ininterrupto de revezamento** continua com jornada de **6 horas**, salvo negociação coletiva (XIV) [1].
 
 ### Outros direitos do art. 7º
@@ -73,7 +79,7 @@ Uma empresa reúne os funcionários em janeiro de 2027 e propõe três medidas. 
 
 1. "Como a jornada caiu de 44 para 42 horas, o salário cai na mesma proporção." **Não pode.** A Emenda 141 proíbe qualquer redução salarial por causa da nova jornada.
 2. "Quem assinar um acordo individual aceita reduzir o salário em 10% para manter o emprego." **Não pode.** A irredutibilidade só cede a convenção ou acordo **coletivo**.
-3. "O repouso será de um dia por semana, até a jornada chegar a 40 horas." **Não pode.** O repouso de 2 dias entrou em vigor dois meses depois da publicação, junto com o limite de 42 horas, e não espera o de 40.
+3. "O repouso será de um dia por semana, até a jornada chegar a 40 horas." **Não pode**, por decisão da empresa. O repouso de 2 dias entrou em vigor dois meses depois da publicação, junto com o limite de 42 horas, e não espera o de 40. Só norma coletiva poderia fixar compensação, e com média de 2 dias no mês.
 
 Mude o item 2: a redução de 10% vem de um acordo coletivo assinado pelo sindicato. Agora a exceção do inciso VI está presente, e a medida passa a ser possível, desde que não seja um disfarce para compensar a nova jornada.
 
@@ -95,7 +101,7 @@ Resposta de referência: Não. O art. 8º, I, proíbe que a lei exija autorizaç
 
 ## Resumo para o caderno
 - Art. 6º: educação, saúde, alimentação, trabalho, moradia, transporte, lazer, segurança, previdência, maternidade e infância, desamparados.
-- Jornada: 8h por dia, 40h por semana (transição: 42h). Repouso: 2 dias.
+- Jornada: 8h por dia, 40h por semana (transição: 42h). Repouso: 2 dias (norma coletiva pode compensar, com média de 2 no mês).
 - Sem redução de salário pela nova jornada.
 - Hora extra 50%; férias mais um terço; gestante 120 dias; aviso 30 dias.
 - Menor de 18: sem noturno, perigoso, insalubre. Menor de 16: só aprendiz, a partir de 14.

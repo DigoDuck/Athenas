@@ -94,7 +94,7 @@ Resposta de referência: Não. Depois da Emenda 131, de 2023, adquirir outra nac
 
 ## Resumo para o caderno
 - Nasceu aqui: nato, salvo pais estrangeiros a serviço do país deles.
-- Nasceu fora + pai ou mãe a serviço do Brasil: nato.
+- Nasceu fora + pai ou mãe brasileiro, um deles a serviço do Brasil: nato.
 - Nasceu fora + pai ou mãe brasileiro: registro, ou residência + opção.
 - Língua portuguesa: 1 ano + idoneidade. Demais: 15 anos + sem condenação penal.
 - Privativos: linha sucessória, diplomata, oficial, ministro da Defesa.

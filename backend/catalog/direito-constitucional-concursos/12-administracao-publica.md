@@ -33,6 +33,8 @@ O prazo de validade é de **até dois anos**, prorrogável **uma vez, por igual 
 
 Há ainda a **contratação por tempo determinado**, para atender a necessidade temporária de **excepcional interesse público**, nos casos da lei (IX) [1]. A lei reserva percentual de cargos às **pessoas com deficiência** (VIII). O servidor pode **sindicalizar-se** (VI) e fazer **greve**, nos termos e limites de **lei específica** (VII) [1].
 
+> [!ia] Enquanto essa lei específica não vem, o STF mandou aplicar aos servidores, no que couber, a lei de greve do setor privado.
+
 ### Ganhar e acumular
 A remuneração só pode ser fixada ou alterada por **lei específica**, assegurada a **revisão geral anual**, na mesma data e sem distinção de índices (X). É vedado vincular ou equiparar remunerações (XIII) [1]. O **teto** geral é o subsídio dos Ministros do **STF** (XI), e as parcelas de caráter indenizatório previstas em lei ordinária nacional, aprovada pelo Congresso, não contam para ele (§ 11) [1].
 

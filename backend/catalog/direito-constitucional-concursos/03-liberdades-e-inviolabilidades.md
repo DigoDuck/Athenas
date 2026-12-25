@@ -63,7 +63,9 @@ Um sindicato quer fazer um ato numa praça no sábado. A prefeitura responde que
 2. O segundo motivo é sério. A reunião não pode frustrar outra **anteriormente convocada para o mesmo local**. A feira veio antes.
 3. Conclusão: o ato não pode ocupar aquela praça naquele horário, mas pode acontecer em outro lugar ou em outra hora, bastando avisar.
 
-Mude um dado: a feira foi marcada depois do aviso do sindicato. Agora a preferência é do ato, e a prefeitura não tem motivo algum. E se alguns participantes levarem armas? O direito é de reunir-se "pacificamente, sem armas": a proteção constitucional não cobre essa reunião.
+Mude um dado: a feira foi marcada depois do aviso do sindicato. Agora a preferência é do ato, e a prefeitura não tem motivo algum.
+
+> [!ia] E se dois participantes levarem armas? A proteção é para quem se reúne "pacificamente, sem armas". Os dois a perdem e podem ser retirados, mas isso não basta para dissolver a reunião pacífica dos demais.
 
 ## Confusões comuns
 - "Com ordem judicial se entra na casa a qualquer hora." Só durante o dia. À noite, só com consentimento, flagrante, desastre ou socorro.
