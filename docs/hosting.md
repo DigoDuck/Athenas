@@ -65,6 +65,9 @@ without one. Diogo signs in at `/admin/` with it to create the testers' accounts
 and to reset a forgotten password. There is no sign-up page and no email. An account that holds
 data cannot be deleted; uncheck "Active" instead (D-046).
 
+A tester's 28 days start at their first sign-in (D-061). To try the access link, use a throwaway
+account: signing in with a tester's own link starts their window.
+
 ## Gerar com IA
 
 "Novo tema" shows "Gerar com IA" only when the backend has `ANTHROPIC_API_KEY` (D-049). Before

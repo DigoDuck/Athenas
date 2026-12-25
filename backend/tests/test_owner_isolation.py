@@ -5,7 +5,7 @@ agent; `tests/acceptance/` stays Diogo's.
 """
 
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -219,17 +219,20 @@ def test_the_day28_command_reads_one_person_and_asks_which_when_there_are_severa
     ana, bruno, capsys
 ):
     complete_activity(ana["event"])
-    day_2 = datetime(2026, 10, 18, 12, tzinfo=ZoneInfo("America/Bahia"))
-    SessionEvent.objects.filter(pk=ana["event"].pk).update(completed_at=day_2)
+    noon = datetime(2026, 12, 28, 12, tzinfo=ZoneInfo("America/Bahia"))
+    SessionEvent.objects.filter(pk=ana["event"].pk).update(started_at=noon, completed_at=noon)
+    next_day = noon + timedelta(days=1)
+    opened = start_activity(SessionEvent.Kind.APP_OPENED, owner=bruno.user)
+    SessionEvent.objects.filter(pk=opened.pk).update(started_at=next_day)
 
     with pytest.raises(CommandError, match="--user"):
-        call_command("day28", "--today", "2026-10-20")
-    call_command("day28", "--today", "2026-10-20", "--user", "ana")
-    call_command("day28", "--today", "2026-10-20", "--user", "bruno")
+        call_command("day28", "--today", "2026-12-30")
+    call_command("day28", "--today", "2026-12-30", "--user", "ana")
+    call_command("day28", "--today", "2026-12-30", "--user", "bruno")
 
     ana_report, bruno_report = capsys.readouterr().out.split("Day 28 metric")[1:]
-    assert "| 1 | 2026-10-17 to 2026-10-23 | 1 | 10-18 |" in ana_report
-    assert "| 1 | 2026-10-17 to 2026-10-23 | 0 | none |" in bruno_report
+    assert "| 1 | 2026-12-28 to 2027-01-03 | 1 | 12-28 |" in ana_report
+    assert "| 1 | 2026-12-29 to 2027-01-04 | 0 | none |" in bruno_report
 
 
 def test_my_data_download_holds_my_rows_and_no_one_elses(ana, bruno):

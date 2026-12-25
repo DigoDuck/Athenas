@@ -1,7 +1,8 @@
-"""Day 28 metric (spec 4.11.2, DECISIONS.md D-010, D-029 and D-038).
+"""Day 28 metric (spec 4.11.2, DECISIONS.md D-010, D-029 and D-038) and a tester's (D-061).
 
 Written by the agent; `tests/acceptance/` stays Diogo's. The spec has no scenario for the metric,
-so these follow the D-010 reading line by line, plus the read-only guarantee of the command.
+so these follow the D-010 and D-061 readings line by line, plus the read-only guarantee of the
+command.
 """
 
 from datetime import date, datetime, timedelta
@@ -117,18 +118,25 @@ def test_a_past_read_date_ignores_the_days_of_use_after_it():
     assert metric["reading"] == "pending"
 
 
-def finished_at(when, *, completed=True):
+@pytest.fixture
+def diogo(owner):
+    """The test account as Diogo's, whose window starts on the fixed day 1 (D-029)."""
+    owner.is_superuser = True
+    owner.save()
+
+
+def finished_at(when, *, completed=True, **fields):
     finished = when if completed else None
     return SessionEvent.objects.create(
         kind=SessionEvent.Kind.REVIEW_SESSION,
         started_at=when,
         ended_at=finished,
         completed_at=finished,
+        **fields,
     )
 
 
-@pytest.mark.django_db
-def test_the_command_counts_completed_activities_by_bahia_day(capsys):
+def test_the_command_counts_completed_activities_by_bahia_day(diogo, capsys):
     for day in (17, 18, 19):
         finished_at(datetime(2026, 10, day, 10, 0, tzinfo=BAHIA))
         finished_at(datetime(2026, 10, day, 11, 0, tzinfo=BAHIA))
@@ -147,8 +155,7 @@ def test_the_command_counts_completed_activities_by_bahia_day(capsys):
     assert out.index("Features that shipped") < out.index("Sessions lost") < out.index("Reading:")
 
 
-@pytest.mark.django_db
-def test_the_command_prints_the_support_metrics_over_the_closed_days(capsys):
+def test_the_command_prints_the_support_metrics_over_the_closed_days(diogo, capsys):
     opened = datetime(2026, 10, 18, 9, 0, tzinfo=BAHIA)
     SessionEvent.objects.create(kind=SessionEvent.Kind.APP_OPENED, started_at=opened)
     finished_at(opened + timedelta(seconds=30))
@@ -183,3 +190,61 @@ def test_the_command_cannot_write(monkeypatch):
     with pytest.raises(DatabaseError, match="read-only transaction"):
         call_command("day28")
     assert not Area.objects.exists()
+
+
+@pytest.mark.django_db
+def test_a_testers_blocks_count_from_the_bahia_day_of_their_first_sign_in(
+    django_user_model, capsys
+):
+    ana = django_user_model.objects.create_user("ana")
+    # 23:30 in Bahia on the 28th is already the 29th in UTC. Later visits do not move the start.
+    for day, hour, minute in ((28, 23, 30), (30, 9, 0)):
+        opened = datetime(2026, 12, day, hour, minute, tzinfo=BAHIA)
+        SessionEvent.objects.create(owner=ana, kind=SessionEvent.Kind.APP_OPENED, started_at=opened)
+
+    call_command("day28", "--today", "2026-12-31", "--user", "ana")
+
+    out = capsys.readouterr().out
+    assert "| 1 | 2026-12-28 to 2027-01-03 |" in out
+    assert "| 4 | 2027-01-18 to 2027-01-24 |" in out
+    assert "Bahia days 2026-12-28 to 2026-12-30." in out  # the support metrics
+    # What D-010 has Diogo write by hand is about his own month.
+    assert "write by hand" not in out
+
+
+@pytest.mark.django_db
+def test_a_tester_who_never_signed_in_has_no_window_yet(django_user_model, capsys):
+    django_user_model.objects.create_user("ana")
+    call_command("day28", "--today", "2026-12-31", "--user", "ana")
+    out = capsys.readouterr().out
+    assert "has not signed in yet" in out
+    assert "| Block |" not in out
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("counts", "today", "reading"),
+    [
+        ({"b1": 3, "b2": 3, "b4": 3}, "2027-01-25", "met the bar"),
+        # 2 of 4 would open D-010's extension, and blocks 3 and 4 its tie-break.
+        ({"b1": 3, "b2": 3}, "2027-01-25", "did not meet the bar"),
+        ({"b3": 3, "b4": 3}, "2027-01-25", "did not meet the bar"),
+        # Two blocks missed: the other two cannot make three.
+        ({}, "2027-01-11", "did not meet the bar"),
+        ({"b1": 3}, "2027-01-11", "not decided yet"),
+    ],
+)
+def test_a_tester_needs_three_of_four_blocks_with_no_extension(
+    counts, today, reading, django_user_model, capsys
+):
+    ana = django_user_model.objects.create_user("ana")
+    first = datetime(2026, 12, 28, 9, 0, tzinfo=BAHIA)
+    SessionEvent.objects.create(owner=ana, kind=SessionEvent.Kind.APP_OPENED, started_at=first)
+    for day in use(**counts):
+        finished_at(first + (day - date(2026, 10, 17)), owner=ana)
+
+    call_command("day28", "--today", today, "--user", "ana")
+
+    out = capsys.readouterr().out
+    assert f"Reading: {reading}" in out
+    assert "| 5 |" not in out

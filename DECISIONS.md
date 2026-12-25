@@ -1409,6 +1409,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   export now holds password hashes, so the vault copy is as private as the accounts. `day28`
   still counts from Diogo's day 1 (D-029): a tester's own window, from their first sign-in
   (plan section 7), needs a start date per person and waits for the launch slice (L1).
+- Note: D-061 gives each tester their own window. The rest of this entry stands.
 
 ### D-047: Backups off the PC run as a daily export on the host, and each person can download their own data
 
@@ -1939,3 +1940,44 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   dusk; a dedicated dusk photograph per scene would be closer. The theme does not follow the
   system's `prefers-color-scheme`. Frontend only, no migration and no new test; checked by hand
   in Chromium at 1440x900 in both themes.
+
+### D-061: A tester's 28 days start at their first sign-in, and the phase needs 2 of the 3 testers
+
+- Date: 2026-12-25. Source: section 7 of `docs/plan-testers.md`, which asks for this entry before
+  anyone starts. Diogo asked for the launch's open items to be closed. The agent took the plan's
+  recommended reading and filled what it left open, listed apart below. D-059 (first courses) and
+  D-060 (site audit) are reserved by parallel PRs.
+- Context: `day28` counted every account from Diogo's day 1, 2026-10-17 (D-029). That window closed
+  on 2026-11-13, so a tester would read "hypothesis not confirmed" on their first day. D-046 left
+  this for the launch.
+- Decision, as the plan has it:
+  - Window: four blocks of 7 Bahia days per tester, from the day of their own first sign-in. A day
+    of use is D-038's: a Bahia day with at least one completed activity, of any kind.
+  - A tester meets the bar with 3 or more days of use in at least 3 of their 4 blocks.
+  - The phase works if at least 2 of the 3 testers meet the bar. Diogo is not one of the three: his
+    month keeps D-010, D-029 and D-038 as they are.
+  - At the end each tester answers five short questions (what they used, what they missed, what
+    they used instead).
+- Decision, filled by the agent:
+  - No extension and no tie-break, so 2 of 4 blocks does not meet the bar. The plan counts "their 4
+    blocks", and D-010's 14 extra days allow no new features, which does not fit three windows that
+    start on different days.
+  - The three are the people invited. Someone who never signs in, or stops, still counts in the 3,
+    so a no-show cannot improve the result afterwards.
+  - The phase is read when every window that started has ended, or sooner if no open window can
+    change the result.
+  - Fewer than 2: the phase did not work. A written diagnosis from the session events and the
+    answers comes before any new feature, and the next decision is Diogo's, as in D-010.
+  - The five answers explain the numbers and do not change the reading.
+  - This repository is public, so the verdict says tester A, B and C, never a name or username.
+- How it is computed: the first sign-in is the account's first session event, because the access
+  link (D-057) opens Início, which records `app_opened`; Django's `last_login` keeps only the
+  latest. No new column and no migration. `day28 --user <username>` prints the four blocks, the
+  support metrics over the same days and whether that tester met the bar. A superuser is read as
+  Diogo. One run per tester; the 2 of 3 is counted by hand.
+- Why: a rule written after the first numbers bends to them (D-010, D-038), and one shared start
+  date would take days away from whoever signs in later.
+- Cost and risks: signing in with a tester's own link to try it starts their window, so try links
+  with a throwaway account (`docs/hosting.md`). The three know Diogo and may use the app as a
+  favor: "works" means this group kept coming back for four weeks, not that strangers would. Tests
+  written by the agent: `backend/tests/test_day28_metric.py` and `test_owner_isolation.py`.
