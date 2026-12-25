@@ -1,0 +1,202 @@
+[
+  {
+    "format": "choices",
+    "statement": "Constitui fundamento da República Federativa do Brasil, segundo o art. 1º da Constituição,",
+    "options": [
+      "a defesa da paz",
+      "a independência nacional",
+      "a cidadania",
+      "a garantia do desenvolvimento nacional",
+      "a cooperação entre os povos para o progresso da humanidade"
+    ],
+    "key": "C",
+    "explanation": "Os fundamentos são soberania, cidadania, dignidade da pessoa humana, valores sociais do trabalho e da livre iniciativa e pluralismo político. Garantir o desenvolvimento nacional é objetivo (art. 3º); as outras três opções são princípios das relações internacionais (art. 4º).",
+    "basis": "Constituição Federal, arts. 1º, 3º e 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Entre os objetivos fundamentais da República, previstos no art. 3º da Constituição, está",
+    "options": [
+      "reduzir as desigualdades sociais e regionais",
+      "promover a autodeterminação dos povos",
+      "erradicar as desigualdades sociais e regionais",
+      "assegurar o pluralismo político",
+      "reduzir a pobreza e a marginalização"
+    ],
+    "key": "A",
+    "explanation": "A Constituição manda erradicar a pobreza e a marginalização e reduzir as desigualdades; duas opções invertem os verbos. O pluralismo político é fundamento, e a autodeterminação dos povos é princípio das relações internacionais.",
+    "basis": "Constituição Federal, art. 3º, III: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que reúne apenas princípios que regem o Brasil em suas relações internacionais, segundo o art. 4º da Constituição.",
+    "options": [
+      "repúdio ao terrorismo e ao racismo, livre iniciativa e autodeterminação dos povos",
+      "soberania, defesa da paz e não-intervenção",
+      "prevalência dos direitos humanos, cidadania e independência nacional",
+      "não-intervenção, igualdade entre os Estados e concessão de asilo político",
+      "solução pacífica dos conflitos, pluralismo político e defesa da paz"
+    ],
+    "key": "D",
+    "explanation": "Cada uma das outras opções mistura um fundamento do art. 1º: soberania, cidadania, pluralismo político e livre iniciativa.",
+    "basis": "Constituição Federal, arts. 1º e 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em consulta à sua população, um Estado da Federação aprova a própria separação do Brasil. Segundo a Constituição, essa decisão é",
+    "options": [
+      "válida, porque todo o poder emana do povo, que pode exercê-lo diretamente.",
+      "inválida, porque a união dos entes federados é indissolúvel, e a tentativa pode levar à intervenção federal.",
+      "válida, em razão do princípio da autodeterminação dos povos.",
+      "inválida apenas se a consulta não tiver sido convocada pela Justiça Eleitoral.",
+      "válida, se for confirmada por lei complementar do Congresso Nacional."
+    ],
+    "key": "B",
+    "explanation": "O art. 1º fala em união indissolúvel, e o art. 34, I, permite a intervenção para manter a integridade nacional. A autodeterminação dos povos orienta as relações do Brasil com outros países, e o exercício direto do poder ocorre nos termos da Constituição.",
+    "basis": "Constituição Federal, arts. 1º e 34, I: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Segundo a Constituição, o povo exerce o poder por meio de representantes eleitos ou diretamente.",
+    "key": "C",
+    "explanation": "É o que diz o parágrafo único do art. 1º, com a ressalva \"nos termos desta Constituição\". O exercício direto ocorre, por exemplo, no plebiscito e no referendo.",
+    "basis": "Constituição Federal, art. 1º, parágrafo único: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "São Poderes da União, independentes e harmônicos entre si, o Legislativo, o Executivo, o Judiciário e o Ministério Público.",
+    "key": "E",
+    "explanation": "O art. 2º enumera três Poderes. O Ministério Público é instituição essencial à Justiça, mas não é Poder.",
+    "basis": "Constituição Federal, art. 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A Constituição determina que o Brasil busque a integração econômica, política, social e cultural dos povos da América do Sul, visando à formação de uma comunidade sul-americana de nações.",
+    "key": "E",
+    "explanation": "O texto fala em povos da América Latina e em comunidade latino-americana de nações.",
+    "basis": "Constituição Federal, art. 4º, parágrafo único: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Os valores sociais do trabalho e da livre iniciativa figuram juntos, em um mesmo inciso, entre os fundamentos da República.",
+    "key": "C",
+    "explanation": "É o inciso IV do art. 1º. A Constituição põe os dois valores lado a lado, sem escolher entre eles.",
+    "basis": "Constituição Federal, art. 1º, IV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "\"É livre o exercício de qualquer trabalho, ofício ou profissão, atendidas as qualificações profissionais que a lei estabelecer.\" Na classificação de José Afonso da Silva, essa norma tem eficácia",
+    "options": [
+      "plena, pois a lei não pode restringir o direito.",
+      "programática, pois fixa uma meta a ser alcançada pelo Estado.",
+      "exaurida, pois já cumpriu a sua finalidade.",
+      "limitada, pois só produz efeitos depois de editada a lei.",
+      "contida, pois produz efeitos desde logo e pode ser restringida por lei."
+    ],
+    "key": "E",
+    "explanation": "Sem lei que exija qualificação, a profissão pode ser exercida livremente: o direito já funciona. A lei, quando vem, restringe. Se o direito dependesse da lei para existir, a eficácia seria limitada.",
+    "basis": "Campagnoli e Cunha, Classificação e aplicabilidade das normas constitucionais: https://jus.com.br/artigos/48494/classificacao-e-aplicabilidade-das-normas-constitucionais",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Um tratado internacional sobre direitos humanos equivale a emenda constitucional quando é aprovado",
+    "options": [
+      "em cada Casa do Congresso Nacional, em dois turnos, por maioria absoluta.",
+      "em cada Casa do Congresso Nacional, em um turno, por dois terços dos votos dos membros.",
+      "em sessão conjunta do Congresso Nacional, em um turno, por três quintos dos votos dos membros.",
+      "em cada Casa do Congresso Nacional, em dois turnos, por três quintos dos votos dos respectivos membros.",
+      "pelo Senado Federal, em dois turnos, por dois terços dos votos dos membros."
+    ],
+    "key": "D",
+    "explanation": "O rito é o mesmo das emendas: cada Casa, dois turnos, três quintos. As outras opções alteram o local da votação, o número de turnos ou o quórum.",
+    "basis": "Constituição Federal, art. 5º, § 3º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "De acordo com o § 1º do art. 5º da Constituição, as normas definidoras dos direitos e garantias fundamentais têm",
+    "options": [
+      "aplicação subsidiária",
+      "aplicação condicionada à edição de lei",
+      "caráter programático",
+      "eficácia limitada",
+      "aplicação imediata"
+    ],
+    "key": "E",
+    "explanation": "O texto diz \"aplicação imediata\". Isso não impede que algumas dessas normas dependam de lei para produzir todos os efeitos; a regra é aplicá-las até onde o texto permitir.",
+    "basis": "Constituição Federal, art. 5º, § 1º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "A Constituição garante certo direito \"nos termos da lei\". A lei não foi editada, e a falta dela impede que o direito seja exercido por inteiro. Na classificação de José Afonso da Silva, a norma",
+    "options": [
+      "tem eficácia limitada e, mesmo sem a lei, já serve de parâmetro para invalidar leis que a contrariem.",
+      "é inválida enquanto a lei não for editada.",
+      "tem eficácia contida, porque menciona a lei.",
+      "tem eficácia plena, porque todo direito fundamental tem aplicação imediata.",
+      "tem eficácia limitada e, sem a lei, não produz efeito jurídico algum."
+    ],
+    "key": "A",
+    "explanation": "Se o direito não se completa sem a lei, a eficácia é limitada. Ainda assim, a norma produz efeitos desde a promulgação: revoga leis incompatíveis, serve de parâmetro de inconstitucionalidade e orienta a interpretação. A menção à lei, sozinha, não define a classe.",
+    "basis": "Campagnoli e Cunha, Classificação e aplicabilidade das normas constitucionais: https://jus.com.br/artigos/48494/classificacao-e-aplicabilidade-das-normas-constitucionais",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Os direitos e garantias fundamentais protegidos pela Constituição são apenas os que constam dos incisos do art. 5º, que formam um rol fechado.",
+    "key": "E",
+    "explanation": "O § 2º do art. 5º diz que os direitos expressos não excluem outros, decorrentes do regime, dos princípios e dos tratados. Além disso, há direitos fundamentais fora do art. 5º, como os sociais.",
+    "basis": "Constituição Federal, art. 5º, § 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "As normas programáticas, embora tracem metas para o Estado, produzem efeitos desde a promulgação, como o de orientar a interpretação das leis.",
+    "key": "C",
+    "explanation": "Toda norma constitucional tem alguma eficácia. As programáticas revogam leis incompatíveis, servem de parâmetro de controle e orientam a interpretação, ainda que dependam de ação do Estado para se realizar por inteiro.",
+    "basis": "Campagnoli e Cunha, Classificação e aplicabilidade das normas constitucionais: https://jus.com.br/artigos/48494/classificacao-e-aplicabilidade-das-normas-constitucionais",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Um tratado de comércio aprovado em cada Casa do Congresso Nacional, em dois turnos, por três quintos dos votos dos respectivos membros, equivale a emenda constitucional.",
+    "key": "E",
+    "explanation": "O § 3º do art. 5º só alcança tratados e convenções sobre direitos humanos. O rito, sem o assunto, não basta.",
+    "basis": "Constituição Federal, art. 5º, § 3º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "O Brasil se submete à jurisdição de Tribunal Penal Internacional a cuja criação tenha manifestado adesão.",
+    "key": "C",
+    "explanation": "É o texto do § 4º do art. 5º, incluído pela Emenda Constitucional 45, de 2004.",
+    "basis": "Constituição Federal, art. 5º, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  }
+]
