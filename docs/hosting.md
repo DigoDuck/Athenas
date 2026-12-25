@@ -72,7 +72,7 @@ first, because the rows it reads go too.
 
 A tester's 28 days start at their first sign-in (D-061). To try the access link, use a throwaway
 account: signing in with a tester's own link starts their window. Send the three links close
-together: whoever first signs in more than 14 days after the first of them does not count.
+together: whoever first signs in more than 14 days after the first of them does not meet the bar.
 
 ## Gerar com IA
 
