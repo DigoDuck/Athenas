@@ -270,8 +270,8 @@ def day28_metric(days, *, today) -> dict:
 def first_sign_in(owner):
     """The Bahia day a tester's window starts, or None before it (D-061).
 
-    The access link lands on Início, which records `app_opened`, so the first event is the first
-    sign-in. Django's own `last_login` keeps only the latest one.
+    The access link lands on Início, which records `app_opened`, so the first event stands for the
+    first sign-in. Django's own `last_login` keeps only the latest one.
     """
     first = SessionEvent.objects.filter(owner=owner).order_by("started_at").first()
     return first and timezone.localdate(first.started_at)

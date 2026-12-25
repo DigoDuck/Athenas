@@ -78,7 +78,9 @@ docker compose --env-file .env.use exec -T backend python manage.py day28
 ```
 
 The host has more than one account, so name one there. A tester's blocks count from their own
-first sign-in and are read by D-061. In the `backend` container (`railway ssh --service backend`):
+first sign-in and are read by D-061. Diogo's month is on the PC only, so read it with the command
+above. In the `backend` container (from a PC with the Railway CLI, `railway login` and
+`railway link` once, then `railway ssh --service backend`):
 
 ```bash
 python manage.py day28 --user <username>

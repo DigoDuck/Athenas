@@ -33,7 +33,7 @@ READINGS = {
         "in blocks 5 and 6."
     ),
     "pending": "not decided yet. Blocks that are still open can change it.",
-    "tester_met": "met the bar of 3 blocks. The phase works with 2 of the 3 testers (D-061).",
+    "tester_met": "met the bar of 3 blocks. The phase needs 2 of the 3 testers to meet it (D-061).",
     "tester_missed": "did not meet the bar of 3 blocks. A tester has no extension (D-061).",
 }
 
@@ -163,7 +163,7 @@ class Command(BaseCommand):
             elif day_1 := first_sign_in(owner):
                 metric = tester_metric(days, today=today, day_1=day_1)
             else:
-                self.stdout.write("This tester has not signed in yet: no window to read (D-061).")
+                self.stdout.write("This tester has no event yet: no window to read (D-061).")
                 return
             support = support_metrics(owner, metric, today)
         self.stdout.write(report(metric, today, support, tester=tester))

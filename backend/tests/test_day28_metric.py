@@ -144,7 +144,8 @@ def test_the_command_counts_completed_activities_by_bahia_day(diogo, capsys):
     finished_at(datetime(2026, 10, 24, 23, 30, tzinfo=BAHIA))
     finished_at(datetime(2026, 10, 25, 9, 0, tzinfo=BAHIA), completed=False)
 
-    call_command("day28", "--today", "2026-11-13")
+    # Named, as on a host with more accounts: it is still Diogo's window and reading.
+    call_command("day28", "--today", "2026-11-13", "--user", "estudante")
 
     out = capsys.readouterr().out
     assert "| 1 | 2026-10-17 to 2026-10-23 | 3 | 10-17, 10-18, 10-19 | met |" in out
@@ -211,13 +212,16 @@ def test_a_testers_blocks_count_from_the_bahia_day_of_their_first_sign_in(
     # What D-010 has Diogo write by hand is about his own month.
     assert "write by hand" not in out
 
+    call_command("day28", "--today", "2027-02-28", "--user", "ana")
+    assert "Bahia days 2026-12-28 to 2027-01-24." in capsys.readouterr().out  # not past the window
+
 
 @pytest.mark.django_db
 def test_a_tester_who_never_signed_in_has_no_window_yet(django_user_model, capsys):
     django_user_model.objects.create_user("ana")
     call_command("day28", "--today", "2026-12-31", "--user", "ana")
     out = capsys.readouterr().out
-    assert "has not signed in yet" in out
+    assert "has no event yet" in out
     assert "| Block |" not in out
 
 
@@ -226,11 +230,16 @@ def test_a_tester_who_never_signed_in_has_no_window_yet(django_user_model, capsy
     ("counts", "today", "reading"),
     [
         ({"b1": 3, "b2": 3, "b4": 3}, "2027-01-25", "met the bar"),
+        ({"b1": 3, "b2": 3, "b3": 3, "b4": 3}, "2027-01-25", "met the bar"),
+        # Day 17 is the earliest anyone can meet it: the fourth block cannot change it.
+        ({"b1": 3, "b2": 3, "b3": 3}, "2027-01-12", "not decided yet"),
+        ({"b1": 3, "b2": 3, "b3": 3}, "2027-01-13", "met the bar"),
         # 2 of 4 would open D-010's extension, and blocks 3 and 4 its tie-break.
         ({"b1": 3, "b2": 3}, "2027-01-25", "did not meet the bar"),
         ({"b3": 3, "b4": 3}, "2027-01-25", "did not meet the bar"),
         # Two blocks missed: the other two cannot make three.
         ({}, "2027-01-11", "did not meet the bar"),
+        ({}, "2027-01-25", "did not meet the bar"),
         ({"b1": 3}, "2027-01-11", "not decided yet"),
     ],
 )
@@ -248,3 +257,4 @@ def test_a_tester_needs_three_of_four_blocks_with_no_extension(
     out = capsys.readouterr().out
     assert f"Reading: {reading}" in out
     assert "| 5 |" not in out
+    assert "D-038" not in out  # the line of the tie-break

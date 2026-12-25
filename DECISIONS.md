@@ -1409,7 +1409,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   export now holds password hashes, so the vault copy is as private as the accounts. `day28`
   still counts from Diogo's day 1 (D-029): a tester's own window, from their first sign-in
   (plan section 7), needs a start date per person and waits for the launch slice (L1).
-- Note: D-061 gives each tester their own window. The rest of this entry stands.
+- Note: D-057 adds `delete_owner`, which deletes an account and its data on request, and D-061
+  gives each tester their own window. The rest of this entry stands.
 
 ### D-047: Backups off the PC run as a daily export on the host, and each person can download their own data
 
@@ -1980,8 +1981,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 
 - Date: 2026-12-25. Source: section 7 of `docs/plan-testers.md`, which asks for this entry before
   anyone starts. Diogo asked for the launch's open items to be closed. The agent took the plan's
-  recommended reading and filled what it left open, listed apart below. D-059 (first courses) and
-  D-060 (site audit) are reserved by parallel PRs.
+  recommended reading and filled what it left open, listed apart below. D-059 (first courses) is
+  reserved by a parallel PR.
 - Context: `day28` counted every account from Diogo's day 1, 2026-10-17 (D-029). That window closed
   on 2026-11-13, so a tester would read "hypothesis not confirmed" on their first day. D-046 left
   this for the launch.
@@ -1997,22 +1998,33 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - No extension and no tie-break, so 2 of 4 blocks does not meet the bar. The plan counts "their 4
     blocks", and D-010's 14 extra days allow no new features, which does not fit three windows that
     start on different days.
-  - The three are the people invited. Someone who never signs in, or stops, still counts in the 3,
-    so a no-show cannot improve the result afterwards.
-  - The phase is read when every window that started has ended, or sooner if no open window can
-    change the result.
+  - The three are the first three people invited. Someone who never signs in, stops or asks to be
+    deleted still counts in the 3, so a no-show cannot improve the result afterwards.
+  - Each of the three has 14 days, from the first of these sign-ins, to sign in too. Whoever comes
+    later can use the app, but did not meet the bar. Meeting it takes at least 17 days, so the list
+    closes before anyone can have met it.
+  - The phase is read when those 14 days are over and every window that started in them has ended,
+    or sooner if nothing still open can change the result.
+  - Days a tester could not use the app (an outage, a lost password) stay in their blocks. The
+    verdict names those days, the features that shipped inside the windows and any reminder to use
+    the app that Diogo sent. None of them changes the reading.
+  - At least 2: the phase worked. The portfolio phase comes next, as in D-010; inviting more people
+    is a new decision (`docs/plan-login.md` 3.1).
   - Fewer than 2: the phase did not work. A written diagnosis from the session events and the
     answers comes before any new feature, and the next decision is Diogo's, as in D-010.
   - The five answers explain the numbers and do not change the reading.
-  - This repository is public, so the verdict says tester A, B and C, never a name or username.
+  - This repository is public, so the verdict says tester A, B and C and the blocks each one met,
+    never a name, a username or a date.
 - How it is computed: the first sign-in is the account's first session event, because the access
   link (D-057) opens Início, which records `app_opened`; Django's `last_login` keeps only the
-  latest. No new column and no migration. `day28 --user <username>` prints the four blocks, the
-  support metrics over the same days and whether that tester met the bar. A superuser is read as
-  Diogo. One run per tester; the 2 of 3 is counted by hand.
+  latest. Someone who closes the page before Início loads has no event yet, so their window starts
+  at the next visit. No new column and no migration. `day28 --user <username>` prints the four
+  blocks, the support metrics over the same days and whether that tester met the bar. A superuser
+  is read as Diogo. One run per tester; the 2 of 3 and the 14 days are checked by hand.
 - Why: a rule written after the first numbers bends to them (D-010, D-038), and one shared start
   date would take days away from whoever signs in later.
 - Cost and risks: signing in with a tester's own link to try it starts their window, so try links
   with a throwaway account (`docs/hosting.md`). The three know Diogo and may use the app as a
-  favor: "works" means this group kept coming back for four weeks, not that strangers would. Tests
-  written by the agent: `backend/tests/test_day28_metric.py` and `test_owner_isolation.py`.
+  favor: "works" means at least 2 of these 3 used it on 3 or more days in 3 of their 4 weeks, not
+  that strangers would. Tests written by the agent: `backend/tests/test_day28_metric.py` and
+  `test_owner_isolation.py`.

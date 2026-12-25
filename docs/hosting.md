@@ -62,11 +62,17 @@ every start, as use mode does.
 The backend creates the `DJANGO_SUPERUSER_USERNAME` account on start when it does not exist, and
 never changes it afterwards, except to set the password of an account the D-046 migration made
 without one. Diogo signs in at `/admin/` with it to create the testers' accounts (Users, Add)
-and to reset a forgotten password. There is no sign-up page and no email. An account that holds
-data cannot be deleted; uncheck "Active" instead (D-046).
+and to reset a forgotten password. There is no sign-up page and no email.
+
+`/admin/` cannot delete an account that holds data (D-046): to pause someone, uncheck "Active".
+To erase a person who asks for it, or a throwaway account, run
+`python manage.py delete_owner <username>` in the `backend` container: it lists their rows, and
+run again with `--confirm` it deletes them and the account (D-057). For a tester, run `day28`
+first, because the rows it reads go too.
 
 A tester's 28 days start at their first sign-in (D-061). To try the access link, use a throwaway
-account: signing in with a tester's own link starts their window.
+account: signing in with a tester's own link starts their window. Send the three links close
+together: whoever first signs in more than 14 days after the first of them does not count.
 
 ## Gerar com IA
 
