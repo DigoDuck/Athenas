@@ -248,7 +248,7 @@ function Track({ track, subtopics, act, actionError }) {
 
   return (
     <>
-      <section className="roadmap__current" aria-label="Etapa atual">
+      <section className="roadmap__current scenic__opening" aria-label="Etapa atual">
         {nextStep ? (
           <>
             <p className="scenic__eyebrow">Etapa atual · {String(nextIndex + 1).padStart(2, "0")}</p>
