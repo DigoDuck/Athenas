@@ -99,6 +99,15 @@ def test_exports_older_than_30_days_are_removed_and_other_files_kept(staging, db
     assert not any(name.endswith(".partial") for name in found)
 
 
+def test_the_daily_run_removes_an_export_on_its_30th_day(staging, db):
+    # Today's run started 5 minutes earlier than the one that made this export.
+    old = old_export(staging, timedelta(days=30, minutes=-5))
+
+    call_command("backup", force=True)
+
+    assert old.name not in names(staging)
+
+
 @pytest.mark.django_db(transaction=True)
 def test_restore_loads_the_json_back_into_an_empty_database(owner, staging):
     area = Area.objects.create(name="Inglês")
