@@ -99,7 +99,8 @@ with "Gabarito errado", for review.
 - Restore: in `backup`, set the start command to
   `sh -c 'E=$(ls -d /backup/athenas-*[0-9] | tail -1) && python manage.py flush --noinput && python manage.py loaddata "$E/data.json"'`
   (or name the export instead of the newest), redeploy, check the log, then put the export
-  command back. It replaces everything in the database, so make an export first.
+  command back. It replaces everything in the database, so make an export first. An export from
+  before a deletion brings that person back: run `delete_owner` for them again (D-062).
 - Each person: Configurações, "Baixar meus dados" downloads a JSON of their own rows, without
   the account. It is a copy for them, not a restore path.
 

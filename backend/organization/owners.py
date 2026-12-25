@@ -9,6 +9,7 @@ from itertools import chain
 
 from django.apps import apps
 from django.conf import settings
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth.hashers import make_password
 from django.core.serializers import serialize, sort_dependencies
 from django.db import transaction
@@ -52,6 +53,10 @@ def delete_owner(owner):
     with transaction.atomic():
         for model in reversed(_owner_models()):
             owned(model.objects.all(), owner).delete()
+        # The admin's log of actions would keep the username after the account is gone.
+        LogEntry.objects.filter(
+            content_type__app_label="auth", content_type__model="user", object_id=owner.pk
+        ).delete()
         owner.delete()
 
 

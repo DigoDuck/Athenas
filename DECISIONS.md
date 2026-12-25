@@ -2028,3 +2028,25 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   favor: "works" means at least 2 of these 3 used it on 3 or more days in 3 of their 4 weeks, not
   that strangers would. Tests written by the agent: `backend/tests/test_day28_metric.py` and
   `test_owner_isolation.py`.
+
+### D-062: A deletion on request also clears the admin's log, and no export outlives 30 days
+
+- Date: 2026-12-25. Source: the review of the launch PR (#64) compared the first-access note with
+  the code. The note says that the account and the data go at once and the daily copies within 30
+  days, and two details made it false. It amends D-047 and D-057.
+- Decision:
+  - `delete_owner` also deletes the rows about that account in the admin's log of actions. Django
+    keeps the username in them, and creating an account in `/admin/` writes one.
+  - An export is kept for an hour less than 30 days, so the daily run of its 30th day removes it.
+    With the full 30 days, a run that started a little earlier than the one that made the export
+    left it for a 31st day.
+  - Restoring an export made before a deletion brings the person back, so `delete_owner` runs
+    again after it (`docs/hosting.md`).
+  - Diogo's data goes into the host (T5) before the first tester signs in, or not with
+    `loaddata`: it overwrites the rows that have the same ids, whoever owns them.
+- Why: the note is what a tester reads about their data, so the code has to do what it says.
+  Changing the code leaves the note and the testers' guide as they are.
+- Cost and risks: the 30 days depend on the daily run. If the `backup` service stops, its exports
+  stay until it runs again, and it never removes the newest one. A wrong password still leaves the
+  username in the host's logs until they expire. Tests written by the agent: one in
+  `backend/tests/test_delete_owner.py` and one in `test_backup.py`.
