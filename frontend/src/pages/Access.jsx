@@ -90,6 +90,10 @@ export default function Access({ uid, token, onSignedIn }) {
                 tudo, peça ao Diogo: a conta e os dados saem na hora, e as cópias de segurança
                 diárias que ainda os tiverem são apagadas em até 30 dias.
               </p>
+              <p className="t-meta">
+                Quando você pede questões ou um tema à IA, o pedido e o texto de estudo usado nele
+                vão para a Anthropic. Não escreva dados pessoais ali.
+              </p>
             </div>
             <Button type="submit" loading={sending} loadingLabel="Salvando…">
               Criar senha e entrar
