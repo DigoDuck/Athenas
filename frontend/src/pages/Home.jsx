@@ -72,6 +72,7 @@ export default function Home() {
       <h1>Início</h1>
       <SmartHero
         resume={resume}
+        hasSubtopics={home.has_subtopics}
         startingFocus={startingFocus}
         onFocusStart={goWithFocus}
       />
@@ -126,16 +127,28 @@ export default function Home() {
   );
 }
 
-function heroConfig(resume) {
-  if (!resume) {
+function heroConfig(resume, hasSubtopics) {
+  if (!resume && hasSubtopics) {
     return {
       eyebrow: "Uma etapa de cada vez",
       title: "Comece pela Biblioteca",
       subtitle: null,
-      note: "Escolha um subtema, monte um tema com IA ou inicie um curso pronto.",
+      note: "Escolha um subtema e comece a ler.",
       href: "#/biblioteca",
       cta: "Abrir a Biblioteca",
       canFocus: false,
+    };
+  }
+  if (!resume) {
+    return {
+      eyebrow: "Uma etapa de cada vez",
+      title: "O que você quer estudar?",
+      subtitle: null,
+      note: "Leia, pratique e revise qualquer assunto num lugar só.",
+      href: "#/novo-tema",
+      cta: "Montar um tema",
+      canFocus: false,
+      other: { href: "#/questoes", icon: "list", label: "Resolver questões" },
     };
   }
   switch (resume.action) {
@@ -227,8 +240,8 @@ function heroConfig(resume) {
   }
 }
 
-function SmartHero({ resume, startingFocus, onFocusStart }) {
-  const hero = heroConfig(resume);
+function SmartHero({ resume, hasSubtopics, startingFocus, onFocusStart }) {
+  const hero = heroConfig(resume, hasSubtopics);
   return (
     <section className="scenic__hero scenic__opening" aria-labelledby="home-title">
       <p className="scenic__eyebrow">{hero.eyebrow}</p>
@@ -250,6 +263,11 @@ function SmartHero({ resume, startingFocus, onFocusStart }) {
             onClick={() => onFocusStart(hero.href)}
           >
             Iniciar com foco
+          </Button>
+        )}
+        {hero.other && (
+          <Button variant="secondary" icon={hero.other.icon} href={hero.other.href}>
+            {hero.other.label}
           </Button>
         )}
       </Inline>

@@ -92,7 +92,7 @@ function QuestionHead({ position, total, question }) {
       <Inline gap={2} className="question__badges">
         <Tag>{question.discipline}</Tag>
         <Tag>{question.subject}</Tag>
-        <Tag>Estilo {question.board}</Tag>
+        {question.board && <Tag>Estilo {question.board}</Tag>}
         <Tag>{DIFFICULTIES[question.difficulty]}</Tag>
         {question.generated_by && <GeneratedByBadge by={question.generated_by} />}
       </Inline>

@@ -243,6 +243,18 @@ def test_return_session_resumes_only_where_diogo_stopped(owner, subtopic):
     assert home["last_stop"]["subtopic"] == subtopic.pk
 
 
+def test_with_nothing_to_resume_home_still_says_there_is_something_to_read(owner, subtopic):
+    # Nothing read and no track: `resume` is empty here and in a new account alike (D-063).
+    home = open_home(owner)
+    assert (home["resume"], home["has_subtopics"]) == (None, True)
+
+    # The same back from an absence, for someone who had only answered questions.
+    session_at(owner, MONDAY, kind=Kind.OBJECTIVE)
+    home = open_home(owner, now=FRIDAY)
+    assert (home["return_session"], home["last_stop"]) == (True, None)
+    assert (home["resume"], home["has_subtopics"]) == (None, True)
+
+
 def test_resume_follows_the_last_reading_not_another_part_opened_elsewhere(owner, subtopic):
     other = Subtopic.objects.create(concept=subtopic.concept, name="Herança")
     complete_activity(start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=0))

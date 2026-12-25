@@ -358,14 +358,14 @@ export default function NewTheme({ account }) {
               label="Tema"
               required
               value={form.theme}
-              placeholder="Docker"
+              placeholder="Revolução Francesa"
               onChange={(e) => edit("theme", e.target.value)}
             />
             <TextField
               label="Objetivo"
               help="Para que você quer o tema. Muda a trilha inteira."
               value={form.goal}
-              placeholder="Rodar meus projetos Django em containers"
+              placeholder="Entender as causas e ir bem na prova"
               onChange={(e) => edit("goal", e.target.value)}
             />
             <TextField

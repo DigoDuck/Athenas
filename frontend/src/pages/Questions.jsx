@@ -130,9 +130,9 @@ export default function Questions({ account }) {
         <h1>Questões</h1>
         <QuestionsNav current="questoes" />
         <p className="t-meta questions__intro">
-          Questões objetivas inéditas, no estilo da banca, escritas pelo Claude a partir da lei ou da obra
-          que ele abriu. Uma segunda chamada resolve cada uma sem ver o gabarito, e só as que batem entram
-          no seu banco.
+          Questões objetivas inéditas de qualquer assunto, escritas pelo Claude a partir das fontes que ele
+          abriu. Uma segunda chamada resolve cada uma sem ver o gabarito, e só as que batem entram no seu
+          banco.
         </p>
       </Stack>
       {error ? (
@@ -199,6 +199,8 @@ function Filters({ bank, query, collections, onChange }) {
   if (query.assunto && !subjects.some((s) => s.value === query.assunto)) {
     subjects.push({ value: query.assunto, label: "Ainda sem questões" });
   }
+  // No board in the bank, no filter for it (D-063). One the link names stays, so it can be cleared.
+  const boards = [...new Set([...bank.boards, query.banca])].filter(Boolean);
   const select = (name, label, options, placeholder) => (
     <Select
       label={label}
@@ -245,12 +247,13 @@ function Filters({ bank, query, collections, onChange }) {
         "Todas",
       )}
       {select("assunto", "Assunto", subjects, "Todos")}
-      {select(
-        "banca",
-        "Banca",
-        bank.boards.map((b) => ({ value: b, label: b })),
-        "Todas",
-      )}
+      {boards.length > 0 &&
+        select(
+          "banca",
+          "Banca",
+          boards.map((b) => ({ value: b, label: b })),
+          "Todas",
+        )}
       {select("dificuldade", "Dificuldade", asOptions(DIFFICULTIES), "Todas")}
       {select("formato", "Formato", asOptions(FORMATS), "Todos")}
       {select("situacao", "Situação", asOptions(STATES))}
@@ -380,7 +383,7 @@ function BankEnd({ bank, query, onAgain, onAll }) {
   if (bank.disciplines.length === 0) {
     return (
       <StateMessage title="Seu banco de questões está vazio.">
-        Diga a disciplina, o assunto e a banca em Gerar questões. Em alguns minutos as primeiras chegam aqui.
+        Diga a disciplina e o assunto em Gerar questões. Em alguns minutos as primeiras chegam aqui.
       </StateMessage>
     );
   }
@@ -479,7 +482,7 @@ function QuestionCard({ id, position, total, onNext }) {
           <Inline gap={2} className="question__badges">
             <Tag>{question.discipline}</Tag>
             <Tag>{question.subject}</Tag>
-            <Tag>Estilo {question.board}</Tag>
+            {question.board && <Tag>Estilo {question.board}</Tag>}
             <Tag>{DIFFICULTIES[question.difficulty]}</Tag>
             {question.generated_by && <GeneratedByBadge by={question.generated_by} />}
           </Inline>
@@ -715,7 +718,7 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
   async function generate(e) {
     e.preventDefault();
     const fromSubtopic = subtopicId && subtopic;
-    const required = fromSubtopic ? ["board"] : ["discipline", "subject", "board"];
+    const required = fromSubtopic ? [] : ["discipline", "subject"];
     const missing = Object.fromEntries(
       required.filter((name) => !form[name].trim()).map((name) => [name, "Preencha este campo."]),
     );
@@ -790,8 +793,8 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
             </>
           )}
           <TextField
-            label="Banca"
-            help="Só o estilo: as questões são inéditas, nunca de uma prova real."
+            label="Banca (opcional)"
+            help="Para concurso ou vestibular, como FGV ou Enem. Só o estilo: nunca uma questão de prova real."
             value={form.board}
             maxLength={80}
             error={errors.board}

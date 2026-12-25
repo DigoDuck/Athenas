@@ -86,17 +86,17 @@ def generate(request: str) -> Result:
 
 
 QUESTIONS_SYSTEM = (
-    "Você escreve questões objetivas inéditas para quem estuda para concurso público, no Athenas. "
-    "Antes de escrever, pesquise com web_search e abra com web_fetch o texto oficial e vigente da "
-    "lei, da norma ou da fonte primária de cada questão; o gabarito segue esse texto. Nunca "
-    "reproduza uma questão real de prova nem diga que a questão é de uma prova, ano, órgão ou "
-    "cargo. Termine chamando registrar_questoes uma única vez, com todas as questões."
+    "Você escreve questões objetivas inéditas para quem estuda no Athenas, de qualquer assunto. "
+    "Antes de escrever, pesquise com web_search e abra com web_fetch a fonte de cada questão: "
+    "para lei ou norma, o texto oficial e vigente; para os outros assuntos, a fonte primária ou a "
+    "obra de referência. O gabarito segue essa fonte. Nunca reproduza uma questão real de prova "
+    "nem diga que a questão é de uma prova, ano, órgão ou cargo. Termine chamando "
+    "registrar_questoes uma única vez, com todas as questões."
 )
 CHECK_SYSTEM = (
-    "Você resolve questões objetivas de concurso como um candidato muito bem preparado, sem "
-    "consultar nada. Responda X quando a questão não tiver exatamente uma resposta correta: "
-    "nenhuma ou mais de uma alternativa certa, enunciado ambíguo ou que depende de informação "
-    "que não está nele."
+    "Você resolve questões objetivas como quem domina o assunto, sem consultar nada. Responda X "
+    "quando a questão não tiver exatamente uma resposta correta: nenhuma ou mais de uma "
+    "alternativa certa, enunciado ambíguo ou que depende de informação que não está nele."
 )
 # The answer letters of each format: A to E, or C (certo) and E (errado).
 LETTERS = {"choices": ["A", "B", "C", "D", "E"], "true_false": ["C", "E"]}

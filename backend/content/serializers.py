@@ -132,7 +132,7 @@ class QuestionRequestSerializer(OwnedRelations, serializers.Serializer):
 
     discipline = serializers.CharField(max_length=120, **OPTIONAL)
     subject = serializers.CharField(max_length=160, **OPTIONAL)
-    board = serializers.CharField(max_length=80)
+    board = serializers.CharField(max_length=80, **OPTIONAL)
     format = serializers.ChoiceField(ObjectiveQuestion.Format.choices)
     subtopic = serializers.PrimaryKeyRelatedField(
         queryset=Subtopic.objects.all(), required=False, allow_null=True, default=None

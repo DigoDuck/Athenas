@@ -265,6 +265,29 @@ def test_from_a_subtopic_its_text_is_the_context_and_its_concept_the_subject(
     assert Concept.objects.count() == 1
 
 
+@pytest.mark.parametrize(
+    "fmt, written_question",
+    [("choices", question("B")), ("true_false", question("C", alternativas=[]))],
+)
+def test_without_a_board_nothing_claude_is_told_assumes_an_exam_and_the_bank_lists_none(
+    client, owner, key, claude, django_capture_on_commit_callbacks, fmt, written_question
+):
+    claude.outcomes.append(written([written_question], [check(1, written_question["gabarito"])]))
+    body = {"discipline": "Biologia", "subject": "Fotossíntese", "format": fmt}
+
+    response = generate(client, django_capture_on_commit_callbacks, body)
+
+    assert response.status_code == 201, response.json()
+    request, _ = claude.asked[0]
+    assert "Biologia" in request and "Fotossíntese" in request
+    told = f"{ai.QUESTIONS_SYSTEM} {ai.CHECK_SYSTEM} {request}".lower()
+    for word in ("banca", "concurso", "candidato", "cebraspe"):
+        assert word not in told
+    everything = bank(client)
+    shown = client.get(f"/api/objective-questions/{everything['ids'][0]}/").json()
+    assert (shown["board"], everything["boards"]) == ("", [])
+
+
 def test_the_bank_never_shows_a_key_before_the_answer_and_filters_by_what_was_typed(client, owner):
     first = make(owner, difficulty="dificil")
     area = Area.objects.create(owner=owner, name="Informática")

@@ -301,6 +301,7 @@ class ObjectiveQuestion(models.Model):
     explanation = models.TextField()
     basis = models.TextField()
     # "No estilo da banca", as typed: never a real exam, year or position (plan-testers 3.5).
+    # Empty when the person gave none (D-063).
     board = models.CharField(max_length=80)
     difficulty = models.CharField(max_length=7, choices=Difficulty)
     generated_by = models.CharField(max_length=30, blank=True, default="")

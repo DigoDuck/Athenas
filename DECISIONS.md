@@ -1604,6 +1604,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   few of its 10. Board names are free text, so "Cespe" and "Cebraspe" are two boards. No run
   has reached the real API: the first ones, after G1's first real run, give the measured cost
   per question kept.
+- Note: D-063 makes the board optional and the wording of both calls fit any subject. The rest of
+  this entry stands.
 
 ### D-051: Reading is one page per subtopic, sources are numbered notes, and the cards are a part of their own
 
@@ -2050,3 +2052,39 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   stay until it runs again, and it never removes the newest one. A wrong password still leaves the
   username in the host's logs until they expire. Tests written by the agent: one in
   `backend/tests/test_delete_owner.py` and one in `test_backup.py`.
+
+### D-063: Athenas is for studying any subject, and exam prep is one use of it
+
+- Date: 2026-12-25. Source: Diogo, in the project chat ("percebi que o Athenas acabou ficando
+  muito focado pra concursos. Gostaria que ele fosse um app pra estudos no geral [...] nao precisa
+  descartar as mecânicas criadas para a área de concurso, mas seria bom não generalizar"). It
+  amends D-042 and D-050 where they assume that the person studies for a public exam.
+- Decision:
+  - The board of "Gerar questões" is optional. Without one, the request names no board, the
+    question is kept with an empty one and shows no "Estilo" tag, and Questões has no Banca filter
+    until a question in the bank has a board. Certo ou Errado names Cebraspe only when the person
+    types it.
+  - What Claude is told fits any subject: the official text in force for a law or a rule, and the
+    primary source or the reference work for the rest. The check answers as someone who knows the
+    subject, not as a candidate. The basis, the blind check as the gate, the quota and no real
+    exam questions stay as in D-050.
+  - With nothing to resume and no subtopic yet, Início asks "O que você quer estudar?" and opens
+    Novo tema, with Questões beside it. It used to open the Biblioteca, which is empty in a new
+    account. Someone who has subtopics and has not read any still goes to the Biblioteca:
+    `POST /api/home/` gains `has_subtopics` to tell one from the other.
+  - The exam mechanics (both formats, cadernos, simulados, Desempenho and the courses) stay for
+    everyone, with no switch.
+  - What someone studies for belongs to the theme (its goal) or to the question (its board), never
+    to the account. There is no "concurseiro" profile: the same person studies for an exam and
+    learns a language.
+- Not decided here: new functions for the general public. They change the scope, so each one waits
+  for Diogo's choice and gets its own entry.
+- Why: someone who does not study for an exam could not generate one question without naming a
+  board, and their first screen led to an empty Biblioteca. Novo tema, reading, practice, cards,
+  reviews and the Roadmap already served any subject, so the entrance is what had to change.
+- Cost and risks: outside law the source is less firm than an article, so a wrong key may pass the
+  check more often; "Gabarito errado" is still the guard. No run with the new wording has reached
+  the real API, because the session that wrote it had no key: the first one on a subject outside
+  law is the one to read question by question. The testers' guide and video still show the board
+  as required and speak to exam candidates. Questions made before keep their board. No migration.
+  Tests written by the agent: `backend/tests/test_objective_questions.py` and `test_home.py`.
