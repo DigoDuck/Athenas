@@ -108,11 +108,20 @@ function Sitting({ exam, onOver, onEnded }) {
   const total = exam.items.length;
   const answered = Object.values(choices).filter(Boolean).length;
   const left = exam.ends_at ? new Date(exam.ends_at).getTime() - now : null;
+  // The server keeps the last pick to arrive, so they go one at a time, in the order they were made.
+  const sending = useRef(Promise.resolve());
+  const picked = useRef(choices);
+  const saved = useRef(choices);
 
   const finish = useCallback(async () => {
     setBusy(true);
     setError(null);
     try {
+      const handedIn = picked.current;
+      await sending.current;
+      if (picked.current !== handedIn) {
+        throw new Error("Uma resposta não foi guardada: marque de novo e entregue.");
+      }
       onOver(await api.post(`/api/mock-exams/${exam.id}/finish/`));
     } catch (err) {
       setError(`Não foi possível entregar. ${err.message}`);
@@ -131,20 +140,30 @@ function Sitting({ exam, onOver, onEnded }) {
     if (expired) finish();
   }, [expired, finish]);
 
-  async function choose(position, choice) {
-    const before = choices[position];
-    setChoices({ ...choices, [position]: choice });
-    setFailed({ ...failed, [position]: null });
+  function show(position, choice) {
+    picked.current = { ...picked.current, [position]: choice };
+    setChoices(picked.current);
+  }
+
+  async function send(position, choice) {
     try {
       await api.post(`/api/mock-exams/${exam.id}/choose/`, { position, choice });
+      saved.current = { ...saved.current, [position]: choice };
     } catch (err) {
       // The time ran out on the server: reading the simulado again shows its result.
       if (err.status === 409) onEnded();
-      else {
-        setChoices((current) => ({ ...current, [position]: before }));
+      // Unless a newer pick is already waiting, back to what the server has.
+      else if (picked.current[position] === choice) {
+        show(position, saved.current[position]);
         setFailed((current) => ({ ...current, [position]: `Não foi possível guardar. ${err.message}` }));
       }
     }
+  }
+
+  function choose(position, choice) {
+    show(position, choice);
+    setFailed((current) => ({ ...current, [position]: null }));
+    sending.current = sending.current.then(() => send(position, choice));
   }
 
   return (
