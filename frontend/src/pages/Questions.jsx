@@ -52,7 +52,8 @@ export const optionsOf = (question) =>
     ? TRUE_FALSE
     : question.options.map((text, i) => ({ letter: "ABCDE"[i], text }));
 const POLL_MS = 5000;
-const REQUEST_KEY = "athenas:questoes:pedido";
+// One remembered request per account: people share browsers (D-060).
+const requestKey = (account) => `athenas:questoes:pedido:${account}`;
 
 const asOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
@@ -74,7 +75,7 @@ const bankParams = (query) =>
 
 const bankUrl = (query) => `/api/objective-questions/?${new URLSearchParams(bankParams(query))}`;
 
-export default function Questions() {
+export default function Questions({ account }) {
   const [query, setQuery] = useState(readQuery);
   const [bank, setBank] = useState(null);
   const [error, setError] = useState(null);
@@ -176,6 +177,7 @@ export default function Questions() {
               <BankEnd bank={bank} query={query} onAgain={() => load()} onAll={() => change("situacao", "todas")} />
             )}
             <Generate
+              account={account}
               generation={bank.generation}
               empty={bank.disciplines.length === 0}
               subtopicId={query.subtema}
@@ -649,16 +651,17 @@ export function ReportKey({ id, children }) {
 }
 
 // Storage can be full or blocked; the form still works, it only forgets the last request.
-function readRequest() {
+function readRequest(account) {
   try {
-    return { discipline: "", subject: "", board: "", format: "choices", ...JSON.parse(localStorage.getItem(REQUEST_KEY)) };
+    const saved = JSON.parse(localStorage.getItem(requestKey(account)));
+    return { discipline: "", subject: "", board: "", format: "choices", ...saved };
   } catch {
     return { discipline: "", subject: "", board: "", format: "choices" };
   }
 }
 
-function Generate({ generation, empty, subtopicId, onLeaveSubtopic, onDone }) {
-  const [form, setForm] = useState(readRequest);
+function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onDone }) {
+  const [form, setForm] = useState(() => readRequest(account));
   const [errors, setErrors] = useState({});
   const [job, setJob] = useState(generation.running ? { id: generation.running, status: "running" } : null);
   const [starting, setStarting] = useState(false);
@@ -720,7 +723,7 @@ function Generate({ generation, empty, subtopicId, onLeaveSubtopic, onDone }) {
     if (Object.keys(missing).length) return;
     setStarting(true);
     try {
-      localStorage.setItem(REQUEST_KEY, JSON.stringify(form));
+      localStorage.setItem(requestKey(account), JSON.stringify(form));
     } catch {
       // Storage full or blocked: only the last request is not remembered.
     }

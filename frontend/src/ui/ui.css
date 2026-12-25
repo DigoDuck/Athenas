@@ -617,7 +617,10 @@ a.ui-list__title:hover {
 
 .ui-callout__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--space-1);
+  overflow-wrap: break-word;
 }
 
 .ui-callout__title {

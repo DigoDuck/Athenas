@@ -2,7 +2,14 @@
 // Writes send the CSRF token from the cookie that /api/auth/me/ sets (DECISIONS.md D-044).
 const csrfToken = () => document.cookie.match(/(?:^|; )csrftoken=([^;]*)/)?.[1] ?? "";
 
-async function request(method, url, body) {
+// Resolves once the same person is back in through the sign-in App shows over the screen (D-060).
+const signedInAgain = () =>
+  new Promise((resolve) => {
+    window.addEventListener("athenas:signed-in", resolve, { once: true });
+    window.dispatchEvent(new Event("athenas:session-ended"));
+  });
+
+async function request(method, url, body, again = false) {
   const headers = method === "GET" ? {} : { "X-CSRFToken": csrfToken() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(url, {
@@ -10,6 +17,12 @@ async function request(method, url, body) {
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  // A 403 did nothing on the server, so the same request goes again after the sign-in and nothing
+  // written on the screen is lost. Asking /me first also renews a missing CSRF cookie.
+  if (response.status === 403 && !again && !url.startsWith("/api/auth/")) {
+    if ((await fetch("/api/auth/me/")).status === 403) await signedInAgain();
+    return request(method, url, body, true);
+  }
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok) {

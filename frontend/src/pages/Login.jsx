@@ -6,8 +6,9 @@ import "./login.css";
 
 // Sign-in (DECISIONS.md D-044, D-057). Accounts are created by Diogo in the admin; there is no
 // sign-up, and a forgotten password is a new access link from him (#/acesso, Access.jsx).
-export default function Login({ onSignedIn }) {
-  const [username, setUsername] = useState("");
+// `returning` is the account whose session ended with a screen open (D-060).
+export default function Login({ returning, onSignedIn }) {
+  const [username, setUsername] = useState(returning ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
@@ -26,12 +27,15 @@ export default function Login({ onSignedIn }) {
   }
 
   return (
-    <main className="login">
+    <main className={returning ? "login login--over" : "login"}>
       <Panel className="login__panel" raised>
         <Brand />
         <form onSubmit={submit}>
           <Stack>
             <h1 className="t-section-title">Entrar</h1>
+            {returning && (
+              <p role="alert">Sua sessão terminou. Entre de novo e a tela volta como estava.</p>
+            )}
             <TextField
               label="Usuário"
               name="username"
@@ -46,6 +50,8 @@ export default function Login({ onSignedIn }) {
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              // Without it the first keys would reach the shortcuts of the screen below.
+              autoFocus={Boolean(returning)}
               required
               value={password}
               error={error}
