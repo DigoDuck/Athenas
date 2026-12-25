@@ -6,6 +6,10 @@ with the built frontend, the only public one), `backend` (Django and gunicorn), 
 browser sees one origin; nginx forwards `/api/` to the backend over Railway's private network.
 The same images run use mode through `docker-compose.yml`.
 
+Everything runs in Railway's `sfo` region (US West, California), the database and backup volumes
+included. The first-access screen (`frontend/src/pages/Access.jsx`) tells each person that their
+data is in the United States, so moving to another region means changing that sentence too.
+
 No real data goes in until login (T2), data per person (T3) and the restore drill (T4) are on
 `main` (`docs/plan-testers.md`).
 
