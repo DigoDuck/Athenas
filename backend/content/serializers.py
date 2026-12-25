@@ -122,9 +122,9 @@ class GenerationSerializer(serializers.ModelSerializer):
 
 
 class GenerationRequestSerializer(serializers.Serializer):
-    # The "Novo tema" request is about 5,000 characters; the cap keeps the key from serving
-    # anything much larger.
-    request = serializers.CharField(max_length=20000, trim_whitespace=False)
+    # The "Novo tema" request is about 5,000 characters, plus up to 60,000 of the person's own
+    # text (D-064); the cap keeps the key from serving anything much larger.
+    request = serializers.CharField(max_length=80000, trim_whitespace=False)
 
 
 class QuestionRequestSerializer(OwnedRelations, serializers.Serializer):

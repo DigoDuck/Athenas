@@ -144,7 +144,7 @@ function heroConfig(resume, hasSubtopics) {
       eyebrow: "Uma etapa de cada vez",
       title: "O que você quer estudar?",
       subtitle: null,
-      note: "Leia, pratique e revise qualquer assunto num lugar só.",
+      note: "Peça um assunto ou cole um texto seu, como uma aula.",
       href: "#/novo-tema",
       cta: "Montar um tema",
       canFocus: false,

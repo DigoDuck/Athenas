@@ -234,6 +234,20 @@ def test_gaps_in_the_contract_warn_without_blocking(client):
     assert Content.objects.get().state == "draft"
 
 
+@pytest.mark.django_db
+def test_the_persons_own_material_is_a_source_and_a_book_without_a_link_still_warns(client):
+    def warnings(source):
+        link = "- https://docs.docker.com/get-started/"
+        answer = f"~~~~markdown\n{document('Camadas')}<!-- fim -->\n~~~~".replace(link, source)
+        report = send(client, answer, "/api/themes/preview/").json()
+        return report["documents"][0]["warnings"]
+
+    assert warnings("- Material próprio: aula sobre camadas") == []
+    assert warnings("- **Material Próprio**: aula sobre camadas") == []
+    # Sent back to the AI as it is, so it never hints at a text the person did not paste.
+    assert warnings("- Docker na prática, capítulo 3") == ["Fontes sem nenhum link"]
+
+
 # Found by the adversarial review of PR #45: each test reproduces one finding.
 
 

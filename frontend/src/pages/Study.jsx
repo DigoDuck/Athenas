@@ -614,6 +614,12 @@ const Section = forwardRef(function Section(
   }
 
   if (block.kind === "Fontes") {
+    // A source with no link, like the person's own text (D-064), has no number to be cited by.
+    const unlinked = block.segments
+      .filter((s) => s.kind === "text")
+      .flatMap((s) => s.text.split("\n"))
+      .filter((line) => /^[^#]/.test(line.trim()) && !markdownLinks(line).length)
+      .map((line) => line.replace(/^\s*([-*+]|\d+[.)])\s+/, ""));
     return (
       <section
         ref={ref}
@@ -623,16 +629,27 @@ const Section = forwardRef(function Section(
       >
         <h2 id={`secao-${block.order}`}>{title}</h2>
         {sources.length ? (
-          <ol className="study__bibliography">
-            {sources.map(({ url, label }, index) => (
-              <li key={url} id={`fonte-${index + 1}`} tabIndex={-1}>
-                <a href={url} target="_blank" rel="noreferrer">
-                  {label ?? siteName(url)}
-                </a>
-                <span className="t-meta">{url}</span>
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="study__bibliography">
+              {sources.map(({ url, label }, index) => (
+                <li key={url} id={`fonte-${index + 1}`} tabIndex={-1}>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {label ?? siteName(url)}
+                  </a>
+                  <span className="t-meta">{url}</span>
+                </li>
+              ))}
+            </ol>
+            {unlinked.length > 0 && (
+              <ul className="study__bibliography">
+                {unlinked.map((line) => (
+                  <li key={line}>
+                    <Markdown text={line} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
           <Segments segments={block.segments} />
         )}

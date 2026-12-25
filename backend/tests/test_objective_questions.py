@@ -431,6 +431,8 @@ def message(*content, stop_reason="end_turn", model="claude-opus-5-5"):
         container=None,
         usage=SimpleNamespace(
             input_tokens=1000,
+            cache_creation_input_tokens=0,
+            cache_read_input_tokens=0,
             output_tokens=2000,
             server_tool_use=SimpleNamespace(web_search_requests=1),
         ),
@@ -499,7 +501,8 @@ def test_the_check_never_sees_the_key_and_both_calls_are_billed(api):
     asked = sent[1]["messages"][0]["content"]
     assert secret["enunciado"] in asked and "E) Cinco" in asked
     assert "SEGREDO" not in asked and "FONTE SECRETA" not in asked and "gabarito" not in asked
-    assert "tools" not in sent[1]
+    # One pass with no searches: caching it would only add the price of writing the cache.
+    assert "tools" not in sent[1] and "cache_control" not in sent[1]
     assert sent[1]["output_config"]["format"]["type"] == "json_schema"
     assert sent[1]["output_config"]["effort"] == "high"
     # 1,000 and 2,000 tokens at the fallback's price, then at Opus 5.5's, and a search each.

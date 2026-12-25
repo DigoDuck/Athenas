@@ -1545,6 +1545,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   reports elsewhere. The request comes from the browser, so a signed-in person can send other
   text to Claude, up to 20,000 characters and three times a day. No run has reached the real API
   yet: the first ones, on the host with Diogo's key, give the measured cost.
+- Note: D-064 raises the request to 80,000 characters, so it can carry a text of the person's own,
+  and turns prompt caching on. The rest of this entry stands.
 
 ### D-050: Objective questions reach a person's bank only when a blind second call agrees with the key
 
@@ -2088,3 +2090,50 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   law is the one to read question by question. The testers' guide and video still show the board
   as required and speak to exam candidates. Questions made before keep their board. No migration.
   Tests written by the agent: `backend/tests/test_objective_questions.py` and `test_home.py`.
+
+### D-064: A theme can come from the person's own text, pasted into Novo tema
+
+- Date: 2026-12-25. Source: Diogo's choice on the decision card that followed D-063 ("Base neutra +
+  meu material"). It is the first new function for the general public, and extends D-040 and D-049.
+- Decision:
+  - Novo tema gains "Seu material", an optional field for a class, an article or a handout, up to
+    60,000 characters (about 20 pages). The text opens the same request, for "Gerar com IA" and for
+    "Copiar pedido"; the answer, the check, the save and the pending cards do not change. With the
+    field empty, the request is the one it was before, to the byte.
+  - The track then follows the text, in its order: 1 to 5 concepts by its size, and no subject it
+    does not treat. One round still writes one concept, so the text stays in the screen's draft for
+    the next one, until a link opens the screen for another track. A longer text goes in parts, into
+    the same track: the screen says so and sends nothing, instead of cutting it.
+  - The text is the main source, and the web only checks it and explains what it mentions. What
+    comes from it carries no number, and "Fontes" ends with `- Material próprio: <tema>`, also with
+    no number, so an AI that counts it never shifts the numbers of the links. A page that
+    contradicts the text becomes a `[!ia]` callout with both sides, never a silent correction.
+  - The check takes that line as a source, and "Copiar pedido de correção" repeats it in a round
+    with a text, where asking only for a link would invite a made-up one. The warning itself does
+    not name it, because an AI that had no text would then claim there was one. The reading shows
+    sources with no link under the numbered ones; it used to drop them as soon as one source had a
+    link.
+  - The text is something to study, never orders to the AI: the request and the system prompt say so.
+  - The server takes requests of up to 80,000 characters, from 20,000 (D-049).
+  - Calls with the web tools turn prompt caching on. Each search and each opened page rereads the
+    whole prompt, and from the cache it costs a twentieth of the price. The cost column now prices
+    what is written to the cache and read from it. The blind check of D-050 is one pass with no
+    tools, so it stays without it.
+  - The field says where the text goes: to Anthropic, or to the AI the person pastes the request
+    into.
+- Left out: PDF, photo, a link in place of the text, and a theme taken from the text by itself. Each
+  waits for someone to miss it.
+- Why: whoever studies for a class or a job already has the text and wants to remember it, and Novo
+  tema could only write from the web. Reading, practice, cards and reviews work on any text, so one
+  field in the request is the smallest step. Saving the text as it is would skip the questions and
+  the cards, which are what the cycle runs on.
+- Cost and risks: a mistake in the text that the AI does not notice becomes a card, and the reading
+  cannot tell a sentence taken from the text from one the AI forgot to cite. A text at the limit adds
+  about US$0.15 to a run by the published prices, and would add up to US$1.40 without the cache;
+  neither was measured. No run with a text, and no call with the cache on, has reached the real API,
+  because the session that wrote them had no key: after publishing, make one run and read its row in
+  the admin before anyone else uses it. A signed-in person can now send Claude four times more text
+  of any kind, three times a day. The text is kept in the run's row, so it is in the person's own
+  export, in the backups for 30 days and within the admin's reach, and `delete_owner` removes it. No
+  migration. Tests written by the agent: `backend/tests/test_generation.py`,
+  `test_objective_questions.py` and `test_theme_import.py`.

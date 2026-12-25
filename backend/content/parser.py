@@ -1037,7 +1037,10 @@ def contract_gaps(parsed: ParsedContent) -> list[str]:
         gaps.append("Rascunho: falta Ideia central ou uma pergunta com resposta de referência")
     if not parsed.frontmatter.get("nivel"):  # an unknown one already warns
         gaps.append("O frontmatter não diz o nivel")
-    if not any(b.kind == "Fontes" and "http" in b.body for b in parsed.blocks):
+    # The person's own text is a source with no link (D-064). The message never names it: it goes
+    # back to the AI, and one that had no text would claim there was one.
+    sources = " ".join(b.body for b in parsed.blocks if b.kind == "Fontes").lower()
+    if "http" not in sources and "material próprio" not in sources:
         gaps.append("Fontes sem nenhum link")
     for block in (b for b in parsed.blocks if b.kind == "Prática"):
         odd, orphan, between, answer, label = [], [], [], False, None
