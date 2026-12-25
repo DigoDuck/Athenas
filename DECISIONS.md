@@ -1943,26 +1943,34 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 ### D-060: Drafts belong to an account, an ended session asks for the password over the screen, and a deploy reaches returning browsers
 
 - Date: 2026-12-25. Source: the audit Diogo asked for before the testers start, on a local copy
-  with synthetic accounts. Only what loses, exposes or blocks was fixed; the rest is a list in the
-  pull request.
+  with synthetic accounts, and an independent review of its first fixes. Only what loses, exposes
+  or blocks was fixed; the rest is a list in the pull request.
 - Decision:
   - The drafts of "Novo tema" and of "Gerar questões" are kept in the browser under the account's
     name. Before, the next account in the same browser saw the last one's theme and pasted answer.
     The drafts of Prática and Biblioteca stay as they are: their keys are subtopic ids, which
     belong to one account.
+  - Leaving an account also clears the address, which can hold a search or an area's name. A tab
+    that comes back into view starts over when another account signed in meanwhile.
   - The session stays at two weeks (D-057, docs/plan-login.md 3.6), so in a 28 day test everyone
     meets its end. A request refused for that shows the sign-in over the open screen and goes again
-    once the same person is back, so the answer being saved is saved. Another person signing in
-    there gets a reloaded page instead.
-  - In a simulado the picks go to the server one at a time, in the order they were made, and
-    handing in waits for them. If one is lost meanwhile, the simulado stays open and says so.
+    once the same person is back, so the answer being saved is saved. The screen below is covered
+    and inert, never hidden: Leitura measures its sections to tell which ones were read.
+  - In a simulado the picks of one question go to the server one at a time, in the order they were
+    made, also after leaving the screen and coming back, and handing in waits for all of them. If
+    one is lost meanwhile, the simulado stays open and says so.
+  - A card cannot be rated while a card form is open on the same screen (Prática and Revisões),
+    because rating takes the unsaved text away.
+  - A used access link offers the way to the sign-in: it is the only address a tester was sent.
   - nginx compresses text, keeps the hashed files of `/assets/` for good, makes the browser ask for
     `index.html` on every visit and answers 404 for a file of an older build.
-- Why: each one was reproduced on the build in production. Repeating the refused request in
-  `api.js` covers every screen at once; a longer session would only move the day it happens.
+- Why: each one was reproduced on the build in production or, for the first fixes, on the branch.
+  Repeating the refused request in `api.js` covers every screen at once; a longer session would
+  only move the day it happens.
 - Cost and risks: an unsaved "Novo tema" draft written before this version stays in the browser but
-  no longer shows, because nothing says whose it was. Picks of a simulado wait for each other, so
-  closing the tab right after several quick picks on a slow network can lose the last ones. The
-  ended screen stays in the page's memory under the sign-in until someone signs in or the tab
-  closes. Frontend and nginx only: no migration, no new dependency and no new automated test
-  (`AGENTS.md`); checked by scripts in Chromium at 390 and 1440 px, not on a real iPhone.
+  no longer shows, because nothing says whose it was. With a dead connection, handing in a simulado
+  waits until the browser gives up on the pending pick. "Baixar meus dados" is a plain link, so it
+  does not bring up the sign-in. The ended screen stays in the page's memory under the sign-in until
+  someone signs in or the tab closes. Frontend and nginx only: no migration, no new dependency and
+  no new automated test (`AGENTS.md`); checked by scripts in Chromium at 360, 390 and 1440 px, not
+  on a real iPhone.
