@@ -394,7 +394,7 @@
     "format": "true_false",
     "statement": "As frases \"Saiu cedo para evitá-lo\" e \"Saiu cedo para o evitar\" seguem ambas a norma-padrão quanto à colocação do pronome.",
     "key": "C",
-    "explanation": "Com verbo no infinitivo, são aceitas a ênclise (\"evitá-lo\") e a próclise (\"para o evitar\").",
+    "explanation": "Com \"para\" antes do infinitivo, são aceitas a ênclise (\"evitá-lo\") e a próclise (\"para o evitar\").",
     "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
     "board": "Cebraspe",
     "difficulty": "dificil"

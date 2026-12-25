@@ -44,7 +44,7 @@ No **sigilo das comunicações** (XII), a exceção escrita vale para as **telef
 ### Trabalho, locomoção, reunião e associação
 O exercício de profissão é livre, atendidas as qualificações que a lei estabelecer (XIII). A locomoção é livre em **tempo de paz** (XV) [1].
 
-A **reunião** (XVI) tem quatro condições: ser pacífica, sem armas, em local aberto ao público, sem frustrar outra já convocada para o mesmo local. Não depende de **autorização**; exige apenas **prévio aviso** à autoridade competente [1]. Avisar é informar, e não pedir.
+A **reunião** (XVI) tem quatro condições: ser pacífica, sem armas, em local aberto ao público, sem frustrar outra já convocada para o mesmo local. Não depende de **autorização**; exige apenas **prévio aviso** à autoridade competente [1]. Avisar é informar, e não pedir. O aviso também não precisa ser um ofício: para o STF, a exigência se cumpre com a **veiculação de informação** que permita ao poder público zelar para que a reunião seja pacífica ou não frustre outra no mesmo local [3].
 
 A **associação** tem o regime mais detalhado: [1]
 
@@ -54,14 +54,16 @@ A **associação** tem o regime mais detalhado: [1]
 - ninguém é obrigado a associar-se ou a permanecer associado (XX);
 - quando **expressamente autorizada**, representa seus filiados judicial ou extrajudicialmente (XXI).
 
+> [!ia] A autorização é exigida quando a associação **representa** o filiado em ações comuns. No mandado de segurança coletivo é diferente: ela atua em nome próprio e não depende de autorização dos associados (Súmula 629 do STF).
+
 A lógica do inciso XIX é a da gravidade: suspender pode ser desfeito, e basta uma decisão judicial; dissolver é definitivo, e por isso se espera a última palavra do Judiciário.
 
 ## Exemplo
 Um sindicato quer fazer um ato numa praça no sábado. A prefeitura responde que o ato está proibido porque "não foi autorizado" e porque já há uma feira religiosa marcada para a mesma praça, no mesmo horário.
 
-1. O primeiro motivo cai. O inciso XVI dispensa autorização. A prefeitura pode exigir o aviso, e não o pedido.
+1. O primeiro motivo cai. O inciso XVI dispensa autorização. A prefeitura não pode exigir um pedido. Basta que tenha sido informada do ato.
 2. O segundo motivo é sério. A reunião não pode frustrar outra **anteriormente convocada para o mesmo local**. A feira veio antes.
-3. Conclusão: o ato não pode ocupar aquela praça naquele horário, mas pode acontecer em outro lugar ou em outra hora, bastando avisar.
+3. Conclusão: o ato não pode ocupar aquela praça naquele horário, mas pode acontecer em outro lugar ou em outra hora, desde que a informação chegue antes ao poder público.
 
 Mude um dado: a feira foi marcada depois do aviso do sindicato. Agora a preferência é do ato, e a prefeitura não tem motivo algum.
 
@@ -70,7 +72,7 @@ Mude um dado: a feira foi marcada depois do aviso do sindicato. Agora a preferê
 ## Confusões comuns
 - "Com ordem judicial se entra na casa a qualquer hora." Só durante o dia. À noite, só com consentimento, flagrante, desastre ou socorro.
 - "O delegado pode autorizar a interceptação telefônica." Só o juiz, e só para fins penais.
-- "Reunião em praça depende de autorização." Depende de prévio aviso.
+- "Reunião em praça depende de autorização." Depende de prévio aviso, e a divulgação que permita ao poder público se organizar já o cumpre.
 - "Associação pode ser dissolvida por decisão judicial de primeira instância." A dissolução exige trânsito em julgado; a suspensão, não.
 
 ## Prática
@@ -89,12 +91,13 @@ Resposta de referência: A dissolução compulsória só pode ocorrer com trâns
 - Escusa: só perde direito quem também recusa a alternativa.
 - Casa: flagrante, desastre, socorro (qualquer hora); juiz (só de dia).
 - Telefone: juiz + lei + fim penal.
-- Reunião: pacífica, sem armas, com aviso, sem frustrar outra.
+- Reunião: pacífica, sem armas, com aviso (divulgar basta, diz o STF), sem frustrar outra.
 - Associação: suspender = decisão judicial; dissolver = trânsito em julgado.
 
 ## Fontes
 - https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm
 - https://www.dizerodireito.com.br/2021/03/na-hipotese-de-suspeita-de-flagrancia.html
+- https://tesesesumulas.com.br/tese/stf/855
 
 ## Flashcards
 - C1: A entrada na casa por determinação judicial pode ocorrer à noite? :: Não, só durante o dia (art. 5º, XI).

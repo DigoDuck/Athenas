@@ -27,6 +27,8 @@ O alistamento e o voto são: [1]
 - **facultativos** para os analfabetos, os maiores de 70 anos e os maiores de 16 e menores de 18;
 - **proibidos** para os estrangeiros e, durante o serviço militar obrigatório, para os **conscritos**.
 
+> [!ia] A exceção é o português com residência permanente que obtém a igualdade de direitos políticos, havendo reciprocidade (art. 12, § 1º): ele vota sem se naturalizar.
+
 ### Ser votado
 São **condições de elegibilidade** (§ 3º): nacionalidade brasileira, pleno exercício dos direitos políticos, alistamento eleitoral, domicílio eleitoral na circunscrição, filiação partidária e **idade mínima**: [1]
 
@@ -35,6 +37,10 @@ São **condições de elegibilidade** (§ 3º): nacionalidade brasileira, pleno 
 - **21**: Deputado, Prefeito, Vice-Prefeito e juiz de paz;
 - **18**: Vereador.
 
+A data em que se mede a idade está na lei, e mudou em 2025: a da **posse**, para o Executivo; a do **limite para pedir o registro**, para vereador; a da posse presumida, para as demais casas legislativas [5]. Quem tem 29 anos no registro e faz 30 antes da posse pode concorrer a governador.
+
+> [!ia] Um partido questionou essa regra no STF. Confira se houve decisão antes da prova.
+
 A nacionalidade exigida é a brasileira, sem dizer "nata": o naturalizado pode concorrer, menos à Presidência e à Vice.
 
 As **inelegibilidades** são os impedimentos: [1]
@@ -42,11 +48,13 @@ As **inelegibilidades** são os impedimentos: [1]
 - **Absoluta** (§ 4º): os inalistáveis e os analfabetos não concorrem a nada.
 - **Reeleição** (§ 5º): Presidente, Governador e Prefeito podem ser reeleitos para **um único período subsequente**.
 - **Outro cargo** (§ 6º): os mesmos chefes do Executivo têm de **renunciar até seis meses antes** do pleito. Para a reeleição, a renúncia não é exigida.
-- **Reflexa** (§ 7º): são inelegíveis, **no território de jurisdição do titular**, o cônjuge e os parentes, consanguíneos ou afins, até o **segundo grau** ou por adoção, do chefe do Executivo, **salvo se já titular de mandato eletivo e candidato à reeleição**.
+- **Reflexa** (§ 7º): são inelegíveis, **no território de jurisdição do titular**, o cônjuge e os parentes, consanguíneos ou afins, até o **segundo grau** ou por adoção, do chefe do Executivo ou de quem o tenha **substituído nos seis meses anteriores** ao pleito, **salvo se já titular de mandato eletivo e candidato à reeleição**.
 
 Outras hipóteses dependem de **lei complementar** (§ 9º) [1].
 
-O caso limite da inelegibilidade reflexa é o território. A esposa do **prefeito** não pode ser vereadora no mesmo Município, mas pode concorrer a deputada estadual, porque o Estado vai além da jurisdição dele. Já a esposa do **governador** não pode disputar nenhum cargo dentro do Estado, inclusive o de vereadora.
+O caso limite da inelegibilidade reflexa é o território. A esposa do **prefeito** não pode ser vereadora no mesmo Município, mas pode concorrer a deputada estadual, porque o Estado vai além da jurisdição dele. Já a esposa do **governador** que continua no cargo, se ela não tem mandato, não pode disputar nenhum cargo dentro do Estado, inclusive o de vereadora.
+
+Duas súmulas completam a regra. O **divórcio** no curso do mandato **não afasta** a inelegibilidade (Súmula Vinculante 18) [7]. E o cônjuge ou parente pode concorrer ao próprio cargo de chefe do Executivo se o titular, **ainda reelegível**, tiver falecido, renunciado ou se afastado de vez até seis meses antes do pleito (Súmula 6 do TSE) [6].
 
 O mandato pode ser **impugnado** na Justiça Eleitoral em até **15 dias da diplomação**, com provas de abuso do poder econômico, corrupção ou fraude. A ação corre em **segredo de justiça** (§§ 10 e 11) [1].
 
@@ -78,7 +86,7 @@ Outra novidade é o **§ 10**, incluído pela Emenda 143, de dezembro de 2026: �
 ## Exemplo
 Marcos, 29 anos, brasileiro naturalizado, alfabetizado e filiado a um partido, é irmão do governador do Estado em que vive. Nunca teve mandato. Pode ser candidato a quê?
 
-1. **Governador**: não. Faltam-lhe idade (30) e, além disso, há a inelegibilidade reflexa: irmão é parente de segundo grau.
+1. **Governador**: não, enquanto o irmão estiver no cargo. Irmão é parente de segundo grau, e há a inelegibilidade reflexa. A idade, sozinha, não decidiria: os 30 anos se contam na data da posse.
 2. **Deputado estadual**: idade ele tem (21). Mas o Estado é o território de jurisdição do irmão, e Marcos não é titular de mandato. Inelegível.
 3. **Vereador** em um Município do Estado: o Município está dentro do Estado. Inelegível.
 4. **Deputado estadual em outro Estado**, com domicílio eleitoral lá: possível, porque fica fora da jurisdição do irmão. Ser naturalizado não atrapalha.
@@ -88,12 +96,13 @@ Mude um dado: Marcos já era deputado estadual quando o irmão se elegeu governa
 ## Confusões comuns
 - "Quem pode votar pode ser votado." O analfabeto vota e é inelegível.
 - "O prefeito precisa renunciar para tentar a reeleição." Só para concorrer a outro cargo.
+- "Divorciada do prefeito, ela já pode ser vereadora." Se o divórcio foi durante o mandato dele, a inelegibilidade continua.
 - "Primo do governador é inelegível." Primo é parente de quarto grau; a regra vai até o segundo.
 - "O partido nasce com o registro no TSE." A personalidade vem antes, na forma da lei civil.
 
 ## Prática
 ### P1: Para quem o voto é facultativo? E para quem é proibido?
-Resposta de referência: Facultativo para os analfabetos, os maiores de 70 anos e os maiores de 16 e menores de 18. Proibido para os estrangeiros e para os conscritos, durante o serviço militar obrigatório.
+Resposta de referência: Facultativo para os analfabetos, os maiores de 70 anos e os maiores de 16 e menores de 18. Proibido para os estrangeiros, salvo o português com igualdade de direitos políticos, e para os conscritos, durante o serviço militar obrigatório.
 
 ### P2: A esposa do prefeito de uma cidade quer ser vereadora nessa mesma cidade e nunca teve mandato. Pode? E deputada federal?
 Resposta de referência: Vereadora, não: é cônjuge do chefe do Executivo e o cargo está no território de jurisdição dele. Deputada federal, sim, porque a circunscrição é o Estado, que ultrapassa a jurisdição do prefeito.
@@ -103,9 +112,9 @@ Resposta de referência: Não. Pelo art. 16, a lei entra em vigor na publicaçã
 
 ## Resumo para o caderno
 - Obrigatório: maiores de 18. Facultativo: analfabeto, 70+, 16 e 17. Proibido: estrangeiro e conscrito.
-- Idades: 35, 30, 21, 18.
+- Idades: 35, 30, 21, 18. Executivo: idade na posse. Vereador: no prazo do registro.
 - Reeleição: um período, sem renúncia. Outro cargo: renúncia 6 meses antes.
-- Reflexa: cônjuge e até 2º grau, no território do titular.
+- Reflexa: cônjuge e até 2º grau, no território do titular. Divórcio no mandato não livra.
 - Cassação: nunca. Preso provisório: suspensão durante o recolhimento (Emenda 142).
 - Lei eleitoral: um ano de distância.
 - Partido: nacional; lei civil, depois TSE; coligação só na majoritária.
@@ -115,6 +124,9 @@ Resposta de referência: Não. Pelo art. 16, a lei entra em vigor na publicaçã
 - https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc142.htm
 - https://www.planalto.gov.br/cciviL_03/Constituicao/Emendas/Emc/emc97.htm
 - https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc143.htm
+- https://www2.camara.leg.br/legin/fed/lei/2025/lei-15230-2-outubro-2025-798075-publicacaooriginal-176612-pl.html
+- https://www.tse.jus.br/legislacao/codigo-eleitoral/sumulas/sumulas-do-tse/sumula-nb0-6
+- https://www.tse.jus.br/legislacao/codigo-eleitoral/sumulas/sumulas-do-stf/sumula-vinculante-stf-nb0-18
 
 ## Flashcards
 - C1: O analfabeto pode votar? E ser votado? :: Pode votar (voto facultativo), mas é inelegível.

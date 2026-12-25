@@ -21,6 +21,8 @@ O art. 37 vale para a administração direta e indireta de todos os Poderes, da 
 
 Dois deles aparecem de novo em regras concretas. A **publicidade** oficial deve ter caráter educativo, informativo ou de orientação social, sem nomes, símbolos ou imagens que caracterizem **promoção pessoal** de autoridades ou servidores (§ 1º): [1] é a impessoalidade em ação. E a **moralidade** é a base da Súmula Vinculante 13, que proíbe o **nepotismo**: nomear cônjuge, companheiro ou parente até o **terceiro grau** para cargo em comissão ou função de confiança, inclusive por troca de favores entre autoridades [2].
 
+> [!ia] A exceção cobrada em prova é o cargo de **natureza política**, como o de secretário municipal: para ele, o STF tem afastado a súmula, em regra, salvo troca de favores, fraude ou falta de qualificação técnica. O assunto é o Tema 1000, que tinha maioria nesse sentido em outubro de 2025. Confira a tese final antes da prova.
+
 ### Entrar: concurso, comissão e função
 Cargos, empregos e funções são acessíveis aos **brasileiros** que preencham os requisitos da lei e aos **estrangeiros**, na forma da lei (I). A investidura em **cargo ou emprego público** depende de **concurso** de provas ou de provas e títulos, ressalvado o cargo em comissão, de **livre nomeação e exoneração** (II) [1]. "Emprego" está no texto: a empresa pública também faz concurso.
 
@@ -35,6 +37,8 @@ Há ainda a **contratação por tempo determinado**, para atender a necessidade 
 
 > [!ia] Enquanto essa lei específica não vem, o STF mandou aplicar aos servidores, no que couber, a lei de greve do setor privado.
 
+Há quem não possa fazer greve de forma alguma: os **policiais civis** e todos os servidores que atuem diretamente na **segurança pública** [6]. Aos militares, a própria Constituição proíbe a greve e a sindicalização, em artigo fora deste curso (art. 142, § 3º, IV).
+
 ### Ganhar e acumular
 A remuneração só pode ser fixada ou alterada por **lei específica**, assegurada a **revisão geral anual**, na mesma data e sem distinção de índices (X). É vedado vincular ou equiparar remunerações (XIII) [1]. O **teto** geral é o subsídio dos Ministros do **STF** (XI), e as parcelas de caráter indenizatório previstas em lei ordinária nacional, aprovada pelo Congresso, não contam para ele (§ 11) [1].
 
@@ -48,8 +52,10 @@ A Emenda 143, de dezembro de 2026, incluiu o inciso **X-A**: todo valor recebido
 
 A segunda exceção mudou com a **Emenda 138**, de dezembro de 2025 [4]. Antes, o outro cargo tinha de ser **técnico ou científico**, e é o que dizem as apostilas antigas. A proibição alcança empregos e funções, inclusive em autarquias, fundações, empresas públicas, sociedades de economia mista e subsidiárias (XVII) [1].
 
+Na acumulação permitida, o teto se aplica a **cada vínculo**, isoladamente, e não à soma dos ganhos [7].
+
 ### Criar entidades, contratar e responder
-Só por **lei específica** se **cria** autarquia. Para empresa pública, sociedade de economia mista e fundação, a lei específica **autoriza** a instituição (XIX). Criar subsidiária depende de **autorização legislativa em cada caso** (XX). Obras, serviços, compras e alienações dependem de **licitação**, ressalvados os casos da lei (XXI) [1].
+Só por **lei específica** se **cria** autarquia. Para empresa pública, sociedade de economia mista e fundação, a lei específica **autoriza** a instituição (XIX). Criar subsidiária depende de **autorização legislativa em cada caso** (XX). Para o STF, essa autorização pode ser **genérica**: no caso da Petrobras, bastou a lei que a autorizou a criar subsidiárias, sem uma lei nova para cada uma [8]. Obras, serviços, compras e alienações dependem de **licitação**, ressalvados os casos da lei (XXI) [1].
 
 A **improbidade** leva à **suspensão** dos direitos políticos, à **perda** da função pública, à **indisponibilidade** dos bens e ao **ressarcimento** ao erário, sem prejuízo da ação penal (§ 4º) [1]. Os direitos políticos são suspensos, e não cassados.
 
@@ -96,8 +102,9 @@ Resposta de referência: Uma única vez, por mais um ano. A prorrogação é por
 - LIMPE: legalidade, impessoalidade, moralidade, publicidade, eficiência.
 - Concurso: até 2 anos + uma prorrogação igual.
 - Confiança: só efetivo. Comissão: livre, com mínimo de carreira.
-- Acumular: professor + professor; professor + qualquer; saúde + saúde. Sempre com horário compatível.
+- Acumular: professor + professor; professor + qualquer; saúde + saúde. Sempre com horário compatível; teto por vínculo.
 - Autarquia: lei cria. Empresa pública e economia mista: lei autoriza.
+- Greve: servidor pode, nos termos da lei; segurança pública e militares, não.
 - Dano: Estado responde sem culpa; agente, só no regresso, com dolo ou culpa.
 - Vereador acumula, se os horários permitirem. Prefeito escolhe a remuneração.
 
@@ -107,6 +114,9 @@ Resposta de referência: Uma única vez, por mais um ano. A prorrogação é por
 - https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc143.htm
 - https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc138.htm
 - https://www.migalhas.com.br/coluna/migalhas-de-responsabilidade-civil/369307/a-responsabilidade-civil-do-estado-e-dos-agentes-publicos
+- https://tesesesumulas.com.br/tese/stf/541
+- https://juris.damasio.com.br/temas/stf/377
+- https://juris.damasio.com.br/jurisprudencia/julgado/341/criacao-de-subsidiarias-autorizacao-legislativa
 
 ## Flashcards
 - C1: Quais são os cinco princípios do caput do art. 37? :: Legalidade, impessoalidade, moralidade, publicidade e eficiência.

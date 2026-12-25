@@ -42,7 +42,7 @@
       "A dissolução compulsória de uma associação exige decisão judicial com trânsito em julgado."
     ],
     "key": "E",
-    "explanation": "Só a dissolução exige trânsito em julgado; para suspender as atividades, basta decisão judicial. A criação independe de autorização, a representação dos filiados depende de autorização expressa, e a associação paramilitar é vedada.",
+    "explanation": "Só a dissolução exige trânsito em julgado; para suspender as atividades, basta decisão judicial. A criação independe de autorização, a representação dos filiados em ações comuns depende de autorização expressa (no mandado de segurança coletivo, não), e a associação paramilitar é vedada.",
     "basis": "Constituição Federal, art. 5º, XVII a XXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
     "board": "Geral",
     "difficulty": "media"
@@ -67,7 +67,7 @@
     "format": "true_false",
     "statement": "A reunião pacífica, sem armas, em praça pública depende de autorização prévia da autoridade competente.",
     "key": "E",
-    "explanation": "Depende apenas de prévio aviso, e não pode frustrar outra reunião convocada antes para o mesmo local. Avisar não é pedir autorização.",
+    "explanation": "Depende apenas de prévio aviso, que o STF considera cumprido pela divulgação que permita ao poder público se organizar, e não pode frustrar outra reunião convocada antes para o mesmo local. Avisar não é pedir autorização.",
     "basis": "Constituição Federal, art. 5º, XVI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
     "board": "Cebraspe",
     "difficulty": "facil"
@@ -326,7 +326,7 @@
       "um ato administrativo causa lesão ao patrimônio público."
     ],
     "key": "A",
-    "explanation": "O pressuposto é a ausência da norma. Se a lei existe e é descumprida, cabe mandado de segurança; ameaça à locomoção é caso de habeas corpus; lesão ao patrimônio público, de ação popular.",
+    "explanation": "O pressuposto é a falta, total ou parcial, da norma. Se a lei existe, é suficiente e é descumprida, cabe mandado de segurança; ameaça à locomoção é caso de habeas corpus; lesão ao patrimônio público, de ação popular.",
     "basis": "Constituição Federal, art. 5º, LXXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
     "board": "Geral",
     "difficulty": "media"

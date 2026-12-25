@@ -45,7 +45,9 @@ O verbo do quarto passo é o ponto mais cobrado. A lei federal **não revoga** a
 > [!ia] A razão do verbo é a autonomia: um ente não revoga lei de outro. Revogar é ato de quem fez a lei, ou de quem está no mesmo nível para fazê-la.
 
 ### Estados, Municípios e Distrito Federal
-Aos **Estados** ficam **reservadas** as competências que a Constituição não lhes proíbe (art. 25, § 1º) [1]. É a competência residual: o que não foi dado a ninguém é do Estado. Há duas competências estaduais que o texto menciona de modo expresso: explorar, diretamente ou por concessão, os serviços locais de **gás canalizado**, vedada a medida provisória para sua regulamentação (§ 2º); e instituir, por **lei complementar**, **regiões metropolitanas**, aglomerações urbanas e microrregiões (§ 3º) [1].
+Aos **Estados** ficam **reservadas** as competências que a Constituição não lhes proíbe (art. 25, § 1º) [1]. É a competência residual: o que não foi dado a ninguém é do Estado. O art. 25 menciona, ainda, duas competências estaduais de modo expresso: explorar, diretamente ou por concessão, os serviços locais de **gás canalizado**, vedada a medida provisória para sua regulamentação (§ 2º); e instituir, por **lei complementar**, **regiões metropolitanas**, aglomerações urbanas e microrregiões (§ 3º) [1].
+
+> [!ia] A regra do que sobra não vale para impostos. A competência para criar imposto que a Constituição não prevê é da **União**, por lei complementar (art. 154, I).
 
 Aos **Municípios** (art. 30) cabe legislar sobre assuntos de **interesse local**, **suplementar** a legislação federal e a estadual no que couber, instituir e arrecadar seus tributos, criar distritos, observada a legislação estadual, e prestar os serviços públicos de interesse local, incluído o **transporte coletivo**, que tem caráter essencial [1]. Por isso o Município suplementa a lei mesmo sem estar no art. 24.
 

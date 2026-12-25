@@ -37,12 +37,14 @@ A armadilha está entre a contida e a limitada, porque as duas citam a lei. A di
 
 Mesmo a norma limitada produz algum efeito desde a promulgação. As programáticas revogam leis anteriores incompatíveis, servem de parâmetro para declarar inconstitucional a lei que as contrarie e orientam a interpretação [4]. Nenhuma norma constitucional é só um conselho.
 
-> [!ia] Exemplo muito cobrado de norma limitada: o direito de greve do servidor público, que será exercido "nos termos e nos limites definidos em lei específica" (art. 37, VII). Compare com a greve dos trabalhadores em geral (art. 9º), que não esperou lei. Isso não quer dizer que o servidor esteja proibido de fazer greve: enquanto a lei específica não vem, o STF mandou aplicar a ele, no que couber, a lei de greve do setor privado (Mandados de Injunção 670, 708 e 712).
+> [!ia] Exemplo muito cobrado de norma limitada: o direito de greve do servidor público, que será exercido "nos termos e nos limites definidos em lei específica" (art. 37, VII). Compare com a greve dos trabalhadores em geral (art. 9º), que não esperou lei. Isso não quer dizer que o servidor esteja proibido de fazer greve: enquanto a lei específica não vem, o STF mandou aplicar a ele, no que couber, a lei de greve do setor privado (Mandados de Injunção 670, 708 e 712). Há duas exceções: os militares, proibidos pela própria Constituição (art. 142, § 3º, IV), e os policiais civis e demais servidores que atuem diretamente na segurança pública, proibidos pelo STF (Tema 541).
 
 ### Tratados: três degraus possíveis
 O § 3º do art. 5º diz que os tratados e convenções internacionais **sobre direitos humanos** aprovados em cada Casa do Congresso, em **dois turnos**, por **três quintos** dos votos dos membros, equivalem às **emendas constitucionais** [1]. É preciso juntar os dois requisitos: o assunto e o rito.
 
-> [!ia] Se o tratado é de direitos humanos, mas não passou por esse rito, o STF o coloca acima das leis e abaixo da Constituição (posição supralegal). Foi esse raciocínio, com base no Pacto de São José da Costa Rica, que levou ao fim da prisão do depositário infiel. Se o tratado não é de direitos humanos, vale como lei ordinária.
+> [!ia] Se o tratado é de direitos humanos, mas não passou por esse rito, o STF o coloca acima das leis e abaixo da Constituição (posição supralegal). Foi esse raciocínio, com base no Pacto de São José da Costa Rica, que levou ao fim da prisão do depositário infiel. Se o tratado não é de direitos humanos, vale, em regra, como lei ordinária.
+
+Há uma exceção muito cobrada, tirada do art. 178 da Constituição: os tratados que limitam a responsabilidade das empresas no **transporte aéreo internacional** de passageiros prevalecem sobre o Código de Defesa do Consumidor. A prevalência não alcança o dano moral [5].
 
 O § 4º completa o quadro: o Brasil se submete à jurisdição de **Tribunal Penal Internacional** a cuja criação tenha manifestado adesão [1].
 
@@ -85,6 +87,7 @@ Resposta de referência: Não. O § 2º diz que os direitos expressos não exclu
 - https://jus.com.br/artigos/33391/a-eficacia-e-aplicabilidade-das-normas-constitucionais
 - https://periodicos.fgv.br/rda/article/download/46330/46902/97058
 - https://jus.com.br/artigos/48494/classificacao-e-aplicabilidade-das-normas-constitucionais
+- https://www.tjdft.jus.br/consultas/jurisprudencia/jurisprudencia-em-temas/cdc-na-visao-do-tjdft-1/prestacao-de-servico-de-transporte-aereo-parte-i-1/aplicabilidade-do-cdc
 
 ## Flashcards
 - C1: O que a lei pode fazer com uma norma de eficácia contida? :: Restringir seu alcance; sem a lei, o direito já é exercido por inteiro.
