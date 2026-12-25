@@ -95,7 +95,7 @@
 /* Side-by-side mirror after submit on desktop; stacks cleanly on narrower windows. */
 .practice__compare {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: var(--space-5);
   align-items: start;
 }
@@ -109,6 +109,7 @@
 
 .practice__reference {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border: var(--border-width) solid var(--color-board-edge);
@@ -172,6 +173,7 @@
 
 .practice__lookup-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   margin-top: var(--space-4);
   padding-top: var(--space-4);
@@ -180,6 +182,7 @@
 
 .practice__lookup-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 

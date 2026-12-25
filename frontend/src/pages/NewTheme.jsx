@@ -26,8 +26,8 @@ import "./newTheme.css";
 // the answer in the same box; the check and the save do not change.
 
 // The form survives closing the browser for the next round, and the pasted answer until its round
-// is created, like the practice draft.
-const DRAFT_KEY = "athenas:novo-tema";
+// is created, like the practice draft. One draft per account: people share browsers (D-060).
+const draftKey = (account) => `athenas:novo-tema:${account}`;
 // `job` is the run "Gerar com IA" started, so closing the page never loses its answer.
 const EMPTY = {
   theme: "",
@@ -49,7 +49,7 @@ const ACTIONS = {
   keep: "Já tem outro texto, fica como está",
 };
 
-function loadDraft() {
+function loadDraft(account) {
   const [, query = ""] = window.location.hash.split("?");
   const params = new URLSearchParams(query);
   const fromLink = {
@@ -58,7 +58,7 @@ function loadDraft() {
   };
   let draft = EMPTY;
   try {
-    const saved = JSON.parse(localStorage.getItem(DRAFT_KEY)) ?? {};
+    const saved = JSON.parse(localStorage.getItem(draftKey(account))) ?? {};
     // Only the known text fields: an old or hand-edited draft never breaks the screen.
     const known = Object.entries(saved).filter(([k, v]) => k in EMPTY && typeof v === "string");
     draft = { ...EMPTY, ...Object.fromEntries(known) };
@@ -76,14 +76,14 @@ const sameName = (a, b) => a.toLowerCase() === b.trim().toLowerCase();
 // A focused element that unmounts leaves the focus on the body.
 const focusLost = () => !document.activeElement || document.activeElement === document.body;
 
-export default function NewTheme() {
+export default function NewTheme({ account }) {
   const { data, error, reload } = useCollections([
     "/api/areas/",
     "/api/tracks/",
     "/api/concepts/",
     "/api/generations/",
   ]);
-  const [form, setForm] = useState(loadDraft);
+  const [form, setForm] = useState(() => loadDraft(account));
   // The check of the exact text in the field: saving needs one, so nothing is created unseen.
   const [report, setReport] = useState(null);
   const [created, setCreated] = useState(null);
@@ -106,11 +106,11 @@ export default function NewTheme() {
   useEffect(() => {
     latest.current = form;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      localStorage.setItem(draftKey(account), JSON.stringify(form));
     } catch {
       // Storage full or blocked: the screen still works, the draft just does not survive.
     }
-  }, [form]);
+  }, [form, account]);
 
   const jobId = form.job;
   useEffect(() => {

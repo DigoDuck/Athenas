@@ -6,6 +6,20 @@
   padding: var(--space-5);
 }
 
+/* The session ended with a screen open: cover it, above everything in it, and hold its scroll. */
+.login--over {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-background);
+}
+
+html:has(.login--over) {
+  overflow: hidden;
+}
+
 .login__panel {
   display: grid;
   justify-items: center;

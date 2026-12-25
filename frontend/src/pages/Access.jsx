@@ -18,7 +18,7 @@ export default function Access({ uid, token, onSignedIn }) {
   useEffect(() => {
     api.post("/api/auth/access/", { uid, token }).then(
       (data) => setUsername(data.username),
-      (err) => setLinkError(err.message),
+      setLinkError,
     );
   }, [uid, token]);
 
@@ -38,12 +38,27 @@ export default function Access({ uid, token, onSignedIn }) {
     }
   }
 
+  // The link is the only address a person was sent, so a used one must lead to the sign-in.
   if (linkError) {
     return (
       <main className="login">
-        <StateMessage kind="error" title="Link de acesso inválido">
-          {linkError}
-        </StateMessage>
+        {linkError.status ? (
+          <StateMessage
+            kind="error"
+            title="Link de acesso inválido"
+            action={<Button href="/">Entrar no Athenas</Button>}
+          >
+            {linkError.message} Se você já criou sua senha, é só entrar.
+          </StateMessage>
+        ) : (
+          <StateMessage
+            kind="error"
+            title="Não foi possível abrir o link."
+            action={<Button onClick={() => window.location.reload()}>Tentar de novo</Button>}
+          >
+            Confira a conexão e tente de novo.
+          </StateMessage>
+        )}
       </main>
     );
   }
@@ -98,6 +113,11 @@ export default function Access({ uid, token, onSignedIn }) {
             <Button type="submit" loading={sending} loadingLabel="Salvando…">
               Criar senha e entrar
             </Button>
+            {error && (
+              <p className="t-meta">
+                Já criou sua senha? <a href="/">Entre com ela</a>.
+              </p>
+            )}
           </Stack>
         </form>
       </Panel>
