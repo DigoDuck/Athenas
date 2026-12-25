@@ -1939,3 +1939,30 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   dusk; a dedicated dusk photograph per scene would be closer. The theme does not follow the
   system's `prefers-color-scheme`. Frontend only, no migration and no new test; checked by hand
   in Chromium at 1440x900 in both themes.
+
+### D-060: Drafts belong to an account, an ended session asks for the password over the screen, and a deploy reaches returning browsers
+
+- Date: 2026-12-25. Source: the audit Diogo asked for before the testers start, on a local copy
+  with synthetic accounts. Only what loses, exposes or blocks was fixed; the rest is a list in the
+  pull request.
+- Decision:
+  - The drafts of "Novo tema" and of "Gerar questões" are kept in the browser under the account's
+    name. Before, the next account in the same browser saw the last one's theme and pasted answer.
+    The drafts of Prática and Biblioteca stay as they are: their keys are subtopic ids, which
+    belong to one account.
+  - The session stays at two weeks (D-057, docs/plan-login.md 3.6), so in a 28 day test everyone
+    meets its end. A request refused for that shows the sign-in over the open screen and goes again
+    once the same person is back, so the answer being saved is saved. Another person signing in
+    there gets a reloaded page instead.
+  - In a simulado the picks go to the server one at a time, in the order they were made, and
+    handing in waits for them. If one is lost meanwhile, the simulado stays open and says so.
+  - nginx compresses text, keeps the hashed files of `/assets/` for good, makes the browser ask for
+    `index.html` on every visit and answers 404 for a file of an older build.
+- Why: each one was reproduced on the build in production. Repeating the refused request in
+  `api.js` covers every screen at once; a longer session would only move the day it happens.
+- Cost and risks: an unsaved "Novo tema" draft written before this version stays in the browser but
+  no longer shows, because nothing says whose it was. Picks of a simulado wait for each other, so
+  closing the tab right after several quick picks on a slow network can lose the last ones. The
+  ended screen stays in the page's memory under the sign-in until someone signs in or the tab
+  closes. Frontend and nginx only: no migration, no new dependency and no new automated test
+  (`AGENTS.md`); checked by scripts in Chromium at 390 and 1440 px, not on a real iPhone.
