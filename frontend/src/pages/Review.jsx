@@ -210,7 +210,8 @@ function ReviewCard({ card, focusOnShow, onRated }) {
 
   const rate = useCallback(
     async (rating) => {
-      if (!event || busy !== null) return;
+      // Rating brings the next card, and the text in an open form would go with this one.
+      if (!event || busy !== null || mode !== null) return;
       setBusy(rating);
       setError(null);
       try {
@@ -224,7 +225,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
       }
       setBusy(null);
     },
-    [event, busy, currentCard.id, onRated],
+    [event, busy, mode, currentCard.id, onRated],
   );
 
   // "Reportar erro" (D-048): the card leaves this person's review until its text changes.
@@ -331,6 +332,9 @@ function ReviewCard({ card, focusOnShow, onRated }) {
             </div>
             <fieldset className="review__assess">
               <legend>Como foi?</legend>
+              {mode !== null && (
+                <p className="t-meta">Salve ou cancele o que está aberto abaixo antes de avaliar.</p>
+              )}
               <Inline gap={3}>
                 {RATINGS.map((r) => (
                   <Button
@@ -338,7 +342,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                     variant="secondary"
                     icon={r.icon}
                     loading={busy === r.value}
-                    disabled={!event || (busy !== null && busy !== r.value)}
+                    disabled={!event || mode !== null || (busy !== null && busy !== r.value)}
                     onClick={() => rate(r.value)}
                   >
                     {r.label} <kbd>{r.key}</kbd>

@@ -129,6 +129,8 @@ export default function ContentEditor({ subtopic, draft, onDraft, onClose }) {
           rows={14}
           status={draft !== undefined && !saved ? "Ainda não salvo." : undefined}
           value={markdown}
+          // The save clears the draft, so text typed while it runs would be lost.
+          readOnly={busy === "save"}
           onChange={(e) => edit(e.target.value)}
           spellCheck={false}
         />
