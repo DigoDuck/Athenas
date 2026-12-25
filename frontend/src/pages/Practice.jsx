@@ -421,7 +421,8 @@ function AnswerForm({
 
   const assess = useCallback(
     async (value) => {
-      if (!event || busy !== null) return;
+      // Rating closes the item, and the card being written would go with it.
+      if (!event || busy !== null || creatingCard) return;
       setBusy(value);
       setError(null);
       try {
@@ -445,7 +446,7 @@ function AnswerForm({
       }
       setBusy(null);
     },
-    [event, busy, draft.text, draftStorage, onDraft, onSaved],
+    [event, busy, creatingCard, draft.text, draftStorage, onDraft, onSaved],
   );
 
   // Number shortcuts 1 (Errei), 2 (Parcial) and 3 (Acertei) once the answer is submitted.
@@ -663,6 +664,7 @@ function AnswerForm({
 
       <fieldset className="practice__assess">
         <legend>Como foi a sua {item.noun}?</legend>
+        {creatingCard && <p className="t-meta">Salve ou cancele o cartão antes de avaliar.</p>}
         <ActionError>{error}</ActionError>
         <Inline gap={3}>
           {ASSESSMENTS.map((a) => (
@@ -671,7 +673,7 @@ function AnswerForm({
               variant="secondary"
               icon={a.icon}
               loading={busy === a.value}
-              disabled={!event || (busy !== null && busy !== a.value)}
+              disabled={!event || creatingCard || (busy !== null && busy !== a.value)}
               onClick={() => assess(a.value)}
             >
               {a.label} <kbd>{a.key}</kbd>

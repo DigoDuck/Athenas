@@ -138,12 +138,50 @@ export default function App() {
     );
   }
   if (user === null) return <Login onSignedIn={setUser} />;
-  return <SignedIn />;
+  return <SignedIn account={user.username} />;
 }
 
-function SignedIn() {
+// A full reload drops every screen's state, and the address goes with it: it can hold a search or
+// a name, so nothing of one account reaches the next.
+function startOver() {
+  window.history.replaceState(null, "", "/");
+  window.location.reload();
+}
+
+function SignedIn({ account }) {
   const [route, setRoute] = useState(currentRoute);
   const [reviewsToday, setReviewsToday] = useState(0);
+  const [sessionEnded, setSessionEnded] = useState(false);
+
+  useEffect(() => {
+    const onSessionEnded = () => setSessionEnded(true);
+    window.addEventListener("athenas:session-ended", onSessionEnded);
+    return () => window.removeEventListener("athenas:session-ended", onSessionEnded);
+  }, []);
+
+  // Someone else may have signed in from another tab: this one would write into their account.
+  useEffect(() => {
+    const checkAccount = () => {
+      if (document.visibilityState !== "visible") return;
+      api.get("/api/auth/me/").then(
+        (user) => {
+          if (user.username !== account) startOver();
+        },
+        () => {},
+      );
+    };
+    document.addEventListener("visibilitychange", checkAccount);
+    return () => document.removeEventListener("visibilitychange", checkAccount);
+  }, [account]);
+
+  // The requests refused meanwhile go again (api.js). Someone else gets a clean page instead.
+  const onSignedInAgain = (user) => {
+    if (user.username !== account) startOver();
+    else {
+      setSessionEnded(false);
+      window.dispatchEvent(new Event("athenas:signed-in"));
+    }
+  };
 
   useEffect(() => {
     const refreshNav = () =>
@@ -169,10 +207,9 @@ function SignedIn() {
     item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
 
-  // A full reload after leaving drops every screen's state, so nothing of this session lingers.
-  const signOut = () => api.post("/api/auth/logout/").finally(() => window.location.reload());
+  const signOut = () => api.post("/api/auth/logout/").finally(startOver);
 
-  return (
+  const shell = (
     <AppShell
       items={items}
       secondaryItems={SECONDARY_NAV_ITEMS}
@@ -190,8 +227,17 @@ function SignedIn() {
       {route.Subpage ? (
         <route.Subpage key={`${route.key}/${route.subtopic}`} subtopicId={route.subtopic} />
       ) : (
-        <Component key={route.key ?? route.id} trackId={route.id} id={route.id} />
+        <Component key={route.key ?? route.id} account={account} trackId={route.id} id={route.id} />
       )}
     </AppShell>
+  );
+
+  // The screen stays mounted under the sign-in, so what was typed is there when the person is back.
+  // Covered and inert, never `hidden`: Leitura measures its sections to tell which ones were read.
+  return (
+    <>
+      {sessionEnded && <Login returning={account} onSignedIn={onSignedInAgain} />}
+      <div inert={sessionEnded}>{shell}</div>
+    </>
   );
 }
