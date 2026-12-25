@@ -964,6 +964,13 @@ a.ui-list__title:hover {
   background-image: url("../assets/scenes/roadmap-foliage.webp");
 }
 
+/* On a phone the bushes would pass in front of the text and the step menus. */
+@media (max-width: 767px), (max-height: 500px) {
+  .ui-shell__foliage {
+    display: none;
+  }
+}
+
 /* The olive-leaf shadow on quiet screens: a mask over a warm gray, kept in the top corner
    behind the navigation, never under study text. */
 .ui-shell__leaf {

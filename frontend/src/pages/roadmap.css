@@ -294,3 +294,146 @@
 .roadmap__status {
   margin-top: var(--space-2);
 }
+
+/* On a phone the track is a vertical list (design system 5): the line runs down the numbers, with
+   each name beside its number and the step's status and menu under the name. */
+@media (max-width: 767px) {
+  .roadmap__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .roadmap__top .scenic__hero {
+    display: contents;
+  }
+
+  .roadmap__top .scenic__hero > h1 {
+    margin-bottom: 0;
+  }
+
+  .roadmap__picker {
+    position: relative;
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  /* The track's menu opens from the left margin: its button can be at the right edge. */
+  .roadmap__picker .ui-popover {
+    position: static;
+  }
+
+  .roadmap__picker .ui-popover__panel {
+    width: min(22rem, 100%);
+  }
+
+  .roadmap__menu {
+    width: auto;
+  }
+
+  .roadmap__select {
+    min-width: 0;
+  }
+
+  .roadmap__select select {
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+
+  .roadmap__create:has(form) {
+    grid-area: 3 / 1 / auto / -1;
+  }
+
+  /* Without the band, the slab closes on a round corner again. */
+  .roadmap .scenic__board {
+    border-bottom-right-radius: var(--radius-board);
+  }
+
+  .roadmap__create .ui-inline.field-row {
+    flex-wrap: wrap;
+  }
+
+  .roadmap__board-head {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .roadmap__steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    margin-top: var(--space-3);
+  }
+
+  .roadmap__step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    place-items: center start;
+    gap: var(--space-1) var(--space-3);
+    padding: 0 0 var(--space-5);
+    text-align: left;
+  }
+
+  .roadmap__step:last-child {
+    padding-bottom: 0;
+  }
+
+  .roadmap__step::before,
+  .roadmap__step:first-child::before {
+    inset: 0 auto 0 calc(var(--control-height) / 2);
+    width: var(--border-width);
+    height: auto;
+  }
+
+  .roadmap__step:first-child::before {
+    top: calc(var(--control-height) / 2);
+  }
+
+  .roadmap__step:last-child::before {
+    bottom: calc(100% - var(--control-height) / 2);
+  }
+
+  .roadmap__step-inspect {
+    grid-column: 1 / -1;
+  }
+
+  .roadmap__step > .ui-badge {
+    margin-left: calc(var(--control-height) + var(--space-3));
+  }
+
+  .roadmap__step-menu {
+    grid-area: 2 / 2;
+  }
+
+  .roadmap__inspect-trigger {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .roadmap__number {
+    flex: none;
+    width: var(--control-height);
+    height: var(--control-height);
+  }
+
+  /* Up to two lines sit centered on the number; longer names grow down. */
+  .roadmap__name {
+    display: grid;
+    align-content: center;
+    max-width: none;
+    min-height: var(--control-height);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .roadmap__step-inspect .ui-popover__panel {
+    left: 0;
+    transform: none;
+  }
+
+  .roadmap__step-menu .ui-popover__panel {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+}

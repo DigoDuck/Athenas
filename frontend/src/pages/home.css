@@ -14,10 +14,6 @@
   max-width: 40rem;
 }
 
-.scenic__hero > h1 {
-  margin-bottom: var(--space-6);
-}
-
 .scenic__eyebrow {
   margin-bottom: var(--space-3);
   font-size: var(--text-meta);
@@ -151,10 +147,29 @@
 @media (max-width: 767px) {
   .scenic__board {
     margin-right: 0;
+    padding-inline: var(--space-5);
   }
 
   .scenic__board::after {
     display: none;
+  }
+}
+
+/* On a phone, upright or on its side, the photograph has no light side for the text: the opening
+   lines get a slab like the board's, and the scenery stays around it. */
+@media (max-width: 767px), (max-height: 500px) {
+  .scenic__opening {
+    padding: var(--space-5);
+    border-radius: var(--radius-board);
+    background: var(--color-board);
+    box-shadow: var(--shadow-board);
+  }
+
+  /* A word wider than the slab breaks instead of widening the page. Never inside a button. */
+  .scenic__opening > :is(h2, p),
+  .home__item > div,
+  .home__flagged-link > span {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -178,6 +193,19 @@
 .home__column + .home__column {
   padding-left: var(--space-7);
   border-left: var(--border-width) solid var(--color-border);
+}
+
+/* Stacked, the line that separated the columns goes between them. */
+@media (max-width: 767px) {
+  .home__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home__column + .home__column {
+    padding: var(--space-5) 0 0;
+    border-top: var(--border-width) solid var(--color-border);
+    border-left: 0;
+  }
 }
 
 .home__steps {
