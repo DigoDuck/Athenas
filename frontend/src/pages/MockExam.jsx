@@ -26,6 +26,10 @@ import "./questions.css";
 
 const TICK_MS = 15000;
 
+// The server keeps the last pick to arrive, so the picks of one question go one at a time, in the
+// order they were made. Kept outside the screen, so leaving and coming back does not break it.
+const sending = {};
+
 export default function MockExam({ id }) {
   const [exam, setExam] = useState(null);
   const [error, setError] = useState(null);
@@ -108,8 +112,6 @@ function Sitting({ exam, onOver, onEnded }) {
   const total = exam.items.length;
   const answered = Object.values(choices).filter(Boolean).length;
   const left = exam.ends_at ? new Date(exam.ends_at).getTime() - now : null;
-  // The server keeps the last pick to arrive, so they go one at a time, in the order they were made.
-  const sending = useRef(Promise.resolve());
   const picked = useRef(choices);
   const saved = useRef(choices);
 
@@ -118,7 +120,7 @@ function Sitting({ exam, onOver, onEnded }) {
     setError(null);
     try {
       const handedIn = picked.current;
-      await sending.current;
+      await Promise.all(Object.values(sending));
       if (picked.current !== handedIn) {
         throw new Error("Uma resposta não foi guardada: marque de novo e entregue.");
       }
@@ -163,7 +165,8 @@ function Sitting({ exam, onOver, onEnded }) {
   function choose(position, choice) {
     show(position, choice);
     setFailed((current) => ({ ...current, [position]: null }));
-    sending.current = sending.current.then(() => send(position, choice));
+    const key = `${exam.id}/${position}`;
+    sending[key] = (sending[key] ?? Promise.resolve()).then(() => send(position, choice));
   }
 
   return (
