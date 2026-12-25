@@ -1,4 +1,4 @@
-"""Pre-built courses and "reportar erro" (DECISIONS.md D-045, D-048).
+"""Pre-built courses and "reportar erro" (DECISIONS.md D-045, D-048, D-059).
 
 Written by the agent; `tests/acceptance/` stays Diogo's.
 """
@@ -10,7 +10,8 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from content.models import Content, Flashcard, Image
+from content import questions
+from content.models import Content, Flashcard, Image, ObjectiveQuestion
 from content.parser import parse_markdown
 from content.services import import_content, start_course
 from django.conf import settings as django_settings
@@ -69,6 +70,15 @@ def test_every_catalog_course_passes_the_theme_check(folder):
     assert theme["description"].strip()
     assert isinstance(theme["version"], int) and theme["version"] >= 1
     assert date.fromisoformat(theme["checked_on"]) <= date.today()
+    rows = [
+        ObjectiveQuestion(**row)
+        for concept in theme["concepts"]
+        if "questions" in concept
+        for row in json.loads((folder / concept["questions"]).read_text(encoding="utf-8"))
+    ]
+    bad = {q.statement: questions._malformed(q) for q in rows if questions._malformed(q)}
+    assert bad == {}
+    assert len({q.statement for q in rows}) == len(rows)
 
 
 def test_catalog_track_names_are_unique():
@@ -183,6 +193,25 @@ def test_each_person_gets_their_own_copy(client, owner, catalog):
     assert Flashcard.objects.filter(subtopic__concept__area__owner=bruno).count() == 3
     mine = client.get("/api/courses/").json()[0]["track"]
     assert mine != response.json()["track"]
+
+
+def test_a_course_brings_its_objective_questions_once(client, owner, catalog):
+    start(client)
+
+    bank = client.get("/api/objective-questions/").json()["ids"]
+    rows = ObjectiveQuestion.objects.filter(concept__area__owner=owner)
+    assert len(bank) == rows.count() == 2
+    assert {(q.concept.name, q.generated_by, q.status) for q in rows} == {
+        ("Frações", "claude", "active")
+    }
+    reported = f"/api/objective-questions/{rows.get(key='B').pk}/report/"
+    assert client.post(reported, {}, content_type="application/json").status_code == 204
+
+    start(client)
+
+    assert sorted(rows.values_list("key", "status")) == [("B", "reported"), ("E", "active")]
+    start(person("bruno"))
+    assert ObjectiveQuestion.objects.count() == 4
 
 
 def test_an_unknown_course_is_not_found(client, catalog):

@@ -1,0 +1,49 @@
+{
+  "area": "Língua Portuguesa",
+  "track": "Português para concursos",
+  "description": "A base de Português comum aos editais: leitura, ortografia, sintaxe, pontuação, concordância, regência e crase. Traz 96 questões objetivas inéditas.",
+  "version": 1,
+  "checked_on": "2026-12-24",
+  "concepts": [
+    {
+      "name": "Compreensão de textos",
+      "objective": "Responder a questões de leitura com prova no texto e reconhecer tipos textuais e conectivos.",
+      "questions": "questoes-01-compreensao-de-textos.json",
+      "subtopics": [
+        {"name": "Compreender e interpretar", "file": "01-compreender-e-interpretar.md"},
+        {"name": "Tipos e gêneros textuais", "file": "02-tipos-e-generos-textuais.md"},
+        {"name": "Coesão e conectivos", "file": "03-coesao-e-conectivos.md"}
+      ]
+    },
+    {
+      "name": "Ortografia oficial",
+      "objective": "Acentuar, usar o hífen e escolher entre grafias parecidas sabendo a regra.",
+      "questions": "questoes-02-ortografia-oficial.json",
+      "subtopics": [
+        {"name": "Acentuação gráfica", "file": "04-acentuacao-grafica.md"},
+        {"name": "Hífen, porquês e grafias que confundem", "file": "05-hifen-e-grafias.md"}
+      ]
+    },
+    {
+      "name": "Sintaxe e pontuação",
+      "objective": "Analisar uma frase a partir do verbo e justificar cada vírgula.",
+      "questions": "questoes-03-sintaxe-e-pontuacao.json",
+      "subtopics": [
+        {"name": "Termos da oração", "file": "06-termos-da-oracao.md"},
+        {"name": "Período composto", "file": "07-periodo-composto.md"},
+        {"name": "Vírgula e outros sinais", "file": "08-virgula-e-outros-sinais.md"}
+      ]
+    },
+    {
+      "name": "Concordância, regência e crase",
+      "objective": "Corrigir uma frase quanto à concordância, à regência, à crase e à posição do pronome.",
+      "questions": "questoes-04-concordancia-regencia-e-crase.json",
+      "subtopics": [
+        {"name": "Concordância verbal e nominal", "file": "09-concordancia.md"},
+        {"name": "Regência verbal e nominal", "file": "10-regencia.md"},
+        {"name": "Crase", "file": "11-crase.md"},
+        {"name": "Colocação pronominal", "file": "12-colocacao-pronominal.md"}
+      ]
+    }
+  ]
+}

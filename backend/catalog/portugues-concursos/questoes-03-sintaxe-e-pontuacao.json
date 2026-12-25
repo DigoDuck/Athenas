@@ -1,0 +1,302 @@
+[
+  {
+    "format": "choices",
+    "statement": "Em \"Chegaram ao porto, na madrugada de ontem, dois navios de pesquisa\", o sujeito é",
+    "options": [
+      "\"ao porto\"",
+      "oculto (eles)",
+      "indeterminado, pois o verbo está na 3ª pessoa do plural",
+      "\"dois navios de pesquisa\"",
+      "\"a madrugada de ontem\""
+    ],
+    "key": "D",
+    "explanation": "O verbo concorda com o sujeito, que aqui vem depois dele: \"dois navios de pesquisa chegaram\". Só haveria sujeito indeterminado se o verbo estivesse na 3ª pessoa do plural sem nenhum termo com que concordar.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que a oração não tem sujeito.",
+    "options": [
+      "Faltavam dois recursos na mesa do juiz.",
+      "Perderam um recurso na mesa do juiz.",
+      "Existiam muitos recursos na mesa do juiz.",
+      "Chegaram muitos recursos à mesa do juiz.",
+      "Havia muitos recursos na mesa do juiz."
+    ],
+    "key": "E",
+    "explanation": "\"Haver\", no sentido de existir, é impessoal. \"Existir\", \"chegar\" e \"faltar\" têm sujeito (\"muitos recursos\", \"dois recursos\"). Em \"Perderam um recurso\", o sujeito existe, mas é indeterminado.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em \"A comissão considerou o recurso intempestivo\", a palavra \"intempestivo\" exprime o juízo da comissão sobre o recurso e funciona como",
+    "options": [
+      "predicativo do sujeito",
+      "predicativo do objeto",
+      "complemento nominal",
+      "adjunto adnominal",
+      "adjunto adverbial"
+    ],
+    "key": "B",
+    "explanation": "O adjetivo é uma característica que a comissão atribui ao objeto. Na troca por pronome, ele fica de fora: \"considerou-o intempestivo\". Se fosse adjunto adnominal, seria absorvido pelo pronome.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual opção o termo introduzido por \"de\" ou \"do\" é complemento nominal?",
+    "options": [
+      "A defesa do patrimônio público mobilizou a cidade.",
+      "O carro do diretor ficou na garagem.",
+      "A decisão do juiz surpreendeu as partes.",
+      "A queixa dos moradores chegou à prefeitura.",
+      "A fala do advogado convenceu os jurados."
+    ],
+    "key": "A",
+    "explanation": "O patrimônio é defendido: é o alvo da ação, logo complemento nominal. O advogado fala, o juiz decide e os moradores se queixam: são agentes, logo adjuntos adnominais. \"Do diretor\" indica posse e também é adjunto adnominal.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, período simples: https://grad.letras.ufmg.br/arquivos/monitoria/Gramatica%20tradicional%20periodo%20simples.pdf",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Existem soluções simples\", o termo \"soluções simples\" é sujeito; em \"Há soluções simples\", o mesmo termo é objeto direto.",
+    "key": "C",
+    "explanation": "\"Existir\" é pessoal e tem sujeito. \"Haver\", no sentido de existir, é impessoal: não tem sujeito, e o termo que o acompanha é objeto direto.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Precisa-se de motoristas\", o \"se\" é partícula apassivadora, e o verbo deveria estar no plural para concordar com \"motoristas\".",
+    "key": "E",
+    "explanation": "\"Precisar\" é transitivo indireto e não admite voz passiva. O \"se\" é índice de indeterminação do sujeito, e o verbo fica na 3ª pessoa do singular.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Os alunos saíram satisfeitos\", o predicado é verbo-nominal, pois reúne uma ação e uma característica atribuída ao sujeito.",
+    "key": "C",
+    "explanation": "Há dois núcleos: o verbo \"saíram\" e o predicativo do sujeito \"satisfeitos\". É como dizer: os alunos saíram e estavam satisfeitos.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Entreguei-lhe o relatório\", o pronome \"lhe\" exerce a função de objeto direto.",
+    "key": "E",
+    "explanation": "Quem entrega, entrega algo a alguém. \"O relatório\" é o objeto direto; \"lhe\" equivale a \"a ele\" e é objeto indireto.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, período simples: https://grad.letras.ufmg.br/arquivos/monitoria/Gramatica%20tradicional%20periodo%20simples.pdf",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Em \"Estudou a semana inteira, portanto está confiante\", a segunda oração estabelece com a primeira uma relação de",
+    "options": [
+      "alternância",
+      "oposição",
+      "conclusão",
+      "condição",
+      "finalidade"
+    ],
+    "key": "C",
+    "explanation": "\"Portanto\" é conjunção conclusiva: a confiança é apresentada como conclusão que se tira do fato de ter estudado.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "No período \"É indispensável que todos assinem a ata\", a oração \"que todos assinem a ata\" é subordinada",
+    "options": [
+      "substantiva completiva nominal",
+      "adjetiva restritiva",
+      "adverbial consecutiva",
+      "substantiva objetiva direta",
+      "substantiva subjetiva"
+    ],
+    "key": "E",
+    "explanation": "Trocando a oração por \"isso\", tem-se \"Isso é indispensável\": ela é o sujeito de \"é\". Não há objeto direto, porque o verbo da principal é de ligação.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual período a oração iniciada por \"que\" é subordinada adjetiva?",
+    "options": [
+      "Os livros que doamos foram para a escola.",
+      "Avisaram que a sala estava fechada.",
+      "Espero que você volte logo.",
+      "Correu tanto que perdeu o fôlego.",
+      "É certo que choverá à noite."
+    ],
+    "key": "A",
+    "explanation": "Só em \"os livros que doamos\" o \"que\" pode ser trocado por \"os quais\": é pronome relativo e retoma \"livros\". Nas demais, é conjunção: três orações são substantivas (\"espero isso\", \"isso é certo\", \"avisaram isso\") e uma é consecutiva (\"tanto que\").",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que \"como\" introduz uma oração que exprime causa.",
+    "options": [
+      "Como determina o edital, a prova terá cinco horas.",
+      "O servidor agiu como o chefe pediu.",
+      "Como faltou energia, a aula foi suspensa.",
+      "Ele discursa como discursam os advogados.",
+      "Ninguém soube explicar como o fogo começou."
+    ],
+    "key": "C",
+    "explanation": "Só na opção correta cabe \"porque\": a aula foi suspensa porque faltou energia. \"Como determina o edital\" e \"como o chefe pediu\" exprimem conformidade, \"como discursam os advogados\" exprime comparação, e \"como o fogo começou\" indica o modo.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Embora chovesse, o jogo continuou\", a primeira oração exprime um fato que poderia impedir o outro, mas não o impediu.",
+    "key": "C",
+    "explanation": "É a definição de concessão. \"Embora\" introduz oração subordinada adverbial concessiva.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A retirada das vírgulas em \"Os servidores, que aderiram à greve, terão o ponto cortado\" preserva o sentido original da frase.",
+    "key": "E",
+    "explanation": "Com vírgulas, a oração é explicativa: todos os servidores aderiram e todos terão o ponto cortado. Sem elas, é restritiva: só os que aderiram. A frase continua correta, mas o sentido muda.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Tenho receio de que o prazo acabe\", a oração \"de que o prazo acabe\" completa o substantivo \"receio\" e classifica-se como substantiva completiva nominal.",
+    "key": "C",
+    "explanation": "Quem pede a preposição é o nome \"receio\" (receio de algo), e não o verbo \"ter\". Se um verbo a pedisse, como em \"Preciso de que me ajudem\", a oração seria objetiva indireta.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"O barulho era tão forte que acordou o bairro\", a oração iniciada por \"que\" exprime a causa do barulho.",
+    "key": "E",
+    "explanation": "Exprime a consequência. A construção \"tão... que\" é típica da oração adverbial consecutiva: o barulho forte é a causa, e acordar o bairro é o resultado.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a frase pontuada corretamente.",
+    "options": [
+      "Os candidatos disseram, que não fizeram a prova.",
+      "Os candidatos que chegaram atrasados, não fizeram a prova.",
+      "Os candidatos atrasados, não fizeram a prova.",
+      "Os candidatos que chegaram atrasados não fizeram a prova.",
+      "Os candidatos atrasados não fizeram, a prova."
+    ],
+    "key": "D",
+    "explanation": "Não se separa por vírgula o sujeito do verbo, por mais longo que ele seja, nem o verbo do objeto. A última opção errada separa o verbo \"disseram\" da oração que é o seu objeto direto.",
+    "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Em \"Maria ficou com a sala; João, com o auditório\", a vírgula depois de \"João\" indica",
+    "options": [
+      "a presença de um aposto",
+      "a omissão do verbo",
+      "a presença de um vocativo",
+      "a separação entre o sujeito e um verbo expresso",
+      "a enumeração de dois sujeitos"
+    ],
+    "key": "B",
+    "explanation": "O verbo \"ficou\" foi omitido porque já apareceu na primeira parte: \"João ficou com o auditório\". A vírgula marca essa elipse.",
+    "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que a vírgula é facultativa.",
+    "options": [
+      "Hoje, a biblioteca fecha mais cedo.",
+      "Brasília, capital do país, foi inaugurada em 1960.",
+      "Comprei cadernos, lápis e borracha.",
+      "Quando a sessão terminou, todos aplaudiram.",
+      "Estudou muito, mas não passou."
+    ],
+    "key": "A",
+    "explanation": "\"Hoje\" é adjunto adverbial curto, e a vírgula pode ser usada ou não. Nas demais, ela separa termos de uma enumeração, isola um aposto, marca a oração adverbial que vem antes da principal e antecede \"mas\".",
+    "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "A frase \"O relatório, concluído em maio, aponta três falhas\" pode ser reescrita, sem erro de pontuação e sem mudança de sentido, como",
+    "options": [
+      "O relatório; concluído em maio; aponta três falhas.",
+      "O relatório, concluído em maio aponta três falhas.",
+      "O relatório concluído em maio, aponta três falhas.",
+      "O relatório (concluído em maio) aponta três falhas.",
+      "O relatório (concluído em maio, aponta três falhas."
+    ],
+    "key": "D",
+    "explanation": "Os parênteses isolam a explicação como as duas vírgulas isolavam, desde que a troca seja feita nos dois lados. Uma vírgula só separa o sujeito do verbo, e o ponto e vírgula não serve para intercalar um termo.",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"A decisão dos ministros do tribunal, surpreendeu o governo\", a vírgula está correta, porque o sujeito é longo.",
+    "key": "E",
+    "explanation": "A extensão do sujeito não autoriza a vírgula. Ela separa \"a decisão dos ministros do tribunal\" do verbo \"surpreendeu\", o que é proibido.",
+    "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"O presidente abriu a sessão, e os deputados votaram o projeto\", a vírgula antes do \"e\" se justifica porque as orações têm sujeitos diferentes.",
+    "key": "C",
+    "explanation": "Entre orações ligadas por \"e\", a regra geral é não usar vírgula. A diferença de sujeitos (\"o presidente\" e \"os deputados\") é o caso em que ela se justifica.",
+    "basis": "Manual de Redação da FUNAG, Vírgula: https://funag.gov.br/manual/index.php?title=V%C3%ADrgula",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"O diretor, segundo a nota oficial, pediu demissão\", a retirada de apenas uma das vírgulas tornaria a frase incorreta.",
+    "key": "C",
+    "explanation": "As duas vírgulas isolam um termo intercalado entre o sujeito e o verbo. Se restar uma só, ela passa a separar o sujeito do verbo.",
+    "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Faltavam três documentos: a certidão, o contrato e a procuração\", os dois-pontos podem ser substituídos por ponto e vírgula sem prejuízo da correção.",
+    "key": "E",
+    "explanation": "Os dois-pontos anunciam a enumeração que detalha \"três documentos\". O ponto e vírgula separa partes de mesmo nível e não tem a função de anunciar.",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  }
+]

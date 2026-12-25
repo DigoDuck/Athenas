@@ -105,6 +105,17 @@ def save(job, result) -> str:
     return f"{kept} de {len(rows)} questões passaram na checagem e foram para o banco."
 
 
+def add_from_course(concept, rows) -> None:
+    """A course's questions for `concept` (D-059), already checked in the course's PR. The same
+    statement is the same question, whatever its status, so a reported one never comes back."""
+    known = set(concept.objective_questions.values_list("statement", flat=True))
+    ObjectiveQuestion.objects.bulk_create(
+        ObjectiveQuestion(concept=concept, generated_by="claude", **row)
+        for row in rows
+        if row["statement"] not in known
+    )
+
+
 def _malformed(row) -> str:
     if not (row.statement and row.explanation and row.basis):
         return "Faltou enunciado, explicação ou base."

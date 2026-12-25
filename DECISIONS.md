@@ -1939,3 +1939,36 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   dusk; a dedicated dusk photograph per scene would be closer. The theme does not follow the
   system's `prefers-color-scheme`. Frontend only, no migration and no new test; checked by hand
   in Chromium at 1440x900 in both themes.
+
+### D-059: Two ready courses before the testers name their exam, with objective questions
+
+- Date: 2026-12-25. Source: Diogo chose "As três em paralelo" on a card that proposed, as the
+  first front, ready courses of Português and Direito Constitucional for public exams. D-045 kept
+  the first course (C2) for the testers' answer about which exam they study for; this brings it
+  forward with two subjects that most exams share.
+- Decision:
+  - `backend/catalog/portugues-concursos/` and `backend/catalog/direito-constitucional-concursos/`,
+    12 subtopics each, in the format of D-045 and the reading style of D-051.
+  - A concept in `tema.json` may name a JSON file with its objective questions (C3 of
+    `docs/plan-courses.md`). "Começar este curso" copies them to the person's question bank. The
+    list is per concept, not per subtopic as the plan said, because `ObjectiveQuestion` belongs to
+    a concept (D-050).
+  - The same statement is the same question: starting again adds only new statements, and a
+    question the person reported as "Gabarito errado" does not come back.
+  - `board` is "Cebraspe" for Certo/Errado items, whose format is theirs, and "Geral" for A to E.
+    No question is copied or adapted from a real exam.
+  - Every question and card front is answered by two readers who do not see the key: one of the
+    model that wrote it and one of another model. A disagreement is fixed or removed, and the PR
+    lists what stayed in doubt.
+  - Direito Constitucional covers articles 1 to 38. Articles 39 to 135 (the Powers, constitutional
+    review) wait for a session that can open their current text: the Constitution was amended six
+    times between December 2025 and December 2026, and writing them from memory would teach
+    revoked rules.
+- Why: the catalog was empty, and a tester who opens the app finds nothing to study on the first
+  day. Portuguese and constitutional law stay useful whatever exam they name.
+- Cost and risks: the testers may be studying for something else, and then the courses help less
+  than one course they asked for. Both readers are AI models and can share an error; Diogo reads
+  only the doubtful items. A started copy does not follow a later fix to a question: the new
+  statement is added and the old one stays until the person reports it. The law changes:
+  `checked_on` says when the text was read. No migration. Tests written by the agent:
+  `backend/tests/test_courses.py`.

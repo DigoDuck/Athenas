@@ -1,0 +1,402 @@
+[
+  {
+    "format": "choices",
+    "statement": "Assinale a frase em que a concordância verbal está de acordo com a norma-padrão.",
+    "options": [
+      "Haviam vagas para todos.",
+      "Fazem dois anos que não há vagas.",
+      "Deve haver vagas para todos.",
+      "Devem haver vagas para todos.",
+      "Existe vagas para todos."
+    ],
+    "key": "C",
+    "explanation": "\"Haver\", no sentido de existir, é impessoal, e o auxiliar fica no singular: \"deve haver\". O certo nas outras é \"havia vagas\", \"existem vagas\" (existir tem sujeito) e \"faz dois anos\".",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que completa corretamente a frase: \"Já ___ dez anos que não ___ concursos na área, mas ainda ___ interessados\".",
+    "options": [
+      "faz, hão, existem",
+      "faz, há, existem",
+      "fazem, hão, existe",
+      "faz, há, existe",
+      "fazem, há, existem"
+    ],
+    "key": "B",
+    "explanation": "\"Fazer\", indicando tempo, e \"haver\", no sentido de existir, são impessoais e ficam no singular. \"Existir\" é pessoal e concorda com o sujeito \"interessados\".",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Quanto à concordância nominal, assinale a frase correta.",
+    "options": [
+      "Havia bastante motivos para o recurso.",
+      "Segue anexo as planilhas solicitadas.",
+      "É proibido a entrada de estranhos.",
+      "Ela está meia preocupada com a prova.",
+      "Seguem anexas as planilhas solicitadas."
+    ],
+    "key": "E",
+    "explanation": "\"Anexo\" é adjetivo e concorda com \"planilhas\". Nas outras, o certo é \"é proibida a entrada\" (há artigo), \"meio preocupada\" (advérbio, um pouco) e \"bastantes motivos\" (muitos motivos).",
+    "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que o verbo também poderia estar no plural, sem erro de concordância.",
+    "options": [
+      "A maioria dos servidores aderiu à proposta.",
+      "Cada um dos servidores aderiu à proposta.",
+      "Houve servidores contrários à proposta.",
+      "Trata-se de servidores antigos.",
+      "Mais de um servidor aderiu à proposta."
+    ],
+    "key": "A",
+    "explanation": "Com \"a maioria de\" seguido de plural, o verbo concorda com \"maioria\" ou com \"servidores\": \"aderiu\" ou \"aderiram\". \"Mais de um\" e \"cada um\" pedem singular, \"trata-se de\" tem sujeito indeterminado, e \"houve\" é impessoal.",
+    "basis": "Manual de Comunicação do Senado, Concordância verbal: https://www12.senado.leg.br/manualdecomunicacao/estilos/concordancia-verbal",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Vendem-se terrenos\", o verbo está no plural porque concorda com o sujeito \"terrenos\".",
+    "key": "C",
+    "explanation": "\"Vender\" é transitivo direto, e o \"se\" é partícula apassivadora: \"Terrenos são vendidos\". \"Terrenos\" é o sujeito, e o verbo concorda com ele.",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A frase \"Tratam-se de denúncias graves\" está correta, pois o verbo concorda com \"denúncias\".",
+    "key": "E",
+    "explanation": "\"Tratar\", nessa construção, é transitivo indireto. O \"se\" indetermina o sujeito, e o verbo fica no singular: \"Trata-se de denúncias graves\".",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Ao se trocar \"haver\" por \"existir\" em \"Pode haver falhas no sistema\", a forma correta é \"Pode existir falhas no sistema\".",
+    "key": "E",
+    "explanation": "\"Existir\" tem sujeito (\"falhas\"), e na locução é o auxiliar que concorda: \"Podem existir falhas no sistema\". Com \"haver\", impessoal, o auxiliar fica no singular.",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "As frases \"É proibido entrada de animais\" e \"É proibida a entrada de animais\" estão ambas corretas.",
+    "key": "C",
+    "explanation": "Sem artigo ou outro determinante, a expressão \"é proibido\" fica invariável. Com o artigo, o adjetivo concorda: \"é proibida a entrada\".",
+    "basis": "TJSC, Casos especiais de concordância nominal: https://www.tjsc.jus.br/web/servidor/dicas-de-portugues/-/asset_publisher/0rjJEBzj2Oes/content/casos-especiais-de-concordancia-nominal",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a frase correta quanto à regência, segundo a norma-padrão.",
+    "options": [
+      "O atraso ocorreu devido o trânsito.",
+      "Todos devem obedecer o regulamento.",
+      "O plano consiste de três etapas.",
+      "Este é o livro que mais gostei.",
+      "Todos devem obedecer ao regulamento."
+    ],
+    "key": "E",
+    "explanation": "\"Obedecer\" pede a preposição \"a\". Nas outras, o certo é \"consiste em\", \"devido ao trânsito\" e \"o livro de que mais gostei\".",
+    "basis": "Manual de Redação da FUNAG, Vocabulário e dúvidas frequentes: https://funag.gov.br/manual/index.php?title=Vocabul%C3%A1rio_e_d%C3%BAvidas_frequentes",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que completa corretamente a frase: \"O cargo ___ ela aspira exige experiência, e a decisão ___ ele se referiu ainda não saiu\".",
+    "options": [
+      "que, que",
+      "a que, de que",
+      "de que, que",
+      "a que, a que",
+      "que, a que"
+    ],
+    "key": "D",
+    "explanation": "\"Aspirar\", no sentido de almejar, e \"referir-se\" pedem a preposição \"a\": aspira ao cargo, referiu-se à decisão. A preposição vai para antes do pronome relativo.",
+    "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual frase o verbo \"visar\" tem o sentido de dar visto?",
+    "options": [
+      "As medidas visam a conter os gastos.",
+      "O atirador visou o alvo com calma.",
+      "O gerente visou os cheques antes do envio.",
+      "O programa visa à redução da fila.",
+      "A lei visa ao bem comum."
+    ],
+    "key": "C",
+    "explanation": "Visar cheques é pôr visto neles; o verbo é transitivo direto. \"Visar o alvo\" é mirar, também direto. Nas demais, o sentido é o de ter como objetivo, com a preposição \"a\".",
+    "basis": "TJSC, Regência dos verbos implicar, proceder e visar: https://www.tjsc.jus.br/web/servidor/dicas-de-portugues/-/asset_publisher/0rjJEBzj2Oes/content/regencia-verbal-verbos-implicar-proceder-e-visar-",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que a regência do verbo \"informar\" está correta.",
+    "options": [
+      "Informamos-lhes da alteração do edital.",
+      "Informamos aos candidatos que o edital foi alterado.",
+      "Informamos aos candidatos da alteração do edital.",
+      "Informamos aos candidatos de que o edital foi alterado.",
+      "Informamos-lhes de que o edital foi alterado."
+    ],
+    "key": "B",
+    "explanation": "Informa-se algo a alguém ou alguém de algo. As opções erradas dão preposição aos dois complementos: se a pessoa é objeto indireto (\"aos candidatos\", \"lhes\"), o fato tem de ser objeto direto, sem \"de\".",
+    "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Segundo a norma-padrão tradicional, a frase \"Assistimos o julgamento até o fim\", em que \"assistir\" significa \"ver\", apresenta regência correta.",
+    "key": "E",
+    "explanation": "No sentido de ver, presenciar, \"assistir\" pede a preposição \"a\": \"Assistimos ao julgamento\". O uso sem preposição é comum na fala.",
+    "basis": "Manual de Redação da FUNAG, Vocabulário e dúvidas frequentes: https://funag.gov.br/manual/index.php?title=Vocabul%C3%A1rio_e_d%C3%BAvidas_frequentes",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Na norma cobrada em provas, a frase \"A mudança implica em novos custos\" está correta, porque \"implicar\", no sentido de acarretar, é transitivo indireto.",
+    "key": "E",
+    "explanation": "No sentido de acarretar, \"implicar\" é transitivo direto: \"A mudança implica novos custos\". A forma com \"em\" é frequente no uso, mas não é a que a norma-padrão registra para esse sentido.",
+    "basis": "TJSC, Regência dos verbos implicar, proceder e visar: https://www.tjsc.jus.br/web/servidor/dicas-de-portugues/-/asset_publisher/0rjJEBzj2Oes/content/regencia-verbal-verbos-implicar-proceder-e-visar-",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Paguei a conta ao fornecedor\", \"a conta\" é objeto direto e \"ao fornecedor\" é objeto indireto.",
+    "key": "C",
+    "explanation": "Com \"pagar\", a coisa paga é objeto direto e a pessoa que recebe é objeto indireto.",
+    "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "As frases \"O ar que aspiramos está poluído\" e \"O posto a que aspiramos está vago\" estão ambas corretas, porque o verbo muda de regência conforme o sentido.",
+    "key": "C",
+    "explanation": "No sentido de respirar, \"aspirar\" é transitivo direto (\"aspiramos o ar\"). No sentido de almejar, pede \"a\" (\"aspiramos ao posto\"), e a preposição vem antes do relativo.",
+    "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a frase em que o acento indicativo de crase está empregado corretamente.",
+    "options": [
+      "O servidor se referiu à resolução anterior.",
+      "O servidor entregou o papel à ela.",
+      "O servidor foi à pé para o trabalho.",
+      "O servidor atende de segunda à sexta.",
+      "O servidor começou à trabalhar cedo."
+    ],
+    "key": "A",
+    "explanation": "\"Referir-se\" pede \"a\", e \"resolução\" aceita o artigo: \"referiu-se ao decreto\" confirma. Não há crase antes de verbo, de palavra masculina (\"pé\") nem de \"ela\". Em \"de segunda a sexta\", não há artigo de nenhum dos lados.",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que completa corretamente a frase: \"O atendimento vai das 8h ___ 14h, de terça ___ sexta, e é aberto ___ qualquer cidadão\".",
+    "options": [
+      "às, à, a",
+      "às, a, a",
+      "às, à, à",
+      "as, a, a",
+      "as, à, à"
+    ],
+    "key": "B",
+    "explanation": "\"Das 8h\" tem artigo, então o outro lado também: \"às 14h\". \"De terça\" não tem artigo, logo \"a sexta\". Antes de \"qualquer\", de sentido indefinido, não há artigo nem crase.",
+    "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual frase o acento indicativo de crase é facultativo?",
+    "options": [
+      "Chegamos à cidade às dez horas.",
+      "Enviei o convite à professora de Ana.",
+      "Às vezes, o sistema falha.",
+      "Fizeram críticas àquela proposta.",
+      "Enviei o convite à minha professora."
+    ],
+    "key": "E",
+    "explanation": "Antes de possessivo feminino no singular, o artigo é facultativo (\"a minha professora\" ou \"minha professora\"), e por isso a crase também é. Nas demais, a preposição e o artigo, ou o a inicial de \"aquela\", estão presentes de modo obrigatório.",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em todas as frases abaixo, a palavra \"a\" foi escrita sem acento. Em qual delas falta o acento indicativo de crase?",
+    "options": [
+      "Ela viajará a Recife em janeiro.",
+      "Os dois ficaram frente a frente no tribunal.",
+      "O projeto é semelhante a proposta aprovada em maio.",
+      "O relatório foi entregue a uma comissão especial.",
+      "O edital se destina a pessoas com deficiência."
+    ],
+    "key": "C",
+    "explanation": "\"Semelhante\" pede \"a\", e \"proposta\" aceita o artigo: \"semelhante ao texto aprovado\" confirma, logo \"semelhante à proposta\". Recife não leva artigo (\"volto de Recife\"), \"a pessoas\" é só preposição antes de plural, e não há crase entre palavras repetidas nem antes de \"uma\".",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Na frase \"Voltarei a Brasília na terça e irei à Bahia no sábado\", o emprego e a ausência do acento indicativo de crase estão corretos.",
+    "key": "C",
+    "explanation": "Pelo teste do retorno: \"volto de Brasília\" (sem artigo, sem crase) e \"volto da Bahia\" (com artigo, com crase).",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"O texto se refere a mulheres que trabalham no campo\", o acento indicativo de crase é obrigatório, porque \"mulheres\" é palavra feminina.",
+    "key": "E",
+    "explanation": "O \"a\" no singular antes de palavra no plural é só preposição. Se houvesse artigo, ele seria \"as\", e a forma seria \"às mulheres\".",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"O benefício se destina àqueles que comprovarem renda\", o acento está correto, pois a preposição exigida por \"destinar-se\" se funde com o a inicial de \"aqueles\".",
+    "key": "C",
+    "explanation": "A crase também ocorre com \"aquele\", \"aquela\" e \"aquilo\", mesmo que o pronome seja masculino. Basta que o termo anterior peça a preposição \"a\".",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"A sessão começa à partir das nove horas\", o acento está correto, porque \"à partir de\" é locução feminina.",
+    "key": "E",
+    "explanation": "\"Partir\" é verbo, e verbo não admite artigo feminino: escreve-se sempre \"a partir de\", sem acento.",
+    "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a frase que segue a norma-padrão quanto à colocação do pronome átono.",
+    "options": [
+      "Sei que disseram-me a verdade.",
+      "Direi-lhe a verdade amanhã.",
+      "Nunca disseram-me a verdade.",
+      "Nunca me disseram a verdade.",
+      "Me disseram a verdade ontem."
+    ],
+    "key": "D",
+    "explanation": "\"Nunca\" atrai o pronome para antes do verbo. As outras começam a frase com pronome átono, deixam de fazer a próclise depois de \"nunca\" e de \"que\" ou usam ênclise com verbo no futuro.",
+    "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que \"Entregarão o prêmio ao vencedor\" foi reescrita corretamente, com pronome no lugar de \"ao vencedor\".",
+    "options": [
+      "Lhe entregarão o prêmio.",
+      "Entregar-lhe-ão o prêmio.",
+      "Entregá-lo-ão o prêmio.",
+      "Entregar-no-ão o prêmio.",
+      "Entregarão-lhe o prêmio."
+    ],
+    "key": "B",
+    "explanation": "\"Ao vencedor\" é objeto indireto e corresponde a \"lhe\". O verbo está no futuro do presente, que não aceita ênclise, e a frase não pode começar com o pronome: resta a mesóclise.",
+    "basis": "TRF3, Escola de Magistrados, Colocação pronominal III: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/colocacao-pronominal-iii-mesoclise-e-enclise",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual frase o pronome vem antes do verbo por causa de uma conjunção subordinativa?",
+    "options": [
+      "Esperamos que o avisem a tempo.",
+      "Quem o avisou a tempo?",
+      "Não o avisaram a tempo.",
+      "Nunca o avisam a tempo.",
+      "Eu o avisei a tempo."
+    ],
+    "key": "A",
+    "explanation": "A conjunção \"que\", ao abrir oração subordinada, atrai o pronome. Em duas das outras, a causa é a negação (\"não\", \"nunca\"); em outra, o pronome interrogativo \"quem\"; em \"Eu o avisei\", não há palavra atrativa, e a próclise é só uma das opções.",
+    "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a única frase INCORRETA quanto à colocação pronominal, segundo a norma-padrão.",
+    "options": [
+      "Em se tratando de prazos, o edital é claro.",
+      "Far-se-á nova chamada em março.",
+      "Não se fará nova chamada em março.",
+      "Os técnicos tinham-se enganado no cálculo.",
+      "Os técnicos tinham enganado-se no cálculo."
+    ],
+    "key": "E",
+    "explanation": "O particípio não aceita ênclise: o pronome vai para o auxiliar (\"tinham-se enganado\"). As demais seguem a norma: próclise com \"em\" + gerúndio, mesóclise no futuro sem palavra atrativa e próclise com \"não\".",
+    "basis": "TRF3, Escola de Magistrados, Colocação pronominal III: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/colocacao-pronominal-iii-mesoclise-e-enclise",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A frase \"Se discutiu o projeto durante horas\" segue a norma-padrão, pois a próclise é livre no início do período.",
+    "key": "E",
+    "explanation": "Na norma-padrão, não se inicia período com pronome átono. O correto é \"Discutiu-se o projeto durante horas\".",
+    "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Hoje, discute-se o projeto\", a vírgula depois do advérbio justifica o pronome depois do verbo.",
+    "key": "C",
+    "explanation": "Sem pausa, o advérbio atrairia o pronome: \"Hoje se discute o projeto\". A vírgula desfaz a atração, e a ênclise volta a ser a posição adequada.",
+    "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Não convocar-se-á nova reunião\", a mesóclise está correta, porque o verbo está no futuro do presente.",
+    "key": "E",
+    "explanation": "A negação obriga a próclise, que prevalece sobre a mesóclise: \"Não se convocará nova reunião\".",
+    "basis": "TRF3, Escola de Magistrados, Colocação pronominal III: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/colocacao-pronominal-iii-mesoclise-e-enclise",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "As frases \"Saiu cedo para evitá-lo\" e \"Saiu cedo para o evitar\" seguem ambas a norma-padrão quanto à colocação do pronome.",
+    "key": "C",
+    "explanation": "Com verbo no infinitivo, são aceitas a ênclise (\"evitá-lo\") e a próclise (\"para o evitar\").",
+    "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  }
+]

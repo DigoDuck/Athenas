@@ -1,0 +1,302 @@
+[
+  {
+    "format": "choices",
+    "statement": "\"O projeto de hortas comunitárias começou em dois terrenos da prefeitura e hoje ocupa nove. Segundo a coordenação, a procura cresceu depois que as escolas do entorno passaram a usar os canteiros em aulas de ciências. A meta para o próximo ano é chegar a quinze terrenos, desde que a prefeitura conclua a ligação de água em seis deles.\"\n\nDe acordo com o texto, é correto afirmar que",
+    "options": [
+      "as escolas do entorno criaram o projeto de hortas.",
+      "o projeto já ocupa quinze terrenos da prefeitura.",
+      "o número de terrenos usados pelo projeto aumentou desde o início.",
+      "a procura pelas hortas caiu depois da adesão das escolas.",
+      "a prefeitura já concluiu a ligação de água em seis terrenos."
+    ],
+    "key": "C",
+    "explanation": "O texto diz que o projeto começou em dois terrenos e hoje ocupa nove. A ligação de água é uma condição ainda não cumprida, os quinze terrenos são meta, as escolas aderiram a um projeto que já existia, e a procura cresceu.",
+    "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "\"O museu deixou de cobrar ingresso às terças-feiras em março. Em abril, o público desse dia da semana foi o dobro do registrado em fevereiro. A diretora, no entanto, evita comemorar: lembra que abril teve também a abertura de uma exposição nova e pede mais alguns meses antes de concluir qualquer coisa.\"\n\nInfere-se do texto que a diretora",
+    "options": [
+      "considera que a exposição nova fracassou.",
+      "não tem certeza de que a gratuidade causou o aumento de público.",
+      "pretende voltar a cobrar ingresso às terças-feiras.",
+      "atribui o aumento de público apenas à exposição nova.",
+      "acredita que o público das terças-feiras vai diminuir em maio."
+    ],
+    "key": "B",
+    "explanation": "A diretora aponta outra causa possível (a exposição) e pede tempo antes de concluir: ela não sabe qual das duas explica o aumento. Dizer que ela já escolheu a exposição como causa única vai além do texto, e nada nele fala em voltar a cobrar, em fracasso ou em queda futura.",
+    "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a frase que traz pressuposta a informação de que a empresa exportava antes.",
+    "options": [
+      "A empresa não quer exportar.",
+      "A empresa passou a exportar.",
+      "A empresa decidiu exportar.",
+      "A empresa deixou de exportar.",
+      "A empresa pretende exportar."
+    ],
+    "key": "D",
+    "explanation": "\"Deixar de\" indica o fim de algo que existia. O teste é a negação: \"A empresa não deixou de exportar\" continua informando que ela exportava. \"Passou a exportar\" pressupõe o contrário, que antes não exportava, e as demais nada informam sobre o passado.",
+    "basis": "Revista Signum (UEL), artigo sobre pressuposto e subentendido: https://ojs.uel.br/revistas/uel/index.php/signum/article/download/41731/29140/215002",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "\"Um levantamento feito em doze municípios do estado encontrou menos acidentes nas avenidas em que o limite caiu de 60 km/h para 50 km/h. Os autores advertem que, em parte dessas avenidas, foram instaladas lombadas no mesmo período.\"\n\nQual conclusão o texto autoriza?",
+    "options": [
+      "A queda dos acidentes pode não se dever somente à redução do limite.",
+      "Todos os municípios do estado reduziram o limite das avenidas.",
+      "As lombadas evitam mais acidentes do que a redução do limite.",
+      "A redução do limite não tem efeito sobre o número de acidentes.",
+      "Os acidentes deixaram de ocorrer nas avenidas de 50 km/h."
+    ],
+    "key": "A",
+    "explanation": "A advertência dos autores apresenta outra causa possível, as lombadas, sem descartar a primeira. O texto não compara as duas medidas, não nega o efeito do limite, fala em doze municípios (e não em todos) e em menos acidentes (e não em nenhum).",
+    "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "\"A feira de livros usados voltou a acontecer na praça central.\"\n\nInfere-se da frase que a feira já tinha acontecido na praça central em outro momento.",
+    "key": "C",
+    "explanation": "\"Voltou a\" pressupõe que o fato já tinha ocorrido antes. A informação resiste à negação: \"a feira não voltou a acontecer\" também diz que ela já existiu.",
+    "basis": "Revista Signum (UEL), artigo sobre pressuposto e subentendido: https://ojs.uel.br/revistas/uel/index.php/signum/article/download/41731/29140/215002",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "\"Especialistas afirmam que a leitura diária pode ampliar o vocabulário das crianças.\"\n\nDe acordo com o texto, toda criança que lê diariamente amplia o vocabulário.",
+    "key": "E",
+    "explanation": "O texto fala em possibilidade (\"pode ampliar\"). O item troca possibilidade por certeza e generaliza para \"toda criança\": é uma extrapolação.",
+    "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Ana pergunta: \"Vamos ao cinema hoje?\". Beto responde: \"Amanhã eu acordo às cinco\".\n\nA recusa de Beto é um pressuposto, pois está inscrita na própria frase e não depende da situação em que ela foi dita.",
+    "key": "E",
+    "explanation": "A recusa é um subentendido: só se chega a ela pelo contexto do convite. Dita em outra situação, a mesma frase seria apenas uma informação sobre o horário de Beto.",
+    "basis": "Revista Signum (UEL), artigo sobre pressuposto e subentendido: https://ojs.uel.br/revistas/uel/index.php/signum/article/download/41731/29140/215002",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "\"Embora o prazo já tenha sido prorrogado duas vezes, a secretaria ainda não entregou o relatório.\"\n\nDo emprego de \"ainda\" depreende-se que a entrega do relatório continua sendo esperada.",
+    "key": "C",
+    "explanation": "\"Ainda não\" indica que a situação se mantém até agora e que se conta com a mudança: o relatório não foi entregue, mas a entrega continua no horizonte.",
+    "basis": "Revista Signum (UEL), artigo sobre pressuposto e subentendido: https://ojs.uel.br/revistas/uel/index.php/signum/article/download/41731/29140/215002",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "\"Retire a tampa, encha o reservatório até a marca e ligue o aparelho na tomada. Não mova a cafeteira durante o uso.\"\n\nO tipo textual predominante é o",
+    "options": [
+      "expositivo, porque define o que é uma cafeteira.",
+      "argumentativo, porque defende a compra do aparelho.",
+      "narrativo, porque conta ações que se sucederam no tempo.",
+      "descritivo, porque apresenta as partes de um aparelho.",
+      "injuntivo, porque orienta as ações do leitor."
+    ],
+    "key": "E",
+    "explanation": "Os verbos no imperativo (\"retire\", \"encha\", \"ligue\", \"não mova\") dizem ao leitor o que fazer: é a marca da injunção. As ações não aconteceram, são instruções; por isso não há narração.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que traz apenas gêneros textuais.",
+    "options": [
+      "notícia, bula e edital",
+      "notícia, narração e carta",
+      "exposição, receita e bilhete",
+      "narração, descrição e injunção",
+      "argumentação, editorial e crônica"
+    ],
+    "key": "A",
+    "explanation": "Gênero é o texto concreto que circula na sociedade, como notícia, bula e edital. Narração, descrição, injunção, exposição e argumentação são tipos, e cada uma das outras opções traz ao menos um deles.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "\"O corredor era comprido e mal iluminado. À direita, três portas verdes; à esquerda, uma fileira de cadeiras de plástico. No fundo, um relógio parado marcava dez para as quatro.\"\n\nNo trecho, predomina a",
+    "options": [
+      "exposição, pois se define o que é um corredor.",
+      "argumentação, pois se defende a reforma do corredor.",
+      "injunção, pois se orienta o leitor a percorrer o lugar.",
+      "narração, pois os verbos no passado contam uma sequência de fatos.",
+      "descrição, pois se apresentam características de um lugar sem que o tempo avance."
+    ],
+    "key": "E",
+    "explanation": "Nada acontece no trecho: ele mostra como o lugar é. O imperfeito (\"era\", \"marcava\") é típico da descrição. Verbo no passado não basta para haver narração; é preciso haver fatos em sequência.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Uma campanha de doação de sangue foi publicada assim: \"Ingredientes: um braço, vinte minutos e boa vontade. Modo de preparo: procure o hemocentro, responda às perguntas e deixe a solidariedade correr.\"\n\nQuanto ao gênero, trata-se de",
+    "options": [
+      "uma notícia, porque informa o tempo necessário para a doação.",
+      "uma receita, porque a forma do texto define o gênero, qualquer que seja a função.",
+      "um texto sem gênero, porque mistura as marcas de dois gêneros.",
+      "uma peça de campanha que toma a forma de receita e mantém a função de mobilizar o leitor.",
+      "uma receita narrativa, porque os passos aparecem em sequência."
+    ],
+    "key": "D",
+    "explanation": "O texto usa a forma de um gênero (receita) com a função de outro (campanha). É a intertextualidade entre gêneros, e nela a função prevalece: o objetivo é levar o leitor a doar sangue, e não ensinar um prato.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Os gêneros textuais formam um conjunto aberto, que cresce conforme as necessidades de comunicação da sociedade, enquanto os tipos textuais são poucos.",
+    "key": "C",
+    "explanation": "Os tipos são poucos (cinco, em Marcuschi). Os gêneros não têm lista fechada: e-mail e postagem, por exemplo, surgiram com novas práticas sociais.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A carta pessoal é um tipo textual, assim como a narração e a descrição.",
+    "key": "E",
+    "explanation": "Carta é gênero textual. Dentro de uma carta podem aparecer vários tipos: narração, descrição, exposição, argumentação e injunção.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "\"Aos sete anos, meu pai já vendia pão de porta em porta. Acordava às quatro, caminhava seis quilômetros e só então ia para a aula. É por histórias como essa que a idade mínima para o trabalho não pode ser reduzida.\"\n\nEmbora traga uma passagem narrativa, o texto é predominantemente argumentativo, pois o relato sustenta o ponto de vista defendido no fim.",
+    "key": "C",
+    "explanation": "O relato ocupa mais linhas, mas serve de prova para a tese da última frase. Predomina o tipo que organiza o texto, e não o que ocupa mais espaço.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "\"A água ferve a 100 graus Celsius ao nível do mar. Em altitudes maiores, a pressão atmosférica é menor, e a fervura ocorre a temperaturas mais baixas.\"\n\nO texto é predominantemente argumentativo, porque estabelece uma relação de causa e consequência.",
+    "key": "E",
+    "explanation": "O texto informa um dado sem defender um ponto de vista: é expositivo. A relação de causa e consequência aparece em textos de vários tipos e não basta para caracterizar a argumentação.",
+    "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em \"O edital prevê três etapas; a primeira delas ocorrerá em março\", a palavra \"delas\" retoma",
+    "options": [
+      "prevê",
+      "a primeira",
+      "três etapas",
+      "março",
+      "o edital"
+    ],
+    "key": "C",
+    "explanation": "\"Delas\" está no feminino plural e só pode retomar \"três etapas\": a primeira das três etapas ocorrerá em março. É um caso de anáfora, a retomada do que já foi dito.",
+    "basis": "Revista Principia (UERJ), artigo sobre coesão e coerência: https://www.e-publicacoes.uerj.br/principia/article/download/11122/8830/38230",
+    "board": "Geral",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Em \"O prazo terminou; não cabe, pois, novo recurso\", a palavra \"pois\" pode ser substituída, sem mudança de sentido, por",
+    "options": [
+      "conforme",
+      "portanto",
+      "embora",
+      "porque",
+      "porém"
+    ],
+    "key": "B",
+    "explanation": "Depois do verbo e entre vírgulas, \"pois\" indica conclusão: o prazo terminou, portanto não cabe recurso. \"Porque\" só o substituiria se \"pois\" viesse antes do verbo, com valor de explicação.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que reescreve a frase \"O sistema é lento, mas é seguro\" com correção gramatical e mantendo como argumento mais forte a segurança.",
+    "options": [
+      "Embora seja seguro, o sistema é lento.",
+      "O sistema é seguro porque é lento.",
+      "Embora seja lento, o sistema é seguro.",
+      "O sistema é lento, portanto é seguro.",
+      "Embora é lento, o sistema é seguro."
+    ],
+    "key": "C",
+    "explanation": "Com \"mas\", prevalece o que vem depois dele; com \"embora\", perde força o que ele introduz. Por isso \"embora\" precisa ficar com \"lento\", e com o verbo no subjuntivo (\"seja\"). As opções com \"portanto\" e \"porque\" trocam a oposição por conclusão e causa.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Geral",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual frase há um pronome que antecipa algo que só será dito depois (catáfora)?",
+    "options": [
+      "A regra é esta: só entra quem tem crachá.",
+      "O fiscal chegou cedo, mas ele não abriu o portão.",
+      "Comprei dois livros e já os li.",
+      "A reunião atrasou, e isso irritou a equipe.",
+      "O documento que assinei está na gaveta."
+    ],
+    "key": "A",
+    "explanation": "\"Esta\" aponta para a frente, para o conteúdo que vem depois dos dois-pontos. Nas outras, \"ele\", \"os\", \"isso\" e \"que\" retomam algo já dito: são casos de anáfora.",
+    "basis": "Revista Principia (UERJ), artigo sobre coesão e coerência: https://www.e-publicacoes.uerj.br/principia/article/download/11122/8830/38230",
+    "board": "Geral",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"O cachorro latiu a noite toda. O animal estava com medo dos fogos\", a expressão \"O animal\" retoma \"O cachorro\" por meio do nome da classe a que ele pertence, isto é, de um hiperônimo.",
+    "key": "C",
+    "explanation": "\"Animal\" é o nome da classe que inclui \"cachorro\". Retomar o termo específico pelo nome da classe é um recurso de coesão lexical.",
+    "basis": "Revista Principia (UERJ), artigo sobre coesão e coerência: https://www.e-publicacoes.uerj.br/principia/article/download/11122/8830/38230",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A presença de conectivos em todas as frases garante a coerência de um texto.",
+    "key": "E",
+    "explanation": "Conectivo é marca de coesão, na superfície do texto. A coerência é o sentido que o leitor constrói. \"Comprei pão, portanto a lua é redonda\" tem conectivo e não tem coerência.",
+    "basis": "Revista Principia (UERJ), artigo sobre coesão e coerência: https://www.e-publicacoes.uerj.br/principia/article/download/11122/8830/38230",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Leve o casaco, pois vai esfriar\", a palavra \"pois\" introduz uma conclusão e pode ser substituída por \"logo\" sem mudança de sentido.",
+    "key": "E",
+    "explanation": "Antes do verbo, \"pois\" introduz explicação e equivale a \"porque\". Trocá-lo por \"logo\" inverteria a relação, como se o frio fosse consequência do casaco.",
+    "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Na frase \"Conversei com a assessora do prefeito, que pediu sigilo\", há ambiguidade, que pode ser desfeita com o emprego de \"a qual\" ou de \"o qual\", conforme quem tenha pedido o sigilo.",
+    "key": "C",
+    "explanation": "\"Que\" pode retomar \"a assessora\" ou \"o prefeito\". Como \"a qual\" e \"o qual\" marcam o gênero, mostram a quem o pronome se refere. É a solução indicada pelo Manual de Redação da Presidência.",
+    "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  }
+]
