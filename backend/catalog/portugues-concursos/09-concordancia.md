@@ -40,6 +40,8 @@ Com partícula apassivadora, o verbo concorda com o sujeito: "**Vendem-se** apar
 
 > [!ia] "Mais de um" leva o verbo ao plural em dois casos: quando há reciprocidade ("Mais de um atleta se abraçaram") e quando a expressão se repete ("Mais de um juiz, mais de um advogado protestaram").
 
+> [!ia] Com porcentagem, o verbo pode concordar com o número ou com o termo que o acompanha: "Trinta por cento da turma **faltaram**" ou "**faltou**". Sem esse termo, vale o número: "Trinta por cento **faltaram**", "Um por cento **faltou**". Com artigo antes do número, também: "Os trinta por cento da turma **faltaram**".
+
 O verbo **ser** foge da regra: com data, hora e distância, concorda com o predicativo ("Hoje **são** dez de julho"); com quantidade em "é muito", "é pouco", fica no singular ("Três semanas **é** muito") [2].
 
 ### Concordância nominal

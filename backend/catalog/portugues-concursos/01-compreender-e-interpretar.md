@@ -40,6 +40,8 @@ Como o subentendido depende da situação, quem falou pode negá-lo: "eu não di
 
 Repare no papel das palavras de alcance. "Alguns", "a maioria", "pode" e "tende a" dizem menos do que "todos", "sempre" e "deve". Se o texto diz que a medida "pode reduzir" os custos, a alternativa que diz "reduzirá" já saiu do texto. O caso limite é a afirmação verdadeira no mundo e ausente do texto: ela está errada como resposta, mesmo sendo verdadeira.
 
+Para se proteger, exija prova de cada alternativa. Antes de marcar, aponte no texto a palavra ou a frase que a sustenta. Se você só consegue defendê-la com "é claro que" ou "todo mundo sabe", a prova está fora do texto, e a alternativa também.
+
 ## Exemplo
 Leia o trecho, escrito para este exercício:
 

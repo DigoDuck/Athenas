@@ -46,6 +46,8 @@ O **objeto direto** completa o verbo sem preposição obrigatória; o **objeto i
 
 O **complemento nominal** também tem preposição, mas completa um substantivo, um adjetivo ou um advérbio: "medo **de altura**", "favorável **ao projeto**" [2]. Ele se confunde com o **adjunto adnominal** quando o nome é substantivo abstrato. A pista é o sentido: agente (ativo) é adjunto adnominal; alvo (passivo) é complemento nominal. "A resposta **do aluno**" (o aluno respondeu) é adjunto; "a resposta **ao aluno**" (o aluno recebeu) é complemento [2]. Na mesma lógica, "a invasão **dos soldados**" (eles invadiram) e "a invasão **da cidade**" (ela foi invadida).
 
+> [!ia] Preposição não prova objeto indireto. Em "amar **a** Deus" ou "sacou **da** arma", o verbo não a exige: ela vem por ênfase ou hábito, e o pronome denuncia ("amá-lo", "sacou-a"). É o objeto direto preposicionado, exceção que as provas adoram. O adjunto adverbial também pode ter preposição, mas indica circunstância: em "gosto **de Salvador**", há objeto indireto; em "cheguei **de Salvador**", há lugar, e o termo é adjunto adverbial.
+
 O **aposto** explica, enumera ou especifica outro termo: "Nossa terra, **o Brasil**, carece de políticas" [2]. O **vocativo** chama alguém e fica fora da estrutura: "**Maria**, venha cá" [2].
 
 ## Exemplo

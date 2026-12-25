@@ -38,6 +38,8 @@ A proibição é contra **uma** vírgula. Duas vírgulas podem isolar um termo i
 
 **Antes do "e".** A regra geral é não usar entre orações ligadas por "e". Usa-se quando os sujeitos são diferentes: [2] "O juiz leu a sentença, e o réu chorou". Sem a vírgula, o leitor começa lendo "a sentença e o réu" como se fossem um par.
 
+> [!ia] Há mais dois casos de vírgula antes do "e": quando ele vale por "mas" ("Estudou muito, e não passou") e quando se repete por ênfase ("E grita, e chora, e reclama"). E uma regra vizinha: "porém", "contudo" e "portanto" podem sair do começo da oração, e então ficam entre vírgulas: "O prazo acabou; o recurso, porém, foi aceito". "Mas" não se desloca: "o recurso, mas, foi aceito" não existe.
+
 **Orações adjetivas.** Não é facultativa: com vírgula, explica; sem vírgula, restringe. Trocar muda o sentido, como visto em "Período composto".
 
 > [!ia] Quando uma prova pergunta se a vírgula "pode ser retirada sem prejuízo da correção", confira duas coisas em separado: se a frase continua correta e se o sentido continua o mesmo. Há casos em que a frase segue correta e muda de sentido.

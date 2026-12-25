@@ -54,6 +54,8 @@ A oração adverbial faz o papel de adjunto adverbial. A classificação da UFMG
 
 A palavra "como" é um bom exemplo de por que a lista decorada falha: "**Como estava tarde**, saí" (causa), "Fiz **como pediram**" (conformidade), "Corre **como um atleta**" (comparação). A mesma conjunção tem três valores, e só a frase decide.
 
+O "que" também engana. Se pode virar "o qual", é pronome relativo, e a oração é adjetiva. Se a oração inteira pode virar "isso", é conjunção integrante, e a oração é substantiva. Se responde a "tão" ou "tanto", a oração é consecutiva. Em "O fiscal **que** chegou disse **que** estava tão cansado **que** dormiu", aparecem os três, nessa ordem.
+
 > [!ia] Orações sem conjunção e com o verbo no infinitivo, no gerúndio ou no particípio são chamadas reduzidas. Para classificá-las, desenvolva a oração: "Terminada a prova, saiu" vira "Quando terminou a prova, saiu": adverbial temporal reduzida de particípio.
 
 ## Exemplo

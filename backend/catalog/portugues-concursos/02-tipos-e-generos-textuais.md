@@ -41,6 +41,8 @@ A pergunta que resolve quase tudo é: o que o texto quer que eu faça? Se quer q
 
 A diferença mais difícil é entre expor e argumentar. O texto expositivo trata a informação como dada; o argumentativo a trata como algo em disputa. "O Brasil tem 26 estados e o Distrito Federal" expõe. "O Brasil tem estados demais" argumenta, porque alguém poderia discordar.
 
+O assunto não ajuda a classificar. Sobre a mesma enchente, "A água subiu à noite e levou a ponte" narra; "A rua ficou coberta de lama" descreve; "Enchente é o transbordamento de um rio" expõe; "A prefeitura errou ao não limpar os bueiros" argumenta; "Evite áreas alagadas" instrui. O tema é um só. O que muda é o que cada frase faz com ele.
+
 ### Quando um gênero se veste de outro
 Um texto pode ter a forma de um gênero e a função de outro. É a chamada intertextualidade intergêneros [1]. Um anúncio escrito como se fosse uma receita ("Misture duas xícaras de coragem...") continua sendo um anúncio: a função é vender. Quando a forma e a função brigam, a função decide o gênero. Esse é o caso limite preferido das provas com publicidade e com campanhas públicas.
 

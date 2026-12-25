@@ -41,6 +41,15 @@ Nas paroxítonas em que esse i ou u vem depois de ditongo, o acento caiu: "baiuc
 
 Também caíram o circunflexo dos hiatos em "voo", "enjoo", "creem", "leem", "veem", "deem" e o trema, que só sobrevive em derivados de nomes estrangeiros, como "mülleriano" [1].
 
+Com tantas regras, vale seguir sempre a mesma ordem:
+
+1. Fale a palavra e ache a sílaba mais forte.
+2. É a antepenúltima? Acento, sem exceção.
+3. É a última ou a penúltima? Olhe a terminação. A oxítona em a, e, o, em, ens leva acento. A paroxítona só leva com as outras terminações da lista ou com ditongo no fim ("série").
+4. Não levaria acento até aqui? Confira os dois casos especiais: ditongo aberto em oxítona ("herói") e i ou u sozinho em hiato ("saída").
+
+A ordem também responde a uma pergunta comum: que palavras são acentuadas pela mesma regra? "Saúde" e "país" seguem a do hiato; "público" e "lâmpada", a das proparoxítonas. Já "café" e "papéis" têm acento na mesma posição, a última sílaba, por motivos diferentes: terminação em e no primeiro, ditongo aberto no segundo.
+
 ### Acento diferencial: o que sobrou
 Quase todos os acentos que só distinguiam palavras iguais foram abolidos: "para" (verbo e preposição), "pelo", "polo" [1]. Sobraram poucos, e é neles que as provas insistem:
 

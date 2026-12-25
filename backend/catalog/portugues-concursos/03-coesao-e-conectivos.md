@@ -51,6 +51,8 @@ O caso limite é o "pois". Antes do verbo, ele explica: "Leve casaco, **pois** v
 
 Além do peso argumentativo, a forma do verbo muda: "embora" exige o subjuntivo ("embora **seja**"), "mas" vem com o indicativo ("mas **é**"). Se uma questão propõe trocar "mas" por "embora" sem mexer no resto da frase, a troca está errada, ainda que o sentido geral pareça o mesmo.
 
+> [!ia] "Apesar de" tem sentido próximo, mas pede uma terceira montagem: "Apesar de econômico, o carro é caro" ou "Apesar de **ser** econômico, o carro é caro", com o verbo no infinitivo. Para usar verbo conjugado, é preciso "apesar de que". Três conectivos parecidos, três construções diferentes: a questão de reescrita cobra a construção.
+
 ## Exemplo
 Texto escrito para este exercício:
 

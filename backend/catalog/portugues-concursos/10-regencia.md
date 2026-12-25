@@ -35,6 +35,10 @@ O caso mais cobrado é "implicar". No uso comum se ouve "implica em custos", e o
 
 > [!ia] Outros verbos muito cobrados: "preferir" uma coisa **a** outra ("prefiro ler a escrever", sem "do que" e sem "mais"); "chegar" e "ir" **a** um lugar ("cheguei ao trabalho", e não "no trabalho"); "esquecer" e "lembrar" são diretos sem pronome ("esqueci o nome") e indiretos com pronome ("esqueci-me do nome").
 
+> [!ia] Mais três sentidos que rendem questão. "Assistir", quando é ajudar, aparece como direto na maior parte das gramáticas: "O médico assistiu **o** paciente". "Querer" é direto quando é desejar ("quero **o** cargo") e pede "a" quando é ter afeto ("quero **aos** meus pais"). "Custar", quando é ser difícil, tem por sujeito a coisa, e não a pessoa: "Custou-**me** entender", e não "Eu custei a entender".
+
+> [!ia] O pronome confirma a regência. Objeto direto vira "o" ou "a": "informo-**o** de que". Objeto indireto de pessoa vira "lhe": "obedeço-**lhe**", "paguei-**lhe**". Mas "assistir" (ver), "aspirar" e "visar" (almejar) não aceitam "lhe". Com eles, usa-se "a ele" ou "a ela": "O filme? Assisti **a ele** ontem".
+
 ### Regência nominal
 Nomes também pedem preposição. Muitos herdam a do verbo da mesma família: "obediência **a**", como "obedecer a". Outros é preciso conhecer: "devido **a**", sempre com "a" [1]; "preferível **a**"; "favorável **a**"; "medo **de**"; "apto **a** ou **para**"; "compatível **com**".
 

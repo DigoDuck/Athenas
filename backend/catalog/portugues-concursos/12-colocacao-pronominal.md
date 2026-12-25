@@ -30,15 +30,19 @@ A próclise é obrigatória quando há palavra atrativa antes do verbo, sem paus
 
 A pausa desliga a atração. O Manual da FUNAG aponta que, com vírgula depois do advérbio, volta a ênclise: [2] "Agora **se** fala em acordo", mas "Agora, fala-**se** em acordo".
 
+> [!ia] As gramáticas incluem na lista de atrativas os advérbios em geral ("Já **lhe** disse", "Aqui **se** trabalha"), os pronomes indefinidos ("Tudo **me** agrada", "Ninguém **se** mexeu") e os demonstrativos neutros ("Isso **me** preocupa"). Sem palavra atrativa e com o sujeito antes do verbo, as duas posições convivem: "O diretor **me** avisou" e "O diretor avisou-**me**". Nesse ponto, a fala brasileira e a norma concordam, e uma questão que condene só uma das duas formas está errada.
+
 ### Mesóclise: só no futuro
 Com o verbo no futuro do presente ou no futuro do pretérito, a ênclise é proibida [3]. "Farei-lhe" e "diria-se" são erros. Sobram dois caminhos: próclise, se houver palavra que a permita, ou mesóclise, com o pronome no meio do verbo: "**Far-lhe-ei** um favor", "**Dir-se-ia** que é fácil".
 
-A palavra atrativa vence a mesóclise: "**Não lhe** farei", e nunca "Não far-lhe-ei" [4]. E a mesóclise existe apenas nesses dois tempos. "Fazer-lhe-ia" é futuro do pretérito, e está certo; "fazer-lhe-ava" não existe.
+A palavra atrativa vence a mesóclise: "**Não lhe** farei", e nunca "Não far-lhe-ei" [4]. E a mesóclise existe apenas nesses dois tempos. "Far-lhe-ia" vem de "faria", futuro do pretérito, e está certo. De "fazia", que é imperfeito, só saem "fazia-lhe" e "lhe fazia".
 
 ### Ênclise: início de frase e outros casos
 Usa-se a ênclise quando o verbo abre a frase e não está no futuro: "**Diga-nos** a verdade" [4]. Também com imperativo afirmativo ("Peça-**lhe** desculpas") e com gerúndio sem palavra atrativa ("saiu, **deixando-a** só") [4].
 
 Com infinitivo, as duas posições são aceitas: [2] "para **ajudá-lo**" e "para **o ajudar**".
+
+> [!ia] Na ênclise, os pronomes "o" e "a" mudam de forma conforme o fim do verbo. Depois de r, s ou z, a consoante cai e o pronome ganha um l: "fazer + o" dá "fazê-**lo**", "fizemos + o" dá "fizemo-**lo**", "fez + o" dá "fê-**lo**". Depois de som nasal, ganha um n: "disseram + o" dá "disseram-**no**", "põe + a" dá "põe-**na**". O acento segue a regra das oxítonas: "comprá-lo" e "fazê-lo" levam, "parti-lo" não. Com "lhe", o verbo não muda: "disseram-lhe".
 
 Com **particípio, nunca há ênclise**: "tinham queixado-se" está errado; diz-se "tinham **se** queixado" ou "tinham-**se** queixado" [3].
 

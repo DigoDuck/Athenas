@@ -38,6 +38,8 @@ Não há crase quando a palavra seguinte não admite artigo feminino: [1]
 
 Um caso que derruba muita gente é o "a" no singular antes de palavra no plural: "Referiu-se **a mulheres**". Se houvesse artigo, ele seria "as", e a forma seria "às mulheres". O "a" sozinho antes de plural é só preposição, e portanto sem acento.
 
+> [!ia] A proibição antes de "que" tem um caso limite. Em "Esta proposta é igual **à que** recusamos", o "a" vale por "aquela", e a crase aparece. O teste do masculino confirma: "Este projeto é igual **ao que** recusamos". E, depois de outra preposição, o "a" é só artigo, sem crase: "desde **as** 8h", "após **as** 18h", "para **as** alunas". Compare: "desde **os** primeiros dias".
+
 ### Onde ela aparece sempre
 - **Locuções femininas**: "às vezes", "às claras", "às escondidas" [1].
 - **Horas determinadas**: "às 3h da manhã" [1], "à uma hora" [3]. O teste é o mesmo: "ao meio-dia".
