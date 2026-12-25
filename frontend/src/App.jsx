@@ -141,6 +141,13 @@ export default function App() {
   return <SignedIn account={user.username} />;
 }
 
+// A full reload drops every screen's state, and the address goes with it: it can hold a search or
+// a name, so nothing of one account reaches the next.
+function startOver() {
+  window.history.replaceState(null, "", "/");
+  window.location.reload();
+}
+
 function SignedIn({ account }) {
   const [route, setRoute] = useState(currentRoute);
   const [reviewsToday, setReviewsToday] = useState(0);
@@ -152,9 +159,24 @@ function SignedIn({ account }) {
     return () => window.removeEventListener("athenas:session-ended", onSessionEnded);
   }, []);
 
+  // Someone else may have signed in from another tab: this one would write into their account.
+  useEffect(() => {
+    const checkAccount = () => {
+      if (document.visibilityState !== "visible") return;
+      api.get("/api/auth/me/").then(
+        (user) => {
+          if (user.username !== account) startOver();
+        },
+        () => {},
+      );
+    };
+    document.addEventListener("visibilitychange", checkAccount);
+    return () => document.removeEventListener("visibilitychange", checkAccount);
+  }, [account]);
+
   // The requests refused meanwhile go again (api.js). Someone else gets a clean page instead.
   const onSignedInAgain = (user) => {
-    if (user.username !== account) window.location.reload();
+    if (user.username !== account) startOver();
     else {
       setSessionEnded(false);
       window.dispatchEvent(new Event("athenas:signed-in"));
@@ -185,8 +207,7 @@ function SignedIn({ account }) {
     item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
 
-  // A full reload after leaving drops every screen's state, so nothing of this session lingers.
-  const signOut = () => api.post("/api/auth/logout/").finally(() => window.location.reload());
+  const signOut = () => api.post("/api/auth/logout/").finally(startOver);
 
   const shell = (
     <AppShell
@@ -212,10 +233,11 @@ function SignedIn({ account }) {
   );
 
   // The screen stays mounted under the sign-in, so what was typed is there when the person is back.
+  // Covered and inert, never `hidden`: Leitura measures its sections to tell which ones were read.
   return (
     <>
       {sessionEnded && <Login returning={account} onSignedIn={onSignedInAgain} />}
-      <div hidden={sessionEnded}>{shell}</div>
+      <div inert={sessionEnded}>{shell}</div>
     </>
   );
 }

@@ -27,7 +27,7 @@ export default function Login({ returning, onSignedIn }) {
   }
 
   return (
-    <main className="login">
+    <main className={returning ? "login login--over" : "login"}>
       <Panel className="login__panel" raised>
         <Brand />
         <form onSubmit={submit}>
@@ -50,6 +50,8 @@ export default function Login({ returning, onSignedIn }) {
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              // Without it the first keys would reach the shortcuts of the screen below.
+              autoFocus={Boolean(returning)}
               required
               value={password}
               error={error}
