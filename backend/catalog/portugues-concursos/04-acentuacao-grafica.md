@@ -28,16 +28,16 @@ Repare no espelho: as terminações que acentuam a oxítona (a, e, o, em, ens) s
 Os monossílabos tônicos terminados em a, e, o seguem a lógica das oxítonas: "pá", "pé", "pó", "pôs".
 
 ### Paroxítonas que levam acento
-Levam acento as paroxítonas terminadas em l, n, r, x, ps ("amável", "hífen", "cadáver", "tórax", "bíceps"), em ã, ão, ei, i, us, um, uns ("órfã", "órgão", "fáceis", "júri", "vírus", "álbum", "álbuns") [1]. Também levam as terminadas em ditongo crescente, como "série", "mágoa", "tênue" e "calúnia", que o Acordo trata junto das proparoxítonas, como proparoxítonas aparentes [1].
+Levam acento as paroxítonas terminadas em l, n, r, x, ps ("amável", "hífen", "cadáver", "tórax", "bíceps"), em ã, ão, ei, i, us, um, uns ("órfã", "órgão", "fáceis", "júri", "vírus", "álbum", "álbuns") [1], e em ons ("elétrons", "prótons"). Também levam as terminadas em ditongo crescente, como "série", "mágoa", "tênue" e "calúnia", que o Acordo trata junto das proparoxítonas, como proparoxítonas aparentes [1].
 
-O caso limite é "hífen" e "hifens". O singular termina em n e leva acento; o plural termina em ens e perde. O mesmo vale para "pólen" e "polens".
+O caso limite é "hífen" e "hifens". O singular termina em n e leva acento; o plural termina em ens e perde. O mesmo vale para "pólen" e "polens". Não confunda com "elétrons" e "prótons": o plural termina em ons, e não em ens, e o acento fica.
 
 ### Ditongos abertos e hiatos: onde o Acordo mexeu
-Os ditongos abertos ei e oi perderam o acento **nas paroxítonas**: "ideia", "assembleia", "heroico" [1]. Nas oxítonas, ele continua: "papéis", "anéis", "herói", "céu" [1]. Por isso "herói" tem acento e "heroico" não: mudou a posição da tônica.
+Os ditongos abertos ei e oi perderam o acento **nas paroxítonas**: "ideia", "assembleia", "heroico" [1]. Nas oxítonas, ele continua: "papéis", "anéis", "herói", "céu" [1]. Por isso "herói" tem acento e "heroico" não: mudou a posição da tônica. O que caiu foi o acento do ditongo. Se outra regra pede acento, ele fica: "destróier" e "Méier" são paroxítonas terminadas em r.
 
 O i e o u tônicos levam acento quando formam hiato com a vogal anterior e ficam sozinhos na sílaba ou com s: "saída", "país", "baú", "ruína" [1]. Se vier outra consoante na mesma sílaba, o acento some: "ruim", "raiz", "juiz", "ainda". Também não há acento antes de nh: "rainha", "moinho" [1]. Compare "raiz" (ra-iz, com z na sílaba) e "raízes" (ra-í-zes, com o i sozinho).
 
-Nas paroxítonas em que esse i ou u vem depois de ditongo, o acento caiu: "baiuca" [1], "feiura". Se a palavra for oxítona, fica: "Piauí" [1].
+Nas paroxítonas em que esse i ou u vem depois de ditongo decrescente, o acento caiu: "baiuca" [1], "feiura". Depois de ditongo crescente, os dicionários mantêm: "Guaíba". Se a palavra for oxítona, fica: "Piauí" [1].
 
 Também caíram o circunflexo dos hiatos em "voo", "enjoo", "creem", "leem", "veem", "deem" e o trema, que só sobrevive em derivados de nomes estrangeiros, como "mülleriano" [1].
 
@@ -92,7 +92,7 @@ Resposta de referência: "Os fiscais têm prazo curto, mas o órgão mantém a e
 - Oxítona: a, e, o, em, ens (mais éi, éu, ói abertos).
 - Paroxítona: leva, em geral, a que NÃO termina em a, e, o, am, em, ens.
 - Ditongo crescente final leva: série, história.
-- ei e oi abertos: só nas oxítonas (herói, papéis; mas ideia, heroico).
+- ei e oi abertos: nas oxítonas (herói, papéis; mas ideia, heroico). Destróier leva pelo r final.
 - i e u em hiato, sozinhos ou com s: saída, país. Antes de nh, não: rainha.
 - Diferenciais vivos: pôr, pôde, têm, vêm (e derivados).
 
@@ -101,7 +101,7 @@ Resposta de referência: "Os fiscais têm prazo curto, mas o órgão mantém a e
 
 ## Flashcards
 - C1: Que palavras levam acento sempre, qualquer que seja a terminação? :: As proparoxítonas.
-- C2: Por que "herói" tem acento e "heroico" não? :: O ditongo aberto ói só leva acento em oxítona; "heroico" é paroxítona.
+- C2: Por que "herói" tem acento e "heroico" não? :: O acento do ditongo aberto ói caiu nas paroxítonas, como "heroico", e ficou nas oxítonas, como "herói".
 - C3: Quando o i e o u tônicos em hiato levam acento? :: Quando ficam sozinhos na sílaba ou com s, e não vêm antes de nh.
 - C4: Como se escreve o plural de "ele mantém"? :: Eles mantêm, com circunflexo.
 - C5: Que acento diferencial separa o passado do presente do verbo poder? :: O circunflexo de "pôde" (passado); "pode" é presente.

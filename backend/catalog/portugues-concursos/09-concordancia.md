@@ -13,15 +13,15 @@ Achar o núcleo com que o verbo ou o adjetivo concorda, inclusive quando o sujei
 Tipos de sujeito e o "se" apassivador, em "Termos da oração".
 
 ## Ideia central
-O verbo concorda com o núcleo do sujeito; o adjetivo concorda com o nome a que se refere. Quase todo erro vem de concordar com a palavra vizinha, e não com o núcleo. Os casos especiais se dividem em três grupos: verbos sem sujeito (sempre no singular), sujeitos que admitem duas concordâncias e expressões invariáveis.
+O verbo concorda com o núcleo do sujeito; o adjetivo concorda com o nome a que se refere. Quase todo erro vem de concordar com a palavra vizinha, e não com o núcleo. Os casos especiais se dividem em três grupos: verbos sem sujeito (no singular, menos o verbo ser em hora, data e distância), sujeitos que admitem duas concordâncias e expressões invariáveis.
 
 ## Explicação
 ### A regra e as armadilhas de posição
 O verbo concorda em número e pessoa com o sujeito [1]. A dificuldade está em achá-lo:
 
 - **Núcleo distante**: "A **lista** de candidatos aprovados **foi** divulgada." O núcleo é "lista", e não "candidatos".
-- **Sujeito depois do verbo**: "**Faltam** dois dias", "**Existem** dúvidas", "**Bastam** três assinaturas". O verbo concorda com o que vem depois.
-- **Sujeito composto**: vai ao plural. Se o sujeito composto vem depois do verbo, há duas opções: plural ou concordância com o núcleo mais próximo [1]. "Chegaram o juiz e o réu" ou "Chegou o juiz e o réu".
+- **Sujeito depois do verbo**: "**Faltam** dois dias", "**Existem** dúvidas", "**Bastam** três assinaturas". O verbo concorda com o que vem depois, se for um nome. Se o sujeito é uma **oração**, o verbo fica no singular: "**Falta** resolver três pendências", "**Basta** apresentar os documentos".
+- **Sujeito composto**: vai ao plural. Se o sujeito composto vem depois do verbo, há duas opções: plural ou concordância com o núcleo mais próximo [1]. "Chegaram o juiz e o réu" ou "Chegou o juiz e o réu". Fica no singular quando o "ou" exclui um dos núcleos ("O diretor ou o vice **ocupará** a vaga única") e quando "tudo", "nada" ou "ninguém" resume a lista ("Dinheiro, fama, poder, nada o **seduzia**").
 
 ### Verbos sem sujeito
 **Haver**, no sentido de existir, e **haver** e **fazer** indicando tempo são impessoais: ficam na 3ª pessoa do singular [2]. "**Houve** acidentes", "**Faz** cinco anos". O auxiliar também fica no singular: "**Deve haver** vagas", "**Vai fazer** dois anos" [2].
@@ -49,7 +49,7 @@ O adjetivo concorda com o substantivo. Os casos cobrados são de palavras que or
 
 - **Bastante**: adjetivo varia ("bastantes motivos" = muitos motivos); advérbio não ("estão bastante cansados" = muito cansados).
 - **Meio**: adjetivo varia ("meia garrafa", "meio-dia e meia"); advérbio não ("ela está meio cansada").
-- **Anexo, incluso, obrigado, quite, mesmo, próprio**: variam. "Seguem **anexas** as cópias", "ela disse **obrigada**". A expressão "em anexo" não varia [4].
+- **Anexo, incluso, obrigado, quite, mesmo, próprio**: variam. "Seguem **anexas** as cópias", "ela disse **obrigada**". "Mesmo" só varia quando equivale a "próprio" ("elas **mesmas** fizeram"); no sentido de "de fato", não varia ("elas fizeram **mesmo**"). A expressão "em anexo" não varia [4].
 - **É proibido, é necessário, é permitido**: invariáveis se o sujeito não tem determinante; variam se tem [5]. "É **proibido** entrada" e "É **proibida a** entrada".
 
 O teste para "bastante" e "meio" é a troca: se couber "muitos" ou "metade", é adjetivo e varia; se couber "muito" ou "um pouco", é advérbio e não varia.
@@ -86,7 +86,8 @@ Resposta de referência: "Vender" é transitivo direto: o "se" é apassivador e 
 ## Resumo para o caderno
 - Ache o núcleo; ignore o vizinho.
 - Haver (existir), haver e fazer (tempo): singular, e o auxiliar também.
-- Existir, faltar, bastar: concordam com o que vem depois.
+- Existir, faltar, bastar: concordam com o nome que vem depois. Sujeito oracional: singular (falta resolver três casos).
+- Ser em hora, data e distância: concorda com o número (são duas horas).
 - Vendem-se casas; trata-se de casas.
 - A maioria dos: singular ou plural.
 - Mais de um: singular.

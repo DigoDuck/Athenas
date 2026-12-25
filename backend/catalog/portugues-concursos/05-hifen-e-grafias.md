@@ -13,7 +13,7 @@ Decidir se uma palavra com prefixo leva hífen e escolher entre as formas que so
 Acentuação gráfica. Saber reconhecer um prefixo, como anti, auto, sub.
 
 ## Ideia central
-No hífen com prefixos, olhe para o encontro das letras: iguais se separam, diferentes se juntam, e o h separa. As exceções são poucas e caem em prova. Nos porquês, olhe para a função: pergunta ou motivo escondido pede "por que"; resposta pede "porque"; fim de frase leva acento; substantivo se escreve junto e com acento. Nos dois casos, a decisão fica fácil quando você faz a pergunta certa.
+No hífen com prefixos, olhe para o encontro das letras: iguais se separam, diferentes se juntam, e o h separa. As exceções são poucas e caem em prova. Nos porquês, olhe para a função: pergunta ou motivo escondido pede "por que"; resposta pede "porque"; antes de pausa ou no fim da frase, leva acento; substantivo se escreve junto e com acento. Nos dois casos, a decisão fica fácil quando você faz a pergunta certa.
 
 ## Explicação
 ### Hífen com prefixos: a letra final e a letra inicial
@@ -30,9 +30,9 @@ A dobra de r e s tem um motivo: entre vogais, um r só soa fraco (caro) e um s s
 
 Alguns prefixos levam hífen sempre: **ex** (no sentido de estado anterior), **vice**, **sota**, **soto**, e também **pré**, **pós** e **pró** quando são tônicos e a segunda palavra tem vida própria: "ex-presidente", "vice-reitor", "pós-graduação", "pré-natal" [1]. Quando o pre, o pos e o pro são átonos, se juntam: "prever", "pospor", "promover" [1].
 
-O caso limite é o **co**, que se junta mesmo diante de o: "coobrigação", "coordenar" [1]. É a exceção à regra das vogais iguais. A regra do h também tem a sua: com **des** e **in**, a palavra perde o h e se escreve junto, como em "desumano" e "inábil" [1].
+O caso limite é o **co**, que se junta mesmo diante de o: "coobrigação", "coordenar" [1]. É a exceção à regra das vogais iguais. A regra do h também tem a sua: com **des** e **in**, a palavra perde o h e se escreve junto, como em "desumano" e "inábil" [1]. O mesmo acontece com "re" e "co" em "reabilitar", "reaver" e "coabitar".
 
-> [!ia] Na prática, o prefixo "re" também se junta diante de e: "reescrever", "reeleger". E "sub" leva hífen também diante de r, além de b e h: "sub-região", "sub-base", mas "subsolo". O texto do Acordo não cita nenhum dos dois casos, mas são essas as grafias que os dicionários registram.
+> [!ia] Na prática, o prefixo "re" também se junta diante de e: "reescrever", "reeleger". E "sub" leva hífen também diante de r, além de b e h: "sub-região", "sub-base", mas "subsolo". O texto do Acordo não cita nenhum dos dois casos, mas são essas as grafias que os dicionários registram. Há até um conflito: o Acordo traz "co-herdeiro", e o Vocabulário Ortográfico da Academia registra "coerdeiro", a forma que as provas costumam aceitar.
 
 ### Hífen em compostos e locuções
 Palavras compostas que formam uma unidade de sentido e em que cada parte mantém o acento próprio levam hífen: "guarda-chuva", "decreto-lei", "arco-íris" [1]. Quando se perdeu a noção de composição, escreve-se junto: "girassol", "pontapé", "paraquedas", "mandachuva" [1].
@@ -44,12 +44,12 @@ Nomes de espécies botânicas e zoológicas levam: "couve-flor", "erva-doce", "b
 ### Os quatro porquês
 O Manual de Comunicação do Senado resume assim: [3]
 
-- **Por que** (separado): em perguntas diretas e sempre que couber "por qual motivo" ou "pelo qual". "Por que ele saiu?", "Não sei por que ele saiu", "o caminho por que passei".
-- **Por quê** (separado, com acento): no fim da frase. "Ele saiu por quê?"
+- **Por que** (separado): em perguntas pelo motivo e sempre que couber "por qual motivo" ou "pelo qual". "Por que ele saiu?", "Não sei por que ele saiu", "o caminho por que passei".
+- **Por quê** (separado, com acento): no fim da frase ou antes de pausa marcada por pontuação. "Ele saiu por quê?", "Não sei por quê, mas ele saiu."
 - **Porque** (junto): resposta, causa, justificativa. "Saiu porque estava cansado."
 - **Porquê** (junto, com acento): substantivo, sinônimo de "o motivo". Vem com artigo e vai ao plural. "Não entendi o porquê da saída."
 
-A armadilha está em "Não sei por que ele saiu". Não há ponto de interrogação, mas há uma pergunta embutida. O teste é trocar por "por qual motivo": coube, é separado.
+A armadilha está em "Não sei por que ele saiu". Não há ponto de interrogação, mas há uma pergunta embutida. O teste é trocar por "por qual motivo": coube, é separado. O teste vale também ao contrário. Em "Ele foi multado porque atrasou?", há ponto de interrogação, mas "por qual motivo" não cabe: a pergunta já traz a causa, e "porque" é conjunção, junto.
 
 ### Outras duplas que as provas cobram
 - **Se não / senão**. "Se não" equivale a "caso não"; "senão" equivale a "do contrário" ou "a não ser" [4]. "Se não chover, vou. Corra, senão perde o trem."
@@ -90,11 +90,11 @@ Resposta de referência: Porque o prefixo "co" é exceção à regra das vogais 
 - Prefixo + h: hífen. Vogais iguais: hífen. Vogais diferentes: junto.
 - Vogal + r ou s: junto e dobra (antissocial, minissaia).
 - Hiper, inter, super, sub + r: hífen (sub-região).
-- Des e in: junto, sem o h (desumano, inábil).
+- Des, in, re e co: junto, sem o h (desumano, inábil, reabilitar, coabitar).
 - Ex, vice, pré, pós, pró tônicos: hífen sempre. Co: junto.
 - Locução sem hífen, menos as consagradas (cor-de-rosa, pé-de-meia).
-- Por que = por qual motivo. Por quê = fim de frase.
-- Porque = resposta. O porquê = o motivo.
+- Por que = por qual motivo. Por quê = fim de frase ou antes de pausa.
+- Porque = causa ou resposta, até em pergunta (Faltou porque adoeceu?). O porquê = o motivo.
 - Senão = do contrário. Se não = caso não.
 
 ## Fontes

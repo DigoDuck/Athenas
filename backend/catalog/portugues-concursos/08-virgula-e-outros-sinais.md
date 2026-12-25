@@ -19,7 +19,7 @@ A vírgula não marca a pausa da fala: ela marca a estrutura da frase. A ordem d
 ### O que nunca se separa
 Não se usa vírgula entre o sujeito e o verbo, nem entre o verbo e seus objetos, por mais longo que seja o sujeito [1]. É tentador escrever "Os candidatos que chegaram depois do fechamento dos portões, não puderam entrar", porque a fala faz uma pausa ali. A vírgula está errada: ela separa "os candidatos" de "puderam".
 
-Também não há vírgula entre a oração principal e a oração substantiva que a completa: [2] "O ministro afirmou que haverá concurso", sem vírgula antes do "que".
+Também não há vírgula entre a oração principal e a oração substantiva que a completa: [2] "O ministro afirmou que haverá concurso", sem vírgula antes do "que". A exceção é a apositiva, que explica um termo já dito e vem depois de dois-pontos ou de vírgula: "Tinha um só receio, que o prazo acabasse".
 
 A proibição é contra **uma** vírgula. Duas vírgulas podem isolar um termo intercalado entre o sujeito e o verbo: "O ministro, **ontem**, afirmou que haverá concurso". Aí não há separação, há encaixe: retire o que está entre as vírgulas e a frase continua inteira. Por isso, vírgula de intercalação anda em par. Falta uma, a frase está errada.
 
@@ -65,7 +65,7 @@ Retire só a vírgula depois de "janeiro" e a frase fica errada: a intercalaçã
 ## Confusões comuns
 - "Vírgula é onde se respira." A pausa da fala engana, principalmente depois de sujeito longo.
 - "Nunca há vírgula antes de e." Há quando os sujeitos das orações são diferentes.
-- "Vírgula antes de que é sempre errada." É errada antes da substantiva e da restritiva; é obrigatória antes da explicativa.
+- "Vírgula antes de que é sempre errada." É errada antes da restritiva e da substantiva, exceto a apositiva; é obrigatória antes da explicativa.
 - "Todo adjunto deslocado exige vírgula." Os curtos não exigem.
 
 ## Prática

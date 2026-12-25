@@ -40,9 +40,9 @@ A palavra atrativa vence a mesóclise: "**Não lhe** farei", e nunca "Não far-l
 ### Ênclise: início de frase e outros casos
 Usa-se a ênclise quando o verbo abre a frase e não está no futuro: "**Diga-nos** a verdade" [4]. Também com imperativo afirmativo ("Peça-**lhe** desculpas") e com gerúndio sem palavra atrativa ("saiu, **deixando-a** só") [4].
 
-Com infinitivo, as duas posições são aceitas: [2] "para **ajudá-lo**" e "para **o ajudar**".
+Com infinitivo, as duas posições são aceitas: [2] "para **ajudá-lo**" e "para **o ajudar**". A exceção é a preposição "a" antes de "o" ou "a": diz-se "começou a **lê-lo**", e não "começou a o ler".
 
-> [!ia] Na ênclise, os pronomes "o" e "a" mudam de forma conforme o fim do verbo. Depois de r, s ou z, a consoante cai e o pronome ganha um l: "fazer + o" dá "fazê-**lo**", "fizemos + o" dá "fizemo-**lo**", "fez + o" dá "fê-**lo**". Depois de som nasal, ganha um n: "disseram + o" dá "disseram-**no**", "põe + a" dá "põe-**na**". O acento segue a regra das oxítonas: "comprá-lo" e "fazê-lo" levam, "parti-lo" não. Com "lhe", o verbo não muda: "disseram-lhe".
+> [!ia] Na ênclise, os pronomes "o" e "a" mudam de forma conforme o fim do verbo. Depois de r, s ou z, a consoante cai e o pronome ganha um l: "fazer + o" dá "fazê-**lo**", "fizemos + o" dá "fizemo-**lo**", "fez + o" dá "fê-**lo**". Depois de som nasal, ganha um n: "disseram + o" dá "disseram-**no**", "põe + a" dá "põe-**na**". O acento segue a regra das oxítonas: "comprá-lo" e "fazê-lo" levam, "parti-lo" não. Se o i forma hiato com a vogal anterior, leva: "construí-lo", "atraí-la". Com "lhe", o verbo não muda: "disseram-lhe".
 
 Com **particípio, nunca há ênclise**: "tinham queixado-se" está errado; diz-se "tinham **se** queixado" ou "tinham-**se** queixado" [3].
 
@@ -86,7 +86,7 @@ Resposta de referência: Sem pausa, o advérbio "agora" atrai o pronome. Com a v
 - Futuro: próclise ou mesóclise, nunca ênclise.
 - Atrativa vence mesóclise: não se fará.
 - Particípio: nunca ênclise.
-- Infinitivo: as duas posições.
+- Infinitivo: as duas posições, menos depois de "a" (voltou a procurá-lo).
 
 ## Fontes
 - https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf

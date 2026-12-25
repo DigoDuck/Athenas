@@ -28,9 +28,9 @@ O sujeito é o termo com que o verbo concorda. Ele não precisa vir antes nem pr
 Dois alertas. "Existir" tem sujeito: em "Existem vagas", "vagas" é sujeito, e o verbo vai ao plural [1]. E o fenômeno da natureza em sentido figurado também tem: "Choveram reclamações" [1].
 
 ### O "se" que apassiva e o "se" que indetermina
-Esse é o ponto mais cobrado do assunto, e o critério é o verbo. Com verbo **transitivo direto**, o "se" é partícula apassivadora, e a frase tem sujeito: "Venderam-se carros" equivale a "Carros foram vendidos" [1]. Com verbo que não é transitivo direto, o "se" indetermina o sujeito e o verbo fica no singular: "Precisa-se de carros".
+Esse é o ponto mais cobrado do assunto, e o critério é o verbo. Com verbo **transitivo direto** e termo sem preposição, o "se" é partícula apassivadora, e a frase tem sujeito: "Venderam-se carros" equivale a "Carros foram vendidos" [1]. Com verbo que não é transitivo direto, o "se" indetermina o sujeito e o verbo fica no singular: "Precisa-se de carros".
 
-O teste é tentar a voz passiva. "Carros foram vendidos" existe; "De carros foram precisados" não existe.
+O teste é tentar a voz passiva. "Carros foram vendidos" existe; "De carros foram precisados" não existe. Olhe também a preposição: em "Ama-se a Deus", o verbo é transitivo direto, mas "a Deus" tem preposição e não pode ser sujeito. O "se" indetermina, e o verbo fica no singular: "Admira-se aos mestres".
 
 ### Predicado e predicativo
 O predicado muda de nome conforme o núcleo: [1]
@@ -42,11 +42,13 @@ O predicado muda de nome conforme o núcleo: [1]
 O predicativo também pode se referir ao objeto: em "O juiz julgou o réu culpado", "culpado" é o que se diz do réu [1]. Cuidado: "O réu culpado fugiu" é outra coisa. Ali "culpado" faz parte do sujeito e funciona como adjunto adnominal.
 
 ### Complementos e adjuntos
-O **objeto direto** completa o verbo sem preposição obrigatória; o **objeto indireto**, com preposição exigida pelo verbo [2]. Os pronomes "o, a, os, as" fazem objeto direto; "lhe" faz objeto indireto [2]. O **agente da passiva** diz quem pratica a ação na voz passiva: "O projeto foi aprovado **pelo Senado**" [2].
+O **objeto direto** completa o verbo sem preposição obrigatória; o **objeto indireto**, com preposição exigida pelo verbo [2]. Os pronomes "o, a, os, as" fazem objeto direto; "lhe", como complemento de verbo, faz objeto indireto [2]. O **agente da passiva** diz quem pratica a ação na voz passiva: "O projeto foi aprovado **pelo Senado**" [2].
 
 O **complemento nominal** também tem preposição, mas completa um substantivo, um adjetivo ou um advérbio: "medo **de altura**", "favorável **ao projeto**" [2]. Ele se confunde com o **adjunto adnominal** quando o nome é substantivo abstrato. A pista é o sentido: agente (ativo) é adjunto adnominal; alvo (passivo) é complemento nominal. "A resposta **do aluno**" (o aluno respondeu) é adjunto; "a resposta **ao aluno**" (o aluno recebeu) é complemento [2]. Na mesma lógica, "a invasão **dos soldados**" (eles invadiram) e "a invasão **da cidade**" (ela foi invadida).
 
 > [!ia] Preposição não prova objeto indireto. Em "amar **a** Deus" ou "sacou **da** arma", o verbo não a exige: ela vem por ênfase ou hábito, e o pronome denuncia ("amá-lo", "sacou-a"). É o objeto direto preposicionado, exceção que as provas adoram. O adjunto adverbial também pode ter preposição, mas indica circunstância: em "gosto **de Salvador**", há objeto indireto; em "cheguei **de Salvador**", há lugar, e o termo é adjunto adverbial.
+>
+> O "lhe" também tem outros usos. Com ideia de posse, muitas gramáticas o analisam como adjunto adnominal: "Pisou-**lhe** o pé" (o pé dele). Ligado a um adjetivo, é complemento nominal: "A decisão **lhe** foi favorável" (favorável a ele).
 
 O **aposto** explica, enumera ou especifica outro termo: "Nossa terra, **o Brasil**, carece de políticas" [2]. O **vocativo** chama alguém e fica fora da estrutura: "**Maria**, venha cá" [2].
 
@@ -82,8 +84,8 @@ Resposta de referência: "Do jornalista" é adjunto adnominal, porque ele critic
 - Comece pelo verbo.
 - Sujeito = termo com que o verbo concorda.
 - Haver (existir) e fazer (tempo): sem sujeito. Existir tem sujeito.
-- Se + verbo transitivo direto: passiva; o verbo concorda.
-- Se + outros verbos: sujeito indeterminado; verbo no singular.
+- Se + verbo transitivo direto + termo sem preposição: passiva; o verbo concorda.
+- Se + outros verbos, ou termo com preposição (ama-se a Deus): sujeito indeterminado; verbo no singular.
 - Predicado nominal: ligação + característica. Verbo-nominal: ação + característica.
 - Agente = adjunto adnominal. Alvo = complemento nominal.
 
@@ -93,7 +95,7 @@ Resposta de referência: "Do jornalista" é adjunto adnominal, porque ele critic
 
 ## Flashcards
 - C1: Qual é o sujeito de "Há vagas"? :: Não há sujeito: haver, no sentido de existir, é impessoal.
-- C2: O "se" com verbo transitivo direto é partícula apassivadora ou índice de indeterminação? :: Partícula apassivadora; o verbo concorda com o sujeito ("Vendem-se casas").
+- C2: O "se" com verbo transitivo direto é partícula apassivadora ou índice de indeterminação? :: Partícula apassivadora, se o termo não tem preposição; o verbo concorda com o sujeito ("Vendem-se casas").
 - C3: Que tipo de predicado há em "O menino chegou machucado"? :: Verbo-nominal: tem dois núcleos, o verbo e a característica.
 - C4: Em "a resposta ao aluno", que função tem "ao aluno"? :: Complemento nominal: o aluno é o alvo da resposta.
-- C5: Os pronomes "o" e "lhe" fazem que objetos? :: "O" faz objeto direto; "lhe" faz objeto indireto.
+- C5: Como complementos de verbo, os pronomes "o" e "lhe" fazem que objetos? :: "O" faz objeto direto; "lhe" faz objeto indireto.

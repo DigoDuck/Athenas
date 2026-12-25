@@ -28,7 +28,7 @@ Com "aquele" e "aquilo", que são masculinos ou neutros, o teste não serve. A p
 ### Onde a conta dá zero
 Não há crase quando a palavra seguinte não admite artigo feminino: [1]
 
-- antes de **masculino**: "a prazo", "a pé".
+- antes de **masculino**: "a prazo", "a pé". A exceção é haver uma palavra feminina subentendida, como se vê adiante.
 - antes de **verbo**: "a partir de", "começou a chover".
 - antes de **pronomes pessoais e da maioria dos de tratamento**: "a ela", "a Vossa Excelência".
 - antes de palavras de **sentido indefinido**: "a qualquer pessoa", "a toda criança", "a uma aluna".
@@ -43,14 +43,14 @@ Um caso que derruba muita gente é o "a" no singular antes de palavra no plural:
 ### Onde ela aparece sempre
 - **Locuções femininas**: "às vezes", "às claras", "às escondidas" [1].
 - **Horas determinadas**: "às 3h da manhã" [1], "à uma hora" [3]. O teste é o mesmo: "ao meio-dia".
-- **Palavra feminina subentendida**: "fez alusão à (revista) Piauí" [1].
+- **Palavra feminina subentendida**: "fez alusão à (revista) Piauí" [1]; "sapatos à (moda de) Luís XV". É o único caso de crase antes de nome masculino.
 
 Em lista com "de... a", olhe o paralelismo. "**Da** página 7 **à** página 11" tem artigo dos dois lados; "**de** segunda **a** sexta" não tem artigo em nenhum [3]. Misturar ("de segunda à sexta") é o erro.
 
 ### Onde é facultativa, e por quê
 A crase é facultativa quando o **artigo** é facultativo: [1]
 
-- antes de **pronome possessivo feminino** no singular: "à sua emenda" ou "a sua emenda", como "o seu" e "seu".
+- antes de **pronome possessivo feminino** no singular: "à sua emenda" ou "a sua emenda", como "o seu" e "seu". Só vale com o substantivo presente. Se ele está subentendido, o artigo é obrigatório, e a crase também: "Prefiro esta proposta **à sua**".
 - antes de **nome próprio de mulher**: "à Eunice" ou "a Eunice".
 
 > [!ia] Depois de "até", a crase também costuma ser tratada como facultativa, porque se pode dizer "até" ou "até a": "foi até a porta" ou "até à porta". E "casa" e "terra" só levam crase quando vêm determinadas: "voltou a casa" (a própria), "voltou à casa dos pais".
@@ -90,10 +90,10 @@ Resposta de referência: "Vou a Curitiba" (volto de Curitiba, sem artigo) "e à 
 ## Resumo para o caderno
 - Crase = preposição a + artigo a. Faltou um, sem acento.
 - Troque por masculino: deu "ao", há crase.
-- Nunca: antes de masculino, verbo, "ela", "esta", "quem", "uma".
+- Nunca: antes de masculino (salvo "à moda de" subentendido), verbo, "ela", "esta", "quem", "uma".
 - "a" + plural = sem acento (a mulheres).
 - Sempre: às vezes, às 14h, à uma hora.
-- Facultativa: possessivo feminino singular e nome de mulher.
+- Facultativa: possessivo feminino singular com substantivo (à sua casa) e nome de mulher.
 - Lugar: volto da = vou à; volto de = vou a.
 - De segunda a sexta; das 8h às 12h.
 
@@ -108,6 +108,6 @@ Resposta de referência: "Vou a Curitiba" (volto de Curitiba, sem artigo) "e à 
 - C1: Quais são os dois elementos que se fundem na crase mais comum? :: A preposição "a" e o artigo feminino "a".
 - C2: Qual é o teste do masculino para a crase? :: Trocar a palavra feminina por uma masculina: se surgir "ao", há crase.
 - C3: Há crase em "referiu-se a mulheres"? :: Não: o "a" no singular antes de plural é só preposição.
-- C4: Por que a crase é facultativa antes de "sua", no singular? :: Porque o artigo antes do possessivo é facultativo.
+- C4: Por que a crase é facultativa em "referiu-se a sua proposta"? :: Porque o artigo é facultativo antes de possessivo seguido de substantivo.
 - C5: Há crase em "a partir de hoje"? :: Não: "partir" é verbo e não admite artigo feminino.
 - C6: "De segunda a sexta" ou "de segunda à sexta"? :: De segunda a sexta: sem artigo de um lado, sem artigo do outro.

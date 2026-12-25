@@ -64,7 +64,7 @@ Texto escrito para este exercício:
 4. "O problema" é um nome genérico que retoma a frase inteira anterior, e não uma palavra isolada.
 5. "Isso" também resume o que veio antes: a situação que deve durar até março.
 
-Mude o fim para "Isso preocupa as famílias: a falta de vagas". Agora "isso" aponta para a frente, para "a falta de vagas". Virou catáfora.
+Mude o fim para "**Isto** preocupa as famílias: a falta de vagas". Agora o pronome aponta para a frente, para "a falta de vagas". Virou catáfora, e a forma mudou junto: na norma-padrão, "isto" e "este" anunciam o que vem; "isso" e "esse" retomam o que passou.
 
 ## Confusões comuns
 - "Texto cheio de conectivos é texto coerente." Conectivo errado estraga o sentido. Coesão é forma; coerência é sentido.
@@ -85,6 +85,7 @@ Resposta de referência: "Embora seja barato, o remédio causa sono." O "embora"
 ## Resumo para o caderno
 - Coesão: marcas na superfície. Coerência: sentido na mente de quem lê.
 - Anáfora aponta para trás; catáfora, para a frente.
+- Isso, esse: retomam. Isto, este: anunciam.
 - Retomadas: pronome, artigo definido, sinônimo, hiperônimo, elipse.
 - Pois antes do verbo: explica. Pois depois do verbo: conclui.
 - Mas + indicativo: vale o que vem depois.

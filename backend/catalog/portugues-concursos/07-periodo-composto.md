@@ -67,7 +67,7 @@ Analise: "O diretor avisou que os alunos que faltaram fariam nova prova, embora 
 4. "que faltaram": refere-se a "os alunos", sem vírgulas. Só os que faltaram. Adjetiva restritiva.
 5. "embora o prazo tivesse acabado": fato que poderia impedir, mas não impede. Adverbial concessiva.
 
-Agora ponha vírgulas: "os alunos, que faltaram, fariam nova prova". A quarta oração vira explicativa, e o sentido muda: todos os alunos faltaram. Troque "embora" por "porque" e a quinta vira causal: o fim do prazo passa a ser o motivo da nova prova. Duas trocas pequenas, duas frases diferentes.
+Agora ponha vírgulas: "os alunos, que faltaram, fariam nova prova". A quarta oração vira explicativa, e o sentido muda: todos os alunos faltaram. Troque "embora o prazo tivesse acabado" por "porque o prazo tinha acabado" e a quinta vira causal: o fim do prazo passa a ser o motivo da nova prova. O verbo mudou junto, porque "embora" pede o subjuntivo e "porque" pede o indicativo. Duas trocas pequenas, duas frases diferentes.
 
 ## Confusões comuns
 - "Todo 'que' é conjunção." Se dá para trocar por "o qual", é pronome relativo, e a oração é adjetiva.
