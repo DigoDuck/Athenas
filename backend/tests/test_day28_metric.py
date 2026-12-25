@@ -148,6 +148,7 @@ def test_the_command_counts_completed_activities_by_bahia_day(diogo, capsys):
     call_command("day28", "--today", "2026-11-13", "--user", "estudante")
 
     out = capsys.readouterr().out
+    assert out.startswith("Day 28 metric (D-010)")
     assert "| 1 | 2026-10-17 to 2026-10-23 | 3 | 10-17, 10-18, 10-19 | met |" in out
     assert "| 2 | 2026-10-24 to 2026-10-30 | 1 | 10-24 | missed |" in out
     assert "Blocks that met the bar: 1 of 4." in out
@@ -206,6 +207,7 @@ def test_a_testers_blocks_count_from_the_bahia_day_of_their_first_sign_in(
     call_command("day28", "--today", "2026-12-31", "--user", "ana")
 
     out = capsys.readouterr().out
+    assert out.startswith("Day 28 metric (a tester, D-061)")
     assert "| 1 | 2026-12-28 to 2027-01-03 |" in out
     assert "| 4 | 2027-01-18 to 2027-01-24 |" in out
     assert "Bahia days 2026-12-28 to 2026-12-30." in out  # the support metrics
@@ -214,6 +216,11 @@ def test_a_testers_blocks_count_from_the_bahia_day_of_their_first_sign_in(
 
     call_command("day28", "--today", "2027-02-28", "--user", "ana")
     assert "Bahia days 2026-12-28 to 2027-01-24." in capsys.readouterr().out  # not past the window
+
+    call_command("day28", "--today", "2026-12-28", "--user", "ana")
+    out = capsys.readouterr().out
+    assert "| 1 | 2026-12-28 to 2027-01-03 | 0 | none | open |" in out
+    assert "no Bahia day of the window has closed yet." in out
 
 
 @pytest.mark.django_db
