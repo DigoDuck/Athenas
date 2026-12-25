@@ -220,7 +220,7 @@
 @media (max-width: 767px) {
   :root {
     --layout-margin: var(--space-4);
-    --text-hero: 3rem; /* 48 */
+    --text-hero: clamp(1.75rem, 9vw, 3rem); /* 35px at 390: "Inconstitucionalidade" fits its slab */
     --text-hero-sub: 1.5rem;
     --text-display: 2.25rem; /* 36 */
     --text-page-title: 1.875rem; /* 30 */

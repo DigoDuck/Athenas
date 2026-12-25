@@ -69,6 +69,7 @@ export default function Home() {
 
   return (
     <div className="scenic">
+      <h1>Início</h1>
       <SmartHero
         resume={resume}
         startingFocus={startingFocus}
@@ -229,8 +230,7 @@ function heroConfig(resume) {
 function SmartHero({ resume, startingFocus, onFocusStart }) {
   const hero = heroConfig(resume);
   return (
-    <section className="scenic__hero" aria-labelledby="home-title">
-      <h1>Início</h1>
+    <section className="scenic__hero scenic__opening" aria-labelledby="home-title">
       <p className="scenic__eyebrow">{hero.eyebrow}</p>
       <h2 id="home-title" className="scenic__title">
         {hero.title}
