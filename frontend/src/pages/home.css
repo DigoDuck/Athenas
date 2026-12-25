@@ -165,7 +165,10 @@
     box-shadow: var(--shadow-board);
   }
 
-  .scenic__opening .scenic__title {
+  /* A word wider than the slab breaks instead of widening the page. Never inside a button. */
+  .scenic__opening > :is(h2, p),
+  .home__item > div,
+  .home__flagged-link > span {
     overflow-wrap: anywhere;
   }
 }
