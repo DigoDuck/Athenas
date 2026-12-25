@@ -138,12 +138,28 @@ export default function App() {
     );
   }
   if (user === null) return <Login onSignedIn={setUser} />;
-  return <SignedIn />;
+  return <SignedIn account={user.username} />;
 }
 
-function SignedIn() {
+function SignedIn({ account }) {
   const [route, setRoute] = useState(currentRoute);
   const [reviewsToday, setReviewsToday] = useState(0);
+  const [sessionEnded, setSessionEnded] = useState(false);
+
+  useEffect(() => {
+    const onSessionEnded = () => setSessionEnded(true);
+    window.addEventListener("athenas:session-ended", onSessionEnded);
+    return () => window.removeEventListener("athenas:session-ended", onSessionEnded);
+  }, []);
+
+  // The requests refused meanwhile go again (api.js). Someone else gets a clean page instead.
+  const onSignedInAgain = (user) => {
+    if (user.username !== account) window.location.reload();
+    else {
+      setSessionEnded(false);
+      window.dispatchEvent(new Event("athenas:signed-in"));
+    }
+  };
 
   useEffect(() => {
     const refreshNav = () =>
@@ -172,7 +188,7 @@ function SignedIn() {
   // A full reload after leaving drops every screen's state, so nothing of this session lingers.
   const signOut = () => api.post("/api/auth/logout/").finally(() => window.location.reload());
 
-  return (
+  const shell = (
     <AppShell
       items={items}
       secondaryItems={SECONDARY_NAV_ITEMS}
@@ -190,8 +206,16 @@ function SignedIn() {
       {route.Subpage ? (
         <route.Subpage key={`${route.key}/${route.subtopic}`} subtopicId={route.subtopic} />
       ) : (
-        <Component key={route.key ?? route.id} trackId={route.id} id={route.id} />
+        <Component key={route.key ?? route.id} account={account} trackId={route.id} id={route.id} />
       )}
     </AppShell>
+  );
+
+  // The screen stays mounted under the sign-in, so what was typed is there when the person is back.
+  return (
+    <>
+      {sessionEnded && <Login returning={account} onSignedIn={onSignedInAgain} />}
+      <div hidden={sessionEnded}>{shell}</div>
+    </>
   );
 }
