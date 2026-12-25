@@ -5,7 +5,7 @@ agent; `tests/acceptance/` stays Diogo's.
 """
 
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -219,17 +219,30 @@ def test_the_day28_command_reads_one_person_and_asks_which_when_there_are_severa
     ana, bruno, capsys
 ):
     complete_activity(ana["event"])
-    day_2 = datetime(2026, 10, 18, 12, tzinfo=ZoneInfo("America/Bahia"))
-    SessionEvent.objects.filter(pk=ana["event"].pk).update(completed_at=day_2)
+    noon = datetime(2026, 12, 28, 12, tzinfo=ZoneInfo("America/Bahia"))
+    next_day = noon + timedelta(days=1)
+    # Everything of Ana's falls on a day inside both windows, so a leak would show in Bruno's.
+    SessionEvent.objects.filter(pk=ana["event"].pk).update(started_at=noon, completed_at=next_day)
+    Subtopic.objects.update(completed_at=noon - timedelta(days=20))
+    ReviewLog.objects.update(reviewed_at=next_day)
+    DailyReviewQueue.objects.create(owner=ana["user"], day=next_day.date(), offered=1)
+    for person in (ana["user"], bruno.user):
+        opened = start_activity(SessionEvent.Kind.APP_OPENED, owner=person)
+        SessionEvent.objects.filter(pk=opened.pk).update(started_at=next_day)
 
     with pytest.raises(CommandError, match="--user"):
-        call_command("day28", "--today", "2026-10-20")
-    call_command("day28", "--today", "2026-10-20", "--user", "ana")
-    call_command("day28", "--today", "2026-10-20", "--user", "bruno")
+        call_command("day28", "--today", "2026-12-30")
+    call_command("day28", "--today", "2026-12-30", "--user", "ana")
+    call_command("day28", "--today", "2026-12-30", "--user", "bruno")
 
     ana_report, bruno_report = capsys.readouterr().out.split("Day 28 metric")[1:]
-    assert "| 1 | 2026-10-17 to 2026-10-23 | 1 | 10-18 |" in ana_report
-    assert "| 1 | 2026-10-17 to 2026-10-23 | 0 | none |" in bruno_report
+    assert "| 1 | 2026-12-28 to 2027-01-03 | 1 | 12-29 |" in ana_report
+    assert "Reviews done: 1 of 1 cards" in ana_report
+    assert "more than 14 days earlier: 1 of 1 recalled" in ana_report
+    assert "| 1 | 2026-12-29 to 2027-01-04 | 0 | none |" in bruno_report
+    assert "no opening led to an activity (openings: 1)" in bruno_report
+    assert "Reviews done: no day had a review queue." in bruno_report
+    assert "more than 14 days earlier: no such review yet." in bruno_report
 
 
 def test_my_data_download_holds_my_rows_and_no_one_elses(ana, bruno):

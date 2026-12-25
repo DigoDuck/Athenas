@@ -211,6 +211,9 @@ default address works.
 
 ## 7. How the testers' phase is read
 
+Recorded as D-061 on 2026-12-25. That entry also settles what this section left open, and it wins
+where the two differ.
+
 The same rule as D-010 and D-038, written before anyone starts so the numbers cannot bend it:
 four blocks of 7 days per tester from their first sign-in, a day of use being a Bahia day with a
 completed activity. Recommended reading: the phase works if at least 2 of the 3 testers have 3 or

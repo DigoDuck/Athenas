@@ -99,11 +99,17 @@ export default function Access({ uid, token, onSignedIn }) {
             <div className="login__note">
               <h2 className="t-subsection-title">Seus dados</h2>
               <p className="t-meta">
-                O Athenas guarda seu usuário, o que você estuda, suas respostas, revisões e o
-                conteúdo gerado para você, num servidor do Railway. No app, só você vê esses dados;
-                o Diogo, como administrador, consegue ler o banco. Para apagar tudo, peça ao
-                Diogo: a conta e os dados saem na hora, e as cópias de segurança diárias que ainda
-                os tiverem são apagadas em até 30 dias.
+                O Athenas guarda seu usuário, os dias e horários em que você usa o app, o que você
+                estuda, suas respostas, revisões e o conteúdo gerado para você, num servidor do
+                Railway nos Estados Unidos. No app, só você vê esses dados; o Diogo, como
+                administrador, consegue ler o banco. Para apagar tudo, peça ao Diogo: a conta e os
+                dados saem na hora, e as cópias de segurança diárias que ainda os tiverem são
+                apagadas em até 30 dias.
+              </p>
+              <p className="t-meta">
+                Quando você pede questões ou um tema à IA, o pedido, com os assuntos e textos de
+                estudo que ele usa, vai para a Anthropic, que faz o Claude. Não escreva dados
+                pessoais em nenhum deles.
               </p>
             </div>
             <Button type="submit" loading={sending} loadingLabel="Salvando…">
