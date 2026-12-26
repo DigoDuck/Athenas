@@ -2353,6 +2353,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - The first-access note (`Access.jsx`) lists "suas respostas" and does not name this text. It was
     left as it is: whether to name it, and tell the testers who already read the note, is Diogo's to
     decide before publishing.
+  - Rolled back without undoing the migration, the code from before this entry does not know the
+    table. Its `flush` stops at the table's link to the account, so the restore steps fail, and
+    `delete_owner` fails for an account with a saved recall. `migrate activity 0004`, run before the
+    rollback, removes the table and the recalls in it; the backups made until then keep them.
   - One additive migration. Tests written by the agent: `backend/tests/test_session_closing.py`, and
     the new key in `test_home.py`, `test_owner_isolation.py` and `test_review_scheduling.py`.
 
@@ -2398,7 +2402,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   answers.
 - Decision:
   - `ObjectiveAnswer` gains `guessed`, false by default, in an additive migration. No answer
-    already in history is rewritten: the ones from before read as not marked.
+    already in history is rewritten: the ones from before read as not marked. The default is kept in
+    the database too, so the code from before this column still saves answers if the app is rolled
+    back without undoing the migration.
   - In Questões, before the key appears, an optional "Chutei" switch sits above "Responder". It
     starts off in each question and never blocks the answer.
   - The mark is the person's own, made at the moment of the answer and sent with it. It can never
