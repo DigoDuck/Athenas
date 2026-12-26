@@ -63,6 +63,7 @@
 
 .study__head-actions {
   flex: none;
+  max-width: 100%;
 }
 
 .study__controls {

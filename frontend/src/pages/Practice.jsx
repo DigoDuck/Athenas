@@ -18,6 +18,7 @@ import CompletionSuggestion from "./CompletionSuggestion.jsx";
 import { ActionError } from "./forms.jsx";
 import { Segments, siteName } from "./Study.jsx";
 import SubtopicHeader, { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
 import "./practice.css";
 import "./study.css";
 
@@ -67,6 +68,7 @@ export default function Practice({ subtopicId }) {
   const [loadError, setLoadError] = useState(null);
   const [openKey, setOpenKey] = useState(readRequestedItem);
   const [saved, setSaved] = useState(null);
+  const [focusMode, toggleFocusMode] = useFocusMode();
 
   const load = useCallback(
     () =>
@@ -186,9 +188,12 @@ export default function Practice({ subtopicId }) {
         data={practice}
         provenanceNote="Responda sem consultar. A resposta de referência aparece depois do envio."
         actions={
-          <Button variant="secondary" icon="list" href={`#/questoes?subtema=${subtopicId}&assunto=${practice.concept_id}`}>
-            Gerar questões objetivas deste subtema
-          </Button>
+          <Inline gap={2}>
+            <Button variant="secondary" icon="list" href={`#/questoes?subtema=${subtopicId}&assunto=${practice.concept_id}`}>
+              Gerar questões objetivas deste subtema
+            </Button>
+            <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+          </Inline>
         }
       />
       <Stack gap={6} className="study__column">

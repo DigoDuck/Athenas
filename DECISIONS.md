@@ -2243,6 +2243,41 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   "not marked", never "was sure". Tests written by the agent:
   `backend/tests/test_objective_questions.py` and one assert in `test_mock_exams.py`.
 
+### D-072: Focus mode on Prática, Questões and Revisões too, with the browser's full screen
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (id B1), and it stands only
+  when Diogo merges this PR. It changes no registered rule: it extends the Focus Mode of D-052, which
+  existed only in Leitura, and what `docs/design-system.md` hides in it stays the same.
+- Decision:
+  - Leitura, Prática, Questões and Revisões share one focus mode (`useFocusMode`), with the same
+    button ("Modo foco", "Sair do foco"), the same `F` key and one remembered choice per browser. It
+    hides the navigation, and with it the dot of Revisões, and the scenery.
+  - Entering it, by the button or by `F`, also asks the browser for full screen. It is asked only on
+    that gesture and never required: when the browser refuses it or has none, the mode works in the
+    window and no error shows. A choice restored on load applies the layout alone.
+  - Leaving the mode ends full screen, and leaving full screen by the browser ends the mode. Moving
+    between the four screens keeps both. Any other screen brings the navigation back and ends full
+    screen; the choice stays remembered, as before.
+  - `F` and Escape do nothing while the person types in a field, nor with Ctrl, Alt or Meta. In
+    Leitura, Escape used to leave the mode from inside the scratchpad, and no longer does. A chosen
+    alternative in Questões is not typing, so `F` works there. In Leitura, Escape still closes the
+    source inspector first.
+  - In focus mode Prática takes the 72rem of its own sheet, so the header does not run wider.
+- Measure: none of the plan's read-only measures is tied to this one. The expected effect is modest
+  and stays unmeasured, because focus mode and the pomodoro write no session event. With no measure
+  there is no failure threshold to set; if one is ever tied to it, the threshold and the guard are
+  written before publishing, after the baseline is measured.
+- Left out: the simulado, which the plan does not name; blocking sites; hiding the clock; a
+  "distraction note" (B3, B4); any change to the pomodoro (D-037).
+- Why: a screen without irrelevant elements is well supported in direction, and the mode already
+  existed. Focus mode itself was never tested in a trial, so the app promises nothing about it.
+- Cost and risks: in full screen the browser takes Escape for itself, before the page. There, one
+  Escape leaves full screen and the mode even while typing or with the source inspector open;
+  nothing typed is lost. The pomodoro's button and time stay hidden with the navigation, as they
+  already were in Leitura, but its notice still shows. The iPhone has no full screen for a page. No
+  automated tests: it is PLUMBING (spec 2.3).
+
 ### D-073: The theme request asks for one idea per part, varied examples, labeled steps and cards in two directions
 
 - Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as

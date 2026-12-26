@@ -19,6 +19,7 @@ import {
 import { ActionError, toOptions } from "./forms.jsx";
 import SessionNext from "./SessionNext.jsx";
 import { notifyCountsChanged } from "./SubtopicHeader.jsx";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
 import "./review.css";
 import "./study.css";
 
@@ -43,6 +44,7 @@ export default function Review() {
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
   const [newCard, setNewCard] = useState({ front: "", back: "" });
+  const [focusMode, toggleFocusMode] = useFocusMode();
 
   const loadSummary = useCallback(() => {
     api.get("/api/nav-summary/").then(
@@ -94,15 +96,18 @@ export default function Review() {
             </div>
           )}
         </Stack>
-        <Button
-          variant="secondary"
-          icon={creating ? "close" : "plus"}
-          aria-expanded={creating}
-          aria-controls={creating ? "novo-cartao-form" : undefined}
-          onClick={() => setCreating(!creating)}
-        >
-          {creating ? "Fechar novo cartão" : "Novo cartão"}
-        </Button>
+        <Inline gap={2}>
+          <Button
+            variant="secondary"
+            icon={creating ? "close" : "plus"}
+            aria-expanded={creating}
+            aria-controls={creating ? "novo-cartao-form" : undefined}
+            onClick={() => setCreating(!creating)}
+          >
+            {creating ? "Fechar novo cartão" : "Novo cartão"}
+          </Button>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
       </header>
       {/* Reloading under a card on screen could swap it for the new one and abandon its event. */}
       {creating && (

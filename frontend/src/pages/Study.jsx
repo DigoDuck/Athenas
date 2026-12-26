@@ -22,11 +22,11 @@ import {
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
 import SubtopicHeader, { NextUpActions, SubtopicParts } from "./SubtopicHeader.jsx";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
 import "./study.css";
 
 export { SubtopicParts };
 
-const FOCUS_KEY = "athenas:modo-foco";
 const SCALE_KEY = "athenas:escala-leitura";
 const SCALES = [1, 1.1, 1.2];
 
@@ -35,14 +35,6 @@ const ASSESSMENT_BADGE = {
   partial: { label: "Parcial", tone: "warning", icon: "circle" },
   wrong: { label: "Errei", tone: "neutral", icon: "close" },
 };
-
-function readBool(key) {
-  try {
-    return localStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
 
 function readScale() {
   try {
@@ -110,7 +102,7 @@ export default function Study({ subtopicId }) {
   const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
   const [current, setCurrent] = useState(null);
-  const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_KEY));
+  const [focusMode, toggleFocusMode] = useFocusMode();
   const [scaleIndex, setScaleIndex] = useState(readScale);
   const [inspectedNote, setInspectedNote] = useState(null);
   const [returnAnchor, setReturnAnchor] = useState(null);
@@ -142,18 +134,6 @@ export default function Study({ subtopicId }) {
   useEffect(() => {
     fetchReading().then(setReading, setLoadError);
   }, [fetchReading, subtopicId]);
-
-  useEffect(() => {
-    document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
-    try {
-      localStorage.setItem(FOCUS_KEY, focusMode ? "1" : "0");
-    } catch {
-      // Kept in memory only.
-    }
-    return () => {
-      document.documentElement.dataset.focusMode = "off";
-    };
-  }, [focusMode]);
 
   function changeScale(next) {
     const clamped = Math.max(0, Math.min(SCALES.length - 1, next));
@@ -284,33 +264,18 @@ export default function Study({ subtopicId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  // Keyboard shortcuts: F toggles focus mode, Escape closes the source inspector or focus mode.
+  // Escape closes the source inspector first; in the capture phase, so focus mode sees it handled.
   useEffect(() => {
+    if (!inspectedNote) return undefined;
     function onKeyDown(e) {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-      if (e.key === "Escape") {
-        if (inspectedNote) {
-          e.preventDefault();
-          const anchor = inspectedNote.anchor;
-          setInspectedNote(null);
-          anchor?.focus();
-          return;
-        }
-        if (focusMode) {
-          e.preventDefault();
-          setFocusMode(false);
-        }
-        return;
-      }
-      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-      if (e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        setFocusMode((v) => !v);
-      }
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.key !== "Escape") return;
+      e.preventDefault();
+      setInspectedNote(null);
+      inspectedNote.anchor?.focus();
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inspectedNote, focusMode]);
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, [inspectedNote]);
 
   if (loadError || !reading) {
     const missing = loadError?.status === 404;
@@ -436,15 +401,7 @@ export default function Study({ subtopicId }) {
                   A+
                 </button>
               </div>
-              <Button
-                ref={focusToggle}
-                variant="secondary"
-                icon={focusMode ? "minimize" : "maximize"}
-                aria-pressed={focusMode}
-                onClick={() => setFocusMode(!focusMode)}
-              >
-                {focusMode ? "Sair do foco" : "Modo foco"} <kbd>F</kbd>
-              </Button>
+              <FocusToggle ref={focusToggle} focusMode={focusMode} onToggle={toggleFocusMode} />
             </Inline>
           )
         }
@@ -521,7 +478,7 @@ export default function Study({ subtopicId }) {
                 ? () => {
                     // This button leaves with focus mode; the header toggle keeps the keyboard place.
                     focusToggle.current?.focus({ preventScroll: true });
-                    setFocusMode(false);
+                    toggleFocusMode();
                   }
                 : null
             }

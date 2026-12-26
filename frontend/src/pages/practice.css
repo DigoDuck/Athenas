@@ -14,6 +14,11 @@
   max-width: 72rem;
 }
 
+/* Without the navigation the header would run wider than the sheet under it. */
+[data-focus-mode="on"] .study.study--practice {
+  max-width: 72rem;
+}
+
 .practice__intro {
   font-size: var(--text-ui);
 }

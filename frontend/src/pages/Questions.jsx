@@ -19,6 +19,7 @@ import {
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
 import QuestionsNav from "./QuestionsNav.jsx";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
 import "./questions.css";
 
 // Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
@@ -83,6 +84,7 @@ export default function Questions({ account }) {
   const [error, setError] = useState(null);
   const [index, setIndex] = useState(0);
   const [collections, setCollections] = useState([]);
+  const [focusMode, toggleFocusMode] = useFocusMode();
   const current = bank?.ids[index];
 
   // Without the list the bank still works; only the Caderno choice is missing.
@@ -129,7 +131,10 @@ export default function Questions({ account }) {
   return (
     <Stack gap={6}>
       <Stack gap={4}>
-        <h1>Questões</h1>
+        <Inline justify="between">
+          <h1>Questões</h1>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
         <QuestionsNav current="questoes" />
         <p className="t-meta questions__intro">
           Questões objetivas inéditas de qualquer assunto, escritas pelo Claude a partir das fontes que ele
