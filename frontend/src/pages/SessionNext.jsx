@@ -7,8 +7,9 @@ import { nextStep } from "./sessionStep.js";
 // The one way forward at the end of a step (DECISIONS.md D-066). `fallback` shows when the session
 // has no step for this screen or the request fails, and `skip` lists the kinds of step or the
 // addresses to pass over. `variant` is for a screen that may already have its primary action. Once
-// something was done today, closing the session is offered beside the way forward, and it becomes
-// the step itself only when nothing is left (D-069).
+// something was done today, closing the session is offered beside the focus step or beside what was
+// only passed over, never beside a step of the warm-up, and it becomes the step itself only when
+// nothing is left (D-069).
 export default function SessionNext({ fallback = null, skip, variant }) {
   // undefined while loading, null when there is no next step.
   const [state, setState] = useState();

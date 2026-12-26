@@ -311,7 +311,9 @@ image is a line of its own,
    or its pending cards. Below come the next suggested step and "revisões de hoje: N" `[R2]`.
 
    On a day with an activity completed, Leitura and Prática of a completed subtopic lead with
-   closing the session (4.5.6), and the next subtopic stays one touch away (D-069).
+   closing the session (4.5.6), and the next subtopic stays one touch away (D-069). The exception
+   is in Prática, right after a question is answered again or the last item is answered: there the
+   next step of the session leads.
 3. If 3 or more days passed without a session, the home screen opens in a return session
    instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, and
    "continue" is only the point where Diogo stopped (D-066).
@@ -329,8 +331,9 @@ image is a line of its own,
    I stopped" leads to (item 2), as text, and the day of return: the next day, always after
    today, on which the review queue has a card. It suggests a few minutes before a similar
    subject and leaves repeating for tomorrow. It offers no new subject and shows no total. Início
-   and the end of a step offer it only when an activity was completed today, and the end of a
-   step makes it the step itself only when no step of the session is left.
+   and the end of a step offer it only when an activity was completed today. Outside a completed
+   subtopic (item 2), the end of a step makes it the step itself only when no step of the session
+   is left.
 
 ### 4.6 Review scheduling (Py-FSRS)
 

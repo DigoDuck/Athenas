@@ -2156,10 +2156,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     another activity ends it, and the second action is the point where the person stopped. No text
     mentions the absence.
   - The end of the review queue leads to the focus step instead of back to Início.
-  - `GET /api/session/` answers what is left of the warm-up and the focus step. It is read-only:
-    `app_opened` is recorded only by `POST /api/home/`, and the day's offered queue by it and by
-    Revisões (D-041). `POST /api/home/` gains `warmup`, and its `resume` in a return session is now
-    the last stop as a reading step, which the screen used to work out by itself.
+  - `GET /api/session/` answers what is left of the warm-up and the focus step. It records nothing
+    of the day: `app_opened` is recorded only by `POST /api/home/`, and the day's offered queue by
+    it and by Revisões (D-041). `POST /api/home/` gains `warmup`, and its `resume` in a return
+    session is now the last stop as a reading step, which the screen used to work out by itself.
 - Left out: the questions missed on another day (`missed` answers 0 until D-067), closing the
   session, and a session sized to the time the person has. No setting turns the warm-up off.
 - Why: the firm reason is practical, people reach their reviews when the session opens with them.
@@ -2323,15 +2323,18 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - The draft stays in the browser per account until it is saved (D-060). An error keeps the text.
   - `GET /api/session/`, `POST /api/home/` and the subtopic screens gain `studied_today`: an
     activity was completed today, and opening the app is not one. With it, the end of a step offers
-    a quiet "Fechar a sessão" beside the way forward, and Início shows "Encerrar por hoje" once the
-    warm-up is empty. None of them shows on a day with nothing done.
+    a quiet "Fechar a sessão" beside the focus step, and Início shows "Encerrar por hoje" once the
+    warm-up is empty. Neither shows on a day with nothing done, nor beside a step of the warm-up.
   - Closing is the step itself, under "Por hoje está bom.", only when no step of the session is
     left. A step that was only passed over still counts as left: reviews skipped at the opening, or
-    a focus step that is the screen already open, where "Responder próxima" or "Concluir subtema"
-    is the way forward.
+    a focus step that is the screen already open. There the quiet "Fechar a sessão" shows beside
+    what the screen itself offers: "Responder próxima", "Concluir subtema" or, with every question
+    tried and none passed, only the items, which stay open to a new attempt.
   - In Prática that end of a step shows under a question answered again (D-067) and under the last
     item left to answer. On a completed subtopic it stands in for the bar of next steps while it
-    shows, so the screen has one group of them.
+    shows, so the screen has one group of them; when the session cannot be read, the subtopic's own
+    next steps show in its place. The bar also waits while an answer form is open, which holds the
+    screen's primary action.
 - Left out: reading earlier recalls in the app, what the person got right today (H7), the line of
   reason per step (H8), and a day of return for questions. The end of Cartões still leads with the
   next subtopic, because it closes a part and not a subtopic.
@@ -2449,11 +2452,13 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - `F` and Escape do nothing while the person types in a field, nor with Ctrl, Alt or Meta. In
     Leitura, Escape used to leave the mode from inside the scratchpad, and no longer does. A chosen
     alternative in Questões is not typing, so `F` works there. In Leitura, Escape still closes the
-    source inspector first, and on every screen it closes an open list (the blocks, the subtopics)
-    before it leaves the mode.
+    source inspector first, and in Leitura and Prática it closes the open list of subtopics before
+    it leaves the mode.
   - A click on the button with the mouse leaves no focus on it, so Space and Enter keep their use on
     the screen, as in Revisões, where they show the answer. From the keyboard the button keeps its
-    focus. It also shows while Leitura or Prática is loading or failed to load.
+    focus. The second way out, in Leitura's side panel, follows the same rule: it hands the focus to
+    the button in the header only from the keyboard. The button also shows while Leitura or Prática
+    is loading or failed to load.
   - In focus mode Prática takes the 72rem of its own sheet, so the header does not run wider.
 - Measure: none of the plan's read-only measures is tied to this one. The expected effect is modest
   and stays unmeasured, because focus mode and the pomodoro write no session event. With no measure

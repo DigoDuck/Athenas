@@ -372,7 +372,7 @@ def subtopic_station(subtopic, owner) -> dict:
 
 def session_state(owner, *, now=None) -> dict:
     """Where today's guided session stands: what is left of the warm-up, then the focus step
-    (D-066). It writes nothing."""
+    (D-066). It records no event and no offered queue."""
     returning = in_return_session(owner, now=now)
     return {
         "warmup": _warmup(owner, now, returning, record_offer=False),
