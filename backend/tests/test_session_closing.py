@@ -295,6 +295,15 @@ def test_studied_today_needs_an_activity_completed_today(owner):
     assert session_state(owner, now=timezone.now() + timedelta(days=1))["studied_today"] is False
 
 
+def test_studied_today_follows_the_bahia_day(owner):
+    # NOW is 22:30 in Bahia, already the next day in UTC.
+    finish(owner, NOW - timedelta(hours=3))
+
+    assert session_state(owner, now=NOW)["studied_today"] is True
+    assert open_home(owner, now=NOW)["studied_today"] is True
+    assert session_state(owner, now=NOW + timedelta(hours=2))["studied_today"] is False
+
+
 def test_a_subtopic_screen_knows_whether_today_had_study(owner, subtopic):
     # A completed subtopic leads with closing the session only on a day with study.
     assert subtopic_station(subtopic, owner)["studied_today"] is False
