@@ -11,7 +11,7 @@ from content.models import (
     ReviewLog,
 )
 from content.parser import IMAGE_RE, split_segments, without_reference_answers
-from content.questions import exam_result
+from content.questions import choice_note, exam_result
 from content.serializers import ObjectiveQuestionSerializer
 from organization.owners import OwnedRelations
 from rest_framework import serializers
@@ -72,13 +72,15 @@ class ReviewSerializer(OwnedRelations, serializers.ModelSerializer):
 
 
 class ObjectiveAnswerSerializer(OwnedRelations, serializers.ModelSerializer):
-    """The answer, and then what the question kept until now: key, explanation and basis."""
+    """The answer, and then what the question kept until now: key, explanation, basis and the
+    line on the option marked."""
 
     event = serializers.PrimaryKeyRelatedField(queryset=SessionEvent.objects.all(), write_only=True)
     question = serializers.PrimaryKeyRelatedField(queryset=ObjectiveQuestion.objects.all())
     key = serializers.CharField(source="question.key", read_only=True)
     explanation = serializers.CharField(source="question.explanation", read_only=True)
     basis = serializers.CharField(source="question.basis", read_only=True)
+    choice_note = serializers.SerializerMethodField()
 
     class Meta:
         model = ObjectiveAnswer
@@ -93,8 +95,12 @@ class ObjectiveAnswerSerializer(OwnedRelations, serializers.ModelSerializer):
             "key",
             "explanation",
             "basis",
+            "choice_note",
         ]
         read_only_fields = ["correct", "answered_at"]
+
+    def get_choice_note(self, answer):
+        return choice_note(answer.question, answer.choice)
 
     def validate(self, data):
         if data["choice"] not in LETTERS[data["question"].format]:
@@ -186,7 +192,8 @@ class MockExamChoiceSerializer(serializers.Serializer):
 
 
 def mock_exam(exam) -> dict:
-    """The simulado as the screen shows it. Key, explanation and basis come only after the end."""
+    """The simulado as the screen shows it. Key, explanation, basis and the line on
+    a wrong choice come only after the end."""
     over = exam.finished_at is not None
     items = list(
         exam.items.select_related("question__concept__area", "answer").order_by("position")
@@ -204,6 +211,8 @@ def mock_exam(exam) -> dict:
                 "key": question.key,
                 "explanation": question.explanation,
                 "basis": question.basis,
+                # Only for an answer: a question contested on the way has its key in doubt.
+                "choice_note": choice_note(question, item.choice) if item.answer_id else "",
                 "correct": bool(item.answer_id) and item.answer.correct,
                 "counted": bool(item.answer_id) or not item.choice,
             }

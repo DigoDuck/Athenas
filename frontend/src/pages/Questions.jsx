@@ -26,9 +26,10 @@ import { WHY } from "./why.js";
 import "./questions.css";
 
 // Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
-// Key, explanation and basis come only with the answer, and "Gabarito errado" takes a question
-// out of the bank. The filters live in the URL, so a filtered bank is a link. "Gerar questões"
-// asks Claude for a batch that a second call checks blind before it reaches the bank.
+// Key, explanation, basis and the line on a wrong choice come only with the answer, and "Gabarito
+// errado" takes a question out of the bank. The filters live in the URL, so a filtered bank is a
+// link. "Gerar questões" asks Claude for a batch that a second call checks blind before it reaches
+// the bank.
 
 const FILTERS = {
   caderno: "collection",
@@ -647,6 +648,12 @@ function Answered({ result, keyText, id, format, onNext }) {
       </p>
       {result.guessed && (
         <Callout variant="info">Você marcou que chutou. Vale ler a explicação com calma.</Callout>
+      )}
+      {result.choice_note && (
+        <Stack gap={2}>
+          <h3 className="question__subtitle">Por que não é a {result.choice}</h3>
+          <Markdown text={result.choice_note} />
+        </Stack>
       )}
       <Stack gap={2}>
         <h3 className="question__subtitle">Explicação</h3>

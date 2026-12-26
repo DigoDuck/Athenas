@@ -167,7 +167,8 @@ class QuestionCollectionSerializer(BankFilterSerializer):
 
 
 class ObjectiveQuestionSerializer(serializers.ModelSerializer):
-    """A question as shown before answering: never its key, explanation or basis."""
+    """A question as shown before answering: never its key, explanation, basis or lines
+    on the options."""
 
     discipline = serializers.CharField(source="concept.area.name")
     subject = serializers.CharField(source="concept.name")

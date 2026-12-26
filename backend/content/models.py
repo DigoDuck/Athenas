@@ -297,6 +297,10 @@ class ObjectiveQuestion(models.Model):
     statement = models.TextField()
     # The five texts of A to E, in order; empty for Certo ou Errado.
     options = models.JSONField(default=list, blank=True)
+    # One line on each of A to E, in order; empty for Certo ou Errado and for older questions.
+    # They give the key away, so only `questions.choice_note` hands one out (D-079).
+    # The database default lets code from before this column keep saving after a rollback.
+    option_notes = models.JSONField(default=list, db_default=[], blank=True)
     key = models.CharField(max_length=1)
     explanation = models.TextField()
     basis = models.TextField()

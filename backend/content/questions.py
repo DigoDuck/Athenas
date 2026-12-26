@@ -43,6 +43,11 @@ FORMATS = {
 # "A) texto", "(b) texto", "C - texto": the screen adds the letters itself.
 OPTION_LETTER = re.compile(r"^\(?[A-Ea-e][).:\-–]\s+")
 
+OPTION_NOTES = (
+    "- Comentários: uma linha curta para cada alternativa, na ordem das alternativas, dizendo por "
+    "que a errada está errada e por que a certa está certa, sem citar letras."
+)
+
 
 def request_for(*, discipline, subject, board, format, subtopic=None):
     """What Claude is asked, and the job's params. From a subtopic, its concept is the subject
@@ -64,8 +69,8 @@ def request_for(*, discipline, subject, board, format, subtopic=None):
         if board
         else "- Nunca uma questão real de prova.",
         "- Cada questão tem uma única resposta correta, sem ambiguidade, que segue a fonte aberta.",
-        "- Explicação curta: por que a resposta está certa"
-        + (" e por que as outras estão erradas." if format == "choices" else "."),
+        "- Explicação curta: por que a resposta está certa.",
+        *([OPTION_NOTES] if format == "choices" else []),
         "- Base: a fonte e o ponto dela que sustentam o gabarito (a lei e o artigo, a obra e o "
         "capítulo, a página da documentação), com o endereço da página aberta.",
         "- Alternativas sem a letra na frente.",
@@ -94,6 +99,7 @@ def save(job, result) -> str:
             format=params["format"],
             statement=q.get("enunciado", "").strip(),
             options=[OPTION_LETTER.sub("", o.strip()) for o in q.get("alternativas", [])],
+            option_notes=_option_notes(q, params["format"]),
             key=q.get("gabarito", ""),
             explanation=q.get("explicacao", "").strip(),
             basis=q.get("base", "").strip(),
@@ -112,6 +118,22 @@ def save(job, result) -> str:
     ObjectiveQuestion.objects.bulk_create(rows)
     kept = sum(r.status == ObjectiveQuestion.Status.ACTIVE for r in rows)
     return f"{kept} de {len(rows)} questões passaram na checagem e foram para o banco."
+
+
+def _option_notes(q, format) -> list[str]:
+    """The five lines, or none: a line out of place would explain the wrong option (D-079)."""
+    notes = q.get("comentarios")
+    if format != ObjectiveQuestion.Format.CHOICES or not isinstance(notes, list):
+        return []
+    notes = [n.strip() if isinstance(n, str) else "" for n in notes]
+    return notes if len(notes) == 5 and all(notes) else []
+
+
+def choice_note(question, choice) -> str:
+    """The line on the option marked, when it is not the key. Only for after the answer."""
+    if choice == question.key:
+        return ""
+    return dict(zip(LETTERS["choices"], question.option_notes, strict=False)).get(choice, "")
 
 
 def _malformed(row) -> str:
