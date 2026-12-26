@@ -19,6 +19,8 @@ import {
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
 import QuestionsNav from "./QuestionsNav.jsx";
+import SessionNext from "./SessionNext.jsx";
+import { REDO_HREF } from "./sessionStep.js";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
 import "./questions.css";
 
@@ -40,6 +42,7 @@ const FILTERS = {
 export const DIFFICULTIES = { facil: "Fácil", media: "Média", dificil: "Difícil" };
 const STATES = {
   "nao-respondidas": "Não respondidas",
+  refazer: "Para refazer",
   erradas: "Erradas",
   acertadas: "Acertadas",
   todas: "Todas",
@@ -394,19 +397,44 @@ function BankEnd({ bank, query, onAgain, onAll }) {
       </StateMessage>
     );
   }
+  const redoing = query.situacao === "refazer";
+  const all = (
+    <Button variant="secondary" onClick={onAll}>
+      Ver todas, respondidas ou não
+    </Button>
+  );
+  // Only the state filter is on, so an empty list is the day's, not the filters'.
+  if (redoing && bank.ids.length === 0 && bankParams(query).length === 1) {
+    return (
+      <StateMessage title="Nada para refazer hoje." action={all}>
+        O que você erra ou chuta volta aqui em outro dia.
+      </StateMessage>
+    );
+  }
   if (bank.ids.length === 0) {
     return (
       <StateMessage
         title="Nenhuma questão com estes filtros."
-        action={
-          query.situacao !== "todas" && (
-            <Button variant="secondary" onClick={onAll}>
-              Ver todas, respondidas ou não
-            </Button>
-          )
-        }
+        action={query.situacao !== "todas" && all}
       >
         Mude os filtros ou gere mais questões deste assunto.
+      </StateMessage>
+    );
+  }
+  if (redoing) {
+    return (
+      <StateMessage
+        title="Você passou por estas questões."
+        action={
+          <Inline gap={4} justify="center">
+            <SessionNext skip={["reviews", REDO_HREF]} fallback={all} />
+            <Button variant="tertiary" icon="refresh" onClick={onAgain}>
+              Recomeçar
+            </Button>
+          </Inline>
+        }
+      >
+        Recomeçar mostra só as que você pulou.
       </StateMessage>
     );
   }
@@ -527,7 +555,7 @@ function QuestionCard({ id, position, total, onNext }) {
               <>
                 <Switch
                   label="Chutei"
-                  description="Marque se respondeu sem ter certeza."
+                  description="Marque se respondeu sem ter certeza. A questão volta em outro dia."
                   checked={guessed}
                   onChange={(on) => !busy && setGuessed(on)}
                 />

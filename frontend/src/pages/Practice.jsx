@@ -16,6 +16,7 @@ import {
 } from "../ui/index.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
 import { ActionError } from "./forms.jsx";
+import SessionNext from "./SessionNext.jsx";
 import { Segments, siteName } from "./Study.jsx";
 import SubtopicHeader, { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
@@ -86,7 +87,9 @@ export default function Practice({ subtopicId }) {
   useEffect(() => {
     function syncRequested() {
       const requested = readRequestedItem();
-      if (requested) setOpenKey(requested);
+      if (!requested) return;
+      setSaved(null);
+      setOpenKey(requested);
     }
     window.addEventListener("hashchange", syncRequested);
     return () => window.removeEventListener("hashchange", syncRequested);
@@ -357,6 +360,15 @@ function PracticeItem({
                 Responder próxima ({nextItem.title})
               </Button>
             )}
+          </Inline>
+        )}
+        {/* Answered again, so it may be part of the session's warm-up (D-067). */}
+        {justSaved && !open && item.kind === "question" && attempts.length > 1 && (
+          <Inline justify="between" gap={3}>
+            <SessionNext
+              variant="secondary"
+              skip={["reviews", `#/pratica/${subtopicId}`, window.location.hash]}
+            />
           </Inline>
         )}
       </Stack>

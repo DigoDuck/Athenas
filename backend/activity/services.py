@@ -18,6 +18,7 @@ from content.models import (
     PracticeQuestion,
     ReviewLog,
 )
+from content.questions import missed_today
 from content.services import rate_card, reviews_today, reviews_today_peek
 from django.db import transaction
 from django.db.models import Count
@@ -380,7 +381,8 @@ def session_state(owner, *, now=None, record_offer=False) -> dict:
 def _warmup(owner, now, returning, record_offer):
     # Only the home screen records the day's offered queue (D-041).
     count = reviews_today if record_offer else reviews_today_peek
-    missed, missed_next = _missed(owner, now)
+    # Only the reviews: finishing anything else would end the return session (D-026, D-067).
+    missed, missed_next = (0, None) if returning else _missed(owner, now)
     return {
         "reviews": count(owner, now=now, cap=RETURN_SESSION_REVIEWS if returning else None),
         "missed": missed,
@@ -389,8 +391,21 @@ def _warmup(owner, now, returning, record_offer):
 
 
 def _missed(owner, now):
-    # D-067 fills this with the questions missed on another day.
-    return 0, None
+    """How many questions are left to redo today, within the cap, and where the next one is: the
+    objective list first, `then` the first open question (D-067)."""
+    objective, practice = missed_today(owner, now=now)
+    following = None
+    if practice:
+        question = practice[0]
+        following = {
+            "kind": "question",
+            "subtopic": question.subtopic_id,
+            "question": question.pk,
+        }
+    if objective:
+        # A screen that passes over the objective list can still lead to the open question.
+        following = {"kind": "objective", "then": following}
+    return len(objective) + len(practice), following
 
 
 def _focus_step(owner, returning, next_steps=None):

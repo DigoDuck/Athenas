@@ -156,7 +156,7 @@ class BankFilterSerializer(serializers.Serializer):
     q = serializers.CharField(max_length=100, required=False, allow_blank=True)
     collection = serializers.IntegerField(required=False)
     state = serializers.ChoiceField(
-        ["todas", "nao-respondidas", "erradas", "acertadas"], default="todas"
+        ["todas", "nao-respondidas", "refazer", "erradas", "acertadas"], default="todas"
     )
 
 

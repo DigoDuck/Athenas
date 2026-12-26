@@ -3,10 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Button, Icon, Inline, Panel, StateMessage } from "../ui/index.js";
 import { startFocusSession } from "./Pomodoro.jsx";
-import { cardsToday, heroConfig, nextStep } from "./sessionStep.js";
+import { cardsToday, heroConfig, nextStep, warmupNote } from "./sessionStep.js";
 import "./home.css";
 
-// Home screen (spec 4.5.2, DECISIONS.md D-026, D-052, D-066): the day's reviews first, then the
+// Home screen (spec 4.5.2, DECISIONS.md D-026, D-052, D-066, D-067): the warm-up first, then the
 // adaptive resume that never traps the learner on an already-completed subtopic, optional 1-click
 // Pomodoro start, flagged subtopics, and each track's next step.
 export default function Home() {
@@ -119,11 +119,11 @@ export default function Home() {
 function homeHero(home) {
   const focus = heroConfig(home.resume, home.has_subtopics);
   if (home.warmup.reviews + home.warmup.missed === 0) return focus;
-  const { href, cta, note } = nextStep(home);
+  const { href, cta } = nextStep(home);
   return {
     eyebrow: "Aquecer",
     title: "Comece pelo que você já viu",
-    subtitle: note,
+    subtitle: warmupNote(home.warmup),
     note: focus.step && <span className="home__then">Depois: {focus.step}.</span>,
     href,
     cta,

@@ -50,7 +50,8 @@ Each item at its minimum `[D3]`:
 
 Integrated AI, automatic generation of activities, structured import (except the "Novo tema"
 screen, which imports a pasted AI answer, `DECISIONS.md` D-040), history-based
-recommendations, mobile screens, deploy, login, drag-to-reorder, prerequisite graphs,
+recommendations (except the questions missed on another day, which return in the warm-up, 4.5.5,
+`DECISIONS.md` D-067), mobile screens, deploy, login, drag-to-reorder, prerequisite graphs,
 configurable completion criteria, rich text editor, restore through the UI, metrics dashboard,
 folders deeper than three levels, multi-user. Any change to this list needs Diogo's ok.
 `DECISIONS.md` D-042 (2026-10-30) moves some of these items into the next phase, a hosted
@@ -289,11 +290,12 @@ image is a line of its own,
 
 1. A track is an ordered list of concepts, each showing its status. The next step is the
    first concept in the track that is not completed.
-2. When there are reviews for the day, the home screen leads with the warm-up: one action that
-   opens the first review, the number within the caps (4.6.4), and what comes after. "Continue
-   where I stopped" is then one touch away, so the warm-up can always be skipped (D-066). With no
-   reviews left for the day, the home screen leads with "continue where I stopped". The empty
-   review queue leads to that same step.
+2. When there are reviews for the day or questions to redo (item 5), the home screen leads with
+   the warm-up: one action that opens the first of them, reviews before questions, the numbers
+   within the caps (4.6.4 and item 5), and what comes after. "Continue where I stopped" is then
+   one touch away, so the warm-up can always be skipped (D-066, D-067). With nothing left to warm
+   up with, the home screen leads with "continue where I stopped". The empty review queue leads
+   to the questions to redo, then to that same step.
 
    "Continue where I stopped" is taken from the subtopic Diogo last read (D-052). While some
    block is unread, it resumes reading at the last block he was on. Once every block is read,
@@ -306,6 +308,14 @@ image is a line of its own,
    instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, and
    "continue" is only the point where Diogo stopped (D-066).
 4. A concept can be added to a track before it has content.
+5. A question missed on another day returns in the warm-up, after the reviews (D-067): an
+   objective question whose latest answer was wrong or marked "Chutei", or an open question whose
+   latest attempt was rated wrong, when that answer was given before today. Answering it again
+   takes it off the list; wrong again, it returns the next day. At most 5 a day, objective and
+   open together, counting the ones of the day's list already redone today: objective questions
+   first, then open ones, each longest waiting first. The ones beyond the cap wait, no text says
+   how many they are or for how long, and redoing one of them takes no slot. Reported and
+   archived questions stay out. The list is derived from the answers, never stored.
 
 ### 4.6 Review scheduling (Py-FSRS)
 
@@ -327,7 +337,8 @@ image is a line of its own,
 ### 4.7 Return session
 
 After 3 or more days without a session, the app opens a return session: the point where Diogo
-stopped and at most 5 reviews. No text mentions the absence `[R4]`.
+stopped and at most 5 reviews. No text mentions the absence `[R4]`. The questions to redo (4.5.5)
+wait until it ends, because finishing one would end it (D-026, D-067).
 
 "3 or more days without a session" means at least 3 full Bahia calendar days with no completed
 activity between the last day with a session and today. Example: last session on Monday, the

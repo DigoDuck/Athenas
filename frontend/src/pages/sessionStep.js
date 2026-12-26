@@ -137,11 +137,24 @@ export function heroConfig(resume, hasSubtopics) {
 export const cardsToday = (count) =>
   count === 1 ? "1 cartão para hoje" : `${count} cartões para hoje`;
 
-// D-067 derives this from `warmup.missed_next`.
-const missedHref = () => null;
+const toRedo = (count) =>
+  count === 1 ? "1 questão para refazer" : `${count} questões para refazer`;
+
+// Both parts of the warm-up in one line, each only when it exists.
+export function warmupNote({ reviews, missed }) {
+  if (reviews === 0) return toRedo(missed);
+  if (missed === 0) return cardsToday(reviews);
+  return `${reviews === 1 ? "1 cartão" : `${reviews} cartões`} e ${toRedo(missed)}`;
+}
+
+// The questions missed on another day (D-067): the objective ones in Questões, an open one in
+// Prática.
+export const REDO_HREF = "#/questoes?situacao=refazer";
+const missedHref = (next) =>
+  next.kind === "objective" ? REDO_HREF : `#/pratica/${next.subtopic}?item=p${next.question}`;
 
 // The next step from `/api/session/` or `/api/home/`, or null with nothing left. `skip` lists the
-// kinds to pass over.
+// kinds to pass over, and the addresses: a link to the open screen would do nothing.
 export function nextStep({ warmup, resume }, skip = []) {
   if (warmup.reviews > 0 && !skip.includes("reviews")) {
     return {
@@ -152,11 +165,16 @@ export function nextStep({ warmup, resume }, skip = []) {
     };
   }
   if (warmup.missed > 0 && !skip.includes("missed")) {
-    return { kind: "missed", href: missedHref(warmup.missed_next), cta: "Refazer agora", note: "" };
+    // The objective list first; with it passed over, the open question that comes after it.
+    const href = [warmup.missed_next, warmup.missed_next.then]
+      .filter(Boolean)
+      .map(missedHref)
+      .find((address) => !skip.includes(address));
+    if (href) return { kind: "missed", href, cta: "Refazer", note: toRedo(warmup.missed) };
   }
   if (resume && !skip.includes("focus")) {
     const { href, cta, step } = heroConfig(resume);
-    return { kind: "focus", href, cta, note: step };
+    if (!skip.includes(href)) return { kind: "focus", href, cta, note: step };
   }
   return null;
 }

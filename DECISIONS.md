@@ -2175,6 +2175,57 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   migration. Tests written by the agent: `backend/tests/test_home.py` and
   `test_owner_isolation.py`.
 
+### D-067: A question missed on another day returns in the warm-up
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (id C1, minimal version), and
+  it stands only when Diogo merges this PR.
+- Decision:
+  - It moves one narrow form of history-based recommendation into scope (spec 2.2): questions missed
+    on another day return in the warm-up. Spec 2.2 asks for Diogo's ok for any change to that list,
+    so this entry stands only with his ok at merge. Every other history-based recommendation stays
+    out.
+  - An objective question is on the list when it is in the bank and its latest answer, given on a
+    Bahia day before today, was wrong or marked "Chutei" (D-071). Answers from a simulado count like
+    any other (D-056).
+  - An open question of Prática is on the list when it is not archived, has a reference answer, and
+    its latest attempt, made on a Bahia day before today, was rated "Errei".
+  - Answering it again takes it off the list. Wrong again, or guessed again, it returns the next
+    day. The list is derived on every read: no table, no date and no migration.
+  - At most 5 a Bahia day (`MISSED_CAP`, a constant and not a setting), objective and open together.
+    Objective questions come first, then open ones, each block with the longest waiting first. One
+    of the day's list redone today keeps its slot, also when it is contested right after. What is
+    beyond the cap waits and is never counted on a screen; redoing it by another way (a simulado,
+    "Erradas", Prática) takes no slot from the day's list.
+  - A return session has no such questions. Finishing any activity other than a review ends it and
+    lifts its cap of 5 reviews (D-026). Once it ends, the list is back, as the normal caps are.
+  - `GET /api/session/` and `POST /api/home/` carry the count left and the next one in `warmup`
+    (D-066). Início names both parts, as in "3 cartões e 2 questões para refazer". "Revisões de
+    hoje" keeps counting cards only (D-005, spec 4.6.4), and so does the dot in the navigation.
+  - Questões gains "Para refazer" in Situação, which opens the day's list; the other filters only
+    narrow it, and never bring in what the cap left out. Its end leads to the next step of the
+    session: the open questions to redo when there are any, also when an objective one was skipped
+    and stays on the list, and then the focus step. In Prática, a question answered again offers
+    that next step too.
+  - The help of "Chutei" now says that the question returns on another day.
+  - The notebook's question still never looks at earlier answers (D-036).
+- Left out: scheduled dates and a ladder of intervals (the full version, a later wave); "Parcial" and
+  "Explicar com minhas palavras", which do not bring anything back; a setting for the cap; any
+  count of what waits.
+- Why: today only cards come back by themselves, and a missed question depends on the person
+  remembering the "Erradas" filter. Trying again on another day, with feedback, has medium to strong
+  evidence in the plan's sources.
+- Measure it should move, read-only (plan, "Como medir se funcionou"): recovered misses, the questions
+  answered wrong that were answered right on another day, read together with how many were never
+  redone. It takes the first answer of the day, as in D-055, and leaves contested questions out. The
+  failure threshold and the guard are written here before publishing, after the baseline is
+  measured.
+- Cost and risks: for open questions the self-assessment decides what returns, so a generous judge
+  gets less back. Repeating the same question can teach its answer and not the idea, and on a repeat
+  the explanation adds little over the key. More steps before the new content can cost constancy, so
+  the block is capped and skipped in one touch. Two more queries on each load of Início and of the
+  session. Tests written by the agent: `backend/tests/test_missed.py`.
+
 ### D-070: The review log keeps how long the review took
 
 - Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread 'Implementar as

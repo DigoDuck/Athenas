@@ -6,7 +6,7 @@ import re
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, Max, OuterRef, Q, Subquery
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from organization.models import Area, Concept
@@ -14,11 +14,13 @@ from organization.owners import owned
 
 from .ai import LETTERS
 from .models import (
+    Attempt,
     Content,
     MockExam,
     MockExamItem,
     ObjectiveAnswer,
     ObjectiveQuestion,
+    PracticeQuestion,
     QuestionCollection,
     QuestionCollectionItem,
 )
@@ -26,6 +28,7 @@ from .models import (
 PER_RUN = 10
 MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
 COLLECTION_MAX = 200
+MISSED_CAP = 5  # questions to redo a Bahia day, objective and open together (D-067)
 WHOLE_BANK = "Todo o banco"
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
@@ -145,9 +148,11 @@ def bank(
     q="",
     collection=None,
     state="todas",
+    now=None,
 ):
     """The person's questions in the bank that match the filters, oldest first. "Erradas" and
-    "acertadas" follow the latest answer, so a question answered again can change lists."""
+    "acertadas" follow the latest answer, so a question answered again can change lists.
+    "Refazer" is today's capped list, longest waiting first; other filters narrow it (D-067)."""
     rows = owned(ObjectiveQuestion.objects.filter(status=ObjectiveQuestion.Status.ACTIVE), owner)
     if discipline:
         rows = rows.filter(concept__area_id=discipline)
@@ -173,7 +178,58 @@ def bank(
         rows = rows.annotate(last=Subquery(latest.values("correct")[:1])).filter(
             last=state == "acertadas"
         )
+    elif state == "refazer":
+        # Imported here because `activity.services` imports this module.
+        from activity.services import in_return_session
+
+        ids = [] if in_return_session(owner, now=now) else missed_today(owner, now=now)[0]
+        # By id, never the sliced queryset, so the result can still be filtered and counted.
+        rows = rows.filter(pk__in=ids).annotate(missed_at=Max("answers__answered_at"))
+        rows = rows.order_by("missed_at", "id")
     return rows
+
+
+def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]:
+    """What is left to redo today: ids of objective questions, then open questions, each longest
+    waiting first (D-067). Derived on every call, never stored. A return session has only its
+    reviews, so callers check `in_return_session` first."""
+    today = timezone.localdate(now)
+    objective = _missed(
+        owned(ObjectiveQuestion.objects.all(), owner),
+        ObjectiveAnswer.objects.all(),
+        "answered_at",
+        miss=Q(correct=False) | Q(guessed=True),
+        offered=Q(status=ObjectiveQuestion.Status.ACTIVE),
+        today=today,
+    )
+    practice = _missed(
+        owned(PracticeQuestion.objects.all(), owner),
+        Attempt.objects.all(),
+        "created_at",
+        miss=Q(self_assessment=Attempt.SelfAssessment.WRONG),
+        # The questions Prática shows.
+        offered=Q(archived=False) & ~Q(reference_answer=""),
+        today=today,
+    )
+    # The cap cuts the list the day began with; only then what was redone leaves it, slot and all.
+    practice = practice[: MISSED_CAP - len(objective)]
+    return [q.pk for q in objective if not q.redone], [q for q in practice if not q.redone]
+
+
+def _missed(rows, answers, when, *, miss, offered, today):
+    """The rows whose latest answer before `today` was a miss, longest waiting first and no more
+    than the cap can use. One redone today is still here, even if it left the bank after."""
+    answers = answers.filter(question=OuterRef("pk"))
+    before = answers.filter(**{f"{when}__date__lt": today}).order_by(f"-{when}", "-id")
+    return list(
+        rows.annotate(
+            redone=Exists(answers.filter(**{f"{when}__date__gte": today})),
+            missed=Subquery(before.annotate(miss=miss).values("miss")[:1]),
+            missed_at=Subquery(before.values(when)[:1]),
+        )
+        .filter(offered | Q(redone=True), missed=True)
+        .order_by("missed_at", "id")[:MISSED_CAP]
+    )
 
 
 def facets(owner) -> dict:
