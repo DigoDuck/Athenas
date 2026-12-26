@@ -155,7 +155,7 @@ follows `AGENTS.md`: the agent writes the scenario tests in `backend/tests/`.
 | T2 | CORE | Login: session auth and CSRF on every endpoint, login and logout screen, `/admin/`, Diogo's superuser created on deploy from host variables, the frontend sends the CSRF header | T1 | his password, set in the host's variables | M |
 | T3 | CORE | Data per person (3.3): `owner` and per-owner unique names, a migration that gives existing rows to Diogo, every queryset and service filtered by the signed-in user, `day28` and the support metrics take a user. An isolation test calls every endpoint as a second user against the first user's ids and expects 404 | T2 | ok for the migration (it changes unique constraints, drops no column) | L |
 | T4 | PLUMBING | Backup and restore off the PC: the host's daily database backup, plus "baixar meus dados" (the existing JSON export, filtered to the user). Restore drill into a preview environment, counts compared as in D-029, recorded in the slice's decision entry. Production is created only after this drill passes | T3 | turn on backups in the host, if the plan needs it | M |
-| T5 | ops | Diogo's data into production: the latest export from Drive loaded under his account, counts compared, the old use mode read-only from then on | T4 | ok to write his data into production | S |
+| T5 | ops | Diogo's data into production: the latest export from Drive loaded under his account, counts compared, the old use mode read-only from then on. Before the first tester signs in: `loaddata` overwrites the rows that have the same ids (D-062) | T4 | ok to write his data into production | S |
 | T7 | CORE | Objective question bank (2.2 and 3.4): `ObjectiveQuestion` (subject as a concept, kind, statement, options, key, explanation, basis, board style, difficulty, `generated_by`, status) and an append-only `ObjectiveAnswer`; generation with structured output and the blind check; daily quota; the bank screen with filters, answer, key and report; a session event per answer, so it counts as a day of use; phone width if 3.6 holds | T3 | API key and spend limit; ok for the `anthropic` dependency | L |
 | L1 | launch | Accounts for the three testers, a first-login note on what is stored and how to ask for deletion, and the tester reading fixed in a decision entry before anyone starts (section 7) | T4, T7 | names and emails; he sends the invitations | S |
 | T8 | PLUMBING | Performance: answered and accuracy per discipline and subject, last 7 and 30 days; no ranking, nothing about what is late | T7 | none | M |
@@ -173,6 +173,10 @@ Update 2026-12-16 (D-054 to D-056): Diogo chose to finish the question bank befo
 built (D-055), T9 is built together with saved question notebooks, "cadernos de questões"
 (D-056), which section 2 had left out, and the bank gained format, right answers and a search
 (D-054).
+
+Update 2026-12-25 (D-063, D-064): Athenas is for studying any subject, and exam prep is one use of
+it. The board of section 2 is optional, Início opens Novo tema in a new account, and Novo tema takes
+a text of the person's own as its source. The slices and their order stay.
 
 Why T7 before T6: the question bank is what the sites the testers know are built around, and T7
 creates the discipline and subject when they do not exist yet, so a tester can start without
@@ -210,6 +214,9 @@ No secret is ever pasted in a chat, a PR or the repo. A custom domain is optiona
 default address works.
 
 ## 7. How the testers' phase is read
+
+Recorded as D-061 on 2026-12-25. That entry also settles what this section left open, and it wins
+where the two differ.
 
 The same rule as D-010 and D-038, written before anyone starts so the numbers cannot bend it:
 four blocks of 7 days per tester from their first sign-in, a day of use being a Bahia day with a

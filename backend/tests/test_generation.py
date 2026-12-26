@@ -164,7 +164,7 @@ def test_a_run_lost_to_a_restart_turns_failed_and_a_late_finish_does_not_revive_
     assert (job.status, job.answer) == ("failed", "")
 
 
-def test_another_persons_run_is_not_found_and_a_huge_request_is_refused(client, key):
+def test_another_persons_run_is_not_found(client, key):
     other = get_user_model().objects.create_user("bruno")
     job = Generation.objects.create(owner=other, request="x")
     assert client.get(f"/api/generations/{job.pk}/").status_code == 404
@@ -172,10 +172,21 @@ def test_another_persons_run_is_not_found_and_a_huge_request_is_refused(client, 
     signed_in = Client()
     signed_in.force_login(other)
     assert signed_in.get(f"/api/generations/{job.pk}/").status_code == 200
-    body = {"request": "x" * 20001}
-    assert (
-        client.post("/api/generations/", body, content_type="application/json").status_code == 400
-    )
+
+
+def test_the_request_carries_a_long_text_of_the_persons_and_nothing_much_larger(
+    client, key, claude, django_capture_on_commit_callbacks
+):
+    claude.append(result())
+    # The most the screen lets someone paste (D-064), and a request longer than any it writes.
+    request = f"<material>\n{'á' * 60000}\n</material>\n\n{'x' * 15000}"
+
+    accepted = generate(client, django_capture_on_commit_callbacks, request)
+    refused = generate(client, django_capture_on_commit_callbacks, "x" * 80001)
+
+    assert accepted.status_code == 201
+    assert Generation.objects.get().request == request
+    assert refused.status_code == 400
 
 
 @pytest.mark.django_db(transaction=True)
@@ -193,7 +204,15 @@ def test_the_job_runs_in_its_own_thread_and_connection(monkeypatch):
 # The client loop, against a fake Anthropic client.
 
 
-def message(*content, stop_reason="end_turn", model="claude-opus-5-5", container=None, searches=0):
+def message(
+    *content,
+    stop_reason="end_turn",
+    model="claude-opus-5-5",
+    container=None,
+    searches=0,
+    cached=(None, None),
+):
+    written, read = cached
     return SimpleNamespace(
         content=list(content),
         stop_reason=stop_reason,
@@ -201,6 +220,8 @@ def message(*content, stop_reason="end_turn", model="claude-opus-5-5", container
         container=container and SimpleNamespace(id=container),
         usage=SimpleNamespace(
             input_tokens=1000,
+            cache_creation_input_tokens=written,
+            cache_read_input_tokens=read,
             output_tokens=2000,
             server_tool_use=SimpleNamespace(web_search_requests=searches),
         ),
@@ -272,6 +293,19 @@ def test_a_paused_search_resumes_in_the_same_container_and_the_text_is_joined(ap
     assert sent[1]["messages"][-1]["role"] == "assistant"
     assert (answer.input_tokens, answer.output_tokens, answer.searches) == (2000, 4000, 2)
     assert answer.cost_usd == Decimal("0.108")
+
+
+def test_each_search_rereads_the_request_from_the_cache_and_the_cost_says_so(api):
+    sent, outcomes = api
+    outcomes.append(message(block("text", "a"), stop_reason="pause_turn", cached=(20000, 0)))
+    outcomes.append(message(block("text", "b"), cached=(0, 300000)))
+
+    answer = ai.generate("x")
+
+    assert [call["cache_control"] for call in sent] == [{"type": "ephemeral"}] * 2
+    assert answer.input_tokens == 322000
+    # Per million: 4 for input, 5 to write the cache, 0.20 to read it, 20 for output.
+    assert answer.cost_usd == Decimal("0.008") + Decimal("0.1") + Decimal("0.06") + Decimal("0.08")
 
 
 def test_text_before_a_refusal_fallback_is_dropped_and_billed_at_the_fallback_price(api):

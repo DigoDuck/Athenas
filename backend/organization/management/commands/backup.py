@@ -21,7 +21,9 @@ from django.utils.text import slugify
 STAMP = "%Y%m%d-%H%M%S"
 EXPORT = re.compile(r"^athenas-(\d{8}-\d{6})$")
 CATCH_UP = timedelta(hours=24)
-KEEP = timedelta(days=30)
+# An hour short of 30 days: a daily run that starts a little earlier than the one that made the
+# export would leave it for a 31st day, and the first-access note promises 30.
+KEEP = timedelta(days=30, hours=-1)
 
 
 def exports(folder):

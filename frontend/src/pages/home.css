@@ -14,10 +14,6 @@
   max-width: 40rem;
 }
 
-.scenic__hero > h1 {
-  margin-bottom: var(--space-6);
-}
-
 .scenic__eyebrow {
   margin-bottom: var(--space-3);
   font-size: var(--text-meta);
@@ -45,6 +41,13 @@
   margin-top: var(--space-2);
   font-size: var(--text-lead);
   color: var(--color-text-muted);
+}
+
+/* With no subtitle, the note takes its place: clear of the title's descenders, and in its color,
+   which holds 4.5:1 over the brightest sky. */
+.scenic__title + .scenic__note {
+  margin-top: var(--space-4);
+  color: var(--color-heading);
 }
 
 .scenic__note strong {
@@ -119,6 +122,9 @@
       max(0px, (100vw - var(--layout-nav-width) - 2 * var(--layout-margin) - var(--layout-max-width)) / 2)
   );
   position: relative;
+  justify-content: center;
+  /* Room for the band and its two fillets, however little the slab holds. */
+  min-height: calc(2 * (var(--radius-board) + var(--fillet)) + var(--space-6));
   margin-top: auto;
   margin-right: clamp(var(--space-7), 10vw, 12rem);
   padding: var(--space-5) var(--space-7);
@@ -150,11 +156,31 @@
 
 @media (max-width: 767px) {
   .scenic__board {
+    min-height: 0;
     margin-right: 0;
+    padding-inline: var(--space-5);
   }
 
   .scenic__board::after {
     display: none;
+  }
+}
+
+/* On a phone, upright or on its side, the photograph has no light side for the text: the opening
+   lines get a slab like the board's, and the scenery stays around it. */
+@media (max-width: 767px), (max-height: 500px) {
+  .scenic__opening {
+    padding: var(--space-5);
+    border-radius: var(--radius-board);
+    background: var(--color-board);
+    box-shadow: var(--shadow-board);
+  }
+
+  /* A word wider than the slab breaks instead of widening the page. Never inside a button. */
+  .scenic__opening > :is(h2, p),
+  .home__item > div,
+  .home__flagged-link > span {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -178,6 +204,19 @@
 .home__column + .home__column {
   padding-left: var(--space-7);
   border-left: var(--border-width) solid var(--color-border);
+}
+
+/* Stacked, the line that separated the columns goes between them. */
+@media (max-width: 767px) {
+  .home__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home__column + .home__column {
+    padding: var(--space-5) 0 0;
+    border-top: var(--border-width) solid var(--color-border);
+    border-left: 0;
+  }
 }
 
 .home__steps {
@@ -236,6 +275,12 @@
   gap: var(--space-3) var(--space-4);
   padding-top: var(--space-4);
   border-top: var(--border-width) solid var(--color-border);
+}
+
+/* On its own in the slab, there is nothing above to separate it from. */
+.home__reviews:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .home__reviews > h2 {

@@ -1409,6 +1409,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   export now holds password hashes, so the vault copy is as private as the accounts. `day28`
   still counts from Diogo's day 1 (D-029): a tester's own window, from their first sign-in
   (plan section 7), needs a start date per person and waits for the launch slice (L1).
+- Note: D-057 adds `delete_owner`, which deletes an account and its data on request, and D-061
+  gives each tester their own window. The rest of this entry stands.
 
 ### D-047: Backups off the PC run as a daily export on the host, and each person can download their own data
 
@@ -1543,6 +1545,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   reports elsewhere. The request comes from the browser, so a signed-in person can send other
   text to Claude, up to 20,000 characters and three times a day. No run has reached the real API
   yet: the first ones, on the host with Diogo's key, give the measured cost.
+- Note: D-064 raises the request to 80,000 characters, so it can carry a text of the person's own,
+  and turns prompt caching on. The rest of this entry stands.
 
 ### D-050: Objective questions reach a person's bank only when a blind second call agrees with the key
 
@@ -1602,6 +1606,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   few of its 10. Board names are free text, so "Cespe" and "Cebraspe" are two boards. No run
   has reached the real API: the first ones, after G1's first real run, give the measured cost
   per question kept.
+- Note: D-063 makes the board optional and the wording of both calls fit any subject. The rest of
+  this entry stands.
 
 ### D-051: Reading is one page per subtopic, sources are numbered notes, and the cards are a part of their own
 
@@ -2007,3 +2013,160 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   someone signs in or the tab closes. Frontend and nginx only: no migration, no new dependency and
   no new automated test (`AGENTS.md`); checked by scripts in Chromium at 360, 390 and 1440 px, not
   on a real iPhone.
+
+### D-061: A tester's 28 days start at their first sign-in, and the phase needs 2 of the 3 testers
+
+- Date: 2026-12-25. Source: section 7 of `docs/plan-testers.md`, which asks for this entry before
+  anyone starts. Diogo asked for the launch's open items to be closed. The agent took the plan's
+  recommended reading and filled what it left open, listed apart below. D-059 (first courses) is
+  reserved by a parallel PR.
+- Context: `day28` counted every account from Diogo's day 1, 2026-10-17 (D-029). That window closed
+  on 2026-11-13, so a tester would read "hypothesis not confirmed" on their first day. D-046 left
+  this for the launch.
+- Decision, as the plan has it:
+  - Window: four blocks of 7 Bahia days per tester, from the day of their own first sign-in. A day
+    of use is D-038's: a Bahia day with at least one completed activity, of any kind.
+  - A tester meets the bar with 3 or more days of use in at least 3 of their 4 blocks.
+  - The phase works if at least 2 of the 3 testers meet the bar. Diogo is not one of the three: his
+    month keeps D-010, D-029 and D-038 as they are.
+  - At the end each tester answers five short questions (what they used, what they missed, what
+    they used instead).
+- Decision, filled by the agent:
+  - No extension and no tie-break, so 2 of 4 blocks does not meet the bar. The plan counts "their 4
+    blocks", and D-010's 14 extra days allow no new features, which does not fit three windows that
+    start on different days.
+  - The three are the first three people invited. Someone who never signs in, stops or asks to be
+    deleted still counts in the 3, so a no-show cannot improve the result afterwards.
+  - Each of the three has 14 days, from the first of these sign-ins, to sign in too. Whoever comes
+    later can use the app, but did not meet the bar. Meeting it takes at least 17 days, so the list
+    closes before anyone can have met it.
+  - The phase is read when those 14 days are over and every window that started in them has ended,
+    or sooner if nothing still open can change the result.
+  - Days a tester could not use the app (an outage, a lost password) stay in their blocks. The
+    verdict names those days, the features that shipped inside the windows and any reminder to use
+    the app that Diogo sent. None of them changes the reading.
+  - At least 2: the phase worked. The portfolio phase comes next, as in D-010; inviting more people
+    is a new decision (`docs/plan-login.md` 3.1).
+  - Fewer than 2: the phase did not work. A written diagnosis from the session events and the
+    answers comes before any new feature, and the next decision is Diogo's, as in D-010.
+  - The five answers explain the numbers and do not change the reading.
+  - This repository is public, so the verdict says tester A, B and C and the blocks each one met,
+    never a name, a username or a date.
+- How it is computed: the first sign-in is the account's first session event, because the access
+  link (D-057) opens Início, which records `app_opened`; Django's `last_login` keeps only the
+  latest. Someone who closes the page before Início loads has no event yet, so their window starts
+  at the next visit. No new column and no migration. `day28 --user <username>` prints the four
+  blocks, the support metrics over the same days and whether that tester met the bar. A superuser
+  is read as Diogo. One run per tester; the 2 of 3 and the 14 days are checked by hand.
+- Why: a rule written after the first numbers bends to them (D-010, D-038), and one shared start
+  date would take days away from whoever signs in later.
+- Cost and risks: signing in with a tester's own link to try it starts their window, so try links
+  with a throwaway account (`docs/hosting.md`). The three know Diogo and may use the app as a
+  favor: "works" means at least 2 of these 3 used it on 3 or more days in 3 of their 4 weeks, not
+  that strangers would. Tests written by the agent: `backend/tests/test_day28_metric.py` and
+  `test_owner_isolation.py`.
+
+### D-062: A deletion on request also clears the admin's log, and no export outlives 30 days
+
+- Date: 2026-12-25. Source: the review of the launch PR (#64) compared the first-access note with
+  the code. The note says that the account and the data go at once and the daily copies within 30
+  days, and two details made it false. It amends D-047 and D-057.
+- Decision:
+  - `delete_owner` also deletes the rows about that account in the admin's log of actions. Django
+    keeps the username in them, and creating an account in `/admin/` writes one.
+  - An export is kept for an hour less than 30 days, so the daily run of its 30th day removes it.
+    With the full 30 days, a run that started a little earlier than the one that made the export
+    left it for a 31st day.
+  - Restoring an export made before a deletion brings the person back, so `delete_owner` runs
+    again after it (`docs/hosting.md`).
+  - Diogo's data goes into the host (T5) before the first tester signs in, or not with
+    `loaddata`: it overwrites the rows that have the same ids, whoever owns them.
+- Why: the note is what a tester reads about their data, so the code has to do what it says.
+  Changing the code leaves the note and the testers' guide as they are.
+- Cost and risks: the 30 days depend on the daily run. If the `backup` service stops, its exports
+  stay until it runs again, and it never removes the newest one. A wrong password still leaves the
+  username in the host's logs until they expire. Tests written by the agent: one in
+  `backend/tests/test_delete_owner.py` and one in `test_backup.py`.
+
+### D-063: Athenas is for studying any subject, and exam prep is one use of it
+
+- Date: 2026-12-25. Source: Diogo, in the project chat ("percebi que o Athenas acabou ficando
+  muito focado pra concursos. Gostaria que ele fosse um app pra estudos no geral [...] nao precisa
+  descartar as mecânicas criadas para a área de concurso, mas seria bom não generalizar"). It
+  amends D-042 and D-050 where they assume that the person studies for a public exam.
+- Decision:
+  - The board of "Gerar questões" is optional. Without one, the request names no board, the
+    question is kept with an empty one and shows no "Estilo" tag, and Questões has no Banca filter
+    until a question in the bank has a board. Certo ou Errado names Cebraspe only when the person
+    types it.
+  - What Claude is told fits any subject: the official text in force for a law or a rule, and the
+    primary source or the reference work for the rest. The check answers as someone who knows the
+    subject, not as a candidate. The basis, the blind check as the gate, the quota and no real
+    exam questions stay as in D-050.
+  - With nothing to resume and no subtopic yet, Início asks "O que você quer estudar?" and opens
+    Novo tema, with Questões beside it. It used to open the Biblioteca, which is empty in a new
+    account. Someone who has subtopics and has not read any still goes to the Biblioteca:
+    `POST /api/home/` gains `has_subtopics` to tell one from the other.
+  - The exam mechanics (both formats, cadernos, simulados, Desempenho and the courses) stay for
+    everyone, with no switch.
+  - What someone studies for belongs to the theme (its goal) or to the question (its board), never
+    to the account. There is no "concurseiro" profile: the same person studies for an exam and
+    learns a language.
+- Not decided here: new functions for the general public. They change the scope, so each one waits
+  for Diogo's choice and gets its own entry.
+- Why: someone who does not study for an exam could not generate one question without naming a
+  board, and their first screen led to an empty Biblioteca. Novo tema, reading, practice, cards,
+  reviews and the Roadmap already served any subject, so the entrance is what had to change.
+- Cost and risks: outside law the source is less firm than an article, so a wrong key may pass the
+  check more often; "Gabarito errado" is still the guard. No run with the new wording has reached
+  the real API, because the session that wrote it had no key: the first one on a subject outside
+  law is the one to read question by question. The testers' guide and video still show the board
+  as required and speak to exam candidates. Questions made before keep their board. No migration.
+  Tests written by the agent: `backend/tests/test_objective_questions.py` and `test_home.py`.
+
+### D-064: A theme can come from the person's own text, pasted into Novo tema
+
+- Date: 2026-12-25. Source: Diogo's choice on the decision card that followed D-063 ("Base neutra +
+  meu material"). It is the first new function for the general public, and extends D-040 and D-049.
+- Decision:
+  - Novo tema gains "Seu material", an optional field for a class, an article or a handout, up to
+    60,000 characters (about 20 pages). The text opens the same request, for "Gerar com IA" and for
+    "Copiar pedido"; the answer, the check, the save and the pending cards do not change. With the
+    field empty, the request is the one it was before, to the byte.
+  - The track then follows the text, in its order: 1 to 5 concepts by its size, and no subject it
+    does not treat. One round still writes one concept, so the text stays in the screen's draft for
+    the next one, until a link opens the screen for another track. A longer text goes in parts, into
+    the same track: the screen says so and sends nothing, instead of cutting it.
+  - The text is the main source, and the web only checks it and explains what it mentions. What
+    comes from it carries no number, and "Fontes" ends with `- Material próprio: <tema>`, also with
+    no number, so an AI that counts it never shifts the numbers of the links. A page that
+    contradicts the text becomes a `[!ia]` callout with both sides, never a silent correction.
+  - The check takes that line as a source, and "Copiar pedido de correção" repeats it in a round
+    with a text, where asking only for a link would invite a made-up one. The warning itself does
+    not name it, because an AI that had no text would then claim there was one. The reading shows
+    sources with no link under the numbered ones; it used to drop them as soon as one source had a
+    link.
+  - The text is something to study, never orders to the AI: the request and the system prompt say so.
+  - The server takes requests of up to 80,000 characters, from 20,000 (D-049).
+  - Calls with the web tools turn prompt caching on. Each search and each opened page rereads the
+    whole prompt, and from the cache it costs a twentieth of the price. The cost column now prices
+    what is written to the cache and read from it. The blind check of D-050 is one pass with no
+    tools, so it stays without it.
+  - The field says where the text goes: to Anthropic, or to the AI the person pastes the request
+    into.
+- Left out: PDF, photo, a link in place of the text, and a theme taken from the text by itself. Each
+  waits for someone to miss it.
+- Why: whoever studies for a class or a job already has the text and wants to remember it, and Novo
+  tema could only write from the web. Reading, practice, cards and reviews work on any text, so one
+  field in the request is the smallest step. Saving the text as it is would skip the questions and
+  the cards, which are what the cycle runs on.
+- Cost and risks: a mistake in the text that the AI does not notice becomes a card, and the reading
+  cannot tell a sentence taken from the text from one the AI forgot to cite. A text at the limit adds
+  about US$0.15 to a run by the published prices, and would add up to US$1.40 without the cache;
+  neither was measured. No run with a text, and no call with the cache on, has reached the real API,
+  because the session that wrote them had no key: after publishing, make one run and read its row in
+  the admin before anyone else uses it. A signed-in person can now send Claude four times more text
+  of any kind, three times a day. The text is kept in the run's row, so it is in the person's own
+  export, in the backups for 30 days and within the admin's reach, and `delete_owner` removes it. No
+  migration. Tests written by the agent: `backend/tests/test_generation.py`,
+  `test_objective_questions.py` and `test_theme_import.py`.

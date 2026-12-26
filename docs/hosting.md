@@ -6,6 +6,10 @@ with the built frontend, the only public one), `backend` (Django and gunicorn), 
 browser sees one origin; nginx forwards `/api/` to the backend over Railway's private network.
 The same images run use mode through `docker-compose.yml`.
 
+Everything runs in Railway's `sfo` region (US West, California), the database and backup volumes
+included. The first-access screen (`frontend/src/pages/Access.jsx`) tells each person that their
+data is in the United States, so moving to another region means changing that sentence too.
+
 No real data goes in until login (T2), data per person (T3) and the restore drill (T4) are on
 `main` (`docs/plan-testers.md`).
 
@@ -58,8 +62,17 @@ every start, as use mode does.
 The backend creates the `DJANGO_SUPERUSER_USERNAME` account on start when it does not exist, and
 never changes it afterwards, except to set the password of an account the D-046 migration made
 without one. Diogo signs in at `/admin/` with it to create the testers' accounts (Users, Add)
-and to reset a forgotten password. There is no sign-up page and no email. An account that holds
-data cannot be deleted; uncheck "Active" instead (D-046).
+and to reset a forgotten password. There is no sign-up page and no email.
+
+`/admin/` cannot delete an account that holds data (D-046): to pause someone, uncheck "Active".
+To erase a person who asks for it, or a throwaway account, run
+`python manage.py delete_owner <username>` in the `backend` container: it lists their rows, and
+run again with `--confirm` it deletes them and the account (D-057). For a tester, run `day28`
+first, because the rows it reads go too.
+
+A tester's 28 days start at their first sign-in (D-061). To try the access link, use a throwaway
+account: signing in with a tester's own link starts their window. Send the three links close
+together: whoever first signs in more than 14 days after the first of them does not meet the bar.
 
 ## Gerar com IA
 
@@ -68,7 +81,8 @@ setting it, set a monthly spend limit for the key's workspace in the Anthropic C
 daily quota in the app (3 runs per person) is the only other limit. Each run is a row under
 Content, Generations in `/admin/`, with its tokens, searches and estimated cost in US$. A run
 takes a few minutes in a thread of the web process; a redeploy in the middle loses it, and the
-screen offers "Gerar de novo" about 20 minutes later.
+screen offers "Gerar de novo" about 20 minutes later. The tests never reach the API: after
+publishing a change to the calls (`content/ai.py`), make one run and read its row.
 
 "Questões" uses the same key for its batches of 10 objective questions (D-050): 5 batches per
 person a day, logged in the same table with kind "questões objetivas". Content, Objective
@@ -86,7 +100,8 @@ with "Gabarito errado", for review.
 - Restore: in `backup`, set the start command to
   `sh -c 'E=$(ls -d /backup/athenas-*[0-9] | tail -1) && python manage.py flush --noinput && python manage.py loaddata "$E/data.json"'`
   (or name the export instead of the newest), redeploy, check the log, then put the export
-  command back. It replaces everything in the database, so make an export first.
+  command back. It replaces everything in the database, so make an export first. An export from
+  before a deletion brings that person back: run `delete_owner` for them again (D-062).
 - Each person: Configurações, "Baixar meus dados" downloads a JSON of their own rows, without
   the account. It is a copy for them, not a restore path.
 

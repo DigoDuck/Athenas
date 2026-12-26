@@ -19,6 +19,10 @@ work, short sessions on the home PC. Diogo confirmed this as the working assumpt
 No other audience in v1. The portfolio audience (recruiters) only enters after the first month
 of use (D-002) and does not shape any v1 decision.
 
+Since v1 (D-042, D-063): Diogo and three invited testers, each in their own account. Athenas is
+for anyone who studies on their own, whatever the subject: an exam, a degree, a language, work.
+No screen assumes one of them.
+
 ## Product Purpose
 
 A personal study site that tests one hypothesis: with studying, practicing and reviewing in a

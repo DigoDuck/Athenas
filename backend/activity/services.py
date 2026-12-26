@@ -215,7 +215,8 @@ def session_days(owner) -> set:
 
 
 # The day 28 window: blocks of 7 Bahia days from day 1, a block counts with 3 days of use, and a
-# 2 of 4 gets blocks 5 and 6 as its one extension (DECISIONS.md D-010, D-029 and D-038).
+# 2 of 4 gets blocks 5 and 6 as its one extension (DECISIONS.md D-010, D-029 and D-038). DAY_1 is
+# Diogo's; a tester has their own (D-061).
 DAY_1 = date(2026, 10, 17)
 BLOCK_DAYS = 7
 DAYS_TO_MEET = 3
@@ -223,9 +224,9 @@ BLOCKS = (1, 2, 3, 4)
 EXTENSION = (5, 6)
 
 
-def day28_block(number, days, *, today) -> dict:
+def day28_block(number, days, *, today, day_1=DAY_1) -> dict:
     """One block, `met`, `missed` or `open`, decided as soon as the days left cannot change it."""
-    start = DAY_1 + timedelta(days=BLOCK_DAYS * (number - 1))
+    start = day_1 + timedelta(days=BLOCK_DAYS * (number - 1))
     dates = [start + timedelta(days=n) for n in range(BLOCK_DAYS)]
     # Read as of `today`: a later day of use did not exist yet on that date.
     used = [day for day in dates if day in days and day <= today]
@@ -264,6 +265,25 @@ def day28_metric(days, *, today) -> dict:
     else:
         reading = "extension"
     return result | {"extension": extension, "tie_break": needed == 1, "reading": reading}
+
+
+def first_sign_in(owner):
+    """The Bahia day a tester's window starts, or None before it (D-061).
+
+    The access link lands on Início, which records `app_opened`, so the first event stands for the
+    first sign-in. Django's own `last_login` keeps only the latest one.
+    """
+    first = SessionEvent.objects.filter(owner=owner).order_by("started_at").first()
+    return first and timezone.localdate(first.started_at)
+
+
+def tester_metric(days, *, today, day_1) -> dict:
+    """A tester's four blocks from their own day 1: 3 of 4 meets the bar, no extension (D-061)."""
+    blocks = [day28_block(n, days, today=today, day_1=day_1) for n in BLOCKS]
+    met = sum(b["status"] == "met" for b in blocks)
+    possible = sum(b["status"] != "missed" for b in blocks)
+    reading = "tester_met" if met >= 3 else "tester_missed" if possible < 3 else "pending"
+    return {"blocks": blocks, "extension": [], "tie_break": False, "reading": reading}
 
 
 # A return session opens after this many full days without one and offers at most this many
@@ -359,6 +379,8 @@ def open_home(owner, *, now=None) -> dict:
         "next_steps": steps,
         "flagged_subtopics": [] if returning else _flagged_subtopics(owner),
         "reviews_today": reviews_today(owner, now=now, cap=cap),
+        # With nothing to resume, tells a new account from one with something to read (D-063).
+        "has_subtopics": owned(Subtopic.objects.all(), owner).exists(),
     }
 
 
