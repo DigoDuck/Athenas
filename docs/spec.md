@@ -50,10 +50,10 @@ Each item at its minimum `[D3]`:
 
 Integrated AI, automatic generation of activities, structured import (except the "Novo tema"
 screen, which imports a pasted AI answer, `DECISIONS.md` D-040), history-based
-recommendations (except the questions missed on another day, which return in the warm-up, 4.5.5,
-`DECISIONS.md` D-067), mobile screens, deploy, login, drag-to-reorder, prerequisite graphs,
-configurable completion criteria, rich text editor, restore through the UI, metrics dashboard,
-folders deeper than three levels, multi-user. Any change to this list needs Diogo's ok.
+recommendations (except the questions that return in the warm-up on set days, 4.5.5,
+`DECISIONS.md` D-067 and D-075), mobile screens, deploy, login, drag-to-reorder, prerequisite
+graphs, configurable completion criteria, rich text editor, restore through the UI, metrics
+dashboard, folders deeper than three levels, multi-user. Any change to this list needs Diogo's ok.
 `DECISIONS.md` D-042 (2026-10-30) moves some of these items into the next phase, a hosted
 Athenas for three testers; `docs/plan-testers.md` orders that work.
 
@@ -318,22 +318,26 @@ image is a line of its own,
    instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, and
    "continue" is only the point where Diogo stopped (D-066).
 4. A concept can be added to a track before it has content.
-5. A question missed on another day returns in the warm-up, after the reviews (D-067): an
-   objective question whose latest answer was wrong or marked "Chutei", or an open question whose
-   latest attempt was rated wrong, when that answer was given before today. Answering it again
-   takes it off the list; wrong again, it returns the next day. At most 5 a day, objective and
-   open together, counting the ones of the day's list already redone today: objective questions
-   first, then open ones, each longest waiting first. The ones beyond the cap wait, no text says
-   how many they are or for how long, and redoing one of them takes no slot. Reported and
-   archived questions stay out. The list is derived from the answers, never stored.
+5. A question already answered returns in the warm-up on set days, after the reviews (D-067,
+   D-075). Each day counts by its worst answer: a miss (wrong, or marked "Chutei"), partial, or
+   right. A miss puts the question on step 1, which returns after 1 day; a partial on step 2,
+   after 7 days; a first right answer on step 3, after 21 days. Right on or after its return day,
+   it goes up one step, and past step 3 it does not return; right before that day changes
+   nothing. At most 5 a day, objective and open together, counting the ones of the day's list
+   already redone today: lower step first, then earlier return day, then objective before open.
+   The ones beyond the cap wait, no text says how many they are or for how long, and redoing one
+   of them takes no slot. Reported and archived questions stay out. The step and the day are
+   derived from the answers, never stored.
 6. Closing the session (D-069) is a screen of its own, always optional. It asks "o que ficou de
    hoje?", with the text never required, and says "por hoje está bom", the step "continue where
    I stopped" leads to (item 2), as text, and the day of return: the next day, always after
-   today, on which the review queue has a card. It suggests a few minutes before a similar
-   subject and leaves repeating for tomorrow. It offers no new subject and shows no total. Início
-   and the end of a step offer it only when an activity was completed today. Outside a completed
-   subtopic (item 2), the end of a step makes it the step itself only when no step of the session
-   is left.
+   today, on which the review queue has a card or a question returns (item 5), saying which of
+   the two (D-075). When a question missed on another day, the last time it was answered, came out
+   right today, one sentence says how many did (D-077). It suggests a few minutes before a similar
+   subject and leaves repeating for tomorrow. It offers no new subject and shows no running total.
+   Início and the end of a step offer it only when an activity was completed today. Outside a
+   completed subtopic (item 2), the end of a step makes it the step itself only when no step of the
+   session is left.
 
 ### 4.6 Review scheduling (Py-FSRS)
 

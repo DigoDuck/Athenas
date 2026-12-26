@@ -18,7 +18,7 @@ from content.models import (
     PracticeQuestion,
     ReviewLog,
 )
-from content.questions import missed_today
+from content.questions import missed_today, redo_outlook
 from content.services import next_review_day, rate_card, reviews_today, reviews_today_peek
 from django.db import transaction
 from django.db.models import Count
@@ -388,10 +388,15 @@ def studied_today(owner, *, now=None) -> bool:
 
 
 def session_closing(owner, *, now=None) -> dict:
-    """What the closing screen shows (D-069). It writes nothing."""
+    """What the closing screen shows (D-069, D-075, D-077). It writes nothing."""
     today = timezone.localdate(now)
+    redo_day, recovered = redo_outlook(owner, now=now)
+    days = {"reviews": next_review_day(owner, now=now), "questions": redo_day}
+    return_day = min((day for day in days.values() if day), default=None)
     return {
-        "return_day": next_review_day(owner, now=now),
+        "return_day": return_day,
+        "return_with": [kind for kind, day in days.items() if day and day == return_day],
+        "recovered_today": recovered,
         "next": _focus_step(owner, in_return_session(owner, now=now)),
         "recalled_today": SessionRecall.objects.filter(
             owner=owner, created_at__date=today

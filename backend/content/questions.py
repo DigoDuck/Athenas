@@ -6,7 +6,7 @@ import re
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Exists, Max, OuterRef, Q, Subquery
+from django.db.models import Case, Count, Max, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from organization.models import Area, Concept
@@ -28,7 +28,10 @@ from .models import (
 PER_RUN = 10
 MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
 COLLECTION_MAX = 200
-MISSED_CAP = 5  # questions to redo a Bahia day, objective and open together (D-067)
+MISSED_CAP = 5  # questions to redo a Bahia day, objective and open together (D-067, D-075)
+LADDER = (1, 7, 21)  # days until a question on step 1, 2 or 3 returns; past them it is firm
+RIGHT, PARTIAL, MISS = range(3)  # what a day's answers amount to: the worst of them (D-075)
+OBJECTIVE, OPEN = range(2)  # at the same step and return day, objective questions come first
 WHOLE_BANK = "Todo o banco"
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
@@ -152,7 +155,7 @@ def bank(
 ):
     """The person's questions in the bank that match the filters, oldest first. "Erradas" and
     "acertadas" follow the latest answer, so a question answered again can change lists.
-    "Refazer" is today's capped list, longest waiting first; other filters narrow it (D-067)."""
+    "Refazer" is today's capped list in its own order; other filters narrow it (D-067, D-075)."""
     rows = owned(ObjectiveQuestion.objects.filter(status=ObjectiveQuestion.Status.ACTIVE), owner)
     if discipline:
         rows = rows.filter(concept__area_id=discipline)
@@ -184,52 +187,114 @@ def bank(
 
         ids = [] if in_return_session(owner, now=now) else missed_today(owner, now=now)[0]
         # By id, never the sliced queryset, so the result can still be filtered and counted.
-        rows = rows.filter(pk__in=ids).annotate(missed_at=Max("answers__answered_at"))
-        rows = rows.order_by("missed_at", "id")
+        rows = rows.filter(pk__in=ids)
+        rows = rows.order_by(Case(*[When(pk=pk, then=Value(n)) for n, pk in enumerate(ids)]))
     return rows
 
 
 def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]:
-    """What is left to redo today: ids of objective questions, then open questions, each longest
-    waiting first (D-067). Derived on every call, never stored. A return session has only its
-    reviews, so callers check `in_return_session` first."""
+    """What is left to redo today: ids of objective questions, then open questions, each in the
+    order of the day's list (D-075). Derived on every call, never stored. A return session has only
+    its reviews, so callers check `in_return_session` first."""
     today = timezone.localdate(now)
-    objective = _missed(
-        owned(ObjectiveQuestion.objects.all(), owner),
-        ObjectiveAnswer.objects.all(),
-        "answered_at",
-        miss=Q(correct=False) | Q(guessed=True),
-        offered=Q(status=ObjectiveQuestion.Status.ACTIVE),
-        today=today,
-    )
-    practice = _missed(
-        owned(PracticeQuestion.objects.all(), owner),
-        Attempt.objects.all(),
-        "created_at",
-        miss=Q(self_assessment=Attempt.SelfAssessment.WRONG),
-        # The questions Prática shows.
-        offered=Q(archived=False) & ~Q(reference_answer=""),
-        today=today,
-    )
+    waiting = []
+    for key, (offered, days) in _day_results(owner).items():
+        # Only the days before today, so the list stays put while the person answers.
+        step, due = _step(days, before=today)
+        redone = days[-1][0] >= today
+        if due and due <= today and (offered or redone):
+            waiting.append((step, due, *key, redone))
     # The cap cuts the list the day began with; only then what was redone leaves it, slot and all.
-    practice = practice[: MISSED_CAP - len(objective)]
-    return [q.pk for q in objective if not q.redone], [q for q in practice if not q.redone]
+    left = [row for row in sorted(waiting)[:MISSED_CAP] if not row[-1]]
+    ids = [[pk for _, _, kind, pk, _ in left if kind == wanted] for wanted in (OBJECTIVE, OPEN)]
+    practice = PracticeQuestion.objects.in_bulk(ids[1])
+    return ids[0], [practice[pk] for pk in ids[1]]
 
 
-def _missed(rows, answers, when, *, miss, offered, today):
-    """The rows whose latest answer before `today` was a miss, longest waiting first and no more
-    than the cap can use. One redone today is still here, even if it left the bank after."""
-    answers = answers.filter(question=OuterRef("pk"))
-    before = answers.filter(**{f"{when}__date__lt": today}).order_by(f"-{when}", "-id")
-    return list(
-        rows.annotate(
-            redone=Exists(answers.filter(**{f"{when}__date__gte": today})),
-            missed=Subquery(before.annotate(miss=miss).values("miss")[:1]),
-            missed_at=Subquery(before.values(when)[:1]),
-        )
-        .filter(offered | Q(redone=True), missed=True)
-        .order_by("missed_at", "id")[:MISSED_CAP]
+def redo_outlook(owner, *, now=None) -> tuple:
+    """For the closing: the next day, always after today, with a question to redo, or None (D-075);
+    and how many questions, missed the last time on another day, came out right today (D-077)."""
+    today = timezone.localdate(now)
+    tomorrow = today + timedelta(days=1)
+    returns, recovered = [], 0
+    for offered, days in _day_results(owner).values():
+        _, due = _step(days, before=tomorrow)
+        if offered and due:
+            # What the cap left out keeps its past return day and competes again tomorrow.
+            returns.append(max(due, tomorrow))
+        recovered += _step(days, before=today)[0] == 1 and (today, RIGHT) in days
+    return min(returns, default=None), recovered
+
+
+def redo_measures(owner, *, today) -> dict:
+    """The plan's C2, read only (D-076): what became of each missed question, and on how many
+    distinct days each question came out right. Per kind, over the questions still offered."""
+    measures = {}
+    rows = _day_results(owner)
+    for name, wanted in (("objective", OBJECTIVE), ("open", OPEN)):
+        missed = {"recovered": 0, "not_yet": 0, "never_redone": 0}
+        right_days = [0, 0, 0, 0]  # questions with 0, 1, 2 and 3 or more
+        for (kind, _), (offered, days) in rows.items():
+            days = [(day, result) for day, result in days if day <= today]
+            if kind != wanted or not offered or not days:
+                continue
+            results = [result for _, result in days]
+            right_days[min(results.count(RIGHT), 3)] += 1
+            if MISS in results:
+                later = results[results.index(MISS) + 1 :]
+                outcome = "recovered" if RIGHT in later else "not_yet" if later else "never_redone"
+                missed[outcome] += 1
+        measures[name] = {"missed": missed, "right_days": right_days}
+    return measures
+
+
+def _day_results(owner) -> dict:
+    """Every answered question, `{(kind, id): (offered now, [(Bahia day, result), ...])}`, days in
+    order. One result per day, the worst: a repeat right after the key proves little (D-075)."""
+    # shortcut: reads the person's whole history on each load, store each question's step and
+    # return day when Início or the session gets slow.
+    objective = ObjectiveAnswer.objects.annotate(
+        day=TruncDate("answered_at"),
+        result=Case(When(Q(correct=False) | Q(guessed=True), then=MISS), default=RIGHT),
+        offered=Q(question__status=ObjectiveQuestion.Status.ACTIVE),
     )
+    # "Explicar com minhas palavras" has no question. Offered are the ones Prática shows.
+    practice = Attempt.objects.exclude(question=None).annotate(
+        day=TruncDate("created_at"),
+        result=Case(
+            When(self_assessment=Attempt.SelfAssessment.WRONG, then=MISS),
+            When(self_assessment=Attempt.SelfAssessment.PARTIAL, then=PARTIAL),
+            default=RIGHT,
+        ),
+        offered=Q(question__archived=False) & ~Q(question__reference_answer=""),
+    )
+    results = {}
+    for kind, answers in ((OBJECTIVE, objective), (OPEN, practice)):
+        rows = owned(answers, owner).values_list("question_id", "offered", "day")
+        for pk, offered, day, worst in rows.annotate(worst=Max("result")).order_by("day"):
+            results.setdefault((kind, pk), (offered, []))[1].append((day, worst))
+    return results
+
+
+def _step(days, *, before) -> tuple:
+    """The step the days before `before` leave a question on, 0 with none, and the day it returns,
+    None when it does not (D-075)."""
+    step, due = 0, None
+    for day, result in days:
+        if day >= before:
+            break
+        if result == MISS:
+            step = 1
+        elif result == PARTIAL:
+            step = 2
+        elif step == 0:
+            step = len(LADDER)  # a first right answer earns one late return
+        elif step > len(LADDER) or day < due:
+            continue  # firm, or an early repeat, which proves little
+        else:
+            step += 1
+        due = day + timedelta(days=LADDER[step - 1]) if step <= len(LADDER) else None
+    return step, due
 
 
 def facets(owner) -> dict:

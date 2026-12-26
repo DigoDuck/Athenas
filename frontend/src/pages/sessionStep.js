@@ -147,7 +147,7 @@ export function warmupNote({ reviews, missed }) {
   return `${reviews === 1 ? "1 cartão" : `${reviews} cartões`} e ${toRedo(missed)}`;
 }
 
-// The questions missed on another day (D-067): the objective ones in Questões, an open one in
+// The questions back on their day (D-067, D-075): the objective ones in Questões, an open one in
 // Prática.
 export const REDO_HREF = "#/questoes?situacao=refazer";
 const missedHref = (next) =>

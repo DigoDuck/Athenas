@@ -1,5 +1,6 @@
-"""Closing the session (spec 4.5.6, DECISIONS.md D-069): the recall, the day of return, and when the
-screens offer to close. Written by the agent; `tests/acceptance/` stays Diogo's.
+"""Closing the session (spec 4.5.6, DECISIONS.md D-069, D-075, D-077): the recall, the day of
+return, what was recovered today, and when the screens offer to close. Written by the agent;
+`tests/acceptance/` stays Diogo's.
 """
 
 import json
@@ -18,7 +19,14 @@ from activity.services import (
     start_activity,
     subtopic_station,
 )
-from content.models import DailyReviewQueue, Flashcard
+from content.models import (
+    Attempt,
+    DailyReviewQueue,
+    Flashcard,
+    ObjectiveAnswer,
+    ObjectiveQuestion,
+    PracticeQuestion,
+)
 from content.parser import parse_markdown
 from content.services import (
     create_manual_card,
@@ -61,6 +69,47 @@ def make_card(subtopic, *, due=None):
         rate_card(card, "good", now=NOW - timedelta(days=30), enable_fuzzing=False)
         Flashcard.objects.filter(pk=card.pk).update(due=due)
     return card
+
+
+def objective(subtopic, *answers):
+    """An objective question and its answers, as (days before NOW, correct, guessed)."""
+    question = ObjectiveQuestion.objects.create(
+        concept=subtopic.concept, format="true_false", statement="Há estado.", key="C"
+    )
+    for days, correct, guessed in answers:
+        ObjectiveAnswer.objects.create(
+            question=question,
+            choice="C" if correct else "E",
+            correct=correct,
+            guessed=guessed,
+            answered_at=NOW - timedelta(days=days),
+        )
+    return question
+
+
+def practice(subtopic, *attempts):
+    """An open question and its attempts, as (days before NOW, self-assessment)."""
+    question = PracticeQuestion.objects.create(
+        subtopic=subtopic,
+        label=f"P{PracticeQuestion.objects.count() + 1}",
+        prompt="Por quê?",
+        reference_answer="Porque sim.",
+    )
+    for days, result in attempts:
+        Attempt.objects.create(
+            subtopic=subtopic,
+            kind="question",
+            question=question,
+            text="Resposta",
+            self_assessment=result,
+            created_at=NOW - timedelta(days=days),
+        )
+    return question
+
+
+def day_of_return(owner):
+    closing = session_closing(owner, now=NOW)
+    return closing["return_day"], closing["return_with"]
 
 
 def finish(owner, when, kind=Kind.REVIEW_SESSION, **about):
@@ -237,6 +286,75 @@ def test_without_an_active_card_of_ones_own_there_is_no_day_of_return(owner, sub
     assert next_review_day(bruno, now=NOW) == TOMORROW
 
 
+@pytest.mark.parametrize(
+    ("answers", "day"),
+    [
+        ([(0, False, False)], TOMORROW),
+        ([(9, False, False)], TOMORROW),  # it waits since long ago, and no date is before tomorrow
+        ([(9, False, False), (0, True, False)], date(2026, 11, 13)),
+        ([(0, True, False)], date(2026, 11, 27)),
+        ([(21, True, False), (0, True, False)], None),  # firm
+        ([], None),
+    ],
+)
+def test_a_question_alone_has_a_day_of_return(owner, subtopic, answers, day):
+    objective(subtopic, *answers)
+
+    assert day_of_return(owner) == (day, ["questions"] if day else [])
+
+
+def test_the_day_of_return_is_the_earlier_of_cards_and_questions(owner, subtopic):
+    make_card(subtopic, due=NOW + timedelta(days=7))
+    assert day_of_return(owner) == (date(2026, 11, 13), ["reviews"])
+
+    practice(subtopic, (0, "right"))  # later than the card
+    assert day_of_return(owner) == (date(2026, 11, 13), ["reviews"])
+
+    partial = practice(subtopic, (0, "partial"))  # the same day
+    assert day_of_return(owner) == (date(2026, 11, 13), ["reviews", "questions"])
+
+    practice(subtopic, (6, "partial"))  # earlier than the card
+    assert day_of_return(owner) == (TOMORROW, ["questions"])
+
+    # What left Prática or the bank, or is someone else's, brings nobody back.
+    PracticeQuestion.objects.exclude(pk=partial.pk).update(archived=True)
+    question = objective(subtopic, (0, False, False))
+    ObjectiveQuestion.objects.filter(pk=question.pk).update(status="reported")
+    assert day_of_return(owner) == (date(2026, 11, 13), ["reviews", "questions"])
+    bruno = get_user_model().objects.create_user("bruno")
+    assert day_of_return(bruno) == (None, [])
+
+
+# What was recovered today (D-077)
+
+
+def test_recovered_today_counts_the_questions_missed_the_last_time_and_right_today(owner, subtopic):
+    def recovered():
+        return session_closing(owner, now=NOW)["recovered_today"]
+
+    objective(subtopic, (3, False, False))  # not answered today
+    objective(subtopic, (0, True, False))  # no earlier answer
+    objective(subtopic, (3, False, False), (0, True, True))  # a guess
+    objective(subtopic, (0, False, False), (0, True, False))  # missed today only
+    practice(subtopic, (3, "wrong"), (0, "partial"))
+    practice(subtopic, (3, "partial"), (0, "right"))  # on step 2
+    objective(subtopic, (3, False, False), (2, True, False), (0, True, False))  # recovered before
+    assert recovered() == 0
+
+    objective(subtopic, (3, True, True), (0, True, False))
+    question = objective(subtopic, (3, False, False), (0, True, False))
+    assert recovered() == 2
+    practice(subtopic, (3, "wrong"), (0, "right"), (0, "right"))
+    assert recovered() == 3
+
+    ObjectiveAnswer.objects.create(
+        question=question, choice="E", correct=False, answered_at=NOW + timedelta(minutes=1)
+    )
+    assert recovered() == 2
+    bruno = get_user_model().objects.create_user("bruno")
+    assert session_closing(bruno, now=NOW)["recovered_today"] == 0
+
+
 # The closing screen and when it is offered
 
 
@@ -249,6 +367,8 @@ def test_the_closing_has_the_day_the_next_step_and_nothing_else(owner, subtopic)
     assert (closing["next"]["action"], closing["next"]["subtopic"]) == ("read", subtopic.pk)
     assert closing == {
         "return_day": date(2026, 11, 12),
+        "return_with": ["reviews"],
+        "recovered_today": 0,
         "next": session_state(owner, now=NOW)["resume"],
         "recalled_today": False,
     }

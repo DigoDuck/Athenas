@@ -43,6 +43,9 @@ function dayInWords(day) {
 // With everything done the step would be looking for a new subject, which the closing never offers.
 const nextInWords = (next) => (next && next.action !== "all_done" ? heroConfig(next).step : null);
 
+// What the server says returns on that day (D-075).
+const RETURNS = { reviews: "suas revisões", questions: "questões para refazer" };
+
 export default function Closing({ account }) {
   const [closing, setClosing] = useState(null);
   const [error, setError] = useState(null);
@@ -82,6 +85,13 @@ export default function Closing({ account }) {
           <section aria-labelledby="closing-title">
             <Stack gap={3}>
               <h2 id="closing-title">Por hoje está bom.</h2>
+              {closing.recovered_today > 0 && (
+                <p>
+                  {closing.recovered_today === 1
+                    ? "Hoje você acertou uma questão que tinha errado em outro dia."
+                    : `Hoje você acertou ${closing.recovered_today} questões que tinha errado em outro dia.`}
+                </p>
+              )}
               {(next || closing.return_day) && (
                 <dl className="closing__next">
                   {next && (
@@ -93,7 +103,10 @@ export default function Closing({ account }) {
                   {closing.return_day && (
                     <div>
                       <dt>Dia da volta</dt>
-                      <dd>{dayInWords(closing.return_day)}, com suas revisões</dd>
+                      <dd>
+                        {dayInWords(closing.return_day)}, com{" "}
+                        {closing.return_with.map((kind) => RETURNS[kind]).join(" e ")}
+                      </dd>
                     </div>
                   )}
                 </dl>

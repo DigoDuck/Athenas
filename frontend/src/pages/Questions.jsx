@@ -435,7 +435,8 @@ function BankEnd({ bank, query, onAgain, onAll }) {
           </Inline>
         }
       >
-        O que você erra ou chuta volta aqui em outro dia.
+        O que você erra ou chuta volta aqui em outro dia. O que você acerta volta mais tarde, até
+        ficar firme.
       </StateMessage>
     );
   }

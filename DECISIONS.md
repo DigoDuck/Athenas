@@ -2258,6 +2258,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   count as given on that day, which can take questions off that day's list with nothing redone. Two
   more queries on each load of Início and of the session. Tests written by the agent:
   `backend/tests/test_missed.py`.
+- Note: what is on the list, "Parcial" staying out and the order are superseded by D-075.
 
 ### D-068: The reading ends in recall, with the text out of sight and one touch to skip
 
@@ -2390,6 +2391,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     rollback, removes the table and the recalls in it; the backups made until then keep them.
   - One additive migration. Tests written by the agent: `backend/tests/test_session_closing.py`, and
     the new key in `test_home.py`, `test_owner_isolation.py` and `test_review_scheduling.py`.
+- Note: the day of return and what the closing says are extended by D-075 and D-077.
 
 ### D-070: The review log keeps how long the review took
 
