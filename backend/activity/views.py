@@ -34,6 +34,7 @@ from .services import (
     record_objective_answer,
     record_review,
     resume_block_order,
+    session_state,
     start_activity,
     subtopic_station,
 )
@@ -212,6 +213,13 @@ class HomeView(APIView):
 
     def post(self, request):
         return Response(open_home(request.user))
+
+
+class SessionView(APIView):
+    """Read-only: the next step of today's session, for the screens after Início (D-066)."""
+
+    def get(self, request):
+        return Response(session_state(request.user))
 
 
 class ObjectiveAnswerView(APIView):

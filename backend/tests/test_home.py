@@ -2,6 +2,7 @@
 
 Written by the agent at Diogo's request (S6 thread); `tests/acceptance/` stays his. 51 is the new
 scenario docs/plan.md names for S6. The rules the spec leaves open are in DECISIONS.md D-026.
+The warm-up and `GET /api/session/` (D-066) are at the end, also written by the agent.
 """
 
 from datetime import datetime, timedelta
@@ -9,8 +10,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from activity.models import SessionEvent
-from activity.services import complete_activity, in_return_session, open_home, start_activity
-from content.models import Flashcard
+from activity.services import (
+    complete_activity,
+    in_return_session,
+    open_home,
+    session_state,
+    start_activity,
+)
+from content.models import DailyReviewQueue, Flashcard
 from content.parser import parse_markdown
 from content.services import approve_card, import_content, rate_card
 from django.utils import timezone
@@ -239,8 +246,8 @@ def test_return_session_resumes_only_where_diogo_stopped(owner, subtopic):
 
     # Spec 4.7: the point where he stopped and the reviews, never the next subtopic.
     assert home["return_session"] is True
-    assert home["resume"] is None
     assert home["last_stop"]["subtopic"] == subtopic.pk
+    assert home["resume"] == {"action": "read", **home["last_stop"]}
 
 
 def test_with_nothing_to_resume_home_still_says_there_is_something_to_read(owner, subtopic):
@@ -292,3 +299,61 @@ def test_resume_says_all_done_only_when_nothing_is_left(owner, subtopic):
 
     track.delete()
     assert open_home(owner)["resume"]["action"] == "all_done"
+
+
+def warmup(reviews):
+    return {"reviews": reviews, "missed": 0, "missed_next": None}
+
+
+def test_the_session_warms_up_with_the_days_reviews_and_then_resumes(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+
+    state = session_state(owner, now=THURSDAY)
+
+    assert state["warmup"] == warmup(10)
+    assert (state["resume"]["action"], state["resume"]["subtopic"]) == ("read", subtopic.pk)
+
+
+def test_without_reviews_the_session_goes_straight_to_the_focus_step(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    Flashcard.objects.update(state=Flashcard.State.PENDING)
+
+    state = session_state(owner, now=THURSDAY)
+
+    assert state["warmup"] == warmup(0)
+    assert (state["resume"]["action"], state["resume"]["subtopic"]) == ("read", subtopic.pk)
+
+
+def test_a_return_session_warms_up_with_5_cards_and_resumes_at_the_last_stop(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    # Out of a return session this would hand over to the next subtopic.
+    Subtopic.objects.create(concept=subtopic.concept, name="Herança")
+    subtopic.study_status = Subtopic.StudyStatus.COMPLETED
+    subtopic.save()
+
+    assert session_state(owner, now=FRIDAY) == {
+        "warmup": warmup(5),
+        "resume": {
+            "action": "read",
+            "subtopic": subtopic.pk,
+            "subtopic_name": "Encapsulamento",
+            "concept_name": "Orientação a objetos",
+            "block_heading": "Objetivo",
+        },
+    }
+
+
+def test_asking_for_the_session_records_nothing_and_opening_home_records_both(subtopic, client):
+    state = client.get("/api/session/").json()
+
+    assert state == {"warmup": warmup(10), "resume": None}
+    assert not DailyReviewQueue.objects.exists()
+    assert not SessionEvent.objects.exists()
+
+    home = client.post("/api/home/", content_type="application/json").json()
+
+    assert (home["warmup"], home["reviews_today"]) == (warmup(10), 10)
+    assert DailyReviewQueue.objects.get().offered == 10
+    assert SessionEvent.objects.get().kind == Kind.APP_OPENED
+    # GET only: the session is read, never written.
+    assert client.post("/api/session/", content_type="application/json").status_code == 405

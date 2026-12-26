@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Button, Icon, Inline, Panel, StateMessage } from "../ui/index.js";
 import { startFocusSession } from "./Pomodoro.jsx";
+import { cardsToday, heroConfig, nextStep } from "./sessionStep.js";
 import "./home.css";
 
-// Home screen (spec 4.5.2, DECISIONS.md D-026, D-052): adaptive resume that never traps the
-// learner on an already-completed subtopic, optional 1-click Pomodoro start, flagged subtopics,
-// today's reviews, and each track's next step.
+// Home screen (spec 4.5.2, DECISIONS.md D-026, D-052, D-066): the day's reviews first, then the
+// adaptive resume that never traps the learner on an already-completed subtopic, optional 1-click
+// Pomodoro start, flagged subtopics, and each track's next step.
 export default function Home() {
   const [home, setHome] = useState(null);
   const [error, setError] = useState(null);
@@ -62,17 +63,14 @@ export default function Home() {
     );
   }
 
-  const resume = home.resume ?? (home.last_stop && { action: "read", ...home.last_stop });
   const flagged = home.flagged_subtopics ?? [];
-  const practiceTarget =
-    resume?.subtopic ?? home.last_stop?.subtopic ?? null;
+  const practiceTarget = home.resume?.subtopic ?? home.last_stop?.subtopic ?? null;
 
   return (
     <div className="scenic">
       <h1>Início</h1>
       <SmartHero
-        resume={resume}
-        hasSubtopics={home.has_subtopics}
+        hero={homeHero(home)}
         startingFocus={startingFocus}
         onFocusStart={goWithFocus}
       />
@@ -107,141 +105,35 @@ export default function Home() {
         <section className="home__reviews" aria-labelledby="home-reviews">
           <Icon name="reviews" size={28} />
           <h2 id="home-reviews">Revisões de hoje</h2>
-          {home.reviews_today > 0 ? (
-            <>
-              <p>
-                {home.reviews_today === 1
-                  ? "1 cartão para hoje."
-                  : `${home.reviews_today} cartões para hoje.`}
-              </p>
-              <Button variant="tertiary" href="#/revisoes" iconEnd="arrow-right">
-                Revisar
-              </Button>
-            </>
-          ) : (
-            <p>Nenhum cartão para hoje.</p>
-          )}
+          {/* The way in is the opening action above, so this only says how many. */}
+          <p>
+            {home.reviews_today > 0 ? cardsToday(home.reviews_today) : "Nenhum cartão para hoje"}.
+          </p>
         </section>
       </Panel>
     </div>
   );
 }
 
-function heroConfig(resume, hasSubtopics) {
-  if (!resume && hasSubtopics) {
-    return {
-      eyebrow: "Uma etapa de cada vez",
-      title: "Comece pela Biblioteca",
-      subtitle: null,
-      note: "Escolha um subtema e comece a ler.",
-      href: "#/biblioteca",
-      cta: "Abrir a Biblioteca",
-      canFocus: false,
-    };
-  }
-  if (!resume) {
-    return {
-      eyebrow: "Uma etapa de cada vez",
-      title: "O que você quer estudar?",
-      subtitle: null,
-      note: "Peça um assunto ou cole um texto seu, como uma aula.",
-      href: "#/novo-tema",
-      cta: "Montar um tema",
-      canFocus: false,
-      other: { href: "#/questoes", icon: "list", label: "Resolver questões" },
-    };
-  }
-  switch (resume.action) {
-    case "practice":
-      return {
-        eyebrow: "Leitura em dia",
-        title: resume.subtopic_name,
-        subtitle: resume.concept_name,
-        note: "Todas as seções foram lidas. Responda na Prática para fechar este ciclo.",
-        href: `#/pratica/${resume.subtopic}`,
-        cta: "Praticar agora",
-        canFocus: true,
-      };
-    case "complete":
-      return {
-        eyebrow: "Pronto para concluir",
-        title: resume.subtopic_name,
-        subtitle: resume.concept_name,
-        note: "Leitura e prática concluídas. Confirme a conclusão quando quiser avançar.",
-        href: `#/pratica/${resume.subtopic}`,
-        cta: "Revisar e concluir",
-        canFocus: false,
-      };
-    case "next":
-    case "start_track":
-      return {
-        eyebrow: resume.action === "start_track" ? "Comece sua trilha" : "Próximo subtema",
-        title: resume.subtopic_name,
-        subtitle: [resume.concept_name, resume.track_name].filter(Boolean).join(" · "),
-        note: resume.completed_subtopic
-          ? `Você concluiu ${resume.completed_subtopic}. Siga para a próxima leitura.`
-          : "Uma etapa de cada vez.",
-        href: `#/estudo/${resume.subtopic}`,
-        cta: "Começar leitura",
-        canFocus: true,
-        pendingNotice: resume.pending_notice,
-      };
-    case "prepare_concept":
-      return {
-        eyebrow: "Próxima etapa da trilha",
-        title: resume.concept_name,
-        subtitle: resume.track_name,
-        note: "Este conceito ainda não tem subtemas escritos.",
-        href: `#/novo-tema?area=${encodeURIComponent(resume.area_name || "")}&trilha=${encodeURIComponent(resume.track_name || "")}`,
-        cta: "Preparar em Novo tema",
-        canFocus: false,
-        pendingNotice: resume.pending_notice,
-      };
-    case "cards":
-      return {
-        eyebrow: "Curadoria pendente",
-        title: resume.subtopic_name,
-        subtitle: resume.concept_name,
-        note: `${resume.pending_cards} ${resume.pending_cards === 1 ? "cartão aguarda" : "cartões aguardam"} sua conferência para entrar na revisão.`,
-        href: `#/cartoes/${resume.subtopic}`,
-        cta: "Conferir cartões",
-        canFocus: false,
-      };
-    case "all_done":
-      return {
-        eyebrow: "Percurso concluído",
-        title: resume.subtopic_name,
-        subtitle: resume.concept_name,
-        note: "Todos os subtemas atuais foram concluídos.",
-        href: "#/cursos",
-        cta: "Explorar cursos",
-        canFocus: false,
-      };
-    default: {
-      const progressNote =
-        resume.sections_total > 0
-          ? ` (${resume.sections_read} de ${resume.sections_total} seções lidas)`
-          : "";
-      return {
-        eyebrow: "Continue de onde parou",
-        title: resume.subtopic_name,
-        subtitle: resume.concept_name,
-        note: resume.block_heading ? (
-          <>
-            Retome em <strong>{resume.block_heading}</strong>
-            {progressNote}.
-          </>
-        ) : null,
-        href: `#/estudo/${resume.subtopic}`,
-        cta: "Continuar leitura",
-        canFocus: true,
-      };
-    }
-  }
+// While the warm-up has something, it leads and the focus step is one touch away.
+function homeHero(home) {
+  const focus = heroConfig(home.resume, home.has_subtopics);
+  if (home.warmup.reviews + home.warmup.missed === 0) return focus;
+  const { href, cta, note } = nextStep(home);
+  return {
+    eyebrow: "Aquecer",
+    title: "Comece pelo que você já viu",
+    subtitle: note,
+    note: focus.step && <span className="home__then">Depois: {focus.step}.</span>,
+    href,
+    cta,
+    canFocus: true,
+    other: { href: focus.href, label: focus.skip ?? focus.cta },
+    pendingNotice: focus.pendingNotice,
+  };
 }
 
-function SmartHero({ resume, hasSubtopics, startingFocus, onFocusStart }) {
-  const hero = heroConfig(resume, hasSubtopics);
+function SmartHero({ hero, startingFocus, onFocusStart }) {
   return (
     <section className="scenic__hero scenic__opening" aria-labelledby="home-title">
       <p className="scenic__eyebrow">{hero.eyebrow}</p>

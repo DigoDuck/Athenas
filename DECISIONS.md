@@ -2138,6 +2138,43 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   migration. Tests written by the agent: `backend/tests/test_generation.py`,
   `test_objective_questions.py` and `test_theme_import.py`.
 
+### D-066: The session opens with the day's reviews, in one touch
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (C3 and the first part of
+  H5), and it stands only when Diogo merges this PR.
+- Decision:
+  - It changes spec 4.5.2 and the order of the home screen in D-052. While there are reviews for
+    the day, Início leads with the warm-up: "Revisar" opens the first card, and the opening
+    lines say how many cards there are and what comes after. "Continue de onde parou" becomes the second
+    action ("Pular para a leitura", or the wording of its step), so the warm-up is skipped in one
+    touch. With no reviews, Início leads with the same step as before.
+  - The number is the one Início already showed, within the caps and never the overdue total (spec
+    4.6.4). "Revisões de hoje" stays on the board as the count, with no button of its own.
+  - "Iniciar com foco" starts the Pomodoro and opens the warm-up while there is one.
+  - D-026 stays as it is. In a return session the reviews come first, at most 5, because finishing
+    another activity ends it, and the second action is the point where the person stopped. No text
+    mentions the absence.
+  - The end of the review queue leads to the focus step instead of back to Início.
+  - `GET /api/session/` answers what is left of the warm-up and the focus step. It is read-only: only
+    `POST /api/home/` records `app_opened` and the day's offered queue (D-041). `POST /api/home/`
+    gains `warmup`, and its `resume` in a return session is now the last stop as a reading step,
+    which the screen used to work out by itself.
+- Left out: the questions missed on another day (`missed` answers 0 until D-067), closing the
+  session, and a session sized to the time the person has. No setting turns the warm-up off.
+- Why: the firm reason is practical, people reach their reviews when the session opens with them.
+  Recalling what was studied has strong evidence; putting it at the opening is a design choice, with
+  medium to weak evidence.
+- Measures it should move, both read-only (spec 4.11.3): the share of the day's capped reviews done
+  (`reviews_done`), up, and the seconds from opening the app to starting an activity
+  (`open_to_start`), down. The failure threshold and the guard are written here before publishing,
+  after the baseline is measured.
+- Cost and risks: someone who opens the app to read now meets the reviews first, and one more step
+  before the new content can cost constancy. The day-of-use metric (D-061) can rise without more
+  study, because a first unit now ends in minutes, so minutes and items per day are read with it. No
+  migration. Tests written by the agent: `backend/tests/test_home.py` and
+  `test_owner_isolation.py`.
+
 ### D-070: The review log keeps how long the review took
 
 - Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread 'Implementar as

@@ -18,7 +18,7 @@ from content.models import (
     PracticeQuestion,
     ReviewLog,
 )
-from content.services import rate_card, reviews_today
+from content.services import rate_card, reviews_today, reviews_today_peek
 from django.db import transaction
 from django.db.models import Count
 from django.db.models.functions import Coalesce, TruncDate
@@ -367,20 +367,54 @@ def subtopic_station(subtopic, owner) -> dict:
     }
 
 
+def session_state(owner, *, now=None, record_offer=False) -> dict:
+    """Where today's guided session stands: what is left of the warm-up, then the focus step
+    (D-066)."""
+    returning = in_return_session(owner, now=now)
+    return {
+        "warmup": _warmup(owner, now, returning, record_offer),
+        "resume": _focus_step(owner, returning),
+    }
+
+
+def _warmup(owner, now, returning, record_offer):
+    # Only the home screen records the day's offered queue (D-041).
+    count = reviews_today if record_offer else reviews_today_peek
+    missed, missed_next = _missed(owner, now)
+    return {
+        "reviews": count(owner, now=now, cap=RETURN_SESSION_REVIEWS if returning else None),
+        "missed": missed,
+        "missed_next": missed_next,
+    }
+
+
+def _missed(owner, now):
+    # D-067 fills this with the questions missed on another day.
+    return 0, None
+
+
+def _focus_step(owner, returning, next_steps=None):
+    """The adaptive resume; in a return session, only the point where Diogo stopped (spec 4.7)."""
+    if not returning:
+        return _smart_resume(owner, next_steps)
+    last_stop = _last_stop(owner)
+    return last_stop and {"action": "read", **last_stop}
+
+
 def open_home(owner, *, now=None) -> dict:
     """Records `app_opened` (spec Q2) and returns what the home screen shows (spec 4.5.2)."""
     returning = in_return_session(owner, now=now)
     start_activity(Kind.APP_OPENED, owner=owner)
-    cap = RETURN_SESSION_REVIEWS if returning else None
     steps = [] if returning else _next_steps(owner)
+    warmup = _warmup(owner, now, returning, record_offer=True)
     return {
         "return_session": returning,
         "last_stop": _last_stop(owner),
-        # The return session is only the point where Diogo stopped and its reviews (spec 4.7).
-        "resume": None if returning else _smart_resume(owner, steps),
+        "warmup": warmup,
+        "resume": _focus_step(owner, returning, steps),
         "next_steps": steps,
         "flagged_subtopics": [] if returning else _flagged_subtopics(owner),
-        "reviews_today": reviews_today(owner, now=now, cap=cap),
+        "reviews_today": warmup["reviews"],
         # With nothing to resume, tells a new account from one with something to read (D-063).
         "has_subtopics": owned(Subtopic.objects.all(), owner).exists(),
     }

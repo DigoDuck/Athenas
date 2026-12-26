@@ -96,7 +96,9 @@
   color: var(--color-bronze);
 }
 
+/* Centers the row once the line above it takes the full width. */
 .reviews__empty-actions {
+  justify-content: center;
   margin-top: var(--space-4);
 }
 
@@ -135,6 +137,11 @@
 .reviews__empty .ui-state__text {
   max-width: 22em;
   font-size: var(--text-lead);
+}
+
+/* The line that names the next step sits above the buttons. */
+.reviews__empty-actions > p {
+  flex-basis: 100%;
 }
 
 .reviews__empty-actions .ui-button {

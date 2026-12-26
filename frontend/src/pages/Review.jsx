@@ -17,6 +17,7 @@ import {
   TextArea,
 } from "../ui/index.js";
 import { ActionError, toOptions } from "./forms.jsx";
+import SessionNext from "./SessionNext.jsx";
 import { notifyCountsChanged } from "./SubtopicHeader.jsx";
 import "./review.css";
 import "./study.css";
@@ -133,9 +134,14 @@ export default function Review() {
           <p className="ui-state__title">Nenhum cartão para revisar agora.</p>
           <p className="ui-state__text">Os próximos aparecem aqui quando chegar a hora de revê-los.</p>
           <Inline gap={5} justify="center" className="reviews__empty-actions">
-            <Button href="#/inicio" iconEnd="arrow-right">
-              Voltar ao estudo
-            </Button>
+            <SessionNext
+              skip={["reviews"]}
+              fallback={
+                <Button href="#/inicio" iconEnd="arrow-right">
+                  Voltar ao estudo
+                </Button>
+              }
+            />
             <Button variant="secondary" icon="refresh" onClick={load}>
               Procurar de novo
             </Button>

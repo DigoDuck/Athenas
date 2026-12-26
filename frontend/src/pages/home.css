@@ -72,6 +72,13 @@
   font-size: var(--text-lead);
 }
 
+/* Under a two-line title this line reaches the hills: darker than a note, and short of the trees. */
+.home__then {
+  display: block;
+  max-width: 28rem;
+  color: var(--color-heading);
+}
+
 .home__pending-note {
   margin-top: var(--space-3);
   font-size: var(--text-ui);

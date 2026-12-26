@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from activity.models import SessionEvent
-from activity.services import complete_activity, start_activity
+from activity.services import complete_activity, session_state, start_activity
 from content.models import DailyReviewQueue, Flashcard, Image, PracticeQuestion, ReviewLog
 from content.parser import parse_markdown
 from content.services import approve_card, import_content, rate_card, save_image
@@ -92,6 +92,16 @@ def test_lists_show_none_of_another_persons_rows(ana, bruno):
         "reviews_today": 0,
         "pending_cards": 0,
         "studied_pending_cards": 0,
+    }
+    # Ana needs something of her own to leak: a card for today and a reading to resume.
+    Flashcard.objects.create(subtopic=ana["subtopic"], front="F", back="V", state="active")
+    start_activity(
+        SessionEvent.Kind.READING, owner=ana["user"], subtopic=ana["subtopic"], block_order=0
+    )
+    assert session_state(ana["user"])["warmup"]["reviews"] == 1
+    assert bruno.get("/api/session/").json() == {
+        "warmup": {"reviews": 0, "missed": 0, "missed_next": None},
+        "resume": None,
     }
     assert not DailyReviewQueue.objects.filter(owner=bruno.user).exists()
     assert bruno.get("/api/reviews/today/").json() == {"count": 0, "cards": []}
