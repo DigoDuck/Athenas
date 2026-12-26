@@ -33,6 +33,7 @@ from content.services import (
     import_content,
     next_review_day,
     rate_card,
+    review_queue,
     reviews_today,
 )
 from django.contrib.auth import get_user_model
@@ -229,6 +230,18 @@ def test_new_cards_waiting_for_their_cap_return_tomorrow(owner, subtopic):
     make_card(subtopic)
 
     assert next_review_day(owner, now=NOW) == TOMORROW
+    # Nothing is due tomorrow, so the new card has room (D-078).
+    assert reviews_today(owner, now=NOW + timedelta(days=1)) == 1
+
+
+def test_a_pile_that_holds_the_new_cards_still_returns_tomorrow(owner, subtopic):
+    due = {make_card(subtopic, due=NOW - timedelta(days=9)).pk for _ in range(2)}
+    make_card(subtopic)
+    Settings.objects.update_or_create(owner=owner, defaults={"review_cap": 1})
+
+    assert next_review_day(owner, now=NOW) == TOMORROW
+    (tomorrow,) = review_queue(owner, now=NOW + timedelta(days=1))
+    assert tomorrow.pk in due
 
 
 def test_new_cards_have_no_day_when_the_person_takes_none(owner, subtopic):

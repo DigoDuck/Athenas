@@ -112,6 +112,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Risk: if Diogo stays under the cap for a long time, a backlog of due cards grows invisibly.
   The UI still never shows it (rule 2), but the support metric "fraction of the day's reviews
   done" must be read against the capped queue, not the backlog.
+- Note: the lowest retrievability first order, inside a return session, is superseded by D-078.
 
 ### D-012: Repository documents in English
 
@@ -363,6 +364,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   due date keeps N stable through the day.
 - Risk: under a long backlog, the new cards take up to 5 of the 20 slots, so the backlog drains
   more slowly. The UI never shows it (spec 4.6.4).
+- Note: new cards taking their slots first is superseded by D-078.
 ### D-023: Reading after D-020: read marks across a re-import, hidden answers, block order
 
 - Date: 2026-10-16. Source: review of the study reading slice (S1) after PR #22; Diogo asked to
@@ -455,6 +457,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Risk: reading a block before reviewing ends the return session, and that day's reviews then
   follow the normal cap. With fewer than 5 cards to review, the home screen keeps the return
   layout until another activity is completed that day.
+- Note: how a return session picks its cards, new ones first, is superseded by D-078.
 
 ### D-028: Backup layout, and how the 30-day retention reaches the vault
 

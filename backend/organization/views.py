@@ -74,7 +74,7 @@ class SubtopicViewSet(OwnedMixin, ProtectedDeleteMixin, viewsets.ModelViewSet):
         cap = review_cap_today(user)
         context["due_subtopics"] = {
             card.subtopic_id
-            for card in today_queue_peek(user, cap=cap)
+            for card in today_queue_peek(user, return_cap=cap)
             if card.subtopic_id is not None
         }
         pending = (

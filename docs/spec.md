@@ -315,8 +315,9 @@ image is a line of its own,
    is in Prática, right after a question is answered again or the last item is answered: there the
    next step of the session leads.
 3. If 3 or more days passed without a session, the home screen opens in a return session
-   instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, and
-   "continue" is only the point where Diogo stopped (D-066).
+   instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, the due
+   cards most likely to be recalled and no new one (D-078), and "continue" is only the point
+   where Diogo stopped (D-066).
 4. A concept can be added to a track before it has content.
 5. A question already answered returns in the warm-up on set days, after the reviews (D-067,
    D-075). Each day counts by its worst answer: a miss (wrong, or marked "Chutei"), partial, or
@@ -346,28 +347,32 @@ image is a line of its own,
 2. Three rating buttons: errei = Again, parcial = Hard, acertei = Good. There is no Easy
    `[R6]`.
 3. Two adjustable daily caps: reviews per day (default 20) and new cards per day
-   (default 5) `[R1]`.
+   (default 5) `[R1]`. New cards count inside the review cap and take only the slots the due
+   cards leave, in creation order. When the due cards fill the cap, no new card enters that day,
+   and no text says so (`DECISIONS.md` D-078).
 4. The home screen shows only "revisões de hoje: N", within the caps. Never the overdue
    total, never days overdue `[R2]`.
 5. Cards due beyond the cap are redistributed silently, lowest estimated retention first
    `[R3]`: when the day's queue is built, due cards are ordered by current retrievability,
    ascending, and the cap takes the first ones. The ones left out stay due and compete again
-   the next day. Stored due dates are never rewritten (`DECISIONS.md` D-011).
+   the next day. Stored due dates are never rewritten (`DECISIONS.md` D-011). The exception is
+   the return session (4.7), which takes the highest retrievability first (D-078).
 6. The review cap counts distinct cards per day. A card failed and shown again the same day
    (Py-FSRS learning and relearning steps) does not use another slot `[Q14]`.
 
 ### 4.7 Return session
 
 After 3 or more days without a session, the app opens a return session: the point where Diogo
-stopped and at most 5 reviews. No text mentions the absence `[R4]`. The questions to redo (4.5.5)
-wait until it ends, because finishing one would end it (D-026, D-067).
+stopped and at most 5 reviews: the due cards most likely to be recalled, with no new card
+(D-078). With fewer than 5 due, it has only those. No text mentions the absence `[R4]`. The
+questions to redo (4.5.5) wait until it ends, because finishing one would end it (D-026, D-067).
 
 "3 or more days without a session" means at least 3 full Bahia calendar days with no completed
 activity between the last day with a session and today. Example: last session on Monday, the
 return session opens from Friday on.
 
-After the return session, the normal caps apply for the rest of the day, and the return
-session's reviews count toward them `[Q15]`.
+After the return session, the normal caps and order (4.6) apply for the rest of the day, and the
+return session's reviews count toward them `[Q15]`.
 
 ### 4.8 Study, notebook mode and practice
 

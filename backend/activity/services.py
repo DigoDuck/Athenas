@@ -410,7 +410,7 @@ def _warmup(owner, now, returning, record_offer):
     # Only the reviews: finishing anything else would end the return session (D-026, D-067).
     missed, missed_next = (0, None) if returning else _missed(owner, now)
     return {
-        "reviews": count(owner, now=now, cap=RETURN_SESSION_REVIEWS if returning else None),
+        "reviews": count(owner, now=now, return_cap=RETURN_SESSION_REVIEWS if returning else None),
         "missed": missed,
         "missed_next": missed_next,
     }

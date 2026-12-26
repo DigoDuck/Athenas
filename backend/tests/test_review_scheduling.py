@@ -1,7 +1,7 @@
 """Scenarios 1 to 11 and 25 of docs/spec.md section 8: review scheduling and caps (spec 4.6).
 
 Written by the agent at Diogo's request (S4 thread); `tests/acceptance/` stays his. The queue
-rules the spec leaves open are in DECISIONS.md D-022.
+rules the spec leaves open are in DECISIONS.md D-022, and who gets a slot of the day in D-078.
 """
 
 from datetime import datetime, timedelta
@@ -11,9 +11,10 @@ import fsrs
 import pytest
 from activity.models import SessionEvent
 from activity.services import record_review, start_activity
-from content.models import Flashcard, ReviewLog
+from content.models import DailyReviewQueue, Flashcard, ReviewLog
 from content.parser import parse_markdown
 from content.services import approve_card, import_content, rate_card, review_queue, reviews_today
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 from organization.models import Area, Concept, Settings, Subtopic
 
@@ -224,6 +225,98 @@ def test_40_an_approved_card_is_subject_to_the_new_card_cap(owner, subtopic):
     set_caps(owner, new=1)
 
     assert len(review_queue(owner, now=NOW)) == 1
+
+
+# New cards wait for room (DECISIONS.md D-078). The return session's picks are in test_home.py.
+
+
+def make_pile(subtopic, *, due, new):
+    """`due` cards already due and then `new` ones never reviewed, all approved."""
+    cards = make_cards(subtopic, due + new)
+    for days, card in enumerate(cards[:due]):
+        graduate(card, NOW - timedelta(days=10 + days))
+    return cards[:due], cards[due:]
+
+
+def ids(cards):
+    return {card.id for card in cards}
+
+
+def test_new_cards_take_only_the_slots_the_due_cards_leave(owner, subtopic):
+    due, new = make_pile(subtopic, due=18, new=8)
+
+    queue = review_queue(owner, now=NOW)
+
+    # The screen's order did not change: new cards come before the due ones.
+    assert [card.id for card in queue[:2]] == [card.id for card in new[:2]]
+    assert ids(queue[2:]) == ids(due)
+    assert DailyReviewQueue.objects.get().offered == 20
+
+
+def test_no_new_card_enters_while_the_due_cards_fill_the_cap(owner, subtopic):
+    due, _ = make_pile(subtopic, due=30, new=8)
+    dues = {card.id: card.due for card in due}
+
+    queue = review_queue(owner, now=NOW)
+
+    assert len(queue) == 20
+    assert ids(queue) <= ids(due)
+    left_out = Flashcard.objects.filter(id__in=ids(due) - ids(queue))
+    assert {card.id: card.due for card in left_out} == {
+        card_id: dues[card_id] for card_id in ids(due) - ids(queue)
+    }
+    assert DailyReviewQueue.objects.get().offered == 20
+
+
+def test_a_new_card_enters_again_once_the_pile_is_below_the_cap(owner, subtopic):
+    _, new = make_pile(subtopic, due=4, new=3)
+
+    set_caps(owner, review=4)
+    assert not ids(review_queue(owner, now=NOW)) & ids(new)
+
+    set_caps(owner, review=5)
+    assert ids(review_queue(owner, now=NOW)) & ids(new) == {new[0].id}
+
+
+def test_new_cards_introduced_today_still_count_against_their_cap(owner, subtopic):
+    _, new = make_pile(subtopic, due=3, new=8)
+    for card in new[:2]:
+        rate_card(card, "good", now=NOW, enable_fuzzing=False)
+
+    queue = review_queue(owner, now=NOW + timedelta(minutes=1))
+
+    assert ids(queue) & ids(new) == ids(new[2:5])
+    assert reviews_today(owner, now=NOW + timedelta(minutes=1)) == 6
+
+
+@pytest.mark.parametrize(("due", "expected"), [(6, 8), (9, 8)])
+def test_reviews_today_drops_by_one_per_card_rated_with_new_cards_waiting(
+    owner, subtopic, due, expected
+):
+    make_pile(subtopic, due=due, new=8)
+    set_caps(owner, review=8)
+    counts = [reviews_today(owner, now=NOW)]
+
+    # Due cards first, so a freed slot could wrongly let one more new card in.
+    for card in reversed(review_queue(owner, now=NOW)):
+        rate_card(card, "good", now=NOW, enable_fuzzing=False)
+        counts.append(reviews_today(owner, now=NOW))
+
+    assert counts == list(range(expected, -1, -1))
+    assert DailyReviewQueue.objects.get().offered == expected
+
+
+def test_someone_elses_due_cards_do_not_hold_my_new_ones(owner, subtopic):
+    make_pile(subtopic, due=30, new=0)
+    bruno = get_user_model().objects.create_user("bruno")
+    area = Area.objects.create(owner=bruno, name="Inglês")
+    theirs = Subtopic.objects.create(
+        concept=Concept.objects.create(area=area, name="Verbos"), name="Presente"
+    )
+    mine = make_cards(theirs, 2)
+
+    assert ids(review_queue(bruno, now=NOW)) == ids(mine)
+    assert not ids(review_queue(owner, now=NOW)) & ids(mine)
 
 
 # How long each review took (DECISIONS.md D-070).

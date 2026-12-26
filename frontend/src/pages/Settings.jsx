@@ -20,7 +20,7 @@ const GROUPS = [
       {
         name: "new_card_cap",
         label: "Cartões novos por dia",
-        help: "Entram dentro das revisões do dia. Com 0, nenhum cartão novo entra.",
+        help: "Entram nas vagas que as revisões do dia deixam livres. Com 0, nenhum cartão novo entra.",
         min: 0,
         max: 200,
       },
