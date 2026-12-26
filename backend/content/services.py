@@ -598,6 +598,19 @@ def reviews_today_peek(owner, *, now=None, cap=None) -> int:
     return len(_today(owner, now, cap, record_offer=False)[1])
 
 
+def next_review_day(owner, *, now=None):
+    """The next Bahia day, always after today, whose queue has a card, or None (D-069)."""
+    tomorrow = timezone.localdate(now) + timedelta(days=1)
+    active = owned(Flashcard.objects.filter(state=Flashcard.State.ACTIVE), owner)
+    # Filtered, not `Settings.load`, which would create the row on a read.
+    takes_new = not Settings.objects.filter(owner=owner, new_card_cap=0).exists()
+    if takes_new and active.filter(reviews__isnull=True).exists():
+        return tomorrow
+    due = active.filter(reviews__isnull=False).aggregate(first=Min("due"))["first"]
+    # A card the cap left out keeps its past date (D-011) and competes again tomorrow.
+    return due and max(timezone.localdate(due), tomorrow)
+
+
 def _today(owner, now, cap, *, record_offer=True):
     now = _utc(now)
     start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))

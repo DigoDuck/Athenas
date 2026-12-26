@@ -340,13 +340,14 @@ def test_a_return_session_warms_up_with_5_cards_and_resumes_at_the_last_stop(own
             "concept_name": "Orientação a objetos",
             "block_heading": "Objetivo",
         },
+        "studied_today": False,
     }
 
 
 def test_asking_for_the_session_records_nothing_and_opening_home_records_both(subtopic, client):
     state = client.get("/api/session/").json()
 
-    assert state == {"warmup": warmup(10), "resume": None}
+    assert state == {"warmup": warmup(10), "resume": None, "studied_today": False}
     assert not DailyReviewQueue.objects.exists()
     assert not SessionEvent.objects.exists()
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import Cards from "./pages/Cards.jsx";
+import Closing from "./pages/Closing.jsx";
 import Courses from "./pages/Courses.jsx";
 import Home from "./pages/Home.jsx";
 import Library from "./pages/Library.jsx";
@@ -76,6 +77,8 @@ function currentRoute() {
     const pageId = /^\d+$/.test(id ?? "") ? Number(id) : null;
     return { page: "questoes", Component: QUESTION_PAGES[key], key: `${key}/${pageId}`, id: pageId };
   }
+  // Closing the session (D-069) is reached from the study screens, never from the navigation.
+  if (key === "fechar") return { page: "inicio", Component: Closing, key };
   return {
     page: Object.hasOwn(ALL_PAGES, key) ? key : "inicio",
     id: /^\d+$/.test(id ?? "") ? Number(id) : null,
@@ -222,7 +225,7 @@ function SignedIn({ account }) {
         </>
       }
       current={route.page}
-      scene={route.Subpage ? null : (SCENES[route.page] ?? null)}
+      scene={route.Subpage || route.Component ? null : (SCENES[route.page] ?? null)}
     >
       {route.Subpage ? (
         <route.Subpage key={`${route.key}/${route.subtopic}`} subtopicId={route.subtopic} />

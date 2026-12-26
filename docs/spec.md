@@ -98,6 +98,7 @@ Area 1──* Concept 1──* Subtopic 1──1 Content 1──* Block
                          └──* Flashcard (manual) 1──* ReviewLog
 Track 1──* Step *──1 Concept
 SessionEvent (standalone, references the activity's subject when there is one)
+SessionRecall (standalone)
 Settings (single row)
 ```
 
@@ -163,6 +164,10 @@ block (`DECISIONS.md` D-017).
 `completed_at` is set when the activity is finished and stays empty when it is abandoned (for
 example, the browser was closed) `[Q1]`. An `app_opened` event is recorded on each load of the
 home screen, so the "time between opening and starting" metric can be computed `[Q2]`.
+
+**SessionRecall**: text and created at, one row each time "o que ficou de hoje?" is saved when
+closing the session (4.5.6). Never edited or deleted by the app. It is not an activity, so it
+never makes a session (`DECISIONS.md` D-069).
 
 **Settings**: daily review cap (default 20), daily new card cap (default 5), desired retention
 (default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations. The backup
@@ -304,6 +309,9 @@ image is a line of its own,
    track, where a next concept with no subtopic yet is offered for preparing; then to the next
    step of any track, any other subtopic still to finish, any track concept still to prepare,
    or its pending cards. Below come the next suggested step and "revisões de hoje: N" `[R2]`.
+
+   On a day with an activity completed, the screens of a completed subtopic lead with closing
+   the session (4.5.6), and the next subtopic stays one touch away (D-069).
 3. If 3 or more days passed without a session, the home screen opens in a return session
    instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, and
    "continue" is only the point where Diogo stopped (D-066).
@@ -316,6 +324,12 @@ image is a line of its own,
    first, then open ones, each longest waiting first. The ones beyond the cap wait, no text says
    how many they are or for how long, and redoing one of them takes no slot. Reported and
    archived questions stay out. The list is derived from the answers, never stored.
+6. Closing the session (D-069) is a screen of its own, always optional. It asks "o que ficou de
+   hoje?", with the text never required, and says "por hoje está bom", what the next session
+   starts with, as text, and the day of return: the next day, always after today, on which the
+   review queue has a card. It suggests a few minutes before a similar subject and leaves
+   repeating for tomorrow. It offers no new subject and shows no total. Início and the end of a
+   step offer it only when an activity was completed today.
 
 ### 4.6 Review scheduling (Py-FSRS)
 

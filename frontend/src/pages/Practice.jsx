@@ -265,11 +265,16 @@ export default function Practice({ subtopicId }) {
         {practice.study_status === "completed" && (
           <Panel className="practice__completed-bar">
             <Inline justify="between" gap={4}>
-              <p className="t-meta">Subtema concluído. Escolha o próximo passo:</p>
+              <p className="t-meta">
+                {practice.studied_today
+                  ? "Subtema concluído. Feche a sessão quando quiser."
+                  : "Subtema concluído. Escolha o próximo passo:"}
+              </p>
               <NextUpActions
                 nextUp={practice.next_up}
                 pendingCards={practice.progress?.cards_pending ?? 0}
                 subtopicId={subtopicId}
+                closing={practice.studied_today}
               />
             </Inline>
           </Panel>

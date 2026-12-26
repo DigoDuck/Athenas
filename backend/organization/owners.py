@@ -1,7 +1,7 @@
 """Each person sees and changes only their own rows (DECISIONS.md D-046).
 
-`owner` sits on the roots (area, track, image, settings, session event, day's review queue); every
-other model names its path to the owner in `OWNER`.
+`owner` sits on the roots (area, track, image, settings, session event, session recall, day's review
+queue); every other model names its path to the owner in `OWNER`.
 """
 
 import os

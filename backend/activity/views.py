@@ -28,6 +28,7 @@ from .serializers import (
     ReadingBlockSerializer,
     ReviewSerializer,
     SessionEventSerializer,
+    SessionRecallSerializer,
     mock_exam,
 )
 from .services import (
@@ -41,6 +42,7 @@ from .services import (
     record_objective_answer,
     record_review,
     resume_block_order,
+    session_closing,
     session_state,
     start_activity,
     subtopic_station,
@@ -229,6 +231,23 @@ class SessionView(APIView):
 
     def get(self, request):
         return Response(session_state(request.user))
+
+
+class SessionClosingView(APIView):
+    """Read-only: what the closing screen shows (D-069)."""
+
+    def get(self, request):
+        return Response(session_closing(request.user))
+
+
+class SessionRecallView(APIView):
+    """Create-only, like attempts: "o que ficou de hoje?" (D-069)."""
+
+    def post(self, request):
+        serializer = SessionRecallSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(owner=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class ObjectiveAnswerView(APIView):

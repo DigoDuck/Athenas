@@ -6,7 +6,8 @@ import { nextStep } from "./sessionStep.js";
 
 // The one way forward at the end of a step (DECISIONS.md D-066). `fallback` shows when nothing is
 // left or the request fails, and `skip` lists the kinds of step or the addresses to pass over.
-// `variant` is for a screen that may already have its primary action.
+// `variant` is for a screen that may already have its primary action. Once something was done
+// today, closing the session is offered beside the focus step, or as the step itself (D-069).
 export default function SessionNext({ fallback = null, skip, variant }) {
   // undefined while loading, null when there is no next step.
   const [state, setState] = useState();
@@ -26,13 +27,28 @@ export default function SessionNext({ fallback = null, skip, variant }) {
     );
   }
   const step = state && nextStep(state, skip);
-  if (!step) return fallback;
+  if (!step) {
+    if (!state?.studied_today) return fallback;
+    return (
+      <>
+        <p>Por hoje está bom.</p>
+        <Button variant={variant} href="#/fechar" iconEnd="arrow-right">
+          Fechar a sessão
+        </Button>
+      </>
+    );
+  }
   return (
     <>
       <p>Seguir: {step.note}</p>
       <Button variant={variant} href={step.href} iconEnd="arrow-right">
         {step.cta}
       </Button>
+      {step.kind === "focus" && state.studied_today && (
+        <Button variant="tertiary" href="#/fechar">
+          Fechar a sessão
+        </Button>
+      )}
     </>
   );
 }

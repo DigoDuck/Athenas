@@ -1,6 +1,6 @@
 """Session events (spec 3.2, 4.11), reading (4.4.5, 4.8.1, 4.8.4), notebook mode (4.8.2),
-practice (4.8.3), review (D-025), the home screen (4.5), the day 28 metric (4.11.2) and the
-support metrics (4.11.3)."""
+practice (4.8.3), review (D-025), the home screen and the closing (4.5), the day 28 metric (4.11.2)
+and the support metrics (4.11.3)."""
 
 from collections import Counter
 from datetime import date, timedelta
@@ -19,7 +19,7 @@ from content.models import (
     ReviewLog,
 )
 from content.questions import missed_today
-from content.services import rate_card, reviews_today, reviews_today_peek
+from content.services import next_review_day, rate_card, reviews_today, reviews_today_peek
 from django.db import transaction
 from django.db.models import Count
 from django.db.models.functions import Coalesce, TruncDate
@@ -28,7 +28,7 @@ from organization.models import Concept, Subtopic, Track
 from organization.owners import owned
 from organization.services import PASSING, completion_suggested, next_for_subtopic, next_step
 
-from .models import SessionEvent
+from .models import SessionEvent, SessionRecall
 
 Kind = SessionEvent.Kind
 
@@ -365,6 +365,8 @@ def subtopic_station(subtopic, owner) -> dict:
             "cards_active": cards[Flashcard.State.ACTIVE],
         },
         "next_up": next_for_subtopic(subtopic, owner),
+        # A completed subtopic leads with closing the session only on a day with study (D-069).
+        "studied_today": studied_today(owner),
     }
 
 
@@ -375,6 +377,25 @@ def session_state(owner, *, now=None, record_offer=False) -> dict:
     return {
         "warmup": _warmup(owner, now, returning, record_offer),
         "resume": _focus_step(owner, returning),
+        "studied_today": studied_today(owner, now=now),
+    }
+
+
+def studied_today(owner, *, now=None) -> bool:
+    """Whether any activity was completed today; opening the app never completes one (D-069)."""
+    today = timezone.localdate(now)
+    return SessionEvent.objects.filter(owner=owner, completed_at__date=today).exists()
+
+
+def session_closing(owner, *, now=None) -> dict:
+    """What the closing screen shows (D-069). It writes nothing."""
+    today = timezone.localdate(now)
+    return {
+        "return_day": next_review_day(owner, now=now),
+        "next": _focus_step(owner, in_return_session(owner, now=now)),
+        "recalled_today": SessionRecall.objects.filter(
+            owner=owner, created_at__date=today
+        ).exists(),
     }
 
 
@@ -432,6 +453,7 @@ def open_home(owner, *, now=None) -> dict:
         "reviews_today": warmup["reviews"],
         # With nothing to resume, tells a new account from one with something to read (D-063).
         "has_subtopics": owned(Subtopic.objects.all(), owner).exists(),
+        "studied_today": studied_today(owner, now=now),
     }
 
 

@@ -182,7 +182,7 @@ export default function Cards({ subtopicId }) {
           </>
         )}
         <footer className="study__finish">
-          <NextUpActions nextUp={reading.next_up} subtopicId={subtopicId} />
+          <NextUpActions nextUp={reading.next_up} subtopicId={subtopicId} closing={false} />
           <Button variant={reading.next_up ? "secondary" : "primary"} href="#/revisoes" iconEnd="arrow-right">
             Ir para as Revisões
           </Button>

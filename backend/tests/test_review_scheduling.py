@@ -169,6 +169,7 @@ def test_8_the_api_shows_only_the_capped_count_never_overdue_totals(subtopic, cl
         "reviews_today",
         "warmup",
         "has_subtopics",
+        "studied_today",
     }
     assert set(nav) == {"reviews_today", "pending_cards", "studied_pending_cards"}
 

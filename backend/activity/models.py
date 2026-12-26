@@ -39,3 +39,20 @@ class SessionEvent(models.Model):
 
     def __str__(self):
         return f"{self.kind} {self.started_at:%Y-%m-%d %H:%M}"
+
+
+class SessionRecall(models.Model):
+    """What the person wrote for "o que ficou de hoje?" (D-069). Create-only, and never an event,
+    so closing alone cannot make a day of use."""
+
+    OWNER = "owner"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, **OWNED_BY)
+    text = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.created_at:%Y-%m-%d %H:%M}"

@@ -79,9 +79,15 @@
   color: var(--color-heading);
 }
 
-.home__pending-note {
+.home__pending-note,
+.home__close {
   margin-top: var(--space-3);
   font-size: var(--text-ui);
+}
+
+/* Over the hills the link color falls short of 4.5:1; the underline still says it is a link. */
+.home__close a {
+  color: var(--color-heading);
 }
 
 .home__step-link {

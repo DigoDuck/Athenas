@@ -16,7 +16,7 @@ from content.serializers import ObjectiveQuestionSerializer
 from organization.owners import OwnedRelations
 from rest_framework import serializers
 
-from .models import SessionEvent
+from .models import SessionEvent, SessionRecall
 
 
 class SessionEventSerializer(OwnedRelations, serializers.ModelSerializer):
@@ -33,6 +33,23 @@ class SessionEventSerializer(OwnedRelations, serializers.ModelSerializer):
             "completed_at",
         ]
         read_only_fields = ["started_at", "ended_at", "completed_at"]
+
+
+class SessionRecallSerializer(serializers.ModelSerializer):
+    text = serializers.CharField(
+        max_length=10000,
+        error_messages={
+            "required": "Escreva o que ficou de hoje antes de salvar.",
+            "null": "Escreva o que ficou de hoje antes de salvar.",
+            "blank": "Escreva o que ficou de hoje antes de salvar.",
+            "max_length": "Use até {max_length} caracteres.",
+        },
+    )
+
+    class Meta:
+        model = SessionRecall
+        fields = ["id", "text", "created_at"]
+        read_only_fields = ["created_at"]
 
 
 class AttemptSerializer(OwnedRelations, serializers.ModelSerializer):

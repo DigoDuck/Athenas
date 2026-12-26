@@ -73,6 +73,7 @@ export default function Home() {
         hero={homeHero(home)}
         startingFocus={startingFocus}
         onFocusStart={goWithFocus}
+        canClose={home.studied_today && home.warmup.reviews + home.warmup.missed === 0}
       />
       <Panel raised className="scenic__board">
         {(home.next_steps.length > 0 || practiceTarget || flagged.length > 0) && (
@@ -133,7 +134,7 @@ function homeHero(home) {
   };
 }
 
-function SmartHero({ hero, startingFocus, onFocusStart }) {
+function SmartHero({ hero, startingFocus, onFocusStart, canClose }) {
   return (
     <section className="scenic__hero scenic__opening" aria-labelledby="home-title">
       <p className="scenic__eyebrow">{hero.eyebrow}</p>
@@ -163,6 +164,11 @@ function SmartHero({ hero, startingFocus, onFocusStart }) {
           </Button>
         )}
       </Inline>
+      {canClose && (
+        <p className="home__close">
+          <a href="#/fechar">Encerrar por hoje</a>
+        </p>
+      )}
       {hero.pendingNotice && (
         <p className="home__pending-note">
           <a href={`#/cartoes/${hero.pendingNotice.subtopic}`}>

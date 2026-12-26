@@ -444,6 +444,8 @@ export default function Study({ subtopicId }) {
                 </p>
               ) : (
                 <CompletionSuggestion
+                  // Remounts once completed, so the panel below is the only one with next steps.
+                  key={reading.study_status}
                   subtopicId={subtopicId}
                   onCompleted={load}
                   variant="secondary"
@@ -689,6 +691,7 @@ function RecallPanel({ reading, subtopicId, pendingCards }) {
             nextUp={reading.next_up}
             pendingCards={pendingCards}
             subtopicId={subtopicId}
+            closing={reading.studied_today}
           />
           <Button variant="tertiary" icon="pencil" href={recall}>
             Escrever o que lembro

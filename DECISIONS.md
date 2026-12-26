@@ -2284,6 +2284,64 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Notes live in one browser, as the drafts do, and are not in the backup. No migration.
 - Tests written by the agent: `backend/tests/test_study_reading.py`.
 
+### D-069: The session closes with one recall, the next step and the day of return
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (item C5), and it stands only
+  when Diogo merges this PR.
+- Decision:
+  - It changes spec 4.5.2 and D-052: on a day with an activity completed, a completed subtopic no
+    longer leads with the next one. Leitura and Prática lead with "Fechar a sessão", and the next
+    subtopic stays beside it as a text button. On a day with nothing done yet they lead with the
+    next subtopic, as before. Pending cards are offered as before. It adds the closing to spec 4.5
+    and one table to spec 3.2.
+  - The recall ("o que ficou de hoje?") is kept in a new create-only table, `SessionRecall` (owner,
+    text, created at), one row per save. It is not an `Attempt`, which needs a subtopic and a
+    self-assessment, and there is nothing to rate here. It is not a `SessionEvent`, so closing cannot
+    make a day of use by itself (D-061) and cannot end a return session (D-026). Leaving without
+    writing stores nothing.
+  - `POST /api/session/recall/` only creates: text is required, up to 10,000 characters, and nothing
+    lists, changes or deletes a recall. The person finds it in "Baixar meus dados".
+  - The day of return is the next Bahia day, always after today, on which the review queue has a
+    card, read from what is already stored. It is tomorrow when an active card is due by the end of
+    tomorrow, with the ones the cap left out, whose past date is never rewritten (D-011), or when
+    cards never reviewed wait for the new card cap. Otherwise it is the day of the earliest due date
+    among active cards. With no such card the line does not show. Someone who set the new card cap to
+    0 takes no new card, so those do not count. In this wave only cards have a day of return.
+  - `GET /api/session/closing/` answers that day, the resume step and whether today already has a
+    recall. It writes nothing. The screen shows the day in words, "amanhã" or the weekday and date,
+    with no number of cards.
+  - The screen (`#/fechar`, outside the navigation) has the recall, "Por hoje está bom.", the next
+    step as text, the day, a line about waiting some minutes before a similar subject, a line that
+    leaves repeating for tomorrow, and a link back to Início. When everything is done the next step
+    would be exploring courses, so that line does not show.
+  - The draft stays in the browser per account until it is saved (D-060). An error keeps the text.
+  - `GET /api/session/`, `POST /api/home/` and the subtopic screens gain `studied_today`: an
+    activity was completed today, and opening the app is not one. With it, the end of a step offers
+    a quiet "Fechar a sessão" beside the focus step, or closing as the step itself when nothing is
+    left, and Início shows "Encerrar por hoje" once the warm-up is empty. None of them shows on a
+    day with nothing done.
+- Left out: reading earlier recalls in the app, what the person got right today (H7), the line of
+  reason per step (H8), and a day of return for questions. The end of Cartões still leads with the
+  next subtopic, because it closes a part and not a subtopic.
+- Why: the plan ends the session with a recall because retrieving what was studied has strong
+  evidence, and stops offering a new subject at the moment the person could rest. A quiet pause has
+  medium evidence and a small effect, so the text says it can help and promises nothing.
+- Measure: none of the plan's measures names C5 alone. The natural read-only one is the days of use
+  that end with a saved recall over the days of use. The guard is the days of use per block (D-061):
+  a function that teaches more and drives the person away loses. The failure threshold and the guard
+  are written here before publishing, after the baseline is measured.
+- Cost and risks:
+  - The routine "warm up, focus, close" was never tested as a package, and one more step may cost
+    constancy.
+  - The recall is personal writing kept on the server. It is in the person's export, in the daily
+    backups for 30 days and within the admin's reach, and `delete_owner` removes it (D-057, D-062).
+  - The first-access note (`Access.jsx`) lists "suas respostas" and does not name this text. It was
+    left as it is: whether to name it, and tell the testers who already read the note, is Diogo's to
+    decide before publishing.
+  - One additive migration. Tests written by the agent: `backend/tests/test_session_closing.py`, and
+    the new key in `test_home.py`, `test_owner_isolation.py` and `test_review_scheduling.py`.
+
 ### D-070: The review log keeps how long the review took
 
 - Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread 'Implementar as
