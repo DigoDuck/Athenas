@@ -118,6 +118,16 @@ export default function Questions({ account }) {
     load();
   }, [load]);
 
+  // The screen stays mounted when only the filters in the address change, as on a click on Questões
+  // in the navigation. `writeQuery` replaces the state, which fires no hashchange.
+  useEffect(() => {
+    function syncQuery() {
+      if (/^#\/questoes(\?|$)/.test(window.location.hash)) setQuery(readQuery());
+    }
+    window.addEventListener("hashchange", syncQuery);
+    return () => window.removeEventListener("hashchange", syncQuery);
+  }, []);
+
   function change(name, value) {
     // A caderno is its own set of questions, so choosing one starts from it alone.
     const cleared =
