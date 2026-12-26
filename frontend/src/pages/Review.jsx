@@ -349,6 +349,9 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                   </Button>
                 ))}
               </Inline>
+              <p className="t-meta">
+                Parcial é para quando você lembrou com esforço. Se faltou o essencial, marque Errei.
+              </p>
             </fieldset>
             {mode === "edit" ? (
               <Stack
