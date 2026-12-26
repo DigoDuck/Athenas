@@ -2,6 +2,20 @@
 
 from django.db import migrations, models
 
+from content.parser import parse_markdown
+
+
+def read_hints(apps, schema_editor):
+    # Text saved before D-080 may already hold `Dica:` lines, which the reading now leaves out.
+    Content = apps.get_model("content", "Content")
+    PracticeQuestion = apps.get_model("content", "PracticeQuestion")
+    for content in Content.objects.iterator():
+        for question in parse_markdown(content.raw_markdown).questions:
+            if question.hints:
+                PracticeQuestion.objects.filter(
+                    subtopic_id=content.subtopic_id, label=question.label
+                ).update(hints=question.hints)
+
 
 class Migration(migrations.Migration):
     dependencies = [
@@ -14,4 +28,5 @@ class Migration(migrations.Migration):
             name="hints",
             field=models.JSONField(blank=True, db_default=[], default=list),
         ),
+        migrations.RunPython(read_hints, migrations.RunPython.noop),
     ]

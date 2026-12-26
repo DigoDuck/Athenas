@@ -4,6 +4,7 @@ Written by the agent; `tests/acceptance/` stays Diogo's.
 """
 
 import json
+from importlib import import_module
 
 import pytest
 from activity.models import SessionEvent
@@ -16,6 +17,7 @@ from content.parser import (
     without_reference_answers,
 )
 from content.services import import_content
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import Client
@@ -102,6 +104,15 @@ def test_a_hint_after_the_reference_stays_in_the_answer_and_is_one_gap():
     assert without_reference_answers(practice) == QUESTION.strip()
 
 
+def test_code_in_the_answer_and_a_hint_beside_the_label_raise_no_gap():
+    fenced = f"{QUESTION}{ANSWER}{FENCE}yaml\nDica: valor\n{FENCE}\n"
+    # The second line of the answer is what a hint read as the label's whole line would hide.
+    beside = f"{QUESTION}Dica: Uma pista. Resposta de referência: O estado.\nE segue.\n"
+
+    assert text_gaps(fenced) == []
+    assert text_gaps(beside) == []
+
+
 def test_another_text_line_beside_a_hint_is_still_a_gap():
     [gap] = text_gaps(f"{QUESTION}Dica: Uma pista.\nContinuação perdida.\n{ANSWER}")
 
@@ -172,6 +183,7 @@ def test_only_the_practice_of_the_owner_carries_hints_and_ideas(client, subtopic
         ("- Uma ideia\n  em duas linhas\n- Duas", ["Uma ideia\nem duas linhas", "Duas"]),
         ("- Uma\n\n- Duas\n\n\n- Três", ["Uma", "Duas", "Três"]),
         ("- Uma\n  - detalhe\n- **Duas**", ["Uma\n- detalhe", "**Duas**"]),
+        ("- Chame `sacar()`\n- Duas", ["Chame `sacar()`", "Duas"]),
     ],
 )
 def test_a_list_of_two_to_five_items_is_read_as_ideas(answer, ideas):
@@ -188,6 +200,13 @@ def test_a_list_of_two_to_five_items_is_read_as_ideas(answer, ideas):
         "As ideias são:\n- Uma\n- Duas",
         "- Uma\n- Duas\n\nE só.",
         f"{FENCE}\n- Uma\n- Duas\n{FENCE}",
+        # The checklist shows plain text, so code, a picture or a callout in an item keeps the
+        # screen that shows them whole.
+        f"- Uma:\n  {FENCE}python\n  x = 1\n  {FENCE}\n- Duas",
+        "- Uma:\n  ~~~\n  x = 1\n  ~~~\n- Duas",
+        f"- {FENCE}python\n  x = 1\n  {FENCE}\n- Duas",
+        "- Uma\n  ![Pilha](/api/images/pilha/)\n- Duas",
+        "- Uma\n  > [!ia] Fonte: manual\n  > Um resumo.\n- Duas",
         "- Uma\n1. Outra lista",
         "- Uma\n- - -",
         "**Uma** e *duas*",
@@ -205,6 +224,37 @@ def test_the_shape_the_theme_request_asks_for_is_read_whole():
 
     assert found.hints == ["Uma.", "Duas."]
     assert reference_ideas(found.reference_answer) == ["Uma ideia.", "Outra."]
+
+
+@pytest.mark.parametrize(
+    "practice",
+    [
+        f"{QUESTION}- Dica: Uma.\n- Resposta de referência:\n  - Uma ideia.\n  - Outra.\n",
+        f"{QUESTION}Resposta de referência:\n\n    - Uma ideia.\n    - Outra.\n",
+        f"{QUESTION}> Resposta de referência:\n>   1. Uma ideia.\n>   2. Outra.\n",
+    ],
+)
+def test_a_list_indented_under_its_label_is_read_as_ideas(practice):
+    assert reference_ideas(question(practice).reference_answer) == ["Uma ideia.", "Outra."]
+
+
+def test_an_answer_that_starts_on_the_line_of_its_label_keeps_its_indents():
+    found = question(f"{QUESTION}Resposta de referência: Primeiro:\n  - um\n    - dois\n")
+
+    assert found.reference_answer == "Primeiro:\n  - um\n    - dois"
+
+
+@pytest.mark.django_db
+def test_text_saved_before_hints_existed_gets_them_from_its_own_lines(subtopic):
+    practice = f"{QUESTION}Dica: Uma pista.\n{ANSWER}### P2: E sem dica?\n{ANSWER}"
+    import_content(subtopic, parse_markdown(doc(practice)))
+    # A row from before the column: the line is in the stored text and no hint is stored.
+    PracticeQuestion.objects.update(hints=[])
+
+    import_module("content.migrations.0016_practicequestion_hints").read_hints(apps, None)
+
+    stored = PracticeQuestion.objects.order_by("label").values_list("label", "hints")
+    assert list(stored) == [("P1", ["Uma pista."]), ("P2", [])]
 
 
 @pytest.mark.django_db(transaction=True)

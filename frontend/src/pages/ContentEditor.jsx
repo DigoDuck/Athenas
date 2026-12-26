@@ -249,7 +249,7 @@ function Preview({ preview }) {
               q.reference_answer
                 ? "Com resposta de referência"
                 : "Sem resposta de referência, não conta para pronto",
-              q.hints.length > 0 && `${q.hints.length} ${q.hints.length === 1 ? "dica" : "dicas"}`,
+              q.hints?.length > 0 && `${q.hints.length} ${q.hints.length === 1 ? "dica" : "dicas"}`,
             ]
               .filter(Boolean)
               .join(" · ")}

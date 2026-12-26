@@ -475,6 +475,7 @@ function AnswerForm({
   const ideas = item.question?.reference_ideas ?? [];
   const suggested = marks && suggestedBy(marks);
   const field = useRef(null);
+  const newestHint = useRef(null);
   const revealed = useRef(null);
 
   const start = useCallback(async () => {
@@ -502,6 +503,11 @@ function AnswerForm({
   useEffect(() => {
     (draft.submitted ? revealed : field).current?.focus();
   }, [draft.submitted]);
+
+  // A hint opens above the field, which may be off the screen on a phone or under a long prompt.
+  useEffect(() => {
+    newestHint.current?.scrollIntoView({ block: "nearest" });
+  }, [hintsOpen]);
 
   function save(next) {
     const stored =
@@ -570,8 +576,9 @@ function AnswerForm({
     };
     const showHint = () => {
       setHintsOpen(hintsOpen + 1);
-      // The button leaves with the last hint, so the keyboard goes back to the answer.
-      if (hintsOpen + 1 === hints.length) field.current?.focus();
+      // The button leaves with the last hint, so the keyboard goes back to the answer. The page
+      // then scrolls to the hint, not to the field under it.
+      if (hintsOpen + 1 === hints.length) field.current?.focus({ preventScroll: true });
     };
     return (
       <form
@@ -584,7 +591,11 @@ function AnswerForm({
           {hints.length > 0 && (
             <div className="practice__hints" aria-live="polite">
               {hints.slice(0, hintsOpen).map((hint, i) => (
-                <div key={i} className="practice__hint">
+                <div
+                  key={i}
+                  ref={i === hintsOpen - 1 ? newestHint : undefined}
+                  className="practice__hint"
+                >
                   <p className="practice__subtitle">Dica</p>
                   <Markdown text={hint} />
                 </div>
@@ -815,15 +826,6 @@ function AnswerForm({
         <legend>Como foi a sua {item.noun}?</legend>
         {creatingCard && <p className="t-meta">Salve ou cancele o cartão antes de avaliar.</p>}
         <ActionError>{error}</ActionError>
-        {ideas.length > 0 && (
-          <p id={`${item.key}-sugestao`} className="practice__suggestion" role="status">
-            {suggested && (
-              <>
-                Pelas ideias marcadas: <strong>{suggested.label}</strong>. A avaliação é sua.
-              </>
-            )}
-          </p>
-        )}
         <Inline gap={3}>
           {ASSESSMENTS.map((a) => (
             <Button
@@ -840,6 +842,16 @@ function AnswerForm({
             </Button>
           ))}
         </Inline>
+        {/* Under the buttons, so they stay where they are when the line appears. */}
+        {ideas.length > 0 && (
+          <p id={`${item.key}-sugestao`} className="practice__suggestion" role="status">
+            {suggested && (
+              <>
+                Pelas ideias marcadas: <strong>{suggested.label}</strong>. A avaliação é sua.
+              </>
+            )}
+          </p>
+        )}
         <p className="t-meta">Atalhos: 1 errei, 2 parcial e 3 acertei.</p>
         {!event && busy === null && (
           <Button variant="tertiary" onClick={start}>

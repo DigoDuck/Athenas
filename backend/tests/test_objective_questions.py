@@ -362,6 +362,7 @@ NOTES = ["Nota um.", "Nota dois.", "Nota três.", "Nota quatro.", "Nota cinco."]
         ("choices", {"comentarios": [*NOTES, "Nota seis."]}, []),
         ("choices", {"comentarios": [*NOTES[:4], "  "]}, []),
         ("choices", {"comentarios": [*NOTES[:4], None]}, []),
+        ("choices", {"comentarios": [*NOTES[:4], "Nota\x00cinco."]}, []),
         ("choices", {"comentarios": None}, []),
         ("choices", {}, []),
         ("true_false", {"alternativas": [], "gabarito": "C", "comentarios": NOTES}, []),

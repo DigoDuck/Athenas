@@ -2844,13 +2844,18 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost and risks: a hint written by an AI can give the answer away or be wrong, and nothing checks
   it but the person. An answer given after a hint is rated like any other, so "Acertei" can mean
   less than it did. Old content has no hints until it is written again, and adding them changes the
-  text of Prática, so that section loses its read mark (D-015). The `athenas-tema` skill keeps the
-  old request until Diogo rewrites it on his PC. The migration (content 0016) only adds a column
-  with a database default: the test suite of the code from before it passes on the new schema, so a
-  rollback of the code alone keeps importing. That old code never writes the column: hints already
-  stored stay as they were, new questions get none, and saving the text again after the update fills
-  them. An export made after this change does not load into the code from before it, which does not
-  know the field. Tests written by the agent: `backend/tests/test_hints_and_ideas.py`.
+  text of Prática, so that section loses its read mark (D-015). A text saved before this change that
+  already had `Dica:` lines gets them as hints when the migration runs: content 0016 adds the column
+  with a database default and then reads each stored text once, as 0005 did for `origem`. From then
+  on the reading leaves those lines out, as it does for every hint. The `athenas-tema` skill keeps
+  the old request until Diogo rewrites it on his PC. The test suite of the code from before the
+  migration passes on the new schema, so a rollback of the code alone keeps importing. That old code
+  never writes the column: hints already stored stay as they were, and questions it imports get
+  none. After the update, only saving such a text again in the subtopic's editor fills them, because
+  pasting the same theme again and `scripts/theme.py push` skip a text that did not change; until
+  then its `Dica:` lines show only in the editor. An export made after this change does not load
+  into the code from before it, which does not know the field. Tests written by the agent:
+  `backend/tests/test_hints_and_ideas.py`.
 
 ### D-081: A reference answer made of key ideas is checked idea by idea, and the app suggests a rating
 
@@ -2864,7 +2869,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - A reference answer is a list of ideas when all of it is one Markdown list, with `-`, `*` or
     `1.`, of two to five top-level items. An indented line continues its item, and blank lines
     between items are fine. Any other shape (a paragraph, one item, six or more, a sentence before
-    or after the list, two lists, a code block) keeps the screen as it was.
+    or after the list, two lists) keeps the screen as it was, and so does an answer with a code
+    block, a stored picture or an `[!ia]` callout anywhere in it, because the checklist shows plain
+    text only.
   - It is computed from the stored answer each time, so content from before gets it when its answer
     already has that shape. No migration.
   - Under "Resposta de referência", each idea is a checkbox. Once one is touched, a line by the

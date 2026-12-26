@@ -313,6 +313,9 @@ def _hints(lines: list[str]) -> list[str]:
 
 def reference_ideas(answer: str) -> list[str]:
     """The key ideas of a reference answer that is one list of 2 to 5 items, or none (D-081)."""
+    # The checklist shows plain text: code, a picture or a callout needs the screen as it was.
+    if [segment.kind for segment in split_segments(answer)] != ["text"]:
+        return []
     ideas: list[list[str]] = []
     kinds = set()
     for line in answer.split("\n"):
@@ -345,6 +348,10 @@ def _reference_answer(lines: list[str]) -> str | None:
                 break
             lines[n] = lines[n].removeprefix(quote[0]).removeprefix(" ")
         answer = "\n".join(lines)
+    if not answer.partition("\n")[0].strip():
+        # An answer that starts under its label, as a list nested in `- Resposta de referência:`,
+        # loses the indent its lines share, or its first item alone would lose it (D-081).
+        answer = dedent(answer)
     return answer.strip() or None
 
 

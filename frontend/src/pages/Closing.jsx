@@ -105,7 +105,8 @@ export default function Closing({ account }) {
                       <dt>Dia da volta</dt>
                       <dd>
                         {dayInWords(closing.return_day)}, com{" "}
-                        {closing.return_with.map((kind) => RETURNS[kind]).join(" e ")}
+                        {/* A server from before D-075 names no reason: its day was the cards'. */}
+                        {(closing.return_with ?? ["reviews"]).map((kind) => RETURNS[kind]).join(" e ")}
                       </dd>
                     </div>
                   )}
