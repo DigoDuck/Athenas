@@ -93,7 +93,11 @@ def _save_content(subtopic, parsed):
 def _sync_questions(subtopic, parsed):
     existing = {q.label: q for q in subtopic.questions.all()}
     for item in parsed.questions:
-        values = {"prompt": item.prompt, "reference_answer": item.reference_answer or ""}
+        values = {
+            "prompt": item.prompt,
+            "reference_answer": item.reference_answer or "",
+            "hints": item.hints,
+        }
         PracticeQuestion.objects.update_or_create(
             subtopic=subtopic, label=item.label, defaults={**values, "archived": False}
         )

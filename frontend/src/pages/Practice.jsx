@@ -28,6 +28,8 @@ import "./study.css";
 // Practice (spec 4.8.3, DECISIONS.md D-021, D-052, D-068): active recall with Markdown rendering,
 // side-by-side comparison after submit, a structured Rubber Duck mirror for free explanations
 // (zero AI in the loop), keyboard shortcuts (Ctrl+Enter, 1/2/3), and 1-click card creation.
+// A question can give hints one at a time before the answer is sent (D-080), and a reference made
+// of key ideas becomes a checklist that suggests a rating, never gives it (D-081).
 
 const ASSESSMENTS = [
   { value: "wrong", label: "Errei", icon: "close", tone: "neutral", key: "1" },
@@ -35,6 +37,11 @@ const ASSESSMENTS = [
   { value: "right", label: "Acertei", icon: "check-circle", tone: "success", key: "3" },
 ];
 const assessmentOf = (value) => ASSESSMENTS.find((a) => a.value === value);
+
+function suggestedBy(marks) {
+  const found = marks.filter(Boolean).length;
+  return assessmentOf(found === 0 ? "wrong" : found === marks.length ? "right" : "partial");
+}
 
 const draftKey = (subtopicId, item) => `athenas:pratica:${subtopicId}:${item.key}`;
 
@@ -461,6 +468,12 @@ function AnswerForm({
   const [storageFailed, setStorageFailed] = useState(false);
   const [creatingCard, setCreatingCard] = useState(false);
   const [cardSaved, setCardSaved] = useState(false);
+  const [hintsOpen, setHintsOpen] = useState(0);
+  // One mark per key idea, null until the first one is touched.
+  const [marks, setMarks] = useState(null);
+  const hints = item.question?.hints ?? [];
+  const ideas = item.question?.reference_ideas ?? [];
+  const suggested = marks && suggestedBy(marks);
   const field = useRef(null);
   const revealed = useRef(null);
 
@@ -533,7 +546,8 @@ function AnswerForm({
     if (!draft.submitted) return undefined;
     function onKeyDown(e) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      // A checkbox takes no digits, so the shortcuts go on working from the list of ideas.
+      if (e.target.closest?.("input:not([type=checkbox]), textarea, select, [contenteditable]")) return;
       const choice = ASSESSMENTS.find((a) => a.key === e.key);
       if (choice) {
         e.preventDefault();
@@ -554,6 +568,11 @@ function AnswerForm({
     const submitDraft = () => {
       if (draft.text.trim()) save({ ...draft, submitted: true });
     };
+    const showHint = () => {
+      setHintsOpen(hintsOpen + 1);
+      // The button leaves with the last hint, so the keyboard goes back to the answer.
+      if (hintsOpen + 1 === hints.length) field.current?.focus();
+    };
     return (
       <form
         onSubmit={(e) => {
@@ -562,6 +581,16 @@ function AnswerForm({
         }}
       >
         <Stack gap={4}>
+          {hints.length > 0 && (
+            <div className="practice__hints" aria-live="polite">
+              {hints.slice(0, hintsOpen).map((hint, i) => (
+                <div key={i} className="practice__hint">
+                  <p className="practice__subtitle">Dica</p>
+                  <Markdown text={hint} />
+                </div>
+              ))}
+            </div>
+          )}
           <TextArea
             ref={field}
             label={item.field}
@@ -582,9 +611,16 @@ function AnswerForm({
             <Button variant="tertiary" onClick={onClose}>
               {item.close ?? "Fechar"}
             </Button>
-            <Button type="submit" disabled={!draft.text.trim()}>
-              Enviar {item.noun}
-            </Button>
+            <Inline gap={2}>
+              {hintsOpen < hints.length && (
+                <Button variant="tertiary" onClick={showHint}>
+                  Pedir uma dica
+                </Button>
+              )}
+              <Button type="submit" disabled={!draft.text.trim()}>
+                Enviar {item.noun}
+              </Button>
+            </Inline>
           </Inline>
         </Stack>
       </form>
@@ -638,7 +674,26 @@ function AnswerForm({
               </p>
               {item.generatedBy && <GeneratedByBadge by={item.generatedBy} />}
             </Inline>
-            {item.referenceSegments?.length ? (
+            {ideas.length > 0 ? (
+              <div role="group" aria-labelledby={`${item.key}-ref`} aria-describedby={`${item.key}-ideas`}>
+                <p id={`${item.key}-ideas`} className="t-meta">
+                  Marque as ideias que aparecem na sua resposta.
+                </p>
+                {ideas.map((idea, i) => (
+                  <label key={i} className="practice__idea">
+                    <input
+                      type="checkbox"
+                      className="study__check"
+                      checked={marks?.[i] ?? false}
+                      onChange={(e) =>
+                        setMarks(ideas.map((_, n) => (n === i ? e.target.checked : (marks?.[n] ?? false))))
+                      }
+                    />
+                    <Markdown text={idea} sources={sourceUrls} />
+                  </label>
+                ))}
+              </div>
+            ) : item.referenceSegments?.length ? (
               <Segments segments={item.referenceSegments} sources={sourceUrls} />
             ) : (
               <div className="t-reading study__body">
@@ -760,6 +815,15 @@ function AnswerForm({
         <legend>Como foi a sua {item.noun}?</legend>
         {creatingCard && <p className="t-meta">Salve ou cancele o cartão antes de avaliar.</p>}
         <ActionError>{error}</ActionError>
+        {ideas.length > 0 && (
+          <p id={`${item.key}-sugestao`} className="practice__suggestion" role="status">
+            {suggested && (
+              <>
+                Pelas ideias marcadas: <strong>{suggested.label}</strong>. A avaliação é sua.
+              </>
+            )}
+          </p>
+        )}
         <Inline gap={3}>
           {ASSESSMENTS.map((a) => (
             <Button
@@ -768,6 +832,8 @@ function AnswerForm({
               icon={a.icon}
               loading={busy === a.value}
               disabled={!event || creatingCard || (busy !== null && busy !== a.value)}
+              className={a === suggested ? "practice__suggested" : undefined}
+              aria-describedby={a === suggested ? `${item.key}-sugestao` : undefined}
               onClick={() => assess(a.value)}
             >
               {a.label} <kbd>{a.key}</kbd>

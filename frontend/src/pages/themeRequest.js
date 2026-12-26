@@ -1,7 +1,7 @@
 // The request the "Novo tema" screen copies for any chat AI (DECISIONS.md D-040). It carries the
-// content contract of spec 4.1, the athenas-tema skill's rules and those of D-073, so a chat answer
-// passes the same parser as a pushed theme. The ## headings are the parser's contract: never reword
-// them.
+// content contract of spec 4.1, the athenas-tema skill's rules and those of D-073, D-080 and D-081,
+// so a chat answer passes the same parser as a pushed theme. The ## headings are the parser's
+// contract: never reword them.
 
 export const LEVELS = [
   ["iniciante", "Iniciante"],
@@ -117,12 +117,19 @@ O que vai em cada título:
 - Fontes: um link por linha, numerados pela ordem: o primeiro é [1], o segundo [2].
 - Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto. Se o tema for um idioma, cada palavra ou expressão nova pede dois cartões, que contam no limite de seis: um para reconhecer, com ela na frente e o significado no verso, e outro para produzir, com o significado na frente e ela no verso.
 
-Em Prática, cada pergunta tem um número e cabe inteira na linha do ###, com a resposta na linha seguinte, assim:
+Em Prática, cada pergunta tem um número e cabe inteira na linha do ###. Abaixo dela vêm duas dicas, uma por linha, e depois a resposta de referência, assim:
 
 ### P1: Qual problema o encapsulamento resolve?
-Resposta de referência: Impede que outro código mude o estado interno do objeto sem passar pelos métodos dele.
+Dica: Pense em quem consegue mudar o estado de um objeto.
+Dica: Compare mudar um dado direto com pedir a mudança ao objeto.
+Resposta de referência:
+- Impede que outro código mude o estado interno direto.
+- Toda mudança passa pelos métodos do objeto.
+- Assim o objeto pode recusar um valor inválido.
 
-Se uma pergunta precisar de código, ponha o código no Exemplo e cite-o na pergunta: o app mostra só a linha do ###.
+A primeira dica aponta para onde olhar e a segunda chega mais perto da resposta, mas nenhuma das duas a entrega. A resposta de referência é uma lista de duas a cinco ideias curtas, uma por linha começando com hífen, sem frase antes nem depois da lista, cada uma uma ideia que a resposta precisa ter. Só quando a pergunta pedir um exemplo meu, a resposta de referência é um exemplo-modelo escrito em um parágrafo, sem lista.
+
+Se uma pergunta precisar de código, ponha o código no Exemplo e cite-o na pergunta: da pergunta, o app mostra só a linha do ###.
 
 Em Flashcards, cada cartão começa com hífen e um número, com a frente e o verso separados por ::, assim:
 

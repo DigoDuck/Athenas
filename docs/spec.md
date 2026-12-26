@@ -136,8 +136,8 @@ Diogo's own text, `DECISIONS.md` D-032).
 **Image**: a picture a block shows, stored in the app with its name, its bytes and its credit:
 who drew it (an AI) or where it came from (page, author, license) (`DECISIONS.md` D-033).
 
-**PracticeQuestion**: subtopic, label (`P1`, `P2`, ...), prompt, reference answer, archived
-flag. The label is the identity `[C2]`.
+**PracticeQuestion**: subtopic, label (`P1`, `P2`, ...), prompt, hints (a list, empty when it has
+none, `DECISIONS.md` D-080), reference answer, archived flag. The label is the identity `[C2]`.
 
 **Attempt**: subtopic, kind (`question` or `explanation`), question (when kind is
 `question`), text, self-assessment (`right`, `partial`, `wrong`), created at. Attempts are
@@ -210,6 +210,8 @@ origem: claude
 ## Confusões comuns
 ## Prática
 ### P1: Qual problema o encapsulamento resolve?
+Dica: Pense em quem consegue mudar o estado de um objeto.
+Dica: Compare mudar um dado direto com pedir a mudança ao objeto.
 Resposta de referência: ...
 ## Resumo para o caderno
 ## Fontes
@@ -222,7 +224,8 @@ Resposta de referência: ...
 
 Headings are matched by their Portuguese text exactly as above. They are part of the contract,
 not UI copy. `origem` is optional: it names the AI that wrote the text, and Diogo's own text has
-none (`DECISIONS.md` D-032). When the text came from the person's own material, "Fontes" ends with
+none (`DECISIONS.md` D-032). The `Dica:` lines are optional, and the word is part of the contract
+too (`DECISIONS.md` D-080). When the text came from the person's own material, "Fontes" ends with
 `- Material próprio: <assunto>`, a source with no link and no number (`DECISIONS.md` D-064). An
 image is a line of its own,
 `![<legenda>](/api/images/<nome>/ "<título opcional>")`, naming an image stored in the app
@@ -238,8 +241,10 @@ image is a line of its own,
 3. A `##` heading not in the contract becomes an `extra` block, kept in its original
    position. Content is never discarded `[C3]`. Text before the first `##` becomes an `extra`
    block with an empty heading (`DECISIONS.md` D-014).
-4. Questions are `### P<n>: <prompt>` under "Prática", followed by an optional line
-   starting with `Resposta de referência:`.
+4. Questions are `### P<n>: <prompt>` under "Prática", followed by any number of optional hint
+   lines starting with `Dica:`, one hint per line, and then by an optional line starting with
+   `Resposta de referência:`. A `Dica:` line after that one belongs to the answer. Hints are never
+   shown in the reading (`DECISIONS.md` D-080).
 5. Cards are list items `- C<n>: <front> :: <back>` under "Flashcards".
 6. On re-import of the same subtopic, identity follows the label `[C2]`:
    - Same label, changed text: the text is updated; attempts and review history are kept.
@@ -389,9 +394,13 @@ return session's reviews count toward them `[Q15]`.
    practice prompt `[Q16]`.
 3. Practice offers questions with a reference answer, and "explain in my words". The
    reference answer is shown only after Diogo submits. Diogo then rates the attempt: right,
-   partial or wrong. Previous attempts are visible for comparison. "Explain in my words" is also
-   the step the reading ends in; after it is sent, the core of the text comes back beside it to
-   check and complete, with the notes taken while reading shown as such (`DECISIONS.md` D-068).
+   partial or wrong. Previous attempts are visible for comparison. Before submitting, he can ask
+   for the question's hints, one at a time (`DECISIONS.md` D-080). When the reference answer is a
+   list of two to five ideas, he marks the ones his answer has and the app suggests a rating: none
+   is wrong, some is partial, all is right. The rating stays his (`DECISIONS.md` D-081). "Explain
+   in my words" is also the step the reading ends in; after it is sent, the core of the text comes
+   back beside it to check and complete, with the notes taken while reading shown as such
+   (`DECISIONS.md` D-068).
 4. Interrupting any activity does not lose progress `[briefing]`: a draft answer and the
    current block survive closing the browser.
 

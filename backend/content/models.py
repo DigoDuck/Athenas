@@ -83,6 +83,9 @@ class PracticeQuestion(models.Model):
     label = models.CharField(max_length=10)
     prompt = models.TextField()
     reference_answer = models.TextField(blank=True)
+    # The `Dica:` lines, in order (D-080). The database default lets code from before this column
+    # keep importing after a rollback.
+    hints = models.JSONField(default=list, db_default=[], blank=True)
     archived = models.BooleanField(default=False)
 
     class Meta:

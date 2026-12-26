@@ -97,6 +97,25 @@
   color: var(--color-text-muted);
 }
 
+/* The hints asked for, above the field. The live region is there before the first one, so it takes
+   back the gap it would leave while empty. */
+.practice__hints {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.practice__hints:empty {
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.practice__hint {
+  max-width: var(--measure-reading);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-background);
+}
+
 /* Side-by-side mirror after submit on desktop; stacks cleanly on narrower windows. */
 .practice__compare {
   display: grid;
@@ -124,6 +143,23 @@
 
 .practice__ref-head .practice__subtitle {
   margin-bottom: 0;
+}
+
+/* One key idea of the reference: the whole row marks it. */
+.practice__idea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.practice__idea:hover {
+  background: var(--color-selected);
 }
 
 .practice__ref-sources {
@@ -242,6 +278,19 @@
   font-size: var(--text-lead);
   font-weight: var(--weight-semibold);
   color: var(--color-heading);
+}
+
+.practice__suggestion {
+  font-size: var(--text-ui);
+}
+
+.practice__suggestion:empty {
+  margin-bottom: calc(-1 * var(--space-3));
+}
+
+/* The line above names the suggestion in words; the tint only points at its button. */
+.practice__suggested:not(:disabled) {
+  background: var(--color-selected);
 }
 
 .practice__saved {

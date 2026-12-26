@@ -10,7 +10,7 @@ from content.models import (
     PracticeQuestion,
     ReviewLog,
 )
-from content.parser import IMAGE_RE, split_segments, without_reference_answers
+from content.parser import IMAGE_RE, reference_ideas, split_segments, without_reference_answers
 from content.questions import choice_note, exam_result
 from content.serializers import ObjectiveQuestionSerializer
 from organization.owners import OwnedRelations
@@ -125,6 +125,7 @@ def serialize_segments(body, owner):
 class PracticeQuestionSerializer(serializers.ModelSerializer):
     prompt_segments = serializers.SerializerMethodField()
     reference_segments = serializers.SerializerMethodField()
+    reference_ideas = serializers.SerializerMethodField()
 
     class Meta:
         model = PracticeQuestion
@@ -135,6 +136,8 @@ class PracticeQuestionSerializer(serializers.ModelSerializer):
             "reference_answer",
             "prompt_segments",
             "reference_segments",
+            "reference_ideas",
+            "hints",
         ]
 
     def get_prompt_segments(self, question):
@@ -142,6 +145,9 @@ class PracticeQuestionSerializer(serializers.ModelSerializer):
 
     def get_reference_segments(self, question):
         return serialize_segments(question.reference_answer, self.context.get("owner"))
+
+    def get_reference_ideas(self, question):
+        return reference_ideas(question.reference_answer)
 
 
 class ReadingBlockSerializer(serializers.ModelSerializer):
