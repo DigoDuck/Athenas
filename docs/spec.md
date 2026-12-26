@@ -325,11 +325,12 @@ image is a line of its own,
    how many they are or for how long, and redoing one of them takes no slot. Reported and
    archived questions stay out. The list is derived from the answers, never stored.
 6. Closing the session (D-069) is a screen of its own, always optional. It asks "o que ficou de
-   hoje?", with the text never required, and says "por hoje está bom", what the next session
-   starts with, as text, and the day of return: the next day, always after today, on which the
-   review queue has a card. It suggests a few minutes before a similar subject and leaves
-   repeating for tomorrow. It offers no new subject and shows no total. Início and the end of a
-   step offer it only when an activity was completed today.
+   hoje?", with the text never required, and says "por hoje está bom", the step "continue where
+   I stopped" leads to (item 2), as text, and the day of return: the next day, always after
+   today, on which the review queue has a card. It suggests a few minutes before a similar
+   subject and leaves repeating for tomorrow. It offers no new subject and shows no total. Início
+   and the end of a step offer it only when an activity was completed today, and the end of a
+   step makes it the step itself only when no step of the session is left.
 
 ### 4.6 Review scheduling (Py-FSRS)
 

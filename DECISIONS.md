@@ -2205,8 +2205,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Questões gains "Para refazer" in Situação, which opens the day's list; the other filters only
     narrow it, and never bring in what the cap left out. Its end leads to the next step of the
     session: the open questions to redo when there are any, also when an objective one was skipped
-    and stays on the list, and then the focus step. In Prática, a question answered again offers
-    that next step too.
+    and stays on the list, and then the focus step. With no objective question left the list says
+    so and offers the same step, because an open one may still wait in Prática. In Prática, a
+    question answered again offers that next step too, and never the objective list: what was
+    skipped there stays in the warm-up of Início.
   - The help of "Chutei" now says that the question returns on another day.
   - The notebook's question still never looks at earlier answers (D-036).
 - Left out: scheduled dates and a ladder of intervals (the full version, a later wave); "Parcial" and
@@ -2242,7 +2244,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     Cartões when the subtopic has no question, and "Pular" in the form keeps what was typed as a
     draft. Read marks, questions and the completion suggestion work the same for someone who always
     skips. While completion is suggested there, "Concluir subtema" is the secondary button, so the
-    reading ends in one primary.
+    reading ends in one primary. In Prática it is secondary too while an answer form is open.
   - Someone who already wrote an explanation is led to the questions, with "Escrever de novo" as the
     quiet option. A completed subtopic keeps its next step first. The reading's payload gains
     `explained` for that. A subtopic with no content has no such panel.
@@ -2318,9 +2320,15 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - The draft stays in the browser per account until it is saved (D-060). An error keeps the text.
   - `GET /api/session/`, `POST /api/home/` and the subtopic screens gain `studied_today`: an
     activity was completed today, and opening the app is not one. With it, the end of a step offers
-    a quiet "Fechar a sessão" beside the focus step, or closing as the step itself when nothing is
-    left, and Início shows "Encerrar por hoje" once the warm-up is empty. None of them shows on a
-    day with nothing done.
+    a quiet "Fechar a sessão" beside the way forward, and Início shows "Encerrar por hoje" once the
+    warm-up is empty. None of them shows on a day with nothing done.
+  - Closing is the step itself, under "Por hoje está bom.", only when no step of the session is
+    left. A step that was only passed over still counts as left: reviews skipped at the opening, or
+    a focus step that is the screen already open, where "Responder próxima" or "Concluir subtema"
+    is the way forward.
+  - In Prática that end of a step shows under a question answered again (D-067) and under the last
+    item left to answer. On a completed subtopic it stands in for the bar of next steps while it
+    shows, so the screen has one group of them.
 - Left out: reading earlier recalls in the app, what the person got right today (H7), the line of
   reason per step (H8), and a day of return for questions. The end of Cartões still leads with the
   next subtopic, because it closes a part and not a subtopic.

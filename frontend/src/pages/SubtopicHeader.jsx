@@ -177,10 +177,10 @@ export function SubtopicParts({
   );
 }
 
-// Where the learner goes next once a subtopic is completed: closing the session leads, and the next
-// subtopic stays one touch away (D-069). `closing={false}` is the end of a part, or a day with no
-// study yet, where the next subtopic leads.
-export function NextUpActions({ nextUp, pendingCards = 0, subtopicId, closing = true }) {
+// Where the learner goes next once a subtopic is completed. With `closing`, a day with study,
+// closing the session leads and the next subtopic stays one touch away (D-069). Without it, the end
+// of a part or a day with no study yet, the next subtopic leads.
+export function NextUpActions({ nextUp, pendingCards = 0, subtopicId, closing }) {
   const nextVariant = closing ? "tertiary" : "primary";
   return (
     <Inline gap={3} justify="center" className="study__next-actions">

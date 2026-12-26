@@ -406,10 +406,18 @@ function BankEnd({ bank, query, onAgain, onAll }) {
       Ver todas, respondidas ou não
     </Button>
   );
-  // Only the state filter is on, so an empty list is the day's, not the filters'.
+  // Only the state filter is on, so an empty list is the day's, not the filters'. An open question
+  // to redo is in Prática, so the session's next step stays here (D-067).
   if (redoing && bank.ids.length === 0 && bankParams(query).length === 1) {
     return (
-      <StateMessage title="Nada para refazer hoje." action={all}>
+      <StateMessage
+        title="Nenhuma questão objetiva para refazer agora."
+        action={
+          <Inline gap={4} justify="center">
+            <SessionNext skip={["reviews", REDO_HREF]} fallback={all} />
+          </Inline>
+        }
+      >
         O que você erra ou chuta volta aqui em outro dia.
       </StateMessage>
     );

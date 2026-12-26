@@ -249,6 +249,11 @@
   color: var(--color-success);
 }
 
+/* The session's next step: its sentence at the start of the row, its actions together at the end. */
+.practice__session > p {
+  margin-inline-end: auto;
+}
+
 .practice__completed-bar {
   background: var(--color-board);
   border-color: var(--color-board-edge);

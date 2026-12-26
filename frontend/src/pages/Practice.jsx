@@ -18,6 +18,7 @@ import {
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
 import { ActionError } from "./forms.jsx";
 import SessionNext from "./SessionNext.jsx";
+import { REDO_HREF } from "./sessionStep.js";
 import { readNotes, Segments, siteName } from "./Study.jsx";
 import SubtopicHeader, { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
@@ -202,6 +203,12 @@ export default function Practice({ subtopicId }) {
   }
 
   const nextQuestion = saved ? nextUnansweredAfter(saved) : null;
+  const savedItem = items.find((item) => item.key === saved);
+  // The session's next step shows under a question answered again (D-067) and under the last item
+  // left to answer, where this screen has no step of its own to offer.
+  const sessionStep =
+    Boolean(savedItem) &&
+    ((savedItem.kind === "question" && attemptsOf(savedItem).length > 1) || !nextQuestion);
 
   return (
     <div className="study study--practice">
@@ -239,6 +246,7 @@ export default function Practice({ subtopicId }) {
                 open={openKey === item.key}
                 justSaved={saved === item.key}
                 nextItem={saved === item.key ? nextQuestion : null}
+                sessionStep={saved === item.key && sessionStep}
                 onOpen={(targetKey = item.key) => {
                   setSaved(null);
                   setFromReading(false);
@@ -260,9 +268,15 @@ export default function Practice({ subtopicId }) {
         <CompletionSuggestion
           key={`${practice.attempts.length}:${practice.study_status}`}
           subtopicId={subtopicId}
-          onCompleted={load}
+          // An open answer form holds the screen's primary action.
+          variant={openKey ? "secondary" : undefined}
+          onCompleted={() => {
+            setSaved(null);
+            load();
+          }}
         />
-        {practice.study_status === "completed" && (
+        {/* While the session's step shows under a saved item, it is the one group of next steps. */}
+        {practice.study_status === "completed" && !sessionStep && (
           <Panel className="practice__completed-bar">
             <Inline justify="between" gap={4}>
               <p className="t-meta">
@@ -295,6 +309,7 @@ function PracticeItem({
   open,
   justSaved,
   nextItem,
+  sessionStep,
   onOpen,
   onClose,
   onSaved,
@@ -395,12 +410,13 @@ function PracticeItem({
             )}
           </Inline>
         )}
-        {/* Answered again, so it may be part of the session's warm-up (D-067). */}
-        {justSaved && !open && item.kind === "question" && attempts.length > 1 && (
-          <Inline justify="between" gap={3}>
+        {/* From here the objective list is not offered again: an open question to redo comes first,
+            then the focus step (D-067). */}
+        {sessionStep && !open && (
+          <Inline justify="end" gap={3} className="practice__session">
             <SessionNext
               variant="secondary"
-              skip={["reviews", `#/pratica/${subtopicId}`, window.location.hash]}
+              skip={["reviews", REDO_HREF, `#/pratica/${subtopicId}`, window.location.hash]}
             />
           </Inline>
         )}
