@@ -100,16 +100,23 @@ export default function Questions({ account }) {
     loadCollections();
   }, [loadCollections]);
 
+  // The filters on screen: an answer to earlier ones, arriving late, is dropped.
+  const latest = useRef(query);
+  useEffect(() => {
+    latest.current = query;
+  }, [query]);
+
   const load = useCallback(
     (keep) =>
       api.get(bankUrl(query)).then(
         (data) => {
+          if (latest.current !== query) return;
           // The reason line follows the list on screen, not a filter whose list is still loading.
           setBank({ ...data, situacao: query.situacao });
           setError(null);
           setIndex(Math.max(0, data.ids.indexOf(keep)));
         },
-        (e) => setError(e.message),
+        (e) => latest.current === query && setError(e.message),
       ),
     [query],
   );
