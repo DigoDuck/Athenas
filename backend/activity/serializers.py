@@ -71,6 +71,7 @@ class ObjectiveAnswerSerializer(OwnedRelations, serializers.ModelSerializer):
             "question",
             "choice",
             "correct",
+            "guessed",
             "answered_at",
             "key",
             "explanation",

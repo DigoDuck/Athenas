@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import {
   Button,
+  Callout,
   GeneratedByBadge,
   Icon,
   Inline,
@@ -11,6 +12,7 @@ import {
   Select,
   Stack,
   StateMessage,
+  Switch,
   Tag,
   TextArea,
   TextField,
@@ -419,6 +421,7 @@ function QuestionCard({ id, position, total, onNext }) {
   const [loadError, setLoadError] = useState(null);
   const [event, setEvent] = useState(null);
   const [choice, setChoice] = useState("");
+  const [guessed, setGuessed] = useState(false);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sendError, setSendError] = useState(null);
@@ -449,7 +452,9 @@ function QuestionCard({ id, position, total, onNext }) {
     try {
       const opened = event ?? (await api.post("/api/events/", { kind: "objective" }));
       setEvent(opened);
-      setResult(await api.post("/api/objective-answers/", { event: opened.id, question: id, choice }));
+      setResult(
+        await api.post("/api/objective-answers/", { event: opened.id, question: id, choice, guessed }),
+      );
     } catch (err) {
       setSendError(`Não foi possível enviar a resposta. ${err.message}`);
     }
@@ -514,14 +519,22 @@ function QuestionCard({ id, position, total, onNext }) {
             </fieldset>
             <ActionError>{sendError}</ActionError>
             {!result && (
-              <Inline justify="between">
-                <Button type="submit" loading={busy} loadingLabel="Enviando…">
-                  Responder
-                </Button>
-                <Button variant="tertiary" onClick={onNext} disabled={busy}>
-                  Pular
-                </Button>
-              </Inline>
+              <>
+                <Switch
+                  label="Chutei"
+                  description="Marque se respondeu sem ter certeza."
+                  checked={guessed}
+                  onChange={(on) => !busy && setGuessed(on)}
+                />
+                <Inline justify="between">
+                  <Button type="submit" loading={busy} loadingLabel="Enviando…">
+                    Responder
+                  </Button>
+                  <Button variant="tertiary" onClick={onNext} disabled={busy}>
+                    Pular
+                  </Button>
+                </Inline>
+              </>
             )}
           </Stack>
         </form>
@@ -570,6 +583,9 @@ function Answered({ result, keyText, id, format, onNext }) {
         <Icon name={result.correct ? "check-circle" : "close"} size={24} />
         {result.correct ? "Você acertou." : `Você errou. Gabarito: ${key}.`}
       </p>
+      {result.guessed && (
+        <Callout variant="info">Você marcou que chutou. Vale ler a explicação com calma.</Callout>
+      )}
       <Stack gap={2}>
         <h3 className="question__subtitle">Explicação</h3>
         <Markdown text={result.explanation} />

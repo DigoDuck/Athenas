@@ -2171,3 +2171,37 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   screen shows it. Read without the median and the cuts above, a few forgotten tabs would make the
   load look larger than it is. Tests written by the agent:
   `backend/tests/test_review_scheduling.py`.
+
+### D-071: "Chutei" marks an answer as a guess, saved with the answer
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (item N3), and it stands
+  only when Diogo merges this PR. It extends D-050: one new field in the history of objective
+  answers.
+- Decision:
+  - `ObjectiveAnswer` gains `guessed`, false by default, in an additive migration. No answer
+    already in history is rewritten: the ones from before read as not marked.
+  - In Questões, before the key appears, an optional "Chutei" switch sits above "Responder". It
+    starts off in each question and never blocks the answer.
+  - The mark is the person's own, made at the moment of the answer and sent with it. It can never
+    be added or removed later, like the rest of the answer.
+  - After a marked answer, right or wrong, a line above the explanation says that it is worth
+    reading calmly. The verdict stays as it was.
+  - No number changes. A right guess is still right in Acertadas and Erradas, in Desempenho
+    (D-055) and in the simulado's result.
+  - A simulado records its answers with `guessed` false: its choices are drafts, answered with the
+    key hidden until the end, and its screen has no switch.
+- Left out: confidence levels, the simulado, open questions, cards, and the list of what returns on
+  another day. That list is D-067, which can read `guessed` from the latest answer; until it does,
+  the switch's help text promises no return.
+- Why: a right guess looks like knowledge, and today it leaves "Não respondidas" with nothing to
+  tell it apart. The explanation matters most there: in the plan's sources, feedback on a right
+  answer given with low confidence helped retention.
+- Measure: it serves "erro recuperado", the read-only measure of the D-067 list (plan, "Como medir
+  se funcionou"), and calibration later. By itself it is expected to move nothing measurable:
+  declaring confidence does not teach (in the direct test the plan cites, 32% against 33%). The
+  failure threshold and the guard are written before publishing, after the baseline is measured.
+- Cost and risks: one more control on the answer screen, and one more Tab stop before "Responder".
+  People may ignore it or mark everything, and then the mark says nothing. An unmarked answer means
+  "not marked", never "was sure". Tests written by the agent:
+  `backend/tests/test_objective_questions.py` and one assert in `test_mock_exams.py`.

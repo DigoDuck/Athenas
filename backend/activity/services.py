@@ -115,7 +115,7 @@ def record_review(event, *, flashcard, rating) -> ReviewLog:
 
 
 @transaction.atomic
-def record_objective_answer(event, *, question, choice) -> ObjectiveAnswer:
+def record_objective_answer(event, *, question, choice, guessed=False) -> ObjectiveAnswer:
     """Answering finishes the event, so a day with answers is a day of use (D-050)."""
     if event.kind != Kind.OBJECTIVE:
         raise ValueError("Só um evento de questão objetiva recebe uma resposta.")
@@ -123,7 +123,7 @@ def record_objective_answer(event, *, question, choice) -> ObjectiveAnswer:
         raise ValueError("Esta questão saiu do banco.")
     complete_activity(event)
     return ObjectiveAnswer.objects.create(
-        question=question, choice=choice, correct=choice == question.key
+        question=question, choice=choice, correct=choice == question.key, guessed=guessed
     )
 
 

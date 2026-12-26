@@ -105,6 +105,7 @@ def test_a_simulado_hides_the_key_until_it_ends_and_then_records_answers(client,
     assert {i["key"] for i in done["items"]} == {"A"}
     assert again["finished_at"] == done["finished_at"]
     assert ObjectiveAnswer.objects.count() == 3
+    assert not ObjectiveAnswer.objects.filter(guessed=True).exists()  # no "Chutei" here (D-071)
     events = SessionEvent.objects.filter(kind="objective")
     assert events.count() == 3 and not events.filter(completed_at=None).exists()
     wrong = {i["question"]["id"] for i in done["items"][1:3]}

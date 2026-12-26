@@ -90,9 +90,9 @@ def bank(client, query=""):
     return response.json()
 
 
-def answer(client, question_id, choice):
+def answer(client, question_id, choice, **extra):
     event = send(client, "/api/events/", {"kind": "objective"}).json()["id"]
-    body = {"event": event, "question": question_id, "choice": choice}
+    body = {"event": event, "question": question_id, "choice": choice, **extra}
     return send(client, "/api/objective-answers/", body)
 
 
@@ -355,6 +355,28 @@ def test_an_answer_needs_a_letter_of_its_format_and_ends_one_event_once(client, 
     assert list(q.answers.values_list("choice", flat=True)) == ["E"]
 
 
+def test_a_guess_is_saved_with_its_answer_and_changes_no_number(client, owner):
+    q, missed = make(owner), make(owner)
+
+    unmarked = answer(client, q.id, "A")
+    right = answer(client, q.id, "A", guessed=True)
+    wrong = answer(client, missed.id, "B", guessed=True)
+
+    assert [r.status_code for r in (unmarked, right, wrong)] == [201, 201, 201]
+    returned = [(r.json()["correct"], r.json()["guessed"]) for r in (unmarked, right, wrong)]
+    assert returned == [(True, False), (True, True), (False, True)]
+    assert list(q.answers.values_list("correct", "guessed")) == [(True, False), (True, True)]
+    # A right guess is still a right answer in the bank's filters and in Desempenho (D-055).
+    assert bank(client, "state=acertadas")["ids"] == [q.id]
+    assert bank(client, "state=erradas")["ids"] == [missed.id]
+    assert questions.performance(owner)["disciplines"][0]["last_7"]["answered"] == 2
+    exported = [json.dumps(row) for row in json.loads(owner_export(owner))]
+    assert sum('"guessed": true' in row for row in exported) == 2
+
+    assert answer(client, q.id, "A", guessed="talvez").status_code == 400
+    assert q.answers.count() == 2
+
+
 def test_not_answered_wrong_and_right_follow_the_latest_answer(client, owner):
     untouched, missed, fixed = make(owner), make(owner), make(owner)
     answer(client, missed.id, "B")
@@ -393,6 +415,7 @@ def test_another_persons_questions_are_not_found_and_not_answerable(client, owne
     assert client.get(f"/api/objective-questions/{theirs.id}/").status_code == 404
     assert send(client, f"/api/objective-questions/{theirs.id}/report/", {}).status_code == 404
     assert answer(client, theirs.id, "A").status_code == 400
+    assert answer(client, theirs.id, "A", guessed=True).status_code == 400
     assert client.get(f"/api/generations/{job.id}/").status_code == 404
     assert not theirs.answers.exists()
 

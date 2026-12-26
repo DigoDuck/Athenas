@@ -331,6 +331,8 @@ class ObjectiveAnswer(models.Model):
     choice = models.CharField(max_length=1)
     # Against the key when answered, so a later fix of the key never rewrites history.
     correct = models.BooleanField()
+    # On the answer because history is never edited: the mark is saved with it or never (D-071).
+    guessed = models.BooleanField(default=False)
     answered_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
