@@ -1,6 +1,7 @@
 // The request the "Novo tema" screen copies for any chat AI (DECISIONS.md D-040). It carries the
-// content contract of spec 4.1 and the athenas-tema skill's rules, so a chat answer passes the
-// same parser as a pushed theme. The ## headings are the parser's contract: never reword them.
+// content contract of spec 4.1, the athenas-tema skill's rules and those of D-073, so a chat answer
+// passes the same parser as a pushed theme. The ## headings are the parser's contract: never reword
+// them.
 
 export const LEVELS = [
   ["iniciante", "Iniciante"],
@@ -108,13 +109,13 @@ O que vai em cada título:
 - Objetivo: uma frase com o que vou conseguir fazer depois do subtema.
 - Pré-requisitos: o que preciso saber antes, em uma ou duas linhas.
 - Ideia central: duas a quatro frases que se sustentam sozinhas.
-- Explicação: ${from.words}, com as suas palavras, dividida em duas a quatro partes, cada uma com um subtítulo ###. Explique o porquê e o mecanismo, como a coisa funciona por dentro, e não só o que ela é. Inclua ao menos um caso limite ou um contraexemplo.
-- Exemplo: concreto e comentado passo a passo: o que cada parte faz e o que muda se você alterar uma delas. Código para programação; frases em contexto para inglês.
+- Explicação: ${from.words}, com as suas palavras, dividida em duas a quatro partes, cada uma com um subtítulo ### e uma ideia só. Explique o porquê e o mecanismo, como a coisa funciona por dentro, e não só o que ela é. Inclua ao menos um caso limite ou um contraexemplo. Deixe de fora curiosidades e histórias que não sirvam ao Objetivo.
+- Exemplo: dois ou três exemplos concretos da mesma ideia, em situações que pareçam diferentes. Comente o primeiro passo a passo: o que cada parte faz e o que muda se você alterar uma delas. Os outros são curtos, de poucas linhas, e dizem onde a mesma ideia aparece. Se o tema for de programação, use código e, no primeiro exemplo, abra cada passo com um comentário que diz o que ele alcança, não o comando que ele usa. Se o tema for um idioma, use frases em contexto.
 - Confusões comuns: de dois a quatro enganos, cada um com a correção.
 - Prática: de duas a quatro perguntas, e ao menos uma pede para aplicar, não só lembrar.
 - Resumo para o caderno: de quatro a oito linhas curtas, para eu copiar à mão.
 - Fontes: um link por linha, numerados pela ordem: o primeiro é [1], o segundo [2].
-- Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto.
+- Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto. Se o tema for um idioma, cada palavra ou expressão nova pede dois cartões, que contam no limite de seis: um para reconhecer, com ela na frente e o significado no verso, e outro para produzir, com o significado na frente e ela no verso.
 
 Em Prática, cada pergunta tem um número e cabe inteira na linha do ###, com a resposta na linha seguinte, assim:
 

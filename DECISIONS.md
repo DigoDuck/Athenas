@@ -2205,3 +2205,46 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   People may ignore it or mark everything, and then the mark says nothing. An unmarked answer means
   "not marked", never "was sure". Tests written by the agent:
   `backend/tests/test_objective_questions.py` and one assert in `test_mock_exams.py`.
+
+### D-073: The theme request asks for one idea per part, varied examples, labeled steps and cards in two directions
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo", ideas B2 and N10); the option taken is the plan's recommendation, and it
+  stands only when Diogo merges this PR.
+- Decision:
+  - It extends D-040, D-049 and D-064: the text of the request in "Novo tema" changes, the same for
+    "Copiar pedido" and "Gerar com IA", with "Seu material" empty or filled. The empty-field request
+    is no longer the one from before D-064; this is its new version. No parser, contract or spec
+    rule changes.
+  - Explicação: one idea per part, and no curiosity or story that does not serve the Objetivo.
+  - Exemplo: two or three examples of the same idea in situations that look different. Only the
+    first is commented step by step; the others are a few lines each.
+  - The request knows the subject only as free text (theme and area, D-063), so the rules of one
+    subject are conditional. "Se o tema for de programação": each step of the first example opens
+    with a code comment that says what the step achieves. A comment, and not a heading, because the
+    request allows no other `##` and the label then stays next to its code. "Se o tema for um
+    idioma": each new word or expression gets two ordinary cards, with a label each, one to
+    recognize it and one to produce it.
+  - The two cards count toward the limit of six per subtopic, which does not grow. Every card still
+    enters pending and is approved one by one.
+  - Images stay out of this path (D-033, D-040).
+  - It changes only what is generated from then on. Subtopics that exist keep their text.
+- Measure: none in the app. The plan ties the rules to evidence on splitting text, irrelevant detail
+  and transfer. The check is to read one generated subtopic per kind of theme (programming, a
+  language, another subject) before anyone else uses it. As there is no measure, there is no
+  baseline to take; if Diogo picks one, its failure threshold and guard are written before
+  publishing, after the baseline.
+- Left out: images; the `athenas-tema` skill, which still has the old rules and needs the same
+  wording applied by Diogo or a local session (the plan's figure next to the passage belongs only
+  there); the objective questions prompt; hints (N9).
+- Why: the request already asked for parts with a subtitle, a commented example, a limit case and a
+  question of applying, so only what was missing was added, inside the lines that existed.
+- Cost and risks: the request grows by 622 characters. That is well under one US cent per run at the
+  input price in `content/ai.py`, by an estimate of its tokens; the cost of the longer answer was not
+  measured. More examples can stretch a subtopic past its 20 to 40 minutes: the word limit of
+  Explicação did not change and the extra examples are a few lines each, but nothing checks it. In a
+  language theme each word takes two cards to approve instead of one, which weighs on the rule of
+  little time managing material; the limit of six keeps the total where it was, at the price of at
+  most three words per subtopic. Not verified against the real API: the session that wrote it had no
+  key, so whether a model follows the rules is unknown. No automated test pins the text of the
+  request, before or after this change. No migration.
