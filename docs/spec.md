@@ -322,7 +322,8 @@ image is a line of its own,
 3. If 3 or more days passed without a session, the home screen opens in a return session
    instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, the due
    cards most likely to be recalled and no new one (D-078), and "continue" is only the point
-   where Diogo stopped (D-066).
+   where Diogo stopped (D-066). Once it has no review left, the warm-up goes on as on any day,
+   with the questions to redo and the new cards (D-082).
 4. A concept can be added to a track before it has content.
 5. A question already answered returns in the warm-up on set days, after the reviews (D-067,
    D-075). Each day counts by its worst answer: a miss (wrong, or marked "Chutei"), partial, or
@@ -370,7 +371,9 @@ image is a line of its own,
 After 3 or more days without a session, the app opens a return session: the point where Diogo
 stopped and at most 5 reviews: the due cards most likely to be recalled, with no new card
 (D-078). With fewer than 5 due, it has only those. No text mentions the absence `[R4]`. The
-questions to redo (4.5.5) wait until it ends, because finishing one would end it (D-026, D-067).
+questions to redo (4.5.5) and the new cards wait while it has a review left, because finishing a
+question would end it (D-026, D-067). With no review left, from the start or after the last one,
+they show within the normal caps (D-082).
 
 "3 or more days without a session" means at least 3 full Bahia calendar days with no completed
 activity between the last day with a session and today. Example: last session on Monday, the

@@ -210,6 +210,25 @@ def test_new_cards_wait_until_the_return_session_ends(owner, subtopic):
     assert DailyReviewQueue.objects.get().offered == 10
 
 
+def test_a_review_cap_below_5_is_the_cap_of_a_return_session_too(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    settings = Settings.load(owner)
+    settings.review_cap, settings.new_card_cap = 3, 3
+    settings.save()
+    due = make_due(8, now=FRIDAY)
+
+    picked = queue_ids(owner, FRIDAY)
+    assert picked == due[:4:-1]
+
+    for card in Flashcard.objects.filter(id__in=picked):
+        rate_card(card, "good", now=FRIDAY, enable_fuzzing=False)
+
+    # Five reviews will never come, and with the day's cap spent it holds nothing back (D-082).
+    assert in_return_session(owner, now=FRIDAY) is True
+    assert review_cap_today(owner, now=FRIDAY) is None
+    assert queue_ids(owner, FRIDAY) == []
+
+
 def test_home_leads_with_the_last_block_opened_and_each_tracks_next_step(owner, subtopic, client):
     other = Subtopic.objects.create(concept=subtopic.concept, name="Herança")
     start_activity(Kind.READING, owner=owner, subtopic=subtopic, block_order=0)

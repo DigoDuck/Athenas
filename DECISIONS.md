@@ -457,7 +457,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Risk: reading a block before reviewing ends the return session, and that day's reviews then
   follow the normal cap. With fewer than 5 cards to review, the home screen keeps the return
   layout until another activity is completed that day.
-- Note: how a return session picks its cards, new ones first, is superseded by D-078.
+- Note: how a return session picks its cards, new ones first, is superseded by D-078, and what it
+  holds back once it has no review left by D-082.
 
 ### D-028: Backup layout, and how the 30-day retention reaches the vault
 
@@ -2261,7 +2262,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   count as given on that day, which can take questions off that day's list with nothing redone. Two
   more queries on each load of Início and of the session. Tests written by the agent:
   `backend/tests/test_missed.py`.
-- Note: what is on the list, "Parcial" staying out and the order are superseded by D-075.
+- Note: what is on the list, "Parcial" staying out and the order are superseded by D-075, and when
+  a return session shows the list by D-082.
 
 ### D-068: The reading ends in recall, with the text out of sight and one touch to skip
 
@@ -2623,9 +2625,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - The order is the lower step first, then the earlier return day, then objective before open, then
     id. The first 5 are the day's list (`MISSED_CAP`, unchanged). What the cap leaves out keeps its
     return day and competes again the next day, and no screen counts it.
-  - A return session still has none of these questions (D-026, D-067). The API keys and "Para
-    refazer" stay as they are. The empty state of "Para refazer" now says that right answers return
-    too, later.
+  - A return session has none of these questions while it has a review left (D-026, D-067, D-082).
+    The API keys and "Para refazer" stay as they are. The empty state of "Para refazer" now says
+    that right answers return too, later.
   - The day of return of D-069 counts questions: it is the earlier of the cards' day and the first
     day, always after today, with a question to redo. `GET /api/session/closing/` gains
     `return_with`, which says whether reviews, questions or both return on that day, and the screen
@@ -2653,7 +2655,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - The simulado caveat of D-067 still holds: one left open is handed in by the first read after its
     time, and its answers count on that day.
   - After 3 or more days away, the day of return opens as a return session, and its questions show
-    only once that session ends (D-026).
+    after its reviews, at once when it has none (D-082).
   - No migration. Tests written by the agent: `backend/tests/test_missed.py` and
     `backend/tests/test_session_closing.py`.
 
@@ -2731,8 +2733,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - It changes D-026, and makes an exception to spec 4.6.5 and D-011: in a return session, the at
     most 5 cards are the due cards with the highest retrievability, not the lowest, and no new card
     enters. With fewer than 5 due cards, the session has only those. When it ends (D-026 keeps
-    saying when), the rest of the day follows the normal rule, and the cards already reviewed count
-    toward the cap.
+    saying when) or has no review left (D-082), the rest of the day follows the normal rule, and the
+    cards already reviewed count toward the cap.
   - "Revisões de hoje: N", Revisões, the dot in the navigation, the marks of the Biblioteca and the
     day's stored queue (D-041) read the same function, so they follow with no change of their own.
     N still never exceeds the remaining cap and drops by one for each card rated.
@@ -2756,10 +2758,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost and risks:
   - Someone with a long pile sees no new card for days, and nothing tells them.
   - In a return session the most forgotten cards wait longer.
-  - Someone back after days with new cards and nothing due sees no card until the return session
-    ends, which then takes an activity other than a review (reading, a question). If nothing is
-    completed on the day, the next day opens in a return session too, so the day of return shown on
-    the closing screen can be a day whose only cards are new ones waiting for it to end.
+  - Someone back after days with new cards and something due sees the new ones only after the last
+    due card of the return session is rated. With nothing due they come at once, within the normal
+    caps (D-082).
   - Tests written by the agent: `backend/tests/test_review_scheduling.py`,
     `backend/tests/test_home.py` and `backend/tests/test_session_closing.py`.
 
@@ -2888,3 +2889,41 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   was a list of steps or examples, not of ideas, gets the checklist too. The checklist shows only
   for references in that exact shape. Tests written by the agent:
   `backend/tests/test_hints_and_ideas.py`.
+
+### D-082: A return session holds questions and new cards back only while it has a review
+
+- Date: 2026-12-26. Source: the review of this same PR (thread "Implementar as melhorias do
+  estudo"), which followed the day of return of D-075 to the letter and found no question on it; the
+  option taken is the reviewers' recommendation, and it stands only when Diogo merges this PR.
+- Context: D-067 keeps the questions to redo out of a return session, because finishing one ends it
+  and lifts its cap of 5 reviews (D-026), and D-078 keeps new cards out of it. D-026 ends a return
+  session after 5 reviews or another activity. With fewer than 5 cards due, or a review cap below 5,
+  the reviews never end it. So a day of return named for its questions (D-075), reached after 3 or
+  more days away, showed none of them until something else was completed, and someone with new
+  cards and nothing due saw no card on that day or on any day after it.
+- Decision:
+  - It changes D-026, D-067, D-075 and D-078, and spec 4.5.3 and 4.7. A return session holds the
+    questions to redo and the new cards back only while its queue has a review to offer. With none,
+    from the start or after the last one, the day's queue follows the normal caps and order (spec
+    4.6), the cards already reviewed counting toward them, and the warm-up and "Para refazer" show
+    the day's questions.
+  - The queue decides, not whether a card is due: with a review cap below 5, cards can still be due
+    when the return session has nothing more to offer.
+  - When a return session is on and when it ends stay as D-026 says. So does what Início shows in
+    it: the point where the person stopped, with no next steps and no flagged subtopics, until
+    another activity is completed.
+  - Nothing changes while a review is left: at most 5, the due cards most likely to be recalled, no
+    new card and no question (D-078).
+- Left out: ending the return session itself when its queue empties, which would also change what
+  Início shows after an absence; a cap of its own for the new cards of such a day; any text on the
+  screen about it.
+- Why: the hold exists to protect the first reviews of a return. With none left it protects
+  nothing, and it kept back what the closing screen had named for that day.
+- Cost and risks:
+  - Someone back after days with nothing due gets the day's new cards at once, up to their own cap
+    for new cards, where D-078 gave none and D-026 at most 5.
+  - With fewer than 5 cards due, the new cards and the questions come right after the last review,
+    with no need for 5.
+  - Each read in a return session builds the review queue once more, to know whether it has a card.
+  - No migration. Tests written by the agent: `backend/tests/test_session_closing.py`,
+    `backend/tests/test_missed.py` and `backend/tests/test_home.py`.

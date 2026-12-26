@@ -28,6 +28,7 @@ from content.models import (
     PracticeQuestion,
 )
 from content.parser import parse_markdown
+from content.questions import bank
 from content.services import (
     create_manual_card,
     import_content,
@@ -285,6 +286,60 @@ def test_the_day_of_return_is_a_day_whose_queue_has_a_card(owner, subtopic):
     noon = datetime(day.year, day.month, day.day, 12, tzinfo=BAHIA)
     assert reviews_today(owner, now=noon) == 1
     assert reviews_today(owner, now=noon - timedelta(days=1)) == 0
+
+
+def noon_of(day):
+    return datetime(day.year, day.month, day.day, 12, tzinfo=BAHIA)
+
+
+def test_a_day_of_return_with_questions_shows_them_after_the_absence(owner, subtopic):
+    # A first right answer comes back in 21 days. Followed to the letter, that day opens as a
+    # return session, and one with no review holds nothing back (D-082).
+    finish(owner, NOW)
+    question = objective(subtopic, (0, True, False))
+    day, kinds = day_of_return(owner)
+    assert (day, kinds) == (date(2026, 11, 27), ["questions"])
+
+    for when in (noon_of(day), noon_of(day) + timedelta(days=1)):
+        assert in_return_session(owner, now=when) is True
+        assert session_state(owner, now=when)["warmup"]["missed"] == 1
+        assert open_home(owner, now=when)["warmup"]["missed"] == 1
+        assert list(bank(owner, state="refazer", now=when)) == [question]
+
+
+def test_on_a_day_of_return_the_questions_follow_the_last_review(owner, subtopic):
+    finish(owner, NOW)
+    card = make_card(subtopic, due=NOW + timedelta(days=7))
+    practice(subtopic, (0, "partial"))
+    day, kinds = day_of_return(owner)
+    assert (day, kinds) == (date(2026, 11, 13), ["reviews", "questions"])
+
+    def warmup():
+        state = session_state(owner, now=noon_of(day))["warmup"]
+        return state["reviews"], state["missed"]
+
+    # While the return session has a review, only that: redoing a question would end it (D-026).
+    assert warmup() == (1, 0)
+    rate_card(card, "good", now=noon_of(day), enable_fuzzing=False)
+    # One review does not end it, and it has no other left to protect.
+    assert in_return_session(owner, now=noon_of(day)) is True
+    assert warmup() == (0, 1)
+
+
+def test_a_return_session_with_no_review_takes_the_new_cards(owner, subtopic):
+    # Someone with only cards, back after days away: nothing is due, so nothing can end the return
+    # session, and the new cards must not wait for it forever (D-082).
+    finish(owner, NOW - timedelta(days=5))
+    make_card(subtopic)
+    make_card(subtopic, due=NOW + timedelta(days=300))
+
+    for when in (NOW, NOW + timedelta(days=1), NOW + timedelta(days=30)):
+        assert in_return_session(owner, now=when) is True
+        assert session_state(owner, now=when)["warmup"]["reviews"] == 1
+        # The day the closing names is a day whose queue has a card.
+        day = session_closing(owner, now=when)["return_day"]
+        assert day == timezone.localdate(when) + timedelta(days=1)
+        assert session_state(owner, now=noon_of(day))["warmup"]["reviews"] == 1
 
 
 def test_without_an_active_card_of_ones_own_there_is_no_day_of_return(owner, subtopic):

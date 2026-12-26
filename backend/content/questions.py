@@ -205,9 +205,9 @@ def bank(
         )
     elif state == "refazer":
         # Imported here because `activity.services` imports this module.
-        from activity.services import in_return_session
+        from activity.services import review_cap_today
 
-        ids = [] if in_return_session(owner, now=now) else missed_today(owner, now=now)[0]
+        ids = [] if review_cap_today(owner, now=now) else missed_today(owner, now=now)[0]
         # By id, never the sliced queryset, so the result can still be filtered and counted.
         rows = rows.filter(pk__in=ids)
         rows = rows.order_by(Case(*[When(pk=pk, then=Value(n)) for n, pk in enumerate(ids)]))
@@ -216,8 +216,8 @@ def bank(
 
 def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]:
     """What is left to redo today: ids of objective questions, then open questions, each in the
-    order of the day's list (D-075). Derived on every call, never stored. A return session has only
-    its reviews, so callers check `in_return_session` first."""
+    order of the day's list (D-075). Derived on every call, never stored. A return session with a
+    review left has only that, so callers check `review_cap_today` first (D-082)."""
     today = timezone.localdate(now)
     waiting = []
     for key, (offered, days) in _day_results(owner).items():

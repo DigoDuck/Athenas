@@ -10,8 +10,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from activity.models import SessionEvent
-from activity.services import open_home, session_state
-from content.models import Attempt, ObjectiveAnswer, ObjectiveQuestion, PracticeQuestion
+from activity.services import in_return_session, open_home, session_state
+from content.models import (
+    Attempt,
+    Flashcard,
+    ObjectiveAnswer,
+    ObjectiveQuestion,
+    PracticeQuestion,
+)
 from content.questions import (
     bank,
     facets,
@@ -20,6 +26,7 @@ from content.questions import (
     report,
     save_collection,
 )
+from content.services import create_manual_card, rate_card
 from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from django.db import DatabaseError
@@ -286,7 +293,7 @@ def test_explanations_never_return(owner):
 
 def test_the_order_is_the_step_then_the_return_day_then_objective_first(owner):
     # Created in the opposite order of the list, so ids alone would fail.
-    third = both(owner, (0, True))  # step 3, back on day 21
+    third = both(owner, (-5, True))  # step 3, back on day 16: the earliest day, and still last
     second = both(owner, (13, False), (14, True))  # step 2, back on day 21
     recent = practice(owner, (day(20), "wrong"))  # step 1, back on day 21
     older = practice(owner, (day(18), "wrong"))  # step 1, back on day 19
@@ -355,18 +362,28 @@ def test_redoing_what_the_cap_left_out_takes_no_slot(owner):
     assert warmup(owner, TUESDAY) == (5, {"kind": "objective", "then": None})
 
 
-def test_a_return_session_has_only_its_reviews(owner):
+def test_a_return_session_has_only_its_reviews_while_it_has_one(owner):
     objective(owner, (MONDAY, False))
     practice(owner, (MONDAY, "wrong"))
     SessionEvent.objects.create(
         owner=owner, kind="objective", started_at=MONDAY, completed_at=MONDAY
     )
+    card = create_manual_card(front="Frente", back="Verso", concept=concept_of(owner))
+    rate_card(card, "good", now=MONDAY - timedelta(days=30), enable_fuzzing=False)
+    Flashcard.objects.filter(pk=card.pk).update(due=MONDAY)
     friday = MONDAY + timedelta(days=4)
 
     assert warmup(owner, THURSDAY)[0] == 2
     assert warmup(owner, friday) == NOTHING
     assert open_home(owner, now=friday)["warmup"]["missed"] == 0
     assert not bank(owner, state="refazer", now=friday).exists()
+
+    # With its last review done it is not over (D-026), and holds the questions no more (D-082).
+    rate_card(card, "good", now=friday, enable_fuzzing=False)
+    assert in_return_session(owner, now=friday)
+    assert warmup(owner, friday)[0] == 2
+    assert open_home(owner, now=friday)["warmup"]["missed"] == 2
+    assert bank(owner, state="refazer", now=friday).count() == 1
 
 
 def test_another_persons_misses_never_appear(owner):

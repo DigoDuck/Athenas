@@ -314,8 +314,16 @@ def in_return_session(owner, *, now=None) -> bool:
 
 
 def review_cap_today(owner, *, now=None):
-    """The return session's cap, or None for the normal caps (DECISIONS.md D-026)."""
-    return RETURN_SESSION_REVIEWS if in_return_session(owner, now=now) else None
+    """The return session's cap while it has a review to offer, or None for the normal caps
+    (DECISIONS.md D-026, D-082)."""
+    return _return_cap(owner, now, in_return_session(owner, now=now))
+
+
+def _return_cap(owner, now, returning):
+    # With no review left, from the start or after the last one, a return session holds nothing
+    # back: its questions and new cards would otherwise wait for an end that may never come.
+    cap = RETURN_SESSION_REVIEWS
+    return cap if returning and reviews_today_peek(owner, now=now, return_cap=cap) else None
 
 
 def subtopic_station(subtopic, owner) -> dict:
@@ -407,10 +415,12 @@ def session_closing(owner, *, now=None) -> dict:
 def _warmup(owner, now, returning, record_offer):
     # Início and Revisões record the day's offered queue; asking for the session does not (D-041).
     count = reviews_today if record_offer else reviews_today_peek
-    # Only the reviews: finishing anything else would end the return session (D-026, D-067).
-    missed, missed_next = (0, None) if returning else _missed(owner, now)
+    cap = _return_cap(owner, now, returning)
+    # While a return session has a review, only that: finishing anything else would end it
+    # (D-026, D-067, D-082).
+    missed, missed_next = (0, None) if cap else _missed(owner, now)
     return {
-        "reviews": count(owner, now=now, return_cap=RETURN_SESSION_REVIEWS if returning else None),
+        "reviews": count(owner, now=now, return_cap=cap),
         "missed": missed,
         "missed_next": missed_next,
     }
