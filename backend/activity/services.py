@@ -370,12 +370,12 @@ def subtopic_station(subtopic, owner) -> dict:
     }
 
 
-def session_state(owner, *, now=None, record_offer=False) -> dict:
+def session_state(owner, *, now=None) -> dict:
     """Where today's guided session stands: what is left of the warm-up, then the focus step
-    (D-066)."""
+    (D-066). It writes nothing."""
     returning = in_return_session(owner, now=now)
     return {
-        "warmup": _warmup(owner, now, returning, record_offer),
+        "warmup": _warmup(owner, now, returning, record_offer=False),
         "resume": _focus_step(owner, returning),
         "studied_today": studied_today(owner, now=now),
     }
@@ -400,7 +400,7 @@ def session_closing(owner, *, now=None) -> dict:
 
 
 def _warmup(owner, now, returning, record_offer):
-    # Only the home screen records the day's offered queue (D-041).
+    # Início and Revisões record the day's offered queue; asking for the session does not (D-041).
     count = reviews_today if record_offer else reviews_today_peek
     # Only the reviews: finishing anything else would end the return session (D-026, D-067).
     missed, missed_next = (0, None) if returning else _missed(owner, now)

@@ -2156,10 +2156,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     another activity ends it, and the second action is the point where the person stopped. No text
     mentions the absence.
   - The end of the review queue leads to the focus step instead of back to Início.
-  - `GET /api/session/` answers what is left of the warm-up and the focus step. It is read-only: only
-    `POST /api/home/` records `app_opened` and the day's offered queue (D-041). `POST /api/home/`
-    gains `warmup`, and its `resume` in a return session is now the last stop as a reading step,
-    which the screen used to work out by itself.
+  - `GET /api/session/` answers what is left of the warm-up and the focus step. It is read-only:
+    `app_opened` is recorded only by `POST /api/home/`, and the day's offered queue by it and by
+    Revisões (D-041). `POST /api/home/` gains `warmup`, and its `resume` in a return session is now
+    the last stop as a reading step, which the screen used to work out by itself.
 - Left out: the questions missed on another day (`missed` answers 0 until D-067), closing the
   session, and a session sized to the time the person has. No setting turns the warm-up off.
 - Why: the firm reason is practical, people reach their reviews when the session opens with them.
