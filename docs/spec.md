@@ -352,7 +352,9 @@ session's reviews count toward them `[Q15]`.
 1. Study shows the whole subtopic on one page, in the document's order, which the template
    keeps in contract order, with extra blocks in their original position (`DECISIONS.md` D-020,
    D-023). A block is read once the reader scrolls to its end; the cards are a part of their own
-   beside reading and practice (`DECISIONS.md` D-051).
+   beside reading and practice (`DECISIONS.md` D-051). The reading ends by asking for recall:
+   with the text out of sight, the person writes what they remember, or skips in one touch
+   (`DECISIONS.md` D-068).
 2. Notebook mode is a separate presentation for copying into a paper notebook: clear titles,
    short definitions, essential points, selected examples. It can end with one
    "explain in my words" prompt or one question to answer without looking `[briefing]`.
@@ -360,7 +362,9 @@ session's reviews count toward them `[Q15]`.
    practice prompt `[Q16]`.
 3. Practice offers questions with a reference answer, and "explain in my words". The
    reference answer is shown only after Diogo submits. Diogo then rates the attempt: right,
-   partial or wrong. Previous attempts are visible for comparison.
+   partial or wrong. Previous attempts are visible for comparison. "Explain in my words" is also
+   the step the reading ends in; after it is sent, the core of the text comes back beside it to
+   check and complete, with the notes taken while reading shown as such (`DECISIONS.md` D-068).
 4. Interrupting any activity does not lose progress `[briefing]`: a draft answer and the
    current block survive closing the browser.
 

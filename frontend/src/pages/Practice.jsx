@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { api } from "../api.js";
 import {
@@ -17,13 +18,13 @@ import {
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
 import { ActionError } from "./forms.jsx";
 import SessionNext from "./SessionNext.jsx";
-import { Segments, siteName } from "./Study.jsx";
+import { readNotes, Segments, siteName } from "./Study.jsx";
 import SubtopicHeader, { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
 import "./practice.css";
 import "./study.css";
 
-// Practice (spec 4.8.3, DECISIONS.md D-021, D-052): active recall with Markdown rendering,
+// Practice (spec 4.8.3, DECISIONS.md D-021, D-052, D-068): active recall with Markdown rendering,
 // side-by-side comparison after submit, a structured Rubber Duck mirror for free explanations
 // (zero AI in the loop), keyboard shortcuts (Ctrl+Enter, 1/2/3), and 1-click card creation.
 
@@ -36,9 +37,11 @@ const assessmentOf = (value) => ASSESSMENTS.find((a) => a.value === value);
 
 const draftKey = (subtopicId, item) => `athenas:pratica:${subtopicId}:${item.key}`;
 
-function readRequestedItem() {
+// `?item=` opens one item, and `de=leitura` says the person came from the end of the reading.
+function readRequest() {
   const [, query = ""] = window.location.hash.split("?");
-  return new URLSearchParams(query).get("item");
+  const params = new URLSearchParams(query);
+  return { item: params.get("item"), fromReading: params.get("de") === "leitura" };
 }
 
 function readDraft(key) {
@@ -67,7 +70,8 @@ const dateTime = (iso) =>
 export default function Practice({ subtopicId }) {
   const [practice, setPractice] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [openKey, setOpenKey] = useState(readRequestedItem);
+  const [openKey, setOpenKey] = useState(() => readRequest().item);
+  const [fromReading, setFromReading] = useState(() => readRequest().fromReading);
   const [saved, setSaved] = useState(null);
   const [focusMode, toggleFocusMode] = useFocusMode();
 
@@ -86,14 +90,20 @@ export default function Practice({ subtopicId }) {
 
   useEffect(() => {
     function syncRequested() {
-      const requested = readRequestedItem();
-      if (!requested) return;
+      const request = readRequest();
+      if (!request.item) return;
       setSaved(null);
-      setOpenKey(requested);
+      setOpenKey(request.item);
+      setFromReading(request.fromReading);
     }
     window.addEventListener("hashchange", syncRequested);
     return () => window.removeEventListener("hashchange", syncRequested);
   }, []);
+
+  // Once the item is saved or skipped, a reload or the way back must not open it again.
+  useEffect(() => {
+    if (openKey === null) window.history.replaceState(null, "", `#/pratica/${subtopicId}`);
+  }, [openKey, subtopicId]);
 
   const sources = useMemo(() => {
     if (!practice?.sources_blocks) return [];
@@ -148,6 +158,16 @@ export default function Practice({ subtopicId }) {
       prompt: `Explique ${practice.subtopic} como se estivesse ensinando alguém, sem olhar o texto.`,
       field: "Sua explicação",
       noun: "explicação",
+      // The same attempt, worded as the end of the reading while it is open (D-068).
+      ...(fromReading &&
+        openKey === "explicacao" && {
+          title: "O que ficou da leitura?",
+          prompt: `Escreva o que você lembra de ${practice.subtopic}, sem olhar o texto. Dois ou três minutos bastam.`,
+          field: "O que você lembra",
+          noun: "resposta",
+          close: "Pular",
+          rows: 5,
+        }),
     },
     ...practice.questions.map((q) => ({
       key: `p${q.id}`,
@@ -201,7 +221,7 @@ export default function Practice({ subtopicId }) {
       />
       <Stack gap={6} className="study__column">
         <p className="t-meta practice__intro">
-          Responda sem consultar o conteúdo. A resposta de referência e o espelho do subtema
+          Responda sem consultar o conteúdo. A resposta de referência e o essencial do texto
           aparecem depois que você enviar.
         </p>
         <Panel raised as="div" className="practice">
@@ -221,6 +241,7 @@ export default function Practice({ subtopicId }) {
                 nextItem={saved === item.key ? nextQuestion : null}
                 onOpen={(targetKey = item.key) => {
                   setSaved(null);
+                  setFromReading(false);
                   setOpenKey(targetKey);
                 }}
                 onClose={() => setOpenKey(null)}
@@ -278,10 +299,16 @@ function PracticeItem({
   const [hasDraft, setHasDraft] = useState(() => readDraft(key) !== null);
   const last = attempts[0] && assessmentOf(attempts[0].self_assessment);
   const headingId = `pratica-${item.key}`;
-  const itemRef = useRef(null);
+  const openButton = useRef(null);
+
+  // The focused button leaves with the form, so the keyboard goes back to the one that opens it.
+  function closeWith(done) {
+    flushSync(done);
+    openButton.current?.focus();
+  }
 
   return (
-    <li ref={itemRef} className="practice__item" aria-labelledby={headingId}>
+    <li className="practice__item" aria-labelledby={headingId}>
       <Stack gap={3}>
         <div id={headingId} className="practice__title">
           {item.kind === "question" ? (
@@ -313,8 +340,8 @@ function PracticeItem({
             referenceBlocks={referenceBlocks}
             sources={sources}
             onDraft={setHasDraft}
-            onClose={onClose}
-            onSaved={onSaved}
+            onClose={() => closeWith(onClose)}
+            onSaved={() => closeWith(onSaved)}
             onCardCreated={onCardCreated}
           />
         ) : (
@@ -337,6 +364,7 @@ function PracticeItem({
               )}
             </Inline>
             <Button
+              ref={openButton}
               variant="secondary"
               iconEnd="arrow-right"
               onClick={() => onOpen(item.key)}
@@ -504,7 +532,7 @@ function AnswerForm({
             ref={field}
             label={item.field}
             help="Atalho: Ctrl+Enter envia para comparar com a referência."
-            rows={8}
+            rows={item.rows ?? 8}
             value={draft.text}
             status={status}
             onChange={(e) => save({ ...draft, text: e.target.value })}
@@ -518,7 +546,7 @@ function AnswerForm({
           <ActionError>{error}</ActionError>
           <Inline justify="between" className="study__actions">
             <Button variant="tertiary" onClick={onClose}>
-              Fechar
+              {item.close ?? "Fechar"}
             </Button>
             <Button type="submit" disabled={!draft.text.trim()}>
               Enviar {item.noun}
@@ -542,6 +570,7 @@ function AnswerForm({
       ))}
     </ul>
   );
+  const notes = item.kind === "explanation" ? readNotes(subtopicId) : "";
   const ideaMirror = mirrorBlocks.find((b) => b.kind === "Ideia central");
   const summaryMirror = mirrorBlocks.find((b) => b.kind === "Resumo para o caderno");
   const defaultCardFront =
@@ -552,11 +581,20 @@ function AnswerForm({
   return (
     <Stack gap={5}>
       <div className="practice__compare">
-        <section className="practice__user-box" aria-label={item.field}>
-          <p className="practice__subtitle">{item.field}</p>
-          {/* Diogo's own words, as typed: no Markdown, line breaks kept. */}
-          <p className="t-reading study__text">{draft.text}</p>
-        </section>
+        <Stack gap={4}>
+          <section className="practice__user-box" aria-label={item.field}>
+            <p className="practice__subtitle">{item.field}</p>
+            {/* Diogo's own words, as typed: no Markdown, line breaks kept. */}
+            <p className="t-reading study__text">{draft.text}</p>
+          </section>
+          {notes && (
+            <Stack as="section" gap={2} className="practice__user-box" aria-label="Notas da leitura">
+              <p className="practice__subtitle">Notas da leitura</p>
+              <p className="study__text">{notes}</p>
+              <p className="t-meta">Você escreveu estas notas com o texto à vista.</p>
+            </Stack>
+          )}
+        </Stack>
 
         {item.kind === "question" ? (
           <section className="practice__reference" aria-labelledby={`${item.key}-ref`}>
@@ -578,10 +616,14 @@ function AnswerForm({
         ) : (
           <section className="practice__reference practice__rubber-duck" aria-labelledby="espelho-subtema">
             <p id="espelho-subtema" ref={revealed} tabIndex={-1} className="practice__subtitle">
-              Espelho do subtema para autochecagem
+              Confira e complete
             </p>
             {ideaMirror || summaryMirror ? (
               <Stack gap={4}>
+                <p className="practice__intro">
+                  Aqui está o essencial do texto. Veja o que faltou ou ficou diferente e só então
+                  avalie. Para completar, escreva outra tentativa quando quiser.
+                </p>
                 {ideaMirror && (
                   <div>
                     <p className="t-meta practice__mirror-label">Ideia central</p>
@@ -597,7 +639,8 @@ function AnswerForm({
               </Stack>
             ) : (
               <p className="t-meta">
-                Compare sua explicação com o que você estudou na leitura deste subtema.
+                Compare com a <a href={`#/estudo/${subtopicId}`}>leitura deste subtema</a> e volte
+                para avaliar. {storageFailed ? status : "O que você escreveu fica guardado."}
               </p>
             )}
             <ul className="practice__duck-checks">

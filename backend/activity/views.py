@@ -1,6 +1,13 @@
 from content import questions
 from content.ai import LETTERS
-from content.models import Block, Content, MockExam, PracticeQuestion, QuestionCollection
+from content.models import (
+    Attempt,
+    Block,
+    Content,
+    MockExam,
+    PracticeQuestion,
+    QuestionCollection,
+)
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -121,6 +128,8 @@ class ReadingView(APIView):
                 "generated_by": _generated_by(subtopic),
                 "blocks": _blocks(blocks, request),
                 "questions": _reading_questions(subtopic),
+                # The end of the reading asks for a first recall, and only offers another (D-068).
+                "explained": subtopic.attempts.filter(kind=Attempt.Kind.EXPLANATION).exists(),
                 "resume_block_order": resume_block_order(subtopic),
                 **subtopic_station(subtopic, request.user),
             }

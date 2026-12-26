@@ -2226,6 +2226,64 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   the block is capped and skipped in one touch. Two more queries on each load of Início and of the
   session. Tests written by the agent: `backend/tests/test_missed.py`.
 
+### D-068: The reading ends in recall, with the text out of sight and one touch to skip
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (id N1), and it stands only
+  when Diogo merges this PR.
+- Decision:
+  - It extends D-052 and spec 4.8.1 and 4.8.3: "Explicar com minhas palavras" becomes the end of the
+    reading. Under the last section, "O que ficou da leitura?" leads with "Escrever o que lembro",
+    which opens Prática's explanation form, focused and worded for this moment
+    (`?item=explicacao&de=leitura`). It is the same attempt, event, draft and self-assessment: no
+    second form, no new kind of attempt and no new endpoint. The link to it inside the reading's
+    Prática section is gone, so the page has one invitation.
+  - Nothing waits for it. "Pular para as perguntas" leads to Prática with nothing open, or to
+    Cartões when the subtopic has no question, and "Pular" in the form keeps what was typed as a
+    draft. Read marks, questions and the completion suggestion work the same for someone who always
+    skips. While completion is suggested there, "Concluir subtema" is the secondary button, so the
+    reading ends in one primary.
+  - Someone who already wrote an explanation is led to the questions, with "Escrever de novo" as the
+    quiet option. A completed subtopic keeps its next step first. The reading's payload gains
+    `explained` for that. A subtopic with no content has no such panel.
+  - After sending, the mirror of D-052 reads "Confira e complete": the core of the text beside the
+    answer, then the rating. Completing means comparing and, if wanted, a new attempt; an attempt is
+    never edited (spec 3.3). A text with neither "Ideia central" nor "Resumo para o caderno" has no
+    core to show, so the mirror links to the reading and the answer waits, already sent, for the
+    rating.
+  - The side panel's scratchpad becomes "Notas da leitura", with its own key in the browser
+    (`athenas:notas:<subtopic>`), and stops being the explanation's draft. The notes stay out of the
+    recall form and come back beside the answer after it is sent, labeled as written with the text
+    in view. They stay until the person erases them.
+  - Text already stored under the shared key stays where it is, as Prática's draft, because nothing
+    says on which screen it was typed. While a draft is there, "Notas da leitura" opens by itself and
+    links to it. So an old note may still show up once in the recall form, which is better than
+    losing it.
+  - Once an item in Prática is saved or closed, its address drops `?item=`, so a reload does not ask
+    for the same step again.
+  - D-021 is unchanged and is why the step ends in a rating. D-024 is unchanged too; its cost is
+    below.
+- Left out: a pause per section (N2), checking by key ideas (N6), a line saying why the step helps
+  (H8), and any change to the completion criteria.
+- Why: reading, reciting and then checking has medium evidence, and explaining in one's own words
+  medium to strong. With the notes prefilled, the step would be copying, not recalling.
+- Measure it should move, read-only (spec 4.11): readings followed by an explanation of the person's
+  own, up. Before measuring, "reading finished" and the window until the explanation have to be
+  defined from the events, because the read mark goes away when the text changes, and scrolling
+  through counts as reading. The failure threshold and the guard are written here before publishing,
+  after the baseline is measured.
+- Cost and risks:
+  - It is the step with the most friction in the plan, and more steps can cost constancy.
+  - A recall written right after reading tests recent memory and flatters the self-assessment.
+  - An explanation rated "Parcial" with the text still fresh already brings the completion
+    suggestion with no question answered (D-024). Recall as the default end makes that path the
+    common one. Changing the criteria is v1 scope (spec 2.2) and waits for Diogo; N6 is the planned
+    guard.
+  - Opening the form and skipping leaves an `explanation` event without `completed_at`, which the
+    metric reads as abandoned (D-021).
+  - Notes live in one browser, as the drafts do, and are not in the backup. No migration.
+- Tests written by the agent: `backend/tests/test_study_reading.py`.
+
 ### D-070: The review log keeps how long the review took
 
 - Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread 'Implementar as

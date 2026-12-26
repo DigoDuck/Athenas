@@ -7,7 +7,7 @@ import { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
 
 // The app suggests, Diogo decides (spec 4.4.2, DECISIONS.md D-024). The server owns the criteria,
 // so this asks it each time it mounts; remount it with a new key after anything that may count.
-export default function CompletionSuggestion({ subtopicId, onCompleted }) {
+export default function CompletionSuggestion({ subtopicId, onCompleted, variant }) {
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
   const [completed, setCompleted] = useState(null);
@@ -68,7 +68,13 @@ export default function CompletionSuggestion({ subtopicId, onCompleted }) {
         </p>
         <ActionError>{error}</ActionError>
         <div>
-          <Button icon="check-circle" loading={busy} loadingLabel="Concluindo…" onClick={complete}>
+          <Button
+            variant={variant}
+            icon="check-circle"
+            loading={busy}
+            loadingLabel="Concluindo…"
+            onClick={complete}
+          >
             Concluir subtema
           </Button>
         </div>

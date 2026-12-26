@@ -45,35 +45,33 @@ function readScale() {
   }
 }
 
-function explanationDraftKey(subtopicId) {
-  return `athenas:pratica:${subtopicId}:explicacao`;
+// Whether Prática holds an explanation still being written, or notes typed here before D-068, when
+// both shared this key.
+function hasExplanationDraft(subtopicId) {
+  try {
+    const draft = JSON.parse(localStorage.getItem(`athenas:pratica:${subtopicId}:explicacao`));
+    return Boolean(draft?.text?.trim());
+  } catch {
+    return false;
+  }
 }
 
-function readExplanationDraft(subtopicId) {
+// Notes typed with the text in view, apart from the explanation's draft so they never show up as a
+// ready recall (D-068). Prática shows them again once the recall is sent.
+const notesKey = (subtopicId) => `athenas:notas:${subtopicId}`;
+
+export function readNotes(subtopicId) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(explanationDraftKey(subtopicId)));
-    return parsed?.text ?? "";
+    return localStorage.getItem(notesKey(subtopicId)) ?? "";
   } catch {
     return "";
   }
 }
 
-function writeExplanationDraft(subtopicId, text) {
+function writeNotes(subtopicId, text) {
   try {
-    const key = explanationDraftKey(subtopicId);
-    if (text.trim()) {
-      const existing = JSON.parse(localStorage.getItem(key) || "null");
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          text,
-          submitted: Boolean(existing?.submitted && existing?.text === text),
-          savedAt: new Date().toISOString(),
-        }),
-      );
-    } else {
-      localStorage.removeItem(key);
-    }
+    if (text.trim()) localStorage.setItem(notesKey(subtopicId), text);
+    else localStorage.removeItem(notesKey(subtopicId));
     return true;
   } catch {
     return false;
@@ -445,26 +443,13 @@ export default function Study({ subtopicId }) {
                   </button>
                 </p>
               ) : (
-                <Stack gap={4} className="study__finish-done">
-                  <p className="t-meta">
-                    {reading.study_status === "completed"
-                      ? "Subtema concluído. Você pode reler qualquer seção ou seguir adiante."
-                      : "Você leu todo o subtema. Agora, veja o que ficou respondendo sem consultar."}
-                  </p>
-                  <CompletionSuggestion subtopicId={subtopicId} onCompleted={load} />
-                </Stack>
-              )}
-              {reading.study_status === "completed" ? (
-                <NextUpActions
-                  nextUp={reading.next_up}
-                  pendingCards={pendingCards}
+                <CompletionSuggestion
                   subtopicId={subtopicId}
+                  onCompleted={load}
+                  variant="secondary"
                 />
-              ) : (
-                <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
-                  Praticar
-                </Button>
               )}
+              <RecallPanel reading={reading} subtopicId={subtopicId} pendingCards={pendingCards} />
             </footer>
           </Panel>
           <Aside
@@ -655,15 +640,6 @@ const Section = forwardRef(function Section(
             );
           })}
         </ol>
-        <Inline gap={3}>
-          <Button
-            variant="tertiary"
-            icon="pencil"
-            href={`#/pratica/${subtopicId}?item=explicacao`}
-          >
-            Explicar com minhas palavras
-          </Button>
-        </Inline>
         {end}
       </section>
     );
@@ -698,7 +674,67 @@ const Section = forwardRef(function Section(
   );
 });
 
-// Beside the text: where the reader is, what was read, a peek at the key idea, and a live scratchpad.
+// The reading ends in recall (DECISIONS.md D-068): Prática's own explanation form, which leaves the
+// text behind. It never holds anyone back, and once an explanation exists it is only offered again.
+function RecallPanel({ reading, subtopicId, pendingCards }) {
+  const recall = `#/pratica/${subtopicId}?item=explicacao&de=leitura`;
+  if (reading.study_status === "completed") {
+    return (
+      <>
+        <p className="t-meta">
+          Subtema concluído. Você pode reler qualquer seção, escrever o que lembra ou seguir adiante.
+        </p>
+        <Inline gap={3}>
+          <NextUpActions
+            nextUp={reading.next_up}
+            pendingCards={pendingCards}
+            subtopicId={subtopicId}
+          />
+          <Button variant="tertiary" icon="pencil" href={recall}>
+            Escrever o que lembro
+          </Button>
+        </Inline>
+      </>
+    );
+  }
+  const { explained } = reading;
+  // With no question to answer, Prática would only hold the step being skipped.
+  const [onwardHref, onwardName] =
+    reading.questions.length > 0
+      ? [`#/pratica/${subtopicId}`, "as perguntas"]
+      : [`#/cartoes/${subtopicId}`, "os cartões"];
+  return (
+    <section className="study__recall" aria-labelledby="recordar">
+      <h2 id="recordar">O que ficou da leitura?</h2>
+      <p>
+        {explained
+          ? `Você já escreveu o que lembra deste subtema. Siga para ${onwardName} ou escreva de novo, sem olhar o texto.`
+          : "O texto sai da tela e você escreve o que lembra. Dois ou três minutos bastam. Depois o texto volta, para você conferir e completar."}
+      </p>
+      <Inline gap={3}>
+        {!explained && (
+          <Button href={recall} iconEnd="arrow-right">
+            Escrever o que lembro
+          </Button>
+        )}
+        <Button
+          variant={explained ? "primary" : "tertiary"}
+          href={onwardHref}
+          iconEnd={explained ? "arrow-right" : undefined}
+        >
+          {explained ? "Seguir" : "Pular"} para {onwardName}
+        </Button>
+        {explained && (
+          <Button variant="tertiary" icon="pencil" href={recall}>
+            Escrever de novo
+          </Button>
+        )}
+      </Inline>
+    </section>
+  );
+}
+
+// Beside the text: where the reader is, what was read, a peek at the key idea, and the notes.
 function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) {
   const listed = blocks.filter((b) => b.kind !== "Flashcards");
   const read = listed.filter((b) => b.read_at).length;
@@ -772,7 +808,7 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) 
         </details>
       )}
 
-      <LiveScratchpad key={subtopicId} subtopicId={subtopicId} />
+      <ReadingNotes key={subtopicId} subtopicId={subtopicId} />
 
       <ul className="study__support">
         <li>
@@ -783,17 +819,18 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) 
   );
 }
 
-// Synced with Practice's "Explicar com minhas palavras" draft in localStorage.
-function LiveScratchpad({ subtopicId }) {
-  const [text, setText] = useState(() => readExplanationDraft(subtopicId));
-  const [saved, setSaved] = useState(false);
-  // Opens by itself only when a draft is waiting; afterwards it stays as the reader leaves it.
-  const [open, setOpen] = useState(() => Boolean(text.trim()));
+function ReadingNotes({ subtopicId }) {
+  const [text, setText] = useState(() => readNotes(subtopicId));
+  // null until something is typed, then whether the browser kept it.
+  const [saved, setSaved] = useState(null);
+  const [draftWaiting] = useState(() => hasExplanationDraft(subtopicId));
+  // Opens by itself only when something is waiting; afterwards it stays as the reader leaves it.
+  const [open, setOpen] = useState(() => Boolean(text.trim()) || draftWaiting);
 
   function onChange(e) {
     const next = e.target.value;
     setText(next);
-    setSaved(writeExplanationDraft(subtopicId, next));
+    setSaved(writeNotes(subtopicId, next));
   }
 
   return (
@@ -804,21 +841,30 @@ function LiveScratchpad({ subtopicId }) {
     >
       <summary className="study__tool-summary">
         <Icon name="pencil" size={20} />
-        <span>Rascunhar minha explicação</span>
+        <span>Notas da leitura</span>
         <Icon name="chevron-down" size={18} className="study__chevron" />
       </summary>
       <div className="study__tool-body">
         <TextArea
-          label="Notas com suas palavras"
-          help="Fica salvo automaticamente na Prática para quando você for explicar sem consultar."
+          label="Suas notas"
+          help="Ficam guardadas neste navegador e aparecem na Prática depois que você enviar o que lembra."
           rows={4}
           value={text}
-          status={saved && text.trim() ? "Salvo para a Prática." : undefined}
+          status={
+            saved === false
+              ? "Não foi possível guardar as notas neste navegador."
+              : saved && text.trim()
+                ? "Notas salvas."
+                : undefined
+          }
           onChange={onChange}
         />
-        <a className="study__scratch-link" href={`#/pratica/${subtopicId}?item=explicacao`}>
-          Continuar na Prática <Icon name="arrow-right" size={16} />
-        </a>
+        {draftWaiting && (
+          <p className="t-meta">
+            O rascunho da sua explicação está guardado na Prática.{" "}
+            <a href={`#/pratica/${subtopicId}?item=explicacao`}>Continuar o rascunho</a>
+          </p>
+        )}
       </div>
     </details>
   );
