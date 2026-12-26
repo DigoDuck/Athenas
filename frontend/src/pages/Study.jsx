@@ -466,9 +466,10 @@ export default function Study({ subtopicId }) {
             ideaBlock={ideaBlock}
             onExitFocus={
               focusMode
-                ? () => {
-                    // This button leaves with focus mode; the header toggle keeps the keyboard place.
-                    focusToggle.current?.focus({ preventScroll: true });
+                ? (e) => {
+                    // This button leaves with focus mode. From the keyboard (detail 0) the header
+                    // toggle keeps the place; after a pointer click Space goes back to the text.
+                    if (e.detail === 0) focusToggle.current?.focus({ preventScroll: true });
                     toggleFocusMode();
                   }
                 : null
