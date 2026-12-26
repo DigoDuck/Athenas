@@ -20,6 +20,7 @@ import { ActionError, toOptions } from "./forms.jsx";
 import SessionNext from "./SessionNext.jsx";
 import { notifyCountsChanged } from "./SubtopicHeader.jsx";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
+import { WHY } from "./why.js";
 import "./review.css";
 import "./study.css";
 
@@ -132,7 +133,7 @@ export default function Review() {
       ) : !queue ? (
         <p className="t-meta">Carregando…</p>
       ) : card ? (
-        <ReviewCard key={`${card.id}:${round}`} card={card} focusOnShow={round > 0} onRated={onRated} />
+        <ReviewCard key={`${card.id}:${round}`} card={card} firstOfVisit={round === 0} onRated={onRated} />
       ) : (
         <Panel raised as="div" className="reviews__empty">
           <Icon name="cards" size={56} />
@@ -180,7 +181,7 @@ export default function Review() {
   );
 }
 
-function ReviewCard({ card, focusOnShow, onRated }) {
+function ReviewCard({ card, firstOfVisit, onRated }) {
   const [currentCard, setCurrentCard] = useState(card);
   const [event, setEvent] = useState(null);
   const [revealed, setRevealed] = useState(false);
@@ -212,8 +213,8 @@ function ReviewCard({ card, focusOnShow, onRated }) {
     if (started.current) return;
     started.current = true;
     start();
-    if (focusOnShow) front.current?.focus();
-  }, [start, focusOnShow]);
+    if (!firstOfVisit) front.current?.focus();
+  }, [start, firstOfVisit]);
 
   useEffect(() => {
     if (revealed) back.current?.focus();
@@ -483,6 +484,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
           </>
         ) : (
           <div className="review__assess">
+            {firstOfVisit && <p className="t-meta">{WHY.review}</p>}
             <Button onClick={() => setRevealed(true)}>
               Mostrar resposta <kbd>Espaço</kbd>
             </Button>

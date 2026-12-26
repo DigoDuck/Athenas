@@ -2487,3 +2487,46 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   most three words per subtopic. Not verified against the real API: the session that wrote it had no
   key, so whether a model follows the rules is unknown. No automated test pins the text of the
   request, before or after this change. No migration.
+
+### D-074: Three steps of the session say in one line why they are there
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
+  melhorias do estudo"); the option taken is the plan's recommendation (id H8), and it stands only
+  when Diogo merges this PR.
+- Decision:
+  - It changes no registered rule. It extends the wording of Revisões and of the screens D-067 and
+    D-068 built.
+  - Revisões, on the first card of a visit and only while its answer is hidden, right before
+    "Mostrar resposta": "Tentar lembrar antes de ver a resposta ajuda a guardar por mais tempo."
+    Rating or reporting a card ends the first one, and opening the screen again starts a new visit.
+  - Questões, in "Para refazer", once above the question and not on the empty or end states:
+    "Refazer em outro dia costuma fixar mais do que repetir na hora." It does not say "o que você
+    errou", because the list also holds right answers marked "Chutei".
+  - The end of the reading, while no explanation exists: "Escrever sem olhar o texto costuma ajudar
+    a lembrar depois." To make room, the paragraph above it went from three sentences to two, with
+    the same content.
+  - Each line is always visible, in the small secondary text of the screen (`t-meta`), read before
+    the control it explains. It shows from what the screen already knows: nothing is stored, and
+    there is no "seen" flag.
+  - The sentences live together in `frontend/src/pages/why.js`, so the copy is reviewed in one place.
+- Left out:
+  - A line on the closing (D-069). Tried on the screen at 1440x900: the help under the field went to
+    four sentences on two lines, and the screen already ends with two lines that give reasons, so a
+    third read as a lecture.
+  - A line on the warm-up of Início (D-066), which already has a label, a title, the count and
+    "Depois: ...". More text beside the task costs attention.
+  - A setting to hide the lines, a "saiba mais" link to sources, a line per card or per question,
+    and lines on the sections of Leitura, on the ordinary questions of Prática and on "Chutei",
+    which already explains itself (D-071).
+- Why: left to choose, people reread and few test themselves, so the step that asks for effort says
+  what the effort is for. Recalling before seeing and coming back on another day have strong evidence
+  in the plan's sources; reciting after reading has medium evidence. The wording is of tendency.
+- Measure: the plan gives none for H8 alone. It is read, read-only, through the measures of the steps
+  it explains: recovered misses (D-067) and readings followed by an explanation of the person's own
+  (D-068). The second is the closest, because there the line sits beside the choice to skip. The
+  lines and the steps are published together, so the numbers cannot tell the effect of one from the
+  other. The failure threshold and the guard are written before publishing, after the baseline is
+  measured.
+- Cost and risks: these lines were never tested, and they are text beside the task. A tendency is not
+  a promise for one person. A line that is always there stops being read. No automated tests: it is
+  PLUMBING (spec 2.3).

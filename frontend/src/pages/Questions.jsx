@@ -22,6 +22,7 @@ import QuestionsNav from "./QuestionsNav.jsx";
 import SessionNext from "./SessionNext.jsx";
 import { REDO_HREF } from "./sessionStep.js";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
+import { WHY } from "./why.js";
 import "./questions.css";
 
 // Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
@@ -103,7 +104,8 @@ export default function Questions({ account }) {
     (keep) =>
       api.get(bankUrl(query)).then(
         (data) => {
-          setBank(data);
+          // The reason line follows the list on screen, not a filter whose list is still loading.
+          setBank({ ...data, situacao: query.situacao });
           setError(null);
           setIndex(Math.max(0, data.ids.indexOf(keep)));
         },
@@ -174,6 +176,7 @@ export default function Questions({ account }) {
               />
             </Stack>
           )}
+          {bank.situacao === "refazer" && current !== undefined && <p className="t-meta">{WHY.redo}</p>}
           <div className="questions">
             {current !== undefined ? (
               <QuestionCard

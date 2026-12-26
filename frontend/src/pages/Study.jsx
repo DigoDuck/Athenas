@@ -23,6 +23,7 @@ import {
 import { ActionError } from "./forms.jsx";
 import SubtopicHeader, { NextUpActions, SubtopicParts } from "./SubtopicHeader.jsx";
 import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
+import { WHY } from "./why.js";
 import "./study.css";
 
 export { SubtopicParts };
@@ -712,8 +713,9 @@ function RecallPanel({ reading, subtopicId, pendingCards }) {
       <p>
         {explained
           ? `Você já escreveu o que lembra deste subtema. Siga para ${onwardName} ou escreva de novo, sem olhar o texto.`
-          : "O texto sai da tela e você escreve o que lembra. Dois ou três minutos bastam. Depois o texto volta, para você conferir e completar."}
+          : "O texto sai da tela e você escreve o que lembra: dois ou três minutos bastam. Depois ele volta, para você conferir e completar."}
       </p>
+      {!explained && <p className="t-meta">{WHY.recall}</p>}
       <Inline gap={3}>
         {!explained && (
           <Button href={recall} iconEnd="arrow-right">
