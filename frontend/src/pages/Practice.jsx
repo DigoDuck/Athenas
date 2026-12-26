@@ -212,6 +212,17 @@ export default function Practice({ subtopicId }) {
   const sessionStep =
     Boolean(savedItem) &&
     ((savedItem.kind === "question" && attemptsOf(savedItem).length > 1) || !nextQuestion);
+  const completed = practice.study_status === "completed";
+  // A completed subtopic's own next steps: in its bar, and under a saved item when the session
+  // gives no step. There closing stays the session row's to offer, as on the other screens.
+  const nextUp = (closing) => (
+    <NextUpActions
+      nextUp={practice.next_up}
+      pendingCards={practice.progress?.cards_pending ?? 0}
+      subtopicId={subtopicId}
+      closing={closing}
+    />
+  );
 
   return (
     <div className="study study--practice">
@@ -250,6 +261,7 @@ export default function Practice({ subtopicId }) {
                 justSaved={saved === item.key}
                 nextItem={saved === item.key ? nextQuestion : null}
                 sessionStep={saved === item.key && sessionStep}
+                sessionFallback={completed ? nextUp(false) : null}
                 onOpen={(targetKey = item.key) => {
                   setSaved(null);
                   setFromReading(false);
@@ -278,8 +290,9 @@ export default function Practice({ subtopicId }) {
             load();
           }}
         />
-        {/* While the session's step shows under a saved item, it is the one group of next steps. */}
-        {practice.study_status === "completed" && !sessionStep && (
+        {/* An open answer form holds the screen's primary action, and under a saved item the
+            session's row is the one group of next steps. */}
+        {completed && !openKey && !sessionStep && (
           <Panel className="practice__completed-bar">
             <Inline justify="between" gap={4}>
               <p className="t-meta">
@@ -287,12 +300,7 @@ export default function Practice({ subtopicId }) {
                   ? "Subtema concluído. Feche a sessão quando quiser."
                   : "Subtema concluído. Escolha o próximo passo:"}
               </p>
-              <NextUpActions
-                nextUp={practice.next_up}
-                pendingCards={practice.progress?.cards_pending ?? 0}
-                subtopicId={subtopicId}
-                closing={practice.studied_today}
-              />
+              {nextUp(practice.studied_today)}
             </Inline>
           </Panel>
         )}
@@ -313,6 +321,7 @@ function PracticeItem({
   justSaved,
   nextItem,
   sessionStep,
+  sessionFallback,
   onOpen,
   onClose,
   onSaved,
@@ -420,6 +429,7 @@ function PracticeItem({
             <SessionNext
               variant="secondary"
               skip={["reviews", REDO_HREF, `#/pratica/${subtopicId}`, window.location.hash]}
+              fallback={sessionFallback}
             />
           </Inline>
         )}
