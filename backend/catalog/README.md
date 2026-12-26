@@ -14,6 +14,18 @@ contract Markdown per subtopic (spec 4.1) with `origem: claude`, plus three keys
 | `version` | A whole number; raise it with every change, so a started copy can be topped up |
 | `checked_on` | `YYYY-MM-DD`, the day the sources were last checked; laws change |
 
+A concept in `tema.json` may also have `questions`, the name of a JSON file in the folder with its
+objective questions (D-059): a list of objects with the fields of `ObjectiveQuestion` (`format`,
+`statement`, `options` and a key from A to E for `choices`, a `C` or `E` key for `true_false`,
+`explanation`, `basis`, `board`, `difficulty`). They belong to the concept because the question
+bank files a question under its subject. `board` is shown as "Estilo ..." and fills the Banca
+filter: use `Cebraspe` for the Certo/Errado items of an exam course, and leave it empty when no
+board's style is claimed (D-063). Starting the course adds the statements the person's bank does
+not have yet, so reword a statement only to replace a question.
+
+A citation goes after a colon, never before it: the app shows `[1]:` raw, as Markdown reads it as a
+link definition.
+
 The folder name is the course's slug: lowercase letters, digits and `-`, never renamed once
 someone started it. Track names are unique across the catalog.
 
@@ -22,5 +34,6 @@ someone started it. Track names are unique across the catalog.
 
 Content rules (D-045): written by AI from primary sources opened in the run; nothing copied from
 another platform, not their text, questions or topic outlines; official acts may be quoted. Cards
-enter active for whoever starts the course, so the course's PR lists the cards the blind check
-flagged, and Diogo reads them before the merge.
+and questions enter active for whoever starts the course, so both go through a blind check (a second
+reader answers them without the key), the course's PR lists what it flagged, and Diogo reads that
+before the merge.

@@ -173,6 +173,10 @@ Order: T3, T4, then C1, G1, T7 and C3, with T5 and L1 as before. C2 can be
 written while T3 is built, since it only adds files. L1 (the testers' start) waits for T4, T7 and
 the pilot course.
 
+Changed on 2026-12-25 (D-059): C2 did not wait for the testers' answer and became two courses of
+subjects most exams share, Português and Direito Constitucional; C3 came in the same PR, with one
+list per concept instead of per subtopic.
+
 Changed from plan-testers: G1 takes T6's place and comes before T7. It builds the AI client, the
 job and the quota on the smaller surface, and it is the "facilitar a vida" Diogo asked for. T7
 then adds questions on a client already proven in production.

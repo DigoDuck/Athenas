@@ -410,7 +410,8 @@ def start_course(owner, slug) -> Track:
 
     The same rules as `import_theme`: names match ignoring case, and a subtopic that has text keeps
     it. Starting again after a new version adds what it has and the copy lacks. The cards enter
-    active, since they passed the blind check and Diogo's reading in the course's PR (D-045).
+    active and the objective questions go to the bank, since they passed the blind check and
+    Diogo's reading in the course's PR (D-045, D-059).
     """
     course = catalog().get(slug)
     if course is None:
@@ -454,6 +455,9 @@ def start_course(owner, slug) -> Track:
             subtopic.flashcards.filter(state=Flashcard.State.PENDING).update(
                 state=Flashcard.State.ACTIVE
             )
+        if item.get("questions"):
+            rows = json.loads((folder / item["questions"]).read_text(encoding="utf-8"))
+            questions.add_from_course(concept, rows)
     return track
 
 

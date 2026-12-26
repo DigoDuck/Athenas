@@ -1,0 +1,302 @@
+[
+  {
+    "format": "choices",
+    "statement": "No texto do art. 7º, XIII, da Constituição, depois da Emenda Constitucional 141/2026, a duração normal do trabalho não será superior a",
+    "options": [
+      "8 horas diárias e 36 semanais.",
+      "8 horas diárias e 44 semanais.",
+      "8 horas diárias e 40 semanais.",
+      "6 horas diárias e 40 semanais.",
+      "10 horas diárias e 40 semanais."
+    ],
+    "key": "C",
+    "explanation": "A Emenda 141, de outubro de 2026, trocou 44 por 40 horas semanais e manteve as 8 diárias. A própria emenda prevê uma transição, com limite de 42 horas, antes de o limite de 40 se aplicar.",
+    "basis": "Constituição Federal, art. 7º, XIII, com a redação da Emenda Constitucional 141/2026: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Sobre o trabalho de crianças e adolescentes, a Constituição",
+    "options": [
+      "proíbe qualquer trabalho a menores de 18 anos, salvo na condição de aprendiz.",
+      "permite o trabalho como aprendiz a partir de 12 anos.",
+      "proíbe qualquer trabalho a menores de 16 anos, salvo na condição de aprendiz, a partir de 14 anos.",
+      "proíbe o trabalho noturno a menores de 16 anos e o permite a partir dessa idade.",
+      "permite o trabalho insalubre a partir de 16 anos, com autorização dos pais."
+    ],
+    "key": "C",
+    "explanation": "São duas regras: antes dos 18, nada de trabalho noturno, perigoso ou insalubre; antes dos 16, nenhum trabalho, salvo como aprendiz a partir dos 14. A autorização dos pais não altera nenhuma delas.",
+    "basis": "Constituição Federal, art. 7º, XXXIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Sobre a organização sindical, assinale a opção correta.",
+    "options": [
+      "A lei não pode exigir autorização do Estado para a fundação de sindicato, ressalvado o registro no órgão competente.",
+      "O aposentado filiado tem direito a votar, mas não a ser votado, nas organizações sindicais.",
+      "É permitida a criação de mais de um sindicato da mesma categoria na mesma base territorial.",
+      "O trabalhador é obrigado a se filiar ao sindicato de sua categoria.",
+      "A participação do sindicato nas negociações coletivas de trabalho é facultativa."
+    ],
+    "key": "A",
+    "explanation": "As outras opções contrariam a unicidade sindical, a liberdade de filiação, a participação obrigatória do sindicato na negociação coletiva e o direito do aposentado filiado de votar e ser votado.",
+    "basis": "Constituição Federal, art. 8º, I, II, V, VI e VII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Eleito suplente da direção do sindicato, um empregado cumpriu o mandato, que terminou há oito meses, e não cometeu falta grave. A empresa",
+    "options": [
+      "não pode dispensá-lo, porque a estabilidade do dirigente sindical é permanente.",
+      "não pode dispensá-lo, porque a estabilidade vai até um ano após o fim do mandato e alcança o suplente.",
+      "pode dispensá-lo, porque a estabilidade termina com o mandato.",
+      "pode dispensá-lo, porque a estabilidade só alcança os titulares.",
+      "pode dispensá-lo, desde que pague indenização em dobro."
+    ],
+    "key": "B",
+    "explanation": "A vedação vai do registro da candidatura até um ano após o final do mandato, \"ainda que suplente\", salvo falta grave. Com oito meses, o prazo ainda corre.",
+    "basis": "Constituição Federal, art. 8º, VIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Segundo o texto do art. 7º, VI, da Constituição, o salário pode ser reduzido por acordo individual entre empregado e empregador.",
+    "key": "E",
+    "explanation": "O salário é irredutível, salvo o disposto em convenção ou acordo coletivo. O acordo individual não está na ressalva.",
+    "basis": "Constituição Federal, art. 7º, VI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Com a Emenda Constitucional 141/2026, o repouso semanal remunerado passou a ser de dois dias, um dos quais preferencialmente aos domingos.",
+    "key": "C",
+    "explanation": "É a nova redação do inciso XV do art. 7º, em vigor dois meses depois da publicação da emenda.",
+    "basis": "Constituição Federal, art. 7º, XV, com a redação da Emenda Constitucional 141/2026: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "A Emenda Constitucional 141/2026 permite que o salário seja reduzido na mesma proporção da jornada, desde que se respeite a transição de um ano.",
+    "key": "E",
+    "explanation": "A emenda determina que a nova jornada seja implementada sem qualquer redução salarial, nominal ou proporcional. A transição trata do limite de horas, e não do salário.",
+    "basis": "Emenda Constitucional 141/2026, arts. 2º e 6º: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Compete aos trabalhadores decidir sobre a oportunidade de exercer o direito de greve e sobre os interesses que devam por meio dele defender.",
+    "key": "C",
+    "explanation": "É o texto do art. 9º. À lei cabe definir os serviços essenciais e dispor sobre o atendimento das necessidades inadiáveis da comunidade.",
+    "basis": "Constituição Federal, art. 9º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "É brasileiro nato",
+    "options": [
+      "o nascido em Lisboa, filho de portugueses, que mora no Brasil há vinte anos.",
+      "o nascido em Paris, filho de franceses, que fala português e mora em Salvador.",
+      "o nascido em Luanda, filho de angolanos, que se naturalizou brasileiro.",
+      "o nascido em Brasília, filho de casal de diplomatas franceses em serviço no Brasil.",
+      "o nascido em Recife, filho de turistas franceses."
+    ],
+    "key": "E",
+    "explanation": "Quem nasce no Brasil é nato, ainda que de pais estrangeiros, desde que eles não estejam a serviço de seu país. Turistas não estão; os diplomatas estão. Os demais nasceram fora e não têm pai nem mãe brasileiros.",
+    "basis": "Constituição Federal, art. 12, I, a: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "É privativo de brasileiro nato o cargo de",
+    "options": [
+      "Governador de Estado",
+      "Senador da República",
+      "Ministro de Estado da Justiça",
+      "Ministro de Estado da Defesa",
+      "Ministro do Superior Tribunal de Justiça"
+    ],
+    "key": "D",
+    "explanation": "Entre os ministros de Estado, só o da Defesa está na lista do § 3º do art. 12. Entre os tribunais, a lista traz apenas o STF. O naturalizado pode ser senador, mas não pode presidir o Senado.",
+    "basis": "Constituição Federal, art. 12, § 3º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Ana nasceu em Roma, filha de pai italiano e de mãe brasileira que estudava na Itália por conta própria. Não foi registrada em repartição brasileira. Para ser brasileira nata, ela deve",
+    "options": [
+      "residir no Brasil por um ano ininterrupto e provar idoneidade moral.",
+      "residir no Brasil por mais de quinze anos, sem condenação penal.",
+      "optar pela nacionalidade brasileira antes de completar 18 anos.",
+      "vir a residir no Brasil e optar, em qualquer tempo depois da maioridade, pela nacionalidade brasileira.",
+      "renunciar à nacionalidade italiana perante autoridade brasileira."
+    ],
+    "key": "D",
+    "explanation": "A mãe não estava a serviço do Brasil, então vale o art. 12, I, alínea \"c\": registro em repartição competente ou residência mais opção depois da maioridade. Um ano e quinze anos são prazos de naturalização, que não faz de ninguém brasileiro nato.",
+    "basis": "Constituição Federal, art. 12, I, c: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Segundo o texto em vigor da Constituição, perde a nacionalidade brasileira",
+    "options": [
+      "o nato que adquirir voluntariamente outra nacionalidade.",
+      "o naturalizado que tiver a naturalização cancelada por sentença judicial, em razão de fraude no processo.",
+      "o nato que pedir a perda, ainda que fique apátrida.",
+      "o naturalizado que morar no exterior por mais de cinco anos.",
+      "o nato condenado por tráfico internacional de drogas."
+    ],
+    "key": "B",
+    "explanation": "Desde a Emenda 131, de 2023, adquirir outra nacionalidade não causa a perda. O pedido expresso é aceito, salvo quando leva à apatridia. Condenação por tráfico e residência no exterior não estão entre as causas.",
+    "basis": "Constituição Federal, art. 12, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "O brasileiro naturalizado não pode ser eleito deputado federal.",
+    "key": "E",
+    "explanation": "Pode. O que é privativo de nato é a presidência da Câmara dos Deputados, e não o mandato de deputado.",
+    "basis": "Constituição Federal, art. 12, § 3º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "É brasileiro nato o nascido no estrangeiro, filho de mãe brasileira que lá estava a serviço da República Federativa do Brasil, sem necessidade de registro consular nem de opção.",
+    "key": "C",
+    "explanation": "É a alínea \"b\" do inciso I. O registro e a opção são exigidos só quando nenhum dos pais está a serviço do Brasil (alínea \"c\").",
+    "basis": "Constituição Federal, art. 12, I, b: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Para a naturalização dos originários de países de língua portuguesa, a Constituição exige apenas residência por um ano ininterrupto e idoneidade moral.",
+    "key": "C",
+    "explanation": "É o que diz a alínea \"a\" do inciso II. Para os demais estrangeiros, a alínea \"b\" fala em mais de quinze anos ininterruptos e ausência de condenação penal.",
+    "basis": "Constituição Federal, art. 12, II, a: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "A lei pode estabelecer distinções entre brasileiros natos e naturalizados, desde que haja interesse público que as justifique.",
+    "key": "E",
+    "explanation": "A lei não pode criar essas distinções. Só valem as previstas na própria Constituição, como os cargos privativos de nato.",
+    "basis": "Constituição Federal, art. 12, § 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "O alistamento eleitoral e o voto são facultativos para",
+    "options": [
+      "os analfabetos.",
+      "os estrangeiros residentes no Brasil.",
+      "os maiores de 18 anos que moram em zona rural.",
+      "os maiores de 65 anos.",
+      "os conscritos, durante o serviço militar obrigatório."
+    ],
+    "key": "A",
+    "explanation": "São facultativos para os analfabetos, os maiores de 70 anos e os maiores de 16 e menores de 18. Conscritos e estrangeiros não podem se alistar.",
+    "basis": "Constituição Federal, art. 14, §§ 1º e 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual opção a idade mínima corresponde ao cargo?",
+    "options": [
+      "30 anos para Prefeito",
+      "21 anos para Vereador",
+      "25 anos para Deputado Federal",
+      "35 anos para Governador",
+      "35 anos para Senador"
+    ],
+    "key": "E",
+    "explanation": "As idades são 35 anos (Presidente, Vice e Senador), 30 (Governador e Vice), 21 (Deputados, Prefeito, Vice-Prefeito e juiz de paz) e 18 (Vereador).",
+    "basis": "Constituição Federal, art. 14, § 3º, VI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Um prefeito em primeiro mandato quer concorrer ao cargo de deputado federal. Para isso, ele deve",
+    "options": [
+      "permanecer no cargo, pois a renúncia só é exigida para a reeleição.",
+      "licenciar-se do cargo até três meses antes do pleito.",
+      "renunciar ao mandato até seis meses antes do pleito.",
+      "obter autorização da Câmara Municipal.",
+      "renunciar ao mandato até um ano antes do pleito."
+    ],
+    "key": "C",
+    "explanation": "Para concorrer a outros cargos, os chefes do Executivo renunciam até seis meses antes. Para a reeleição ao mesmo cargo, a renúncia não é exigida: uma das opções inverte a regra.",
+    "basis": "Constituição Federal, art. 14, § 6º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Carla é casada com o governador de um Estado, nunca exerceu mandato e cumpre as demais condições de elegibilidade. Enquanto o marido estiver no cargo, ela pode concorrer a",
+    "options": [
+      "vereadora na capital do mesmo Estado.",
+      "deputada federal pelo mesmo Estado.",
+      "deputada estadual em outro Estado, se lá tiver domicílio eleitoral.",
+      "senadora pelo mesmo Estado.",
+      "prefeita de um Município do interior do mesmo Estado."
+    ],
+    "key": "C",
+    "explanation": "A inelegibilidade reflexa vale no território de jurisdição do titular, que é o Estado inteiro, com todos os seus Municípios. Fora dele, não há impedimento. A ressalva da reeleição não ajuda Carla, porque ela não tem mandato.",
+    "basis": "Constituição Federal, art. 14, § 7º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Com a Emenda Constitucional 142/2026, a prisão provisória passou a figurar entre as causas de perda ou suspensão de direitos políticos, durante o período de recolhimento.",
+    "key": "C",
+    "explanation": "É o inciso III-A do art. 15. Antes da emenda, a condenação criminal precisava ter transitado em julgado, e o preso provisório mantinha os direitos políticos.",
+    "basis": "Constituição Federal, art. 15, III-A, com a redação da Emenda Constitucional 142/2026: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc142.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "A Constituição admite a cassação de direitos políticos em caso de improbidade administrativa.",
+    "key": "E",
+    "explanation": "A cassação é vedada em qualquer caso. A improbidade leva à suspensão dos direitos políticos.",
+    "basis": "Constituição Federal, arts. 15, V, e 37, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "A lei que altera o processo eleitoral só entra em vigor um ano depois de sua publicação.",
+    "key": "E",
+    "explanation": "Ela entra em vigor na data da publicação, mas não se aplica à eleição que ocorra até um ano da data de sua vigência. O que se adia é a aplicação, e não a vigência.",
+    "basis": "Constituição Federal, art. 16: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Os partidos políticos adquirem personalidade jurídica na forma da lei civil e, depois disso, registram seus estatutos no Tribunal Superior Eleitoral.",
+    "key": "C",
+    "explanation": "É a ordem do § 2º do art. 17: primeiro a personalidade jurídica, depois o registro no TSE.",
+    "basis": "Constituição Federal, art. 17, § 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  }
+]
