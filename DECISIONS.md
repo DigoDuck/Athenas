@@ -2138,6 +2138,34 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   migration. Tests written by the agent: `backend/tests/test_generation.py`,
   `test_objective_questions.py` and `test_theme_import.py`.
 
+### D-065: The review screen says what Parcial is for
+
+- Date: 2026-12-26. Source: Diogo's choice on the decision card of that day ("Incluir antes dos
+  links"), which asked whether this line should go in before the testers get their links. It is
+  idea A2 of the study plan written from the neuroscience research. Spec 4.6.2 names the three
+  ratings and maps parcial to Hard, and gives the screen no words about them.
+- Decision:
+  - Under the three rating buttons, the review screen shows one line: "Parcial é para quando você
+    lembrou com esforço. Se faltou o essencial, marque Errei."
+  - It is plain text inside the "Como foi?" group, there on every card once the answer is shown:
+    no tooltip, nothing to open or to dismiss, so a phone shows what a desktop shows.
+  - Nothing else changes. The labels, the keys, the mapping to Py-FSRS and the scheduling stay as
+    spec 4.6.2 and D-025 have them. Practice keeps "Parcial" for an answer that was partly right
+    (spec 4.8.3); the line is on the review screen only.
+- Why: in everyday Portuguese "parcial" reads as "I got part of it", and Py-FSRS takes Hard as a
+  recall that worked. On a new card rated Acertei three times, each time when it came due, the
+  fourth rating sets the next review 10 minutes later for Errei, 32 days later for Parcial and 46
+  days later for Acertei (through `rate_card`, retention 0.9, fuzzing off; the app's fuzzing moved
+  the 32 days between 28 and 37 in 2,000 runs). A card whose core was missed would leave for a
+  month. The testers' guide and the presentation video do not explain the ratings, so the screen
+  is the only place that can.
+- Cost and risks: nobody has measured how Parcial is used, so the gain is a guess, and the line
+  stays on screen for someone who no longer needs it. "O essencial" is left to the person's own
+  judgment. It goes in before the testers get their links: published after a tester's first
+  sign-in, it would change the screen inside that tester's 28 days (D-061). The video shows the
+  review screen without it. Renaming the rating or changing what it maps to would change spec
+  4.6.2 and is not decided here. No migration and no new test: it is screen copy.
+
 ### D-066: The session opens with the day's reviews, in one touch
 
 - Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread "Implementar as
