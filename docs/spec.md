@@ -216,7 +216,9 @@ Resposta de referência: ...
 
 Headings are matched by their Portuguese text exactly as above. They are part of the contract,
 not UI copy. `origem` is optional: it names the AI that wrote the text, and Diogo's own text has
-none (`DECISIONS.md` D-032). An image is a line of its own,
+none (`DECISIONS.md` D-032). When the text came from the person's own material, "Fontes" ends with
+`- Material próprio: <assunto>`, a source with no link and no number (`DECISIONS.md` D-064). An
+image is a line of its own,
 `![<legenda>](/api/images/<nome>/ "<título opcional>")`, naming an image stored in the app
 (`DECISIONS.md` D-033).
 
@@ -256,7 +258,8 @@ none (`DECISIONS.md` D-032). An image is a line of its own,
     document per subtopic, each named by its frontmatter, into the track chosen on the screen.
     It creates only what is missing, never changes a subtopic that already has text, marks every
     document with the AI named on the screen and, like any import, leaves every card pending
-    (`DECISIONS.md` D-040).
+    (`DECISIONS.md` D-040). The request can carry a text of the person's own, up to 60,000
+    characters, which becomes the theme's main source (`DECISIONS.md` D-064).
 
 ### 4.3 Pending card approval
 

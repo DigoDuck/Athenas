@@ -174,6 +174,10 @@ built (D-055), T9 is built together with saved question notebooks, "cadernos de 
 (D-056), which section 2 had left out, and the bank gained format, right answers and a search
 (D-054).
 
+Update 2026-12-25 (D-063, D-064): Athenas is for studying any subject, and exam prep is one use of
+it. The board of section 2 is optional, Início opens Novo tema in a new account, and Novo tema takes
+a text of the person's own as its source. The slices and their order stay.
+
 Why T7 before T6: the question bank is what the sites the testers know are built around, and T7
 creates the discipline and subject when they do not exist yet, so a tester can start without
 organizing a library first ("pouco tempo administrando material").

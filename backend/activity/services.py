@@ -379,6 +379,8 @@ def open_home(owner, *, now=None) -> dict:
         "next_steps": steps,
         "flagged_subtopics": [] if returning else _flagged_subtopics(owner),
         "reviews_today": reviews_today(owner, now=now, cap=cap),
+        # With nothing to resume, tells a new account from one with something to read (D-063).
+        "has_subtopics": owned(Subtopic.objects.all(), owner).exists(),
     }
 
 

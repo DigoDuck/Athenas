@@ -31,7 +31,7 @@ CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
     ObjectiveQuestion.Format.CHOICES: "cinco alternativas (A a E), só uma correta",
     ObjectiveQuestion.Format.TRUE_FALSE: (
-        "itens para julgar como Certo ou Errado, no estilo Cebraspe: cada item é uma afirmação"
+        "itens para julgar como Certo ou Errado: cada item é uma afirmação"
     ),
 }
 # "A) texto", "(b) texto", "C - texto": the screen adds the letters itself.
@@ -40,25 +40,28 @@ OPTION_LETTER = re.compile(r"^\(?[A-Ea-e][).:\-–]\s+")
 
 def request_for(*, discipline, subject, board, format, subtopic=None):
     """What Claude is asked, and the job's params. From a subtopic, its concept is the subject
-    and its text the context, so the questions cover what it teaches."""
+    and its text the context, so the questions cover what it teaches. Only a board, when the
+    person gives one, makes it about an exam (D-063)."""
     context = ""
     if subtopic is not None:
         discipline, subject = subtopic.concept.area.name, subtopic.concept.name
         content = Content.objects.filter(subtopic=subtopic).first()
         context = content.raw_markdown[:CONTEXT_MAX] if content else ""
     lines = [
-        f"Escreva {PER_RUN} questões objetivas inéditas de concurso público.",
+        f"Escreva {PER_RUN} questões objetivas inéditas.",
         f"Disciplina: {discipline}",
         f"Assunto: {subject}",
-        f"Estilo da banca: {board}",
+        *([f"Estilo da banca: {board}"] if board else []),
         f"Formato: {FORMATS[format]}.",
         "",
-        "- No estilo da banca, nunca uma questão real de prova.",
+        "- No estilo da banca, nunca uma questão real de prova."
+        if board
+        else "- Nunca uma questão real de prova.",
         "- Cada questão tem uma única resposta correta, sem ambiguidade, que segue a fonte aberta.",
         "- Explicação curta: por que a resposta está certa"
         + (" e por que as outras estão erradas." if format == "choices" else "."),
-        "- Base: a lei e o artigo, ou a obra e o capítulo, que sustentam o gabarito, com o "
-        "endereço da página aberta.",
+        "- Base: a fonte e o ponto dela que sustentam o gabarito (a lei e o artigo, a obra e o "
+        "capítulo, a página da documentação), com o endereço da página aberta.",
         "- Alternativas sem a letra na frente.",
         "- Varie a dificuldade (fácil, média, difícil) e os pontos do assunto.",
     ]
@@ -183,7 +186,7 @@ def facets(owner) -> dict:
     areas = sorted({(r[0], r[1]) for r in rows}, key=lambda a: a[1].lower())
     concepts = sorted({(r[2], r[3], r[0]) for r in rows}, key=lambda c: c[1].lower())
     # The filter ignores case, so "Cebraspe" and "cebraspe" are one choice.
-    boards = {r[4].lower(): r[4] for r in rows}
+    boards = {r[4].lower(): r[4] for r in rows if r[4]}
     return {
         "disciplines": [{"id": i, "name": n} for i, n in areas],
         "subjects": [{"id": i, "name": n, "discipline": a} for i, n, a in concepts],

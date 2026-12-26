@@ -17,7 +17,7 @@ import {
 } from "../ui/index.js";
 import { useCollections } from "../useCollections.js";
 import { ActionError } from "./forms.jsx";
-import { buildCorrection, buildRequest, LEVELS } from "./themeRequest.js";
+import { buildCorrection, buildRequest, LEVELS, MATERIAL_LIMIT } from "./themeRequest.js";
 import "./newTheme.css";
 
 // "Novo tema" (DECISIONS.md D-040): the app writes the request for any chat AI, the person pastes
@@ -36,11 +36,20 @@ const EMPTY = {
   track: "",
   level: "iniciante",
   origin: "",
+  // The person's own text (D-064). It stays between rounds: each one writes its next concept.
+  material: "",
   answer: "",
   job: "",
 };
 const POLL_MS = 5000;
 const AIS = ["claude", "gemini", "chatgpt"];
+
+// What every request needs, and how the message names it.
+const ALWAYS = [
+  ["theme", "o tema"],
+  ["area", "a área"],
+  ["track", "a trilha"],
+];
 
 const ACTIONS = {
   create: "Novo subtema",
@@ -69,9 +78,12 @@ function loadDraft(account) {
   // A link fills area and track unless an answer is pasted or a run is going: those were made for
   // the draft's own track. The theme alone stays from the last round, so it does not count.
   const underWay = draft.answer.trim() || draft.job;
-  return underWay ? draft : { ...draft, ...fromLink };
+  // A text pasted for one track is never the source of another.
+  const moved = fromLink.track && draft.track && !sameName(fromLink.track, draft.track);
+  return underWay ? draft : { ...draft, ...(moved && { material: "" }), ...fromLink };
 }
 
+const count = (n) => n.toLocaleString("pt-BR");
 const sameName = (a, b) => a.toLowerCase() === b.trim().toLowerCase();
 // A focused element that unmounts leaves the focus on the body.
 const focusLost = () => !document.activeElement || document.activeElement === document.body;
@@ -193,8 +205,11 @@ export default function NewTheme({ account }) {
     level: form.level,
     // One word, as the backend stores it: "Gemini Notebook" becomes "gemini-notebook".
     origin: form.origin.trim().toLowerCase().replace(/\s+/g, "-"),
+    material: form.material.trim(),
   };
   const request = buildRequest({ ...fields, concepts, taken });
+  const pasted = fields.material.length;
+  const tooLong = pasted > MATERIAL_LIMIT;
   const answer = form.answer;
 
   function edit(key, value) {
@@ -203,7 +218,7 @@ export default function NewTheme({ account }) {
     setActionError(null);
     setMissing(null);
     // The check belongs to the exact text and destination it saw.
-    if (key !== "theme" && key !== "goal" && key !== "level") {
+    if (!["theme", "goal", "level", "material"].includes(key)) {
       setReport(null);
       setCreated(null);
     }
@@ -218,25 +233,24 @@ export default function NewTheme({ account }) {
     }
   }
 
+  function canAsk(...required) {
+    const empty = required.filter(([key]) => !fields[key]);
+    setMissing(
+      empty.length
+        ? `Preencha ${empty.map(([, name]) => name).join(", ")}.`
+        : tooLong
+          ? "Encurte o seu material: ele passou do limite."
+          : null,
+    );
+    return !empty.length && !tooLong;
+  }
+
   function copyRequest() {
-    const empty = [
-      ["theme", "o tema"],
-      ["area", "a área"],
-      ["track", "a trilha"],
-      ["origin", "a IA"],
-    ].filter(([key]) => !fields[key]);
-    setMissing(empty.length ? `Preencha ${empty.map(([, name]) => name).join(", ")}.` : null);
-    if (!empty.length) copy(request, "pedido");
+    if (canAsk(...ALWAYS, ["origin", "a IA"])) copy(request, "pedido");
   }
 
   async function generate() {
-    const empty = [
-      ["theme", "o tema"],
-      ["area", "a área"],
-      ["track", "a trilha"],
-    ].filter(([key]) => !fields[key]);
-    setMissing(empty.length ? `Preencha ${empty.map(([, name]) => name).join(", ")}.` : null);
-    if (empty.length) return;
+    if (!canAsk(...ALWAYS)) return;
     setStarting(true);
     try {
       const job = await api.post("/api/generations/", {
@@ -323,7 +337,7 @@ export default function NewTheme({ account }) {
   const toCreate = checked ? checked.documents.filter((d) => d.action === "create" || d.action === "fill") : [];
   // A concept that already exists elsewhere still joins this track, even with nothing new to write.
   const joins = checked ? checked.documents.some((d) => d.joins_track) : false;
-  const correction = checked && buildCorrection(checked);
+  const correction = checked && buildCorrection(checked, fields);
   const ready = fields.area && fields.track && fields.origin;
   const running = Boolean(form.job);
   // With no runs left, copying is the way forward again.
@@ -358,14 +372,14 @@ export default function NewTheme({ account }) {
               label="Tema"
               required
               value={form.theme}
-              placeholder="Docker"
+              placeholder="Revolução Francesa"
               onChange={(e) => edit("theme", e.target.value)}
             />
             <TextField
               label="Objetivo"
               help="Para que você quer o tema. Muda a trilha inteira."
               value={form.goal}
-              placeholder="Rodar meus projetos Django em containers"
+              placeholder="Entender as causas e ir bem na prova"
               onChange={(e) => edit("goal", e.target.value)}
             />
             <TextField
@@ -403,6 +417,29 @@ export default function NewTheme({ account }) {
               onChange={(e) => edit("origin", e.target.value)}
             />
           </div>
+          <TextArea
+            label="Seu material"
+            rows={3}
+            value={form.material}
+            // No maxLength: the browser would cut a pasted text without a word.
+            error={
+              tooLong &&
+              `O texto tem ${count(pasted)} caracteres, e cabem ${count(MATERIAL_LIMIT)}. Cole uma parte, crie os conceitos dela e volte com a seguinte.`
+            }
+            help={[
+              !pasted &&
+                `Cole uma aula, um artigo ou uma apostila, de até ${count(MATERIAL_LIMIT)} caracteres (umas 20 páginas): a trilha sai desse texto, e a IA só pesquisa para conferir.`,
+              pasted > 0 &&
+                !tooLong &&
+                `${count(pasted)} de ${count(MATERIAL_LIMIT)} caracteres. O texto fica aqui para as próximas rodadas; apague ao mudar de tema.`,
+              generation.enabled
+                ? "Não cole nada pessoal nem sigiloso: o texto vai para a Anthropic, que faz o Claude, ou para a IA em que você colar o pedido."
+                : "Não cole nada pessoal nem sigiloso: o texto vai para a IA em que você colar o pedido.",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            onChange={(e) => edit("material", e.target.value)}
+          />
           <datalist id="novo-tema-areas">
             {areas.map((a) => (
               <option key={a.id} value={a.name} />

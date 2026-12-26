@@ -98,6 +98,7 @@ def test_lists_show_none_of_another_persons_rows(ana, bruno):
     home = send(bruno, "post", "/api/home/").json()
     assert (home["last_stop"], home["next_steps"], home["reviews_today"]) == (None, [], 0)
     assert (home["resume"], home["flagged_subtopics"]) == (None, [])
+    assert home["has_subtopics"] is False
     assert bruno.get("/api/settings/").json()["review_cap"] == 20
 
 

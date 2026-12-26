@@ -81,7 +81,8 @@ setting it, set a monthly spend limit for the key's workspace in the Anthropic C
 daily quota in the app (3 runs per person) is the only other limit. Each run is a row under
 Content, Generations in `/admin/`, with its tokens, searches and estimated cost in US$. A run
 takes a few minutes in a thread of the web process; a redeploy in the middle loses it, and the
-screen offers "Gerar de novo" about 20 minutes later.
+screen offers "Gerar de novo" about 20 minutes later. The tests never reach the API: after
+publishing a change to the calls (`content/ai.py`), make one run and read its row.
 
 "Questões" uses the same key for its batches of 10 objective questions (D-050): 5 batches per
 person a day, logged in the same table with kind "questões objetivas". Content, Objective
