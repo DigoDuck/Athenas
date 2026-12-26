@@ -2592,3 +2592,299 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost and risks: these lines were never tested, and they are text beside the task. A tendency is not
   a promise for one person. A line that is always there stops being read. No automated tests: it is
   PLUMBING (spec 2.3).
+
+### D-075: Questions return in the warm-up on set days
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (id C1, full version), and it stands only when Diogo merges this PR.
+- Decision:
+  - It extends the scope change of D-067 (spec 2.2), from questions missed on another day to
+    questions that return on set days. Spec 2.2 asks for Diogo's ok for any change to that list, so
+    this entry stands only with his ok at merge. It changes spec 4.5.5 and 4.5.6.
+  - Each Bahia day with an answer has one result per question, the worst answer of that day. An
+    objective question is a miss when any answer that day was wrong or marked "Chutei" (D-071), a
+    simulado's answers included, and right otherwise. An open question is a miss when any attempt
+    was rated "Errei", then partial when any was rated "Parcial", and right otherwise.
+  - Step 1 returns 1 day after the day that put the question on it, step 2 after 7 days and step 3
+    after 21 days (`LADDER`, a constant). Past step 3 the question is firm and does not return.
+  - The step is read by going through the question's days in order. A miss always puts it on step 1
+    and a partial always on step 2, also from firm. A first right answer puts it on step 3. A right
+    day on or after the return day moves it one step up, and from step 3 to firm. A right day before
+    the return day changes nothing, and a firm question stays firm.
+  - The worst answer of the day decides, unlike the first answer of D-055. A repeat on the same day
+    comes right after the key was shown, so being right there proves little, while a later miss is
+    real.
+  - So "Parcial" now returns, in a week, and a first right answer returns once, after three weeks.
+  - The day's list reads only the days before today, so it does not move while the person answers.
+    It holds the questions whose return day is today or earlier and that are still offered: in the
+    bank, or, for an open one, not archived and with a reference answer. One of them redone today
+    keeps its slot, also when it is contested or archived right after.
+  - The order is the lower step first, then the earlier return day, then objective before open, then
+    id. The first 5 are the day's list (`MISSED_CAP`, unchanged). What the cap leaves out keeps its
+    return day and competes again the next day, and no screen counts it.
+  - A return session still has none of these questions (D-026, D-067). The API keys and "Para
+    refazer" stay as they are. The empty state of "Para refazer" now says that right answers return
+    too, later.
+  - The day of return of D-069 counts questions: it is the earlier of the cards' day and the first
+    day, always after today, with a question to redo. `GET /api/session/closing/` gains
+    `return_with`, which says whether reviews, questions or both return on that day, and the screen
+    says it in words, with no count.
+  - The plan expected the number of the day, the dot in the navigation and the stored queue to count
+    questions too (D-005, D-022, D-041, D-053). They stay cards only: the warm-up line already names
+    both parts (D-067), and one more rule changed is one more to approve.
+- Left out: a stored schedule, a memory model, a setting for the cap or the intervals, telling the
+  person when a question returns, and any change to cards.
+- Why: one return the next day shows that the correction was understood, not that it lasts. In
+  the plan's sources, spacing and retrieval with feedback have strong evidence, and redoing what was
+  missed on different days has medium to strong evidence, from one group of authors. One or two
+  answers give no data for a memory model, so fixed steps are enough.
+- Measure it should move, read-only: recovered misses, read with the command of D-076. The failure
+  threshold and the guard are written here before publishing, after the baseline is measured.
+- Cost and risks:
+  - The warm-up is rarely empty for someone who answers many questions, since each question right at
+    first returns once. The cap holds it to 5 a day, and lower steps go first, so late returns can
+    wait long behind recent misses.
+  - For open questions the self-assessment decides what returns, so a generous judge gets less back.
+  - The answers already in history count from the first load, so old misses and old right answers
+    whose day has passed are on the list at once, within the cap.
+  - Every load of Início, of the session and of the closing reads all the answers of the person, in
+    a fixed number of queries. A comment in `content/questions.py` says when to store the step.
+  - The simulado caveat of D-067 still holds: one left open is handed in by the first read after its
+    time, and its answers count on that day.
+  - After 3 or more days away, the day of return opens as a return session, and its questions show
+    only once that session ends (D-026).
+  - No migration. Tests written by the agent: `backend/tests/test_missed.py` and
+    `backend/tests/test_session_closing.py`.
+
+### D-076: A read-only command measures recovered misses and distinct right days
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (id C2), and it stands only when Diogo merges this PR.
+- Decision:
+  - `python backend/manage.py study_measures [--user NAME] [--today DATE]` prints two tables in
+    Markdown, for objective and for open questions. As `day28`, it reads inside a read-only
+    transaction, and asks for `--user` when there is more than one account.
+  - Recovered misses: of the questions with a day of miss, how many have a right day after the first
+    one, how many were redone on a later day and never right, and how many were never redone on a
+    later day.
+  - Distinct right days: how many answered questions have 0, 1, 2 and 3 or more right days. Three
+    right answers on one day are one day. Three or more is the plan's "firm". It is not the firm of
+    the ladder, which a first right answer reaches with one more right day.
+  - A day has the same result as in the ladder of D-075, its worst answer, and a guess is not right.
+    It replaces the first answer of the day that D-067 named for its measure.
+  - Questions the app no longer offers are left out: contested, discarded, archived, or open with no
+    reference answer.
+  - It changes no screen and no rule. The functions live beside the ladder and share its day
+    results, so the measure and what returns cannot drift apart.
+- Left out: a screen, any goal, cards, the period of the answers and a history of the numbers.
+- Why: D-067 and D-075 need one number read the same way before and after publishing. Being right on
+  three different days is a simple sign that something lasts, with no estimate behind it.
+- Measure: this entry is the measure of D-067 and D-075 and moves nothing by itself. The failure
+  threshold and the guard are written in those entries before publishing, after the baseline is
+  measured with this command.
+- Cost and risks: the ladder brings back both what was missed and what was right, so distinct right
+  days grow with use and are no proof of learning alone. A question counts as recovered even when it
+  is missed again later. Tests written by the agent: `backend/tests/test_missed.py`.
+
+### D-077: The closing says how many questions were recovered today
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (id H7), and it stands only when Diogo merges this PR.
+- Decision:
+  - It extends D-069 and changes spec 4.5.6: right under "Por hoje está bom.", the closing says
+    "Hoje você acertou uma questão que tinha errado em outro dia.", or "Hoje você acertou N questões
+    que tinha errado em outro dia."
+  - It counts the questions, objective and open together, that were on step 1 of D-075 before today,
+    which means their latest day was a miss, and that have a right result today. A guess is not
+    right, and a day with any miss is a miss, so a later miss today takes the question off the
+    count. A question counts whether or not it was on the day's list.
+  - At zero the line does not show, and nothing says that there was none.
+  - It is a plain sentence, with no icon, badge, points or total that adds up from day to day. The
+    number is of today only and is not stored: `GET /api/session/closing/` answers it as
+    `recovered_today`.
+- Left out: the same line on Início or after an answer, a list of the questions, partial answers and
+  cards.
+- Why: it tells the person something true about what they can now do. In the plan's sources,
+  feedback about competence supports motivation, while points and rewards can take its place.
+- Measure: the plan names none for H7 alone. It is read through the recovered misses of D-076. The
+  failure threshold and the guard are written before publishing, after the baseline is measured.
+- Cost and risks: for open questions the self-assessment decides. A right answer marked "Chutei"
+  counts as a miss in D-075, so the sentence can say "tinha errado" of a question that was guessed
+  right. A question contested right after a right answer still counts that day. Tests written by the
+  agent: `backend/tests/test_session_closing.py`.
+
+### D-078: New cards wait for room, and a return session opens with the likeliest recalls
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (ids A4 and H1), and it stands only when Diogo merges this PR.
+- Decision:
+  - It changes D-022: new cards no longer take their slots first. Due cards fill the Bahia day
+    first, lowest retrievability first, and new cards take only the slots left, up to what remains
+    today of the new card cap, in creation order. When the due cards reach the review cap, no new
+    card enters that day; one enters again once the pile is below the cap.
+  - This reverses on purpose the reason D-022 gave for reserving slots, "keeps a backlog from
+    freezing new material": a backlog now freezes new material until it is below the cap.
+  - It changes D-026, and makes an exception to spec 4.6.5 and D-011: in a return session, the at
+    most 5 cards are the due cards with the highest retrievability, not the lowest, and no new card
+    enters. With fewer than 5 due cards, the session has only those. When it ends (D-026 keeps
+    saying when), the rest of the day follows the normal rule, and the cards already reviewed count
+    toward the cap.
+  - "Revisões de hoje: N", Revisões, the dot in the navigation, the marks of the Biblioteca and the
+    day's stored queue (D-041) read the same function, so they follow with no change of their own.
+    N still never exceeds the remaining cap and drops by one for each card rated.
+  - Stored due dates are never rewritten (D-011), and the day of return (D-069) keeps its rule: with
+    cards never reviewed and nothing due tomorrow, tomorrow has room for one; with the pile at the
+    cap, tomorrow has due cards. No migration.
+  - The help of "Cartões novos por dia" says that they enter in the slots the day's reviews leave
+    free.
+- Left out: lighter weekdays with a lower cap, which the plan's A4 also mentions, because they need
+  a setting and a screen and the plan's roadmap names only the new cards; any notice that cards are
+  held, how many or why; a setting for either rule; any change to the order in which the review
+  screen shows the day's cards (same-day repeats, then new, then due).
+- Why: Anki's own rule is that new cards come out of what the reviews leave, and a pile only shrinks
+  when less enters than leaves. That is documentation and the logic of the algorithm, with no trial.
+  Opening a return with what is most likely to be recalled is an inference of the plan (H1), with no
+  trial behind it either: what it cites is a small bonus paid for coming back after a miss, in gyms.
+- Measures it should move, read-only (plan, "Como medir se funcionou"), neither built here: real
+  retention in reviews, split by the previous rating (A4); and returning after three days away with
+  an activity on another day in the seven days that follow (H1). The failure threshold and the guard
+  are written here before publishing, after the baseline is measured.
+- Cost and risks:
+  - Someone with a long pile sees no new card for days, and nothing tells them.
+  - In a return session the most forgotten cards wait longer.
+  - Someone back after days with new cards and nothing due sees no card until the return session
+    ends, which then takes an activity other than a review (reading, a question). If nothing is
+    completed on the day, the next day opens in a return session too, so the day of return shown on
+    the closing screen can be a day whose only cards are new ones waiting for it to end.
+  - Tests written by the agent: `backend/tests/test_review_scheduling.py`,
+    `backend/tests/test_home.py` and `backend/tests/test_session_closing.py`.
+
+### D-079: A wrong choice shows the line written for that alternative
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (id N4), and it stands only when Diogo merges this PR. It extends D-050: one new
+  field on the objective question, filled by the same run that writes the question.
+- Decision:
+  - An A to E question keeps five short lines, `ObjectiveQuestion.option_notes`, one per alternative
+    in the order of the alternatives: why a wrong one is wrong and why the right one is right. They
+    cite no letter, because the screen adds it. Certo ou Errado has no alternatives and changes
+    nothing.
+  - The lines are born with the question: `registrar_questoes` gains `comentarios` for A to E, and
+    the general explanation is now asked only why the key is right. No AI is called while studying.
+  - They are stored, without spaces around them, only when there are exactly five and none is blank.
+    Otherwise none is stored, because a line out of place would explain the wrong alternative.
+    Missing or bad lines never discard a question: what reaches the bank is decided as in D-050.
+  - After a wrong answer, Questões shows the line of the marked alternative, under "Por que não é a
+    B", above the explanation. A finished simulado shows it in each question answered wrong, without
+    opening "Explicação e base". A right answer, a blank one, Certo ou Errado, a question with no
+    lines and one contested while the simulado was open show nothing.
+  - The lines give the key away. The blind check never receives them, and neither the question
+    before its answer nor a simulado still open carries them. The server picks the one line, as
+    `choice_note`, so the others are never sent.
+- Left out: showing the five lines, lines for Certo ou Errado, writing lines for the questions that
+  already exist, any AI call while studying, and the questions of the ready-made courses.
+- Why: a wrong alternative that someone marks can also be learned, and feedback corrects it. One
+  line per alternative was never tested: it is the plan's own extension of that finding.
+- Measure: none of the plan's measures names N4 alone. The failure threshold and the guard are
+  written here before publishing, after the baseline is measured.
+- Cost and risks:
+  - Each run writes a little more per A to E question, so it costs a little more. How much was not
+    measured: no run with the new request has reached the real API.
+  - A line can be wrong, and the blind check does not read it. "Gabarito errado" stays the way out.
+  - When the lines are not stored, the explanation may no longer say why the others are wrong.
+  - An export or a backup from this version does not load into the previous one, which does not know
+    the field. One from before loads here, with no lines.
+  - One additive migration (content 0015). The column has a database default, so the code from
+    before it still saves questions if the app is rolled back without undoing the migration: the
+    previous version's tests passed on the new schema. Tests written by the agent:
+    `backend/tests/test_objective_questions.py`, `test_mock_exams.py` and `test_backup.py`.
+
+### D-080: A question can carry hints, asked for one at a time before answering
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (id N9), and it stands only when Diogo merges this PR.
+- Decision:
+  - It extends the content contract (spec 4.1 and 4.2.4): between a question's line and its
+    reference answer there may be hint lines, `Dica: <text>`, one hint per line. "Dica" is contract
+    text, never translated or reworded.
+  - The label is read as tolerantly as "Resposta de referência:" (D-040), at the start of a line
+    only: with a number (`Dica 1:`), bold or italic (`**Dica:**`, `**Dica 2:** ...`), after a list
+    marker, a quote marker or an emoji, in any case. A mention inside a sentence and a line inside a
+    code block are not hints. Hints keep the document's order, whatever number the label has, and a
+    blank one is dropped.
+  - It narrows the gap "Texto entre ### P e a resposta de referência" of D-040's checks: a hint line
+    is no longer one, any other text there still is, a hint's second line included. A `Dica:` line
+    after the reference answer stays in the answer, as any line there does, and shows as a gap of
+    its own. A question with no hint is not a gap.
+  - `PracticeQuestion.hints` stores them. A re-import updates them and keeps the attempts, like the
+    prompt (spec 4.2.6).
+  - They show in two places: the preview of the import, which says how many each question has, and
+    Prática, before sending, where "Pedir uma dica" shows the next one above the field, the text
+    typed stays, and the button leaves with the last hint. They never show in the reading, in the
+    notebook or after sending.
+  - The request of "Novo tema" (D-040, D-073) asks for two hints per question, the first pointing
+    where to look and the second closer to the answer, neither giving it away.
+- Left out: recording which hints were opened, since history gets no new column in this wave: it is
+  not kept after the form closes either; any limit on how many hints a question has; hints for
+  "Explicar com minhas palavras" and for objective questions; writing hints for the content that
+  already exists; any AI call while studying.
+- Why: failing many times with no feedback teaches little, and a hint with a brake avoids the harm
+  of the ready answer (the plan names Bastani et al. 2025 for the brake). It costs no key, no chat
+  and nothing per use.
+- Measure: none. Hint use is not recorded, so nothing can say whether hints helped, and there is no
+  baseline to take. If a measure is chosen later, its failure threshold and guard are written before
+  publishing it, after the baseline is measured.
+- Cost and risks: a hint written by an AI can give the answer away or be wrong, and nothing checks
+  it but the person. An answer given after a hint is rated like any other, so "Acertei" can mean
+  less than it did. Old content has no hints until it is written again, and adding them changes the
+  text of Prática, so that section loses its read mark (D-015). The `athenas-tema` skill keeps the
+  old request until Diogo rewrites it on his PC. The migration (content 0016) only adds a column
+  with a database default: the test suite of the code from before it passes on the new schema, so a
+  rollback of the code alone keeps importing. That old code never writes the column: hints already
+  stored stay as they were, new questions get none, and saving the text again after the update fills
+  them. An export made after this change does not load into the code from before it, which does not
+  know the field. Tests written by the agent: `backend/tests/test_hints_and_ideas.py`.
+
+### D-081: A reference answer made of key ideas is checked idea by idea, and the app suggests a rating
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan and his choice to open its
+  second wave (thread "Implementar as melhorias do estudo"); the option taken is the plan's
+  recommendation (id N6), and it stands only when Diogo merges this PR.
+- Decision:
+  - It changes spec 4.8.3: after sending, the rating of a question can come with a suggestion. The
+    completion suggestion (D-024) and the shortcuts and comparison of Prática (D-052) rely on that
+    rating and do not change.
+  - A reference answer is a list of ideas when all of it is one Markdown list, with `-`, `*` or
+    `1.`, of two to five top-level items. An indented line continues its item, and blank lines
+    between items are fine. Any other shape (a paragraph, one item, six or more, a sentence before
+    or after the list, two lists, a code block) keeps the screen as it was.
+  - It is computed from the stored answer each time, so content from before gets it when its answer
+    already has that shape. No migration.
+  - Under "Resposta de referência", each idea is a checkbox. Once one is touched, a line by the
+    rating says, for example, "Pelas ideias marcadas: Parcial. A avaliação é sua.", and that button
+    gets a tint and the line as its description. None marked suggests Errei, some Parcial, all
+    Acertei.
+  - The suggestion never rates by itself: nothing is selected or sent, and the three buttons and the
+    keys 1, 2 and 3 work whatever is marked, from a focused checkbox too.
+  - The request of "Novo tema" (D-040, D-073) asks for the reference as a list of two to five short
+    ideas and, only when the question asks for an example of the person's own, for one model example
+    in a paragraph.
+- Left out: storing the marks; a checklist for "Explicar com minhas palavras"; showing the model
+  example in a special way; rewriting the references that already exist.
+- Why: checking by ideas makes the self-assessment of texts and definitions more accurate, and does
+  not work for one's own examples (Nederhand et al. 2018, in the plan). That rating opens the
+  completion suggestion (D-024) and decides which questions come back (D-067, D-075).
+- Measure: none is recorded here. The plan's measure for the self-assessment, retention after each
+  rating, is read elsewhere, and the marks are not in it. For it, the failure threshold and the
+  guard are written before publishing, after the baseline is measured.
+- Cost and risks: an AI may answer in a list where a paragraph was better. A person may tick boxes
+  generously, and the suggestion then agrees with them. Every idea weighs the same. A reference that
+  was a list of steps or examples, not of ideas, gets the checklist too. The checklist shows only
+  for references in that exact shape. Tests written by the agent:
+  `backend/tests/test_hints_and_ideas.py`.
