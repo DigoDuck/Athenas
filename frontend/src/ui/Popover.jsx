@@ -21,6 +21,8 @@ export default function Popover({ trigger, label, align = "start", className = "
     }
     function onKeyDown(e) {
       if (e.key !== "Escape") return;
+      // Handled here: a listener further out (focus mode) must not take the same key.
+      e.preventDefault();
       setOpen(false);
       document.getElementById(`${id}-trigger`)?.focus();
     }

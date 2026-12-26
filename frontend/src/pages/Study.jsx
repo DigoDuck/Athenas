@@ -281,7 +281,10 @@ export default function Study({ subtopicId }) {
     return (
       <Stack gap={6}>
         <Breadcrumb items={[{ label: "Biblioteca", href: "#/biblioteca" }, { label: "Estudo" }]} />
-        <h1>Estudo</h1>
+        <Inline justify="between">
+          <h1>Estudo</h1>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
         {missing ? (
           <StateMessage
             kind="error"

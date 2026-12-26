@@ -80,7 +80,12 @@ export function FocusToggle({ focusMode, onToggle, ref }) {
       variant="secondary"
       icon={focusMode ? "minimize" : "maximize"}
       aria-pressed={focusMode}
-      onClick={onToggle}
+      // After a pointer click the focus leaves the button, so Space and Enter go back to the screen
+      // (Revisões shows the answer with them). A keyboard activation has detail 0 and keeps its focus.
+      onClick={(e) => {
+        if (e.detail > 0) e.currentTarget.blur();
+        onToggle();
+      }}
     >
       {focusMode ? "Sair do foco" : "Modo foco"} <kbd>F</kbd>
     </Button>

@@ -119,7 +119,10 @@ export default function Practice({ subtopicId }) {
     return (
       <Stack gap={6}>
         <Breadcrumb items={[{ label: "Biblioteca", href: "#/biblioteca" }, { label: "Prática" }]} />
-        <h1>Prática</h1>
+        <Inline justify="between">
+          <h1>Prática</h1>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
         {loadError?.status === 404 ? (
           <StateMessage
             title="Este subtema não foi encontrado."

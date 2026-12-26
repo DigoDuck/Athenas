@@ -2437,7 +2437,11 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - `F` and Escape do nothing while the person types in a field, nor with Ctrl, Alt or Meta. In
     Leitura, Escape used to leave the mode from inside the scratchpad, and no longer does. A chosen
     alternative in Questões is not typing, so `F` works there. In Leitura, Escape still closes the
-    source inspector first.
+    source inspector first, and on every screen it closes an open list (the blocks, the subtopics)
+    before it leaves the mode.
+  - A click on the button with the mouse leaves no focus on it, so Space and Enter keep their use on
+    the screen, as in Revisões, where they show the answer. From the keyboard the button keeps its
+    focus. It also shows while Leitura or Prática is loading or failed to load.
   - In focus mode Prática takes the 72rem of its own sheet, so the header does not run wider.
 - Measure: none of the plan's read-only measures is tied to this one. The expected effect is modest
   and stays unmeasured, because focus mode and the pomodoro write no session event. With no measure
