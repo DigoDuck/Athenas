@@ -12,7 +12,7 @@
     "key": "B",
     "explanation": "À noite, só o flagrante, o desastre e o socorro dispensam o consentimento. A determinação judicial, inclusive o mandado de busca, só autoriza a entrada durante o dia. Delegado e fiscal não podem autorizá-la.",
     "basis": "Constituição Federal, art. 5º, XI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "C",
     "explanation": "São três exigências somadas: ordem do juiz, previsão em lei e finalidade penal. Falta a finalidade penal no processo de divórcio e em \"qualquer processo\"; falta a ordem judicial prévia quando quem decide é o Ministério Público ou o delegado.",
     "basis": "Constituição Federal, art. 5º, XII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "E",
     "explanation": "Só a dissolução exige trânsito em julgado; para suspender as atividades, basta decisão judicial. A criação independe de autorização, a representação dos filiados em ações comuns depende de autorização expressa (no mandado de segurança coletivo, não), e a associação paramilitar é vedada.",
     "basis": "Constituição Federal, art. 5º, XVII a XXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "A",
     "explanation": "A privação de direitos exige duas condutas: invocar a convicção para se eximir da obrigação e recusar a alternativa. A escusa alcança crença religiosa e convicção filosófica ou política. A cassação de direitos políticos é sempre vedada.",
     "basis": "Constituição Federal, art. 5º, VIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "B",
     "explanation": "É a requisição por iminente perigo público: o Estado usa o bem sem tomar a propriedade, e a indenização é ulterior e depende de dano. A indenização prévia é da desapropriação.",
     "basis": "Constituição Federal, art. 5º, XXV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "D",
     "explanation": "A regra está no inciso XXIV, que ressalva os casos previstos na própria Constituição, em que o pagamento pode ser feito em títulos. A indenização posterior e dependente de dano é a da requisição.",
     "basis": "Constituição Federal, art. 5º, XXIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "C",
     "explanation": "O inciso XXXIV dispensa de taxas o direito de petição e a obtenção de certidões. Entre as ações, a gratuidade prevista no texto é a do habeas corpus e do habeas data, e não a do mandado de segurança.",
     "basis": "Constituição Federal, art. 5º, XXXIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "E",
     "explanation": "O direito se adquire quando os requisitos se completam, e não quando o pedido é feito. Haveria mera expectativa se faltasse algum requisito na data da mudança. Direito adquirido e coisa julgada são proteções diferentes.",
     "basis": "Constituição Federal, art. 5º, XXXVI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -212,7 +212,7 @@
     "key": "C",
     "explanation": "O racismo e a ação de grupos armados contra a ordem constitucional são inafiançáveis e imprescritíveis. Tortura, terrorismo, tráfico e crimes hediondos são inafiançáveis e insuscetíveis de graça ou anistia; o texto não os declara imprescritíveis.",
     "basis": "Constituição Federal, art. 5º, XLII a XLIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -228,7 +228,7 @@
     "key": "D",
     "explanation": "O naturalizado só pode ser extraditado por crime comum anterior à naturalização ou por comprovado envolvimento em tráfico de drogas. Crime político ou de opinião não autoriza extradição, nem mesmo de estrangeiro.",
     "basis": "Constituição Federal, art. 5º, LI e LII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -244,7 +244,7 @@
     "key": "B",
     "explanation": "Entre as penas vedadas no inciso XLVII, só a de morte tem ressalva, e apenas em caso de guerra declarada. As demais são proibidas sem exceção.",
     "basis": "Constituição Federal, art. 5º, XLVII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -260,7 +260,7 @@
     "key": "A",
     "explanation": "A pena não passa da pessoa do condenado, mas a obrigação de reparar o dano e a perda de bens se estendem aos sucessores, nos termos da lei, até o limite do valor do patrimônio transferido.",
     "basis": "Constituição Federal, art. 5º, XLV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -312,7 +312,7 @@
     "key": "E",
     "explanation": "O habeas data assegura o conhecimento de informações relativas à pessoa do impetrante, constantes de bancos de dados governamentais ou de caráter público, e também a retificação delas.",
     "basis": "Constituição Federal, art. 5º, LXXII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -328,7 +328,7 @@
     "key": "A",
     "explanation": "O pressuposto é a falta, total ou parcial, da norma. Se a lei existe, é suficiente e é descumprida, cabe mandado de segurança; ameaça à locomoção é caso de habeas corpus; lesão ao patrimônio público, de ação popular.",
     "basis": "Constituição Federal, art. 5º, LXXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -344,7 +344,7 @@
     "key": "B",
     "explanation": "A associação precisa estar constituída e em funcionamento há pelo menos um ano. O partido precisa de representação no Congresso. O cidadão que defende o patrimônio público usa a ação popular.",
     "basis": "Constituição Federal, art. 5º, LXX: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -360,7 +360,7 @@
     "key": "D",
     "explanation": "O direito está provado por documentos e não envolve locomoção nem dados pessoais: sobra o mandado de segurança. No mandado de injunção, o que falta é a norma, e não um ato da administração. A ação popular defende o interesse de todos, e não o do candidato.",
     "basis": "Constituição Federal, art. 5º, LXIX: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {

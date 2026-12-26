@@ -1961,8 +1961,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     a concept (D-050).
   - The same statement is the same question: starting again adds only new statements, and a
     question the person reported as "Gabarito errado" does not come back.
-  - `board` is "Cebraspe" for Certo/Errado items, whose format is theirs, and "Geral" for A to E.
-    No question is copied or adapted from a real exam.
+  - `board` is "Cebraspe" for Certo/Errado items, whose format is theirs, and empty for A to E,
+    which claims no board's style (D-063). No question is copied or adapted from a real exam.
   - Every question and card front is answered by two readers who do not see the key: one of the
     model that wrote it and one of another model. A disagreement is fixed or removed, and the PR
     lists what stayed in doubt.

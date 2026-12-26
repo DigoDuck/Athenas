@@ -12,7 +12,7 @@
     "key": "D",
     "explanation": "O verbo concorda com o sujeito, que aqui vem depois dele: \"dois navios de pesquisa chegaram\". Só haveria sujeito indeterminado se o verbo estivesse na 3ª pessoa do plural sem nenhum termo com que concordar.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "E",
     "explanation": "\"Haver\", no sentido de existir, é impessoal. \"Existir\", \"chegar\" e \"faltar\" têm sujeito (\"muitos recursos\", \"dois recursos\"). Em \"Perderam um recurso\", o sujeito existe, mas é indeterminado.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "B",
     "explanation": "O adjetivo é uma característica que a comissão atribui ao objeto. Na troca por pronome, ele fica de fora: \"considerou-o intempestivo\". Se fosse adjunto adnominal, seria absorvido pelo pronome.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 3 (sintaxe): https://grad.letras.ufmg.br/arquivos/monitoria/AULA%203-%20SINTAXE.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "A",
     "explanation": "O patrimônio é defendido: é o alvo da ação, logo complemento nominal. O advogado fala, o juiz decide e os moradores se queixam: são agentes, logo adjuntos adnominais. \"Do diretor\" indica posse e também é adjunto adnominal.",
     "basis": "UFMG, Faculdade de Letras, monitoria, período simples: https://grad.letras.ufmg.br/arquivos/monitoria/Gramatica%20tradicional%20periodo%20simples.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "C",
     "explanation": "\"Portanto\" é conjunção conclusiva: a confiança é apresentada como conclusão que se tira do fato de ter estudado.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "E",
     "explanation": "Trocando a oração por \"isso\", tem-se \"Isso é indispensável\": ela é o sujeito de \"é\". Não há objeto direto, porque o verbo da principal é de ligação.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "A",
     "explanation": "Só em \"os livros que doamos\" o \"que\" pode ser trocado por \"os quais\": é pronome relativo e retoma \"livros\". Nas demais, é conjunção: três orações são substantivas (\"espero isso\", \"isso é certo\", \"avisaram isso\") e uma é consecutiva (\"tanto que\").",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "C",
     "explanation": "Só na opção correta cabe \"porque\": a aula foi suspensa porque faltou energia. \"Como determina o edital\" e \"como o chefe pediu\" exprimem conformidade, \"como discursam os advogados\" exprime comparação, e \"como o fogo começou\" indica o modo.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -212,7 +212,7 @@
     "key": "D",
     "explanation": "Não se separa por vírgula o sujeito do verbo, por mais longo que ele seja, nem o verbo do objeto. Em \"disseram, que não fizeram a prova\", a vírgula separa o verbo da oração que é o seu objeto direto.",
     "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -228,7 +228,7 @@
     "key": "B",
     "explanation": "O verbo \"ficou\" foi omitido porque já apareceu na primeira parte: \"João ficou com o auditório\". A vírgula marca essa elipse.",
     "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -244,7 +244,7 @@
     "key": "A",
     "explanation": "\"Hoje\" é adjunto adverbial curto, e a vírgula pode ser usada ou não. Nas demais, ela separa termos de uma enumeração, isola um aposto, marca a oração adverbial que vem antes da principal e antecede \"mas\".",
     "basis": "Manual de Comunicação do Senado, Vírgula: https://www12.senado.leg.br/manualdecomunicacao/estilos/virgula",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -260,7 +260,7 @@
     "key": "D",
     "explanation": "Os parênteses isolam a explicação como as duas vírgulas isolavam, desde que a troca seja feita nos dois lados. Uma vírgula só separa o sujeito do verbo, e o ponto e vírgula não serve para intercalar um termo.",
     "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {

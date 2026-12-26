@@ -12,7 +12,7 @@
     "key": "C",
     "explanation": "A Emenda 141, de outubro de 2026, trocou 44 por 40 horas semanais e manteve as 8 diárias. A própria emenda prevê uma transição, com limite de 42 horas, antes de o limite de 40 se aplicar.",
     "basis": "Constituição Federal, art. 7º, XIII, com a redação da Emenda Constitucional 141/2026: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "C",
     "explanation": "São duas regras: antes dos 18, nada de trabalho noturno, perigoso ou insalubre; antes dos 16, nenhum trabalho, salvo como aprendiz a partir dos 14. A autorização dos pais não altera nenhuma delas.",
     "basis": "Constituição Federal, art. 7º, XXXIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "A",
     "explanation": "As outras opções contrariam a unicidade sindical, a liberdade de filiação, a participação obrigatória do sindicato na negociação coletiva e o direito do aposentado filiado de votar e ser votado.",
     "basis": "Constituição Federal, art. 8º, I, II, V, VI e VII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "B",
     "explanation": "A vedação vai do registro da candidatura até um ano após o final do mandato, \"ainda que suplente\", salvo falta grave. Com oito meses, o prazo ainda corre.",
     "basis": "Constituição Federal, art. 8º, VIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "E",
     "explanation": "Quem nasce no Brasil é nato, ainda que de pais estrangeiros, desde que eles não estejam a serviço de seu país. Turistas não estão; os diplomatas estão. Os demais nasceram fora e não têm pai nem mãe brasileiros.",
     "basis": "Constituição Federal, art. 12, I, a: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "D",
     "explanation": "Entre os ministros de Estado, só o da Defesa está na lista do § 3º do art. 12. Entre os tribunais, a lista traz apenas o STF. O naturalizado pode ser senador, mas não pode presidir o Senado.",
     "basis": "Constituição Federal, art. 12, § 3º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "D",
     "explanation": "A mãe não estava a serviço do Brasil, então vale o art. 12, I, alínea \"c\": registro em repartição competente ou residência mais opção depois da maioridade. Um ano e quinze anos são prazos de naturalização, que não faz de ninguém brasileiro nato.",
     "basis": "Constituição Federal, art. 12, I, c: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "B",
     "explanation": "Desde a Emenda 131, de 2023, adquirir outra nacionalidade não causa a perda. O pedido expresso é aceito, salvo quando leva à apatridia. Condenação por tráfico e residência no exterior não estão entre as causas.",
     "basis": "Constituição Federal, art. 12, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -212,7 +212,7 @@
     "key": "A",
     "explanation": "São facultativos para os analfabetos, os maiores de 70 anos e os maiores de 16 e menores de 18. Conscritos e estrangeiros não podem se alistar.",
     "basis": "Constituição Federal, art. 14, §§ 1º e 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -228,7 +228,7 @@
     "key": "E",
     "explanation": "As idades são 35 anos (Presidente, Vice e Senador), 30 (Governador e Vice), 21 (Deputados, Prefeito, Vice-Prefeito e juiz de paz) e 18 (Vereador).",
     "basis": "Constituição Federal, art. 14, § 3º, VI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -244,7 +244,7 @@
     "key": "C",
     "explanation": "Para concorrer a outros cargos, os chefes do Executivo renunciam até seis meses antes. Para a reeleição ao mesmo cargo, a renúncia não é exigida: uma das opções inverte a regra.",
     "basis": "Constituição Federal, art. 14, § 6º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -260,7 +260,7 @@
     "key": "C",
     "explanation": "A inelegibilidade reflexa vale no território de jurisdição do titular, que é o Estado inteiro, com todos os seus Municípios. Fora dele, não há impedimento. A ressalva da reeleição não ajuda Carla, porque ela não tem mandato.",
     "basis": "Constituição Federal, art. 14, § 7º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {

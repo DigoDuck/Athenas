@@ -12,7 +12,7 @@
     "key": "E",
     "explanation": "\"Herói\" é oxítona com ditongo aberto, \"ideia\" é paroxítona e perdeu o acento, \"público\" é proparoxítona. Nas outras, os erros são \"heróico\" (heroico), \"hífens\" (hifens), \"raíz\" (raiz) e \"vôo\" (voo).",
     "basis": "Acordo Ortográfico da Língua Portuguesa, Bases VIII a XI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "D",
     "explanation": "Sa-í-da e ba-ú: o i e o u tônicos estão em hiato com o \"a\" e sozinhos na sílaba. \"Saída\" é paroxítona e \"baú\" é oxítona, então nenhuma regra baseada só na posição da tônica serviria para as duas.",
     "basis": "Acordo Ortográfico da Língua Portuguesa, Base X (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "B",
     "explanation": "\"Vêm\" e \"têm\" concordam com \"os conselheiros\", no plural. \"Mantém\", com acento agudo, é singular e concorda com \"o órgão\". \"Veem\" é do verbo ver.",
     "basis": "Acordo Ortográfico da Língua Portuguesa, Bases VIII e IX (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "A",
     "explanation": "O Acordo retirou o acento dos ditongos abertos \"ei\" e \"oi\" apenas nas paroxítonas, e só quando nenhuma outra regra pede acento, como pede em \"destróier\". \"Herói\" é oxítona e mantém; \"heroico\" (he-roi-co) é paroxítona e perde. O som do ditongo continua aberto nas duas.",
     "basis": "Acordo Ortográfico da Língua Portuguesa, Bases VIII e IX (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "C",
     "explanation": "Prefixo terminado em vogal antes de s: junta e dobra (\"antissocial\"). Vogais iguais: hífen (\"micro-ondas\"). Vogais diferentes: junto (\"autoescola\").",
     "basis": "Acordo Ortográfico da Língua Portuguesa, Base XVI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "D",
     "explanation": "Na primeira lacuna cabe \"por qual motivo\": \"por que\". Na segunda, há um substantivo com artigo, sinônimo de \"motivo\": \"porquê\". Na terceira, há uma causa: \"porque\".",
     "basis": "Manual de Comunicação do Senado, Por que, por quê, porque, porquê: https://www12.senado.leg.br/manualdecomunicacao/estilos/por-que-por-que-porque-porque",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "B",
     "explanation": "\"Inter-regional\" tem hífen porque \"inter\" encontra outro r, e \"super-homem\" porque a segunda palavra começa por h. As demais se escrevem juntas: autoestrada, minissaia, superinteressante, interestadual, cooperação, antiaéreo, contrarregra, semiárido.",
     "basis": "Acordo Ortográfico da Língua Portuguesa, Base XVI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "E",
     "explanation": "\"Senão\", junto, equivale a \"a não ser\": não restou alternativa a não ser recorrer. Pelo mesmo motivo, o certo é \"não fez outra coisa senão reclamar\". Nas outras três, o sentido é de condição ou de pergunta indireta, e a forma é \"se não\".",
     "basis": "Manual de Comunicação do Senado, Se não, senão: https://www12.senado.leg.br/manualdecomunicacao/estilos/se-nao-senao",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {

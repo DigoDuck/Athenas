@@ -12,7 +12,7 @@
     "key": "C",
     "explanation": "\"Haver\", no sentido de existir, é impessoal, e o auxiliar fica no singular: \"deve haver\". O certo nas outras é \"havia vagas\", \"existem vagas\" (existir tem sujeito) e \"faz dois anos\".",
     "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "B",
     "explanation": "\"Fazer\", indicando tempo, e \"haver\", no sentido de existir, são impessoais e ficam no singular. \"Existir\" é pessoal e concorda com o sujeito \"interessados\".",
     "basis": "Manual de Redação da Presidência da República: https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "E",
     "explanation": "\"Anexo\" é adjetivo e concorda com \"planilhas\". Nas outras, o certo é \"é proibida a entrada\" (há artigo), \"meio preocupada\" (advérbio, um pouco) e \"bastantes motivos\" (muitos motivos).",
     "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "A",
     "explanation": "Com \"a maioria de\" seguido de plural, o verbo concorda com \"maioria\" ou com \"servidores\": \"aderiu\" ou \"aderiram\". \"Mais de um\" e \"cada um\" pedem singular, \"trata-se de\" tem sujeito indeterminado, e \"houve\" é impessoal.",
     "basis": "Manual de Comunicação do Senado, Concordância verbal: https://www12.senado.leg.br/manualdecomunicacao/estilos/concordancia-verbal",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "E",
     "explanation": "\"Obedecer\" pede a preposição \"a\". Nas outras, o certo é \"consiste em\", \"devido ao trânsito\" e \"o livro de que mais gostei\".",
     "basis": "Manual de Redação da FUNAG, Vocabulário e dúvidas frequentes: https://funag.gov.br/manual/index.php?title=Vocabul%C3%A1rio_e_d%C3%BAvidas_frequentes",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "D",
     "explanation": "\"Aspirar\", no sentido de almejar, e \"referir-se\" pedem a preposição \"a\": aspira ao cargo, referiu-se à decisão. A preposição vai para antes do pronome relativo.",
     "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "C",
     "explanation": "Visar cheques é pôr visto neles; o verbo é transitivo direto. \"Visar o alvo\" é mirar, também direto. Nas demais, o sentido é o de ter como objetivo, com a preposição \"a\".",
     "basis": "TJSC, Regência dos verbos implicar, proceder e visar: https://www.tjsc.jus.br/web/servidor/dicas-de-portugues/-/asset_publisher/0rjJEBzj2Oes/content/regencia-verbal-verbos-implicar-proceder-e-visar-",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "B",
     "explanation": "Informa-se algo a alguém ou alguém de algo. As opções erradas dão preposição aos dois complementos: se a pessoa é objeto indireto (\"aos candidatos\", \"lhes\"), o fato tem de ser objeto direto, sem \"de\".",
     "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -212,7 +212,7 @@
     "key": "A",
     "explanation": "\"Referir-se\" pede \"a\", e \"resolução\" aceita o artigo: \"referiu-se ao decreto\" confirma. Não há crase antes de verbo, de palavra masculina (\"pé\") nem de \"ela\". Em \"de segunda a sexta\", não há artigo de nenhum dos lados.",
     "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -228,7 +228,7 @@
     "key": "B",
     "explanation": "\"Das 8h\" tem artigo, então o outro lado também: \"às 14h\". \"De terça\" não tem artigo, logo \"a sexta\". Antes de \"qualquer\", de sentido indefinido, não há artigo nem crase.",
     "basis": "CNJ, apostila de sintaxe: https://www.cnj.jus.br/wp-content/uploads/conteudo/destaques/arquivo/2015/07/c9c2fa58f9872b372ac598d66a3d8237.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -244,7 +244,7 @@
     "key": "E",
     "explanation": "Antes de possessivo feminino no singular, o artigo é facultativo (\"a minha professora\" ou \"minha professora\"), e por isso a crase também é. Nas demais, a preposição e o artigo, ou o a inicial de \"aquela\", estão presentes de modo obrigatório.",
     "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -260,7 +260,7 @@
     "key": "C",
     "explanation": "\"Semelhante\" pede \"a\", e \"proposta\" aceita o artigo: \"semelhante ao texto aprovado\" confirma, logo \"semelhante à proposta\". Recife não leva artigo (\"volto de Recife\"), \"a pessoas\" é só preposição antes de plural, e não há crase entre palavras repetidas nem antes de \"uma\".",
     "basis": "Manual de Comunicação do Senado, Crase: https://www12.senado.leg.br/manualdecomunicacao/estilos/crase",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -312,7 +312,7 @@
     "key": "D",
     "explanation": "\"Nunca\" atrai o pronome para antes do verbo. As outras começam a frase com pronome átono, deixam de fazer a próclise depois de \"nunca\" e de \"que\" ou usam ênclise com verbo no futuro.",
     "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -328,7 +328,7 @@
     "key": "B",
     "explanation": "\"Ao vencedor\" é objeto indireto e corresponde a \"lhe\". O verbo está no futuro do presente, que não aceita ênclise, e a frase não pode começar com o pronome: resta a mesóclise.",
     "basis": "TRF3, Escola de Magistrados, Colocação pronominal III: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/colocacao-pronominal-iii-mesoclise-e-enclise",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -344,7 +344,7 @@
     "key": "A",
     "explanation": "A conjunção \"que\", ao abrir oração subordinada, atrai o pronome. Em duas das outras, a causa é a negação (\"não\", \"nunca\"); em outra, o pronome interrogativo \"quem\"; em \"Eu o avisei\", não há palavra atrativa, e a próclise é só uma das opções.",
     "basis": "Manual de Redação da FUNAG, Colocação pronominal: https://funag.gov.br/manual/index.php?title=Coloca%C3%A7%C3%A3o_pronominal",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -360,7 +360,7 @@
     "key": "E",
     "explanation": "O particípio não aceita ênclise: o pronome vai para o auxiliar (\"tinham-se enganado\"). As demais seguem a norma: próclise com \"em\" + gerúndio, mesóclise no futuro sem palavra atrativa e próclise com \"não\".",
     "basis": "TRF3, Escola de Magistrados, Colocação pronominal III: https://www.trf3.jus.br/emag/emagconecta/conexaoemag-lingua-portuguesa/colocacao-pronominal-iii-mesoclise-e-enclise",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {

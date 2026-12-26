@@ -12,7 +12,7 @@
     "key": "A",
     "explanation": "É o caput do art. 18. Os Territórios integram a União e não são autônomos. As regiões metropolitanas são instituídas pelos Estados e não são entes da Federação.",
     "basis": "Constituição Federal, art. 18: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "D",
     "explanation": "A lei estadual e os Estudos de Viabilidade são exigências para Municípios. Para Estados, a lei é complementar e do Congresso Nacional, depois do plebiscito.",
     "basis": "Constituição Federal, art. 18, §§ 3º e 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "E",
     "explanation": "Os sensíveis estão no art. 34, VII: forma republicana, sistema representativo e regime democrático; direitos da pessoa humana; autonomia municipal; prestação de contas; e aplicação do mínimo em ensino e saúde.",
     "basis": "Constituição Federal, art. 34, VII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "B",
     "explanation": "O art. 35 atribui ao Estado a intervenção em seus Municípios e inclui a dívida fundada entre as hipóteses. A União só intervém em Municípios localizados em Território Federal.",
     "basis": "Constituição Federal, art. 35, I: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "A",
     "explanation": "O direito do trabalho está no art. 22, I, ao lado do civil, do penal e do processual, entre outros. Tributário, financeiro, penitenciário, econômico e urbanístico são de competência concorrente (art. 24, I).",
     "basis": "Constituição Federal, arts. 22, I, e 24, I: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "C",
     "explanation": "O verbo do § 4º é \"suspende\", e o efeito se limita à parte contrária. Não há revogação, porque um ente não revoga lei de outro.",
     "basis": "Constituição Federal, art. 24, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "B",
     "explanation": "O gás canalizado é a competência estadual que o art. 25, § 2º, menciona de modo expresso. Telecomunicações, moeda e serviço postal são da União (art. 21), e legislar sobre desapropriação é privativo dela (art. 22, II).",
     "basis": "Constituição Federal, arts. 21, 22, II, e 25, § 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "E",
     "explanation": "A autorização por lei complementar está no parágrafo único do art. 22. A competência plena por falta de lei federal é da legislação concorrente (art. 24), e a competência comum é para agir, e não para legislar.",
     "basis": "Constituição Federal, art. 22, XI e parágrafo único: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -212,7 +212,7 @@
     "key": "D",
     "explanation": "É o inciso III do art. 37. O prazo pode ser menor que dois anos, e a prorrogação é única e igual ao prazo fixado.",
     "basis": "Constituição Federal, art. 37, III: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -228,7 +228,7 @@
     "key": "E",
     "explanation": "A emenda permite acumular um cargo de professor com outro de qualquer natureza; antes, o outro precisava ser técnico ou científico. As demais exceções são dois cargos de professor e dois de profissionais de saúde.",
     "basis": "Constituição Federal, art. 37, XVI, com a redação da Emenda Constitucional 138/2025: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc138.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -244,7 +244,7 @@
     "key": "C",
     "explanation": "A função de confiança é só do servidor efetivo. O cargo em comissão pode ser ocupado por quem não é servidor, respeitado o percentual mínimo de carreira. Ambos se destinam apenas a direção, chefia e assessoramento. O concurso é exigido para cargo e para emprego.",
     "basis": "Constituição Federal, art. 37, II e V: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -260,7 +260,7 @@
     "key": "B",
     "explanation": "A pessoa jurídica de direito privado que presta serviço público responde de forma objetiva. O agente não é parte legítima na ação da vítima e só responde em regresso, por dolo ou culpa.",
     "basis": "Constituição Federal, art. 37, § 6º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm. STF, Tema 940, tese transcrita em: https://www.migalhas.com.br/coluna/migalhas-de-responsabilidade-civil/369307/a-responsabilidade-civil-do-estado-e-dos-agentes-publicos",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {

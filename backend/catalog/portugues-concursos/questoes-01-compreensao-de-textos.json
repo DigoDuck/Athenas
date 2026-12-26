@@ -12,7 +12,7 @@
     "key": "C",
     "explanation": "O texto diz que o projeto começou em dois terrenos e hoje ocupa nove. A ligação de água é uma condição ainda não cumprida, os quinze terrenos são meta, as escolas aderiram a um projeto que já existia, e a procura cresceu.",
     "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -28,7 +28,7 @@
     "key": "B",
     "explanation": "A diretora aponta outra causa possível (a exposição) e pede tempo antes de concluir: ela não sabe qual das duas explica o aumento. Dizer que ela já escolheu a exposição como causa única vai além do texto, e nada nele fala em voltar a cobrar, em fracasso ou em queda futura.",
     "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -44,7 +44,7 @@
     "key": "D",
     "explanation": "\"Deixar de\" indica o fim de algo que existia. O teste é a negação: \"A empresa não deixou de exportar\" continua informando que ela exportava. \"Passou a exportar\" pressupõe o contrário, que antes não exportava, e as demais nada informam sobre o passado.",
     "basis": "Revista Signum (UEL), artigo sobre pressuposto e subentendido: https://ojs.uel.br/revistas/uel/index.php/signum/article/download/41731/29140/215002",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -60,7 +60,7 @@
     "key": "A",
     "explanation": "A advertência dos autores apresenta outra causa possível, as lombadas, sem descartar a primeira. O texto não compara as duas medidas, não nega o efeito do limite, fala em doze municípios (e não em todos) e em menos acidentes (e não em nenhum).",
     "basis": "Revista Leia Escola (UFCG), artigo sobre inferência na leitura: https://revistas.editora.ufcg.edu.br/index.php/leia/article/download/4575/3055/9004",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -112,7 +112,7 @@
     "key": "E",
     "explanation": "Os verbos no imperativo (\"retire\", \"encha\", \"ligue\", \"não mova\") dizem ao leitor o que fazer: é a marca da injunção. As ações não aconteceram, são instruções; por isso não há narração.",
     "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -128,7 +128,7 @@
     "key": "A",
     "explanation": "Gênero é o texto concreto que circula na sociedade, como notícia, bula e edital. Narração, descrição, injunção, exposição e argumentação são tipos, e cada uma das outras opções traz ao menos um deles.",
     "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -144,7 +144,7 @@
     "key": "E",
     "explanation": "Nada acontece no trecho: ele mostra como o lugar é. O imperfeito (\"era\", \"marcava\") é típico da descrição. Verbo no passado não basta para haver narração; é preciso haver fatos em sequência.",
     "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -160,7 +160,7 @@
     "key": "D",
     "explanation": "O texto usa a forma de um gênero (receita) com a função de outro (campanha). É a intertextualidade entre gêneros, e nela a função prevalece: o objetivo é levar o leitor a doar sangue, e não ensinar um prato.",
     "basis": "Revista Soletras (UERJ), artigo sobre tipos e gêneros textuais em Marcuschi: https://www.e-publicacoes.uerj.br/soletras/article/download/5165/3788/19258",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -212,7 +212,7 @@
     "key": "C",
     "explanation": "\"Delas\" está no feminino plural e só pode retomar \"três etapas\": a primeira das três etapas ocorrerá em março. É um caso de anáfora, a retomada do que já foi dito.",
     "basis": "Revista Principia (UERJ), artigo sobre coesão e coerência: https://www.e-publicacoes.uerj.br/principia/article/download/11122/8830/38230",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {
@@ -228,7 +228,7 @@
     "key": "B",
     "explanation": "Depois do verbo e entre vírgulas, \"pois\" indica conclusão: o prazo terminou, portanto não cabe recurso. \"Porque\" só o substituiria se \"pois\" viesse antes do verbo, com valor de explicação.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {
@@ -244,7 +244,7 @@
     "key": "C",
     "explanation": "Com \"mas\", prevalece o que vem depois dele; com \"embora\", perde força o que ele introduz. Por isso \"embora\" precisa ficar com \"lento\", e com o verbo no subjuntivo (\"seja\"). As opções com \"portanto\" e \"porque\" trocam a oposição por conclusão e causa.",
     "basis": "UFMG, Faculdade de Letras, monitoria, Aula 7 (conjunções e período composto): https://grad.letras.ufmg.br/arquivos/monitoria/Aula%207.pdf",
-    "board": "Geral",
+    "board": "",
     "difficulty": "dificil"
   },
   {
@@ -260,7 +260,7 @@
     "key": "A",
     "explanation": "\"Esta\" aponta para a frente, para o conteúdo que vem depois dos dois-pontos. Nas outras, \"ele\", \"os\", \"isso\" e \"que\" retomam algo já dito: são casos de anáfora.",
     "basis": "Revista Principia (UERJ), artigo sobre coesão e coerência: https://www.e-publicacoes.uerj.br/principia/article/download/11122/8830/38230",
-    "board": "Geral",
+    "board": "",
     "difficulty": "media"
   },
   {

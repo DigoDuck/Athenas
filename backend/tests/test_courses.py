@@ -198,9 +198,10 @@ def test_each_person_gets_their_own_copy(client, owner, catalog):
 def test_a_course_brings_its_objective_questions_once(client, owner, catalog):
     start(client)
 
-    bank = client.get("/api/objective-questions/").json()["ids"]
+    bank = client.get("/api/objective-questions/").json()
     rows = ObjectiveQuestion.objects.filter(concept__area__owner=owner)
-    assert len(bank) == rows.count() == 2
+    assert len(bank["ids"]) == rows.count() == 2
+    assert bank["boards"] == ["Cebraspe"]  # the A to E question claims no board (D-063)
     assert {(q.concept.name, q.generated_by, q.status) for q in rows} == {
         ("Frações", "claude", "active")
     }

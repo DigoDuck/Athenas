@@ -6,7 +6,7 @@
     "key": "B",
     "explanation": "Multiplicar numerador e denominador por 2 não muda o valor: 1/2 = 2/4.",
     "basis": "Texto sintético dos testes.",
-    "board": "Geral",
+    "board": "",
     "difficulty": "facil"
   },
   {

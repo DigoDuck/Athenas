@@ -18,9 +18,10 @@ A concept in `tema.json` may also have `questions`, the name of a JSON file in t
 objective questions (D-059): a list of objects with the fields of `ObjectiveQuestion` (`format`,
 `statement`, `options` and a key from A to E for `choices`, a `C` or `E` key for `true_false`,
 `explanation`, `basis`, `board`, `difficulty`). They belong to the concept because the question
-bank files a question under its subject. `board` is shown as "Estilo ...": use `Cebraspe` for
-Certo/Errado and `Geral` for A to E when no board's style is claimed. Starting the course adds the
-statements the person's bank does not have yet, so reword a statement only to replace a question.
+bank files a question under its subject. `board` is shown as "Estilo ..." and fills the Banca
+filter: use `Cebraspe` for the Certo/Errado items of an exam course, and leave it empty when no
+board's style is claimed (D-063). Starting the course adds the statements the person's bank does
+not have yet, so reword a statement only to replace a question.
 
 A citation goes after a colon, never before it: the app shows `[1]:` raw, as Markdown reads it as a
 link definition.
