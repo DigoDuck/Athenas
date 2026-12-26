@@ -310,8 +310,8 @@ image is a line of its own,
    step of any track, any other subtopic still to finish, any track concept still to prepare,
    or its pending cards. Below come the next suggested step and "revisões de hoje: N" `[R2]`.
 
-   On a day with an activity completed, the screens of a completed subtopic lead with closing
-   the session (4.5.6), and the next subtopic stays one touch away (D-069).
+   On a day with an activity completed, Leitura and Prática of a completed subtopic lead with
+   closing the session (4.5.6), and the next subtopic stays one touch away (D-069).
 3. If 3 or more days passed without a session, the home screen opens in a return session
    instead (4.7) `[R4]`: the warm-up leads in the same way, with at most 5 reviews, and
    "continue" is only the point where Diogo stopped (D-066).

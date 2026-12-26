@@ -2145,8 +2145,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   H5), and it stands only when Diogo merges this PR.
 - Decision:
   - It changes spec 4.5.2 and the order of the home screen in D-052. While there are reviews for
-    the day, Início leads with the warm-up: "Revisar" opens the first card, and the opening
-    lines say how many cards there are and what comes after. "Continue de onde parou" becomes the second
+    the day, Início leads with the warm-up: "Revisar" opens the first card, and the opening lines
+    say how many cards there are and what comes after. "Continue de onde parou" becomes the second
     action ("Pular para a leitura", or the wording of its step), so the warm-up is skipped in one
     touch. With no reviews, Início leads with the same step as before.
   - The number is the one Início already showed, within the caps and never the overdue total (spec
@@ -2225,8 +2225,11 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost and risks: for open questions the self-assessment decides what returns, so a generous judge
   gets less back. Repeating the same question can teach its answer and not the idea, and on a repeat
   the explanation adds little over the key. More steps before the new content can cost constancy, so
-  the block is capped and skipped in one touch. Two more queries on each load of Início and of the
-  session. Tests written by the agent: `backend/tests/test_missed.py`.
+  the block is capped and skipped in one touch. A timed simulado left open is handed in by the
+  first read after its time, and its answers carry that moment (D-056): read on a later day, they
+  count as given on that day, which can take questions off that day's list with nothing redone. Two
+  more queries on each load of Início and of the session. Tests written by the agent:
+  `backend/tests/test_missed.py`.
 
 ### D-068: The reading ends in recall, with the text out of sight and one touch to skip
 
@@ -2342,6 +2345,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Cost and risks:
   - The routine "warm up, focus, close" was never tested as a package, and one more step may cost
     constancy.
+  - `studied_today` follows the day an activity was completed. A timed simulado left open is handed
+    in by the first read after its time (D-056), so opening Simulados on a later day can make that
+    day one with an activity completed, with nothing else done.
   - The recall is personal writing kept on the server. It is in the person's export, in the daily
     backups for 30 days and within the admin's reach, and `delete_owner` removes it (D-057, D-062).
   - The first-access note (`Access.jsx`) lists "suas respostas" and does not name this text. It was
