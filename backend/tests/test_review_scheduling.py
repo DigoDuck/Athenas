@@ -9,6 +9,8 @@ from zoneinfo import ZoneInfo
 
 import fsrs
 import pytest
+from activity.models import SessionEvent
+from activity.services import record_review, start_activity
 from content.models import Flashcard, ReviewLog
 from content.parser import parse_markdown
 from content.services import approve_card, import_content, rate_card, review_queue, reviews_today
@@ -220,3 +222,69 @@ def test_40_an_approved_card_is_subject_to_the_new_card_cap(owner, subtopic):
     set_caps(owner, new=1)
 
     assert len(review_queue(owner, now=NOW)) == 1
+
+
+# How long each review took (DECISIONS.md D-070).
+
+
+def review_event(owner, started_at):
+    event = start_activity(SessionEvent.Kind.REVIEW_SESSION, owner=owner)
+    SessionEvent.objects.filter(pk=event.pk).update(started_at=started_at)
+    event.refresh_from_db()
+    return event
+
+
+def test_a_review_stores_the_span_of_its_event_in_milliseconds(owner, subtopic, monkeypatch):
+    (card,) = make_cards(subtopic, 1)
+    event = review_event(owner, NOW - timedelta(seconds=12, microseconds=345_678))
+    monkeypatch.setattr(timezone, "now", lambda: NOW)
+
+    log = record_review(event, flashcard=card, rating="good")
+
+    log.refresh_from_db()
+    event.refresh_from_db()
+    assert event.completed_at == NOW
+    assert log.fsrs_log["review_duration"] == 12_345
+
+
+def test_a_clock_that_steps_back_never_stores_a_negative_duration(owner, subtopic, monkeypatch):
+    (card,) = make_cards(subtopic, 1)
+    event = review_event(owner, NOW + timedelta(seconds=1))
+    monkeypatch.setattr(timezone, "now", lambda: NOW)
+
+    log = record_review(event, flashcard=card, rating="good")
+
+    assert log.fsrs_log["review_duration"] == 0
+
+
+def test_the_duration_does_not_change_the_schedule(subtopic):
+    plain, timed = make_cards(subtopic, 2)
+    graduate(plain, NOW)
+    graduate(timed, NOW)
+    later = NOW + timedelta(days=3)
+
+    without = rate_card(plain, "good", now=later, enable_fuzzing=False)
+    rate_card(timed, "good", now=later, review_duration=90_000, enable_fuzzing=False)
+
+    plain.refresh_from_db()
+    timed.refresh_from_db()
+    assert without.fsrs_log["review_duration"] is None
+    assert timed.due == plain.due
+    assert {**timed.fsrs_card, "card_id": None} == {**plain.fsrs_card, "card_id": None}
+
+
+def test_the_reviews_endpoint_stores_the_duration(client, owner, subtopic):
+    (card,) = make_cards(subtopic, 1)
+    event = review_event(owner, timezone.now() - timedelta(seconds=30))
+
+    response = client.post(
+        "/api/reviews/",
+        {"event": event.pk, "flashcard": card.pk, "rating": "good"},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 201
+    event.refresh_from_db()
+    duration = ReviewLog.objects.get().fsrs_log["review_duration"]
+    assert duration >= 30_000
+    assert duration == (event.completed_at - event.started_at) // timedelta(milliseconds=1)

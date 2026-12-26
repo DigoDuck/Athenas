@@ -2137,3 +2137,37 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   export, in the backups for 30 days and within the admin's reach, and `delete_owner` removes it. No
   migration. Tests written by the agent: `backend/tests/test_generation.py`,
   `test_objective_questions.py` and `test_theme_import.py`.
+
+### D-070: The review log keeps how long the review took
+
+- Date: 2026-12-26. Source: Diogo's request to implement the study plan (thread 'Implementar as
+  melhorias do estudo'); the option taken is the plan's recommendation (A3), and it stands only when
+  Diogo merges this PR. It extends D-018 and D-025, in what the review log stores. No migration, and
+  nothing changes on screen.
+- Decision:
+  - Rating a card also stores, in the `review_duration` of `ReviewLog.fsrs_log`, the whole
+    milliseconds between the start of its `review_session` event and its completion. It is the field
+    Py-FSRS already has for this, and it was always null. `rate_card` stays the only writer (D-018)
+    and receives the number from `record_review`, which completes the event (D-025).
+  - The number covers trying to recall, reading the back and rating, all together, plus any time
+    spent editing the card on the way. It is not the time to recall.
+  - The app does not detect idleness, so a tab left open inflates the number, and it is stored as it
+    came. Whoever reads it uses the median and drops near-zero and very long values. It is never
+    negative: a clock that steps back gives zero.
+  - A simulado never goes through this path: it answers questions and rates no card.
+  - Reviews from before this entry stay without a duration, because history is never rewritten. Their
+    time can only be matched from the events by moment, in a read-only command that is not part of
+    this slice.
+- Left out: a duration for the objective answer, which would need a column; one for the open
+  question, whose attempt can already be matched to the event that holds it; and any use of the time
+  to change the schedule, the queue or the caps.
+- Why: the app already measured this time and threw it away at the moment of saving. Kept with the
+  review, it needs no matching by moment. The measure it serves is minutes per review (plan, "Como
+  medir se funcionou"), which the estimated load per retention (A7) and the session that fits the day
+  (second part of H5) depend on. The failure threshold and the guard are written here before
+  publishing, after the baseline is measured.
+- Cost and risks: a few bytes per review. The field is part of the row, so the duration is now in the
+  person's own export ("Baixar meus dados") and in the backups. It does not judge the person and no
+  screen shows it. Read without the median and the cuts above, a few forgotten tabs would make the
+  load look larger than it is. Tests written by the agent:
+  `backend/tests/test_review_scheduling.py`.

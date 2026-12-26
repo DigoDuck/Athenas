@@ -109,7 +109,9 @@ def record_review(event, *, flashcard, rating) -> ReviewLog:
     if event.kind != Kind.REVIEW_SESSION:
         raise ValueError("Só um evento de revisão recebe a avaliação de um cartão.")
     complete_activity(event)
-    return rate_card(flashcard, rating)
+    # The clock can step back between the two moments, so the span is held at zero (D-070).
+    duration = max(event.completed_at - event.started_at, timedelta(0))
+    return rate_card(flashcard, rating, review_duration=duration // timedelta(milliseconds=1))
 
 
 @transaction.atomic

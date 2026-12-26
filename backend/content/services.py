@@ -546,8 +546,11 @@ def start_fsrs_state(card) -> None:
 
 
 @transaction.atomic
-def rate_card(card, rating, *, now=None, enable_fuzzing=True) -> ReviewLog:
-    """Again, Hard or Good through Py-FSRS; there is no Easy (spec 4.6.2)."""
+def rate_card(card, rating, *, now=None, review_duration=None, enable_fuzzing=True) -> ReviewLog:
+    """Again, Hard or Good through Py-FSRS; there is no Easy (spec 4.6.2).
+
+    `review_duration` is in whole milliseconds and never changes the schedule (D-070).
+    """
     if card.state != Flashcard.State.ACTIVE:
         raise ValueError(f"O cartão {card} não está ativo")
     if rating not in ReviewLog.Rating.values:
@@ -555,7 +558,10 @@ def rate_card(card, rating, *, now=None, enable_fuzzing=True) -> ReviewLog:
     rating = ReviewLog.Rating(rating)
     reviewed_at = _utc(now)
     fsrs_card, fsrs_log = _scheduler(card_owner(card), enable_fuzzing).review_card(
-        fsrs.Card.from_dict(card.fsrs_card), FSRS_RATINGS[rating], review_datetime=reviewed_at
+        fsrs.Card.from_dict(card.fsrs_card),
+        FSRS_RATINGS[rating],
+        review_datetime=reviewed_at,
+        review_duration=review_duration,
     )
     _store_fsrs_state(card, fsrs_card)
     return ReviewLog.objects.create(
