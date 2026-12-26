@@ -591,7 +591,10 @@ def _smart_resume(owner, next_steps=None):
             "pending_notice": pending_notice,
         }
     # Every subtopic is done, but a track's next concept has none written yet.
-    for track in Track.objects.filter(owner=owner).order_by("id"):
+    tracks = Track.objects.filter(owner=owner).prefetch_related(
+        "steps__concept__area", "steps__concept__subtopics"
+    )
+    for track in tracks.order_by("id"):
         if step := next_step(track):
             return {
                 "action": "prepare_concept",
