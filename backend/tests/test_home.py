@@ -235,6 +235,22 @@ def test_a_review_cap_below_5_is_the_cap_of_a_return_session_too(owner, subtopic
     assert queue_ids(owner, FRIDAY) == []
 
 
+def test_a_card_missed_in_a_return_session_does_not_bring_its_hold_back(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    (due,) = make_due(1, now=FRIDAY)
+    new = Flashcard.objects.exclude(id=due).order_by("id").values_list("id", flat=True)
+    assert queue_ids(owner, FRIDAY) == [due]
+
+    # Rated "Errei", it is due again within the hour: a same-day repeat, never one of the day's
+    # count (D-022), so it is not a review the return session still has to offer.
+    rate_card(Flashcard.objects.get(pk=due), "again", now=FRIDAY, enable_fuzzing=False)
+    later = FRIDAY + timedelta(hours=1)
+
+    assert review_cap_today(owner, now=later) is None
+    assert queue_ids(owner, later) == [due, *new]
+    assert open_home(owner, now=later)["reviews_today"] == 9
+
+
 def test_every_screen_follows_once_a_return_session_has_no_review_left(owner, subtopic, client):
     now = timezone.now()
     session_at(owner, now - timedelta(days=4), subtopic=subtopic)
@@ -249,20 +265,23 @@ def test_every_screen_follows_once_a_return_session_has_no_review_left(owner, su
     def screens():
         home = client.post("/api/home/", content_type="application/json").json()
         marked = {s["id"] for s in client.get("/api/subtopics/").json() if s["has_cards_due"]}
+        review = client.get("/api/reviews/today/").json()
         counts = [
             home["reviews_today"],
             client.get("/api/session/").json()["warmup"]["reviews"],
             client.get("/api/nav-summary/").json()["reviews_today"],
-            client.get("/api/reviews/today/").json()["count"],
+            review["count"],
+            # No card was rated "Errei", so Revisões holds exactly the cards it counts.
+            len(review["cards"]),
         ]
         return home, marked, counts
 
-    assert screens()[1:] == ({other.pk}, [1, 1, 1, 1])
+    assert screens()[1:] == ({other.pk}, [1, 1, 1, 1, 1])
 
     rate_card(due, "good", enable_fuzzing=False)
 
     home, marked, counts = screens()
-    assert (marked, counts) == ({subtopic.pk}, [10, 10, 10, 10])
+    assert (marked, counts) == ({subtopic.pk}, [10, 10, 10, 10, 10])
     # Início is still the return session's: the point where the person stopped, no next steps.
     assert (home["return_session"], home["next_steps"], home["flagged_subtopics"]) == (True, [], [])
     assert home["resume"] == {"action": "read", **home["last_stop"]}

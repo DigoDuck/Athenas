@@ -2938,8 +2938,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     with no need for 5.
   - Each read in a return session builds the review queue once more, to know whether it has a card.
   - When the hold lifts, "Revisões de hoje: N" grows once, by what the normal caps let in, where
-    D-078 says N only drops. Revisões now counts the cards done in the visit instead of reading
-    them off N, so its progress line does not go back at that moment.
+    D-078 says N only drops. Revisões now adds up the cards done in the visit, at each reload of
+    the queue and together with N, instead of reading them off the highest N seen, so its progress
+    line does not go back at that moment and never shows one count with the other's total.
   - The day's stored queue (D-041) grows at that moment too. For the same reviews, the share of
     the day's reviews done on a return day reads lower than before this entry, so return days from
     before and after it do not compare on that measure.

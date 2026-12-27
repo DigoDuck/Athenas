@@ -40,9 +40,13 @@ export default function Review() {
   // Counts ratings, so a card shown again after a rating is a new showing with a new event.
   const [round, setRound] = useState(0);
   // Cards of today's count that left it during this visit, for a calm session progress (never an
-  // overdue total). Counted here, not derived from the count, which can grow in the middle of a
-  // visit: a return session that runs out of reviews takes the day's new cards (D-082).
+  // overdue total). Added up at each reload, in the same render as its queue, so the line never
+  // pairs one count with the other's total: what the count dropped by, or the cards rated here
+  // when it did not drop, since it can grow in the middle of a visit (a return session that runs
+  // out of reviews takes the day's new cards, D-082).
   const [done, setDone] = useState(0);
+  // The count of the last reload that arrived, and the cards of it rated or reported since.
+  const last = useRef({ count: 0, rated: 0 });
   const [studiedPending, setStudiedPending] = useState(0);
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
@@ -60,7 +64,10 @@ export default function Review() {
     loadSummary();
     return api.get("/api/reviews/today/").then(
       (data) => {
+        const { count, rated } = last.current;
+        last.current = { count: data.count, rated: 0 };
         setQueue(data);
+        setDone((n) => n + Math.max(count - data.count, rated));
         setLoadError(null);
       },
       setLoadError,
@@ -71,10 +78,10 @@ export default function Review() {
     load();
   }, [load]);
 
-  async function onRated(left = true) {
+  async function onRated() {
     // The card shown is the first of the queue, and same-day repeats come first (D-022): it was
     // one of today's count only when no repeat was ahead of it.
-    if (left && queue.cards.length === queue.count) setDone((n) => n + 1);
+    if (queue.cards.length === queue.count) last.current.rated += 1;
     notifyCountsChanged();
     await load();
     setRound((n) => n + 1);
@@ -236,7 +243,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
         return;
       } catch (e) {
         // Already rated, or no longer active: the queue reloads past this card.
-        if (e.status === 409) return onRated(false);
+        if (e.status === 409) return onRated();
         setError(`Não foi possível salvar a avaliação. ${e.message}`);
       }
       setBusy(null);
@@ -254,7 +261,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
       await onRated();
       return;
     } catch (e) {
-      if (e.status === 409) return onRated(false);
+      if (e.status === 409) return onRated();
       setError(`Não foi possível reportar o cartão. ${e.message}`);
     }
     setBusy(null);

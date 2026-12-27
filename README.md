@@ -72,7 +72,7 @@ that reads them from the saved texts, so a question whose text has `Dica:` lines
 none. After restoring one, read them again (safe on any export, `DECISIONS.md` D-080):
 
 ```bash
-docker compose --env-file .env.use exec backend python manage.py shell -c "from importlib import import_module; from django.apps import apps; import_module('content.migrations.0016_practicequestion_hints').read_hints(apps, None)"
+docker compose --env-file .env.use exec backend python manage.py shell -c "from content.models import Content, PracticeQuestion; from content.parser import parse_markdown; [PracticeQuestion.objects.filter(subtopic_id=c.subtopic_id, label=q.label).update(hints=q.hints) for c in Content.objects.all() for q in parse_markdown(c.raw_markdown).questions if q.hints]"
 ```
 
 ## Day 28 metric
