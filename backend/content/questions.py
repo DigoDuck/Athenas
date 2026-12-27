@@ -3,6 +3,7 @@ check keeps, and the "gabarito errado" report. The run itself is `services.run_g
 
 import random
 import re
+from collections import Counter
 from datetime import timedelta
 
 from django.db import transaction
@@ -31,6 +32,7 @@ COLLECTION_MAX = 200
 MISSED_CAP = 5  # questions to redo a day, objective and open together (D-067, D-075)
 LADDER = (1, 7, 21)  # days until a question on step 1, 2 or 3 returns; past them it is firm
 RIGHT, PARTIAL, MISS = range(3)  # what a day's answers amount to: the worst of them (D-075)
+FIRM_DAYS = 3  # right days that make an item firm, in D-076 and on the memory panel (D-086)
 OBJECTIVE, OPEN = range(2)  # at the same step and return day, objective questions come first
 WHOLE_BANK = "Todo o banco"
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
@@ -260,19 +262,32 @@ def redo_measures(owner, *, today) -> dict:
     rows = _day_results(owner)
     for name, wanted in (("objective", OBJECTIVE), ("open", OPEN)):
         missed = {"recovered": 0, "not_yet": 0, "never_redone": 0}
-        right_days = [0, 0, 0, 0]  # questions with 0, 1, 2 and 3 or more
+        right_days = [0] * (FIRM_DAYS + 1)  # questions with 0, 1, 2 and 3 or more
         for (kind, _), (offered, days) in rows.items():
             days = [(day, result) for day, result in days if day <= today]
             if kind != wanted or not offered or not days:
                 continue
             results = [result for _, result in days]
-            right_days[min(results.count(RIGHT), 3)] += 1
+            right_days[min(results.count(RIGHT), FIRM_DAYS)] += 1
             if MISS in results:
                 later = results[results.index(MISS) + 1 :]
                 outcome = "recovered" if RIGHT in later else "not_yet" if later else "never_redone"
                 missed[outcome] += 1
         measures[name] = {"missed": missed, "right_days": right_days}
     return measures
+
+
+def firm_questions(owner) -> Counter:
+    """How many questions still offered were right on FIRM_DAYS or more days, by area (D-086)."""
+    firm = {OBJECTIVE: [], OPEN: []}
+    for (kind, pk), (offered, days) in _day_results(owner).items():
+        if offered and [result for _, result in days].count(RIGHT) >= FIRM_DAYS:
+            firm[kind].append(pk)
+    objective = ObjectiveQuestion.objects.filter(pk__in=firm[OBJECTIVE])
+    practice = PracticeQuestion.objects.filter(pk__in=firm[OPEN])
+    areas = Counter(objective.values_list("concept__area", flat=True))
+    areas.update(practice.values_list("subtopic__concept__area", flat=True))
+    return areas
 
 
 def _day_results(owner) -> dict:

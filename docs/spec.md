@@ -53,7 +53,8 @@ screen, which imports a pasted AI answer, `DECISIONS.md` D-040), history-based
 recommendations (except the questions that return in the warm-up on set days, 4.5.5,
 `DECISIONS.md` D-067 and D-075), mobile screens, deploy, login, drag-to-reorder, prerequisite
 graphs, configurable completion criteria, rich text editor, restore through the UI, metrics
-dashboard, folders deeper than three levels, multi-user. Any change to this list needs Diogo's ok.
+dashboard (except the memory panel, 4.12, `DECISIONS.md` D-086), folders deeper than three levels,
+multi-user. Any change to this list needs Diogo's ok.
 `DECISIONS.md` D-042 (2026-10-30) moves some of these items into the next phase, a hosted
 Athenas for three testers; `docs/plan-testers.md` orders that work.
 
@@ -468,6 +469,26 @@ blocks studying and never competes visually with the content.
 5. Day 1 is the first day use mode runs a release that passes the M1 gate of `docs/plan.md`,
    with at least one concept registered (`DECISIONS.md` D-016). Its date is recorded in
    `DECISIONS.md` when it happens.
+
+### 4.12 Memory panel
+
+"Memória", in the main navigation, shows what stayed from studying (`DECISIONS.md` D-086). It only
+reads.
+
+1. Three numbers, none of them cut by a calendar:
+   - Firm items: questions and cards right on three or more different days. Several right answers
+     on one day count as one day. A question's day counts by its worst answer, and a guess or a
+     partial is not right (`DECISIONS.md` D-075, D-076). A card's day counts by its first rating,
+     and partial counts as recalled. Only questions still offered and active cards count.
+   - Completed subtopics, with the concepts whose subtopics are all completed.
+   - Days of study: days with a completed activity, since the first one, which is named.
+2. Under them, one row per area with its firm items and completed subtopics, by name, never by size.
+   A number still at zero is not shown, and a new account sees a sentence instead of the numbers.
+3. A number goes down only by something the person does, such as reopening a subtopic, archiving or
+   reporting a question or suspending a card, never because time passed.
+4. The page never has a chart, a map or row of days, a streak, a percentage, a goal, a comparison
+   with another period or person, the chance of recalling a card, anything overdue, a word about
+   days without study, or how far an item is from firm.
 
 ## 5. Environments
 
