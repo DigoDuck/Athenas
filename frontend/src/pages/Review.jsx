@@ -39,14 +39,17 @@ export default function Review() {
   const [loadError, setLoadError] = useState(null);
   // Counts ratings, so a card shown again after a rating is a new showing with a new event.
   const [round, setRound] = useState(0);
-  // Cards of today's count that left it during this visit, for a calm session progress (never an
-  // overdue total). Added up at each reload, in the same render as its queue, so the line never
-  // pairs one count with the other's total: what the count dropped by, or the cards rated here
-  // when it did not drop, since it can grow in the middle of a visit (a return session that runs
-  // out of reviews takes the day's new cards, D-082).
+  // Cards of today's count rated or reported in this visit, for a calm session progress (never an
+  // overdue total). Not read off the count, which also moves for other reasons: it grows when a
+  // return session runs out of reviews (D-082), and what a lower cap or another tab takes from it
+  // was not done here. Added up when a reload arrives, in the same render as its queue, so the
+  // line never pairs one count with the other's total.
   const [done, setDone] = useState(0);
-  // The count of the last reload that arrived, and the cards of it rated or reported since.
-  const last = useRef({ count: 0, rated: 0 });
+  // The cards of the count rated or reported since the last reload that arrived.
+  const rated = useRef(0);
+  // Numbers the reloads. An answer that is not from the latest one is dropped: arriving late, it
+  // would put back a queue whose first card was already rated.
+  const loads = useRef(0);
   const [studiedPending, setStudiedPending] = useState(0);
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
@@ -62,15 +65,19 @@ export default function Review() {
 
   const load = useCallback(() => {
     loadSummary();
+    const request = ++loads.current;
     return api.get("/api/reviews/today/").then(
       (data) => {
-        const { count, rated } = last.current;
-        last.current = { count: data.count, rated: 0 };
+        if (request !== loads.current) return;
+        const more = rated.current;
+        rated.current = 0;
         setQueue(data);
-        setDone((n) => n + Math.max(count - data.count, rated));
+        setDone((n) => n + more);
         setLoadError(null);
       },
-      setLoadError,
+      (error) => {
+        if (request === loads.current) setLoadError(error);
+      },
     );
   }, [loadSummary]);
 
@@ -81,7 +88,7 @@ export default function Review() {
   async function onRated() {
     // The card shown is the first of the queue, and same-day repeats come first (D-022): it was
     // one of today's count only when no repeat was ahead of it.
-    if (queue.cards.length === queue.count) last.current.rated += 1;
+    if (queue.cards.length === queue.count) rated.current += 1;
     notifyCountsChanged();
     await load();
     setRound((n) => n + 1);

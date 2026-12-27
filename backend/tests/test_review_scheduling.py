@@ -210,6 +210,19 @@ def test_11_a_card_failed_and_shown_again_the_same_day_uses_no_other_slot(owner,
     assert reviews_today(owner, now=later) == 2
 
 
+def test_11_the_api_count_leaves_out_the_card_shown_again_the_same_day(subtopic, client):
+    cards = make_cards(subtopic, 3)
+    rate_card(cards[0], "again", enable_fuzzing=False)
+    # The API reads the real clock: the minutes until the card is due again are skipped.
+    Flashcard.objects.filter(pk=cards[0].pk).update(due=timezone.now())
+
+    today = client.get("/api/reviews/today/").json()
+
+    # Revisões tells a card shown again from one of the day's N by these two numbers differing.
+    assert [card["id"] for card in today["cards"]] == [card.id for card in cards]
+    assert today["count"] == client.get("/api/nav-summary/").json()["reviews_today"] == 2
+
+
 def test_25_completing_a_concept_keeps_its_cards_in_review(owner, subtopic):
     make_cards(subtopic, 1)
     # Concept status is derived from its subtopics (spec 4.4.6): all completed means completed.
