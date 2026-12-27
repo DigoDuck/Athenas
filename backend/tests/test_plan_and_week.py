@@ -261,6 +261,18 @@ def test_the_sentence_joins_the_article_of_the_routine(cue, sentence):
         (("o café", "Inglês!", ""), "Depois do café, abro Inglês!"),
         (("o café", "x", "Se não der, leio."), "Depois do café, abro x. Se não der, leio."),
         (("o café", "x", "amanhã…"), "Depois do café, abro x. Se não der, amanhã…"),
+        # Typed again with another mark after them, they go the same way.
+        (("Depois, do almoço", "Abro: Inglês", ""), "Depois do almoço, abro Inglês."),
+        # A plan B that starts with "se" is the person's whole condition, and stays whole.
+        (
+            ("o café", "x", "Se não der tempo, leio no ônibus"),
+            "Depois do café, abro x. Se não der tempo, leio no ônibus.",
+        ),
+        (("o café", "x", "se não der: leio"), "Depois do café, abro x. Se não der: leio."),
+        (
+            ("o café", "x", "se chover, leio em casa"),
+            "Depois do café, abro x. Se chover, leio em casa.",
+        ),
     ],
 )
 def test_the_sentence_reads_well_however_its_parts_were_typed(typed, said):
@@ -274,6 +286,11 @@ def test_the_sentence_reads_well_however_its_parts_were_typed(typed, said):
 def test_a_part_with_no_words_is_a_gap_in_the_sentence(client):
     assert plan_text(Settings(plan_cue="o café", plan_action=" . ")) is None
     assert plan_text(Settings(plan_cue="Depois de", plan_action="Inglês")) is None
+    assert plan_text(Settings(plan_cue="de -", plan_action="Inglês")) is None
+    # A plan B that only repeats the screen's words says nothing either.
+    for typed in ("Se não der", "se não der…", "Se não der!"):
+        plan = plan_text(Settings(plan_cue="o café", plan_action="x", plan_fallback=typed))
+        assert plan == {"sentence": "Depois do café, abro x.", "fallback": ""}
 
     sent = {"plan_cue": "o café", "plan_action": ".", "plan_fallback": "!"}
     response = client.patch("/api/settings/", sent, "application/json")

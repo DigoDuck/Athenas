@@ -16,8 +16,8 @@ def _bare(text, marks=".,;:"):
 
 
 def _without(lead, text):
-    # The screen already says these words, and some people type them again.
-    return re.sub(rf"^{lead}(\s+|$)", "", text, flags=re.IGNORECASE)
+    # The screen already says these words, and some people type them again, with a mark or not.
+    return re.sub(rf"^{lead}\b[\s,.:;…\u2013\u2014-]*", "", text, flags=re.IGNORECASE)
 
 
 def cue_of(text) -> str:
@@ -25,7 +25,7 @@ def cue_of(text) -> str:
     cue = _without("depois", _bare(text, ".,;:!?…"))
     link = re.match(r"(de|do|da|dos|das|que|o|a|os|as)(\s+|$)", cue, flags=re.IGNORECASE)
     rest = cue[link.end() :] if link else cue
-    if not rest:
+    if not re.search(r"\w", rest):
         return ""
     word = link[1].lower() if link else "de"
     # "de" joins the article the routine starts with: "o café" becomes "do café".
@@ -38,8 +38,15 @@ def action_of(text) -> str:
 
 
 def fallback_of(text) -> str:
-    """What follows "Se não der,". "" when there is none."""
-    return _bare(_without("se não der,?", _bare(text)))
+    """The plan B as a sentence still open: "Se não der, leio uma página". "" when there is none."""
+    typed = _bare(text)
+    rest = _bare(_without("se não der", typed))
+    if not rest:
+        return ""
+    # Starting with "se", it is the person's whole condition: "Se não der tempo, leio no ônibus".
+    if re.match(r"se\b", typed, flags=re.IGNORECASE):
+        return typed[0].upper() + typed[1:]
+    return f"Se não der, {rest}"
 
 
 def _closed(text):
@@ -54,7 +61,7 @@ def plan_text(settings) -> dict | None:
     fallback = fallback_of(settings.plan_fallback)
     return {
         "sentence": _closed(f"Depois {cue}, abro {action}"),
-        "fallback": fallback and _closed(f"Se não der, {fallback}"),
+        "fallback": fallback and _closed(fallback),
     }
 
 
