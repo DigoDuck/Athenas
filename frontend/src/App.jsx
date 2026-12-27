@@ -212,7 +212,13 @@ function SignedIn({ account }) {
     item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
 
-  const signOut = () => api.post("/api/auth/logout/").finally(startOver);
+  // A screen may still hold writes (Leitura's read marks, D-087): they go before the session ends.
+  const signOut = async () => {
+    const last = [];
+    window.dispatchEvent(new CustomEvent("athenas:signing-out", { detail: last }));
+    await Promise.allSettled(last);
+    api.post("/api/auth/logout/").finally(startOver);
+  };
 
   const shell = (
     <AppShell

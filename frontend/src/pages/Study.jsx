@@ -117,6 +117,8 @@ export default function Study({ subtopicId }) {
   const recheckEnds = useRef(null);
   const focusToggle = useRef(null);
   const offer = useRef(null);
+  // The check opened from the offer, also in another tab, where this page's address stays.
+  const tookCheck = useRef(false);
 
   const fetchReading = useCallback(
     () => api.get(`/api/subtopics/${subtopicId}/reading/`),
@@ -263,16 +265,25 @@ export default function Study({ subtopicId }) {
       held.clear();
     };
     // Also on a reload or a closed tab, where no cleanup runs: the browser finishes the requests.
-    const leave = () => {
-      if (window.location.hash.startsWith(`#/pratica/${subtopicId}?conferir=1`)) return;
-      held.forEach((order) =>
+    const leave = (event) => {
+      const toCheck = window.location.hash.startsWith(`#/pratica/${subtopicId}?conferir=1`);
+      if (tookCheck.current || toCheck) return [];
+      // A page the browser keeps and shows again would still have its offer: it loads anew.
+      if (event?.persisted && held.size) {
+        window.addEventListener("pageshow", () => window.location.reload(), { once: true });
+      }
+      const sent = [...held].map((order) =>
         start(order)
-          .then((event) => api.post(`/api/events/${event.id}/complete/`, undefined, true))
+          .then((started) => api.post(`/api/events/${started.id}/complete/`, undefined, true))
           .catch(() => {}),
       );
       held.clear();
+      return sent;
     };
     window.addEventListener("pagehide", leave);
+    // Signing out waits for these marks, which the session it ends would refuse (App.jsx).
+    const signingOut = (event) => event.detail.push(...leave());
+    window.addEventListener("athenas:signing-out", signingOut);
     const letGo = () => {
       window.addEventListener("scrollend", release);
       releaseTimer ??= setTimeout(release, 2000);
@@ -316,6 +327,7 @@ export default function Study({ subtopicId }) {
       window.removeEventListener("scrollend", release);
       recheckEnds.current = null;
       window.removeEventListener("pagehide", leave);
+      window.removeEventListener("athenas:signing-out", signingOut);
       leave();
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
@@ -496,6 +508,8 @@ export default function Study({ subtopicId }) {
                   variant="secondary"
                   href={`#/pratica/${subtopicId}?conferir=1`}
                   iconEnd="arrow-right"
+                  onClick={() => (tookCheck.current = true)}
+                  onAuxClick={() => (tookCheck.current = true)}
                 >
                   Já conheço isto
                 </Button>
