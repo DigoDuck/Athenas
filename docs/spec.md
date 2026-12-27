@@ -316,11 +316,13 @@ image is a line of its own,
 
    "Continue where I stopped" is taken from the subtopic Diogo last read (D-052). While some
    block is unread, it resumes reading at the last block he was on. Once every block is read,
-   it points to Prática, or to confirming completion when 4.4.4 allows it. A completed
-   subtopic hands over to the next subtopic still to finish in its concept, then along its
-   track, where a next concept with no subtopic yet is offered for preparing; then to the next
-   step of any track, any other subtopic still to finish, any track concept still to prepare,
-   or its pending cards. Below come the next suggested step and "revisões de hoje: N" `[R2]`.
+   it points to Prática, or to confirming completion when 4.4.4 allows it. A passed check (4.8,
+   item 5) leads to confirming completion even with blocks unread, also when the subtopic is only
+   the next one to start or the first of a track (D-087). A completed subtopic hands over to the
+   next subtopic still to finish in its concept, then along its track, where a next concept with
+   no subtopic yet is offered for preparing; then to the next step of any track, any other
+   subtopic still to finish, any track concept still to prepare, or its pending cards. Below come
+   the next suggested step and "revisões de hoje: N" `[R2]`.
 
    On a day with an activity completed, Leitura and Prática of a completed subtopic lead with
    closing the session (4.5.6), and the next subtopic stays one touch away (D-069). The exception
@@ -356,10 +358,11 @@ image is a line of its own,
    optional plan B (D-084). Início shows it as one quiet sentence with a link to change it. It is a
    cue: nothing checks whether it was followed, and no text says so. Once a week (Monday to Sunday
    of the person's days), until it is answered, Início invites the person to keep the plan or
-   change it, or to write one when there is no plan and no goal. Keeping, changing or "agora não"
-   answers it until the next week, and so does saving a change to the plan or the goal. It never
-   shows before the first study, nor on a day that comes after 3 or more full days without study,
-   even once that day's return session ended.
+   change it, to keep things as they are when there is a goal and no plan, or to write a plan
+   when there is neither. Keeping, changing or "agora não" answers it until the next week, and so
+   does saving a change to the plan or the goal. It never shows before the first study, nor on a
+   day that comes after 3 or more full days without study, even once that day's return session
+   ended.
 8. When the plan has an hour, Configurações offers its reminder as a calendar file: one event a
    day at that hour, on the clock of the device, kept in the person's own calendar (D-084). The app
    sends no reminder and does not know whether that one rang.

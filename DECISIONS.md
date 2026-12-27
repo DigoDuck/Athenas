@@ -2983,14 +2983,21 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     counts are made again inside them: a cap can open or close a few slots once.
   - `PATCH /api/settings/` takes `timezone`, only a name both Python and PostgreSQL know, because
     both turn instants into days, and `day_start_hour`, from 0 to 6 (the model keeps a wider bound,
-    as in D-037).
+    as in D-037). The name is "Area/City" or UTC, the forms a device reports: a short name such as
+    "CET" is in one system's list and not in another's, so it is refused everywhere.
+  - Browsers still report some zones by a name the backend image's list no longer carries
+    ("Asia/Calcutta" for "Asia/Kolkata", and the like for Argentina, Ukraine, Vietnam, Nepal and
+    others). Such a name is stored under the one that replaced it, read from the system's own list
+    of links (`tzdata.zi`), with no new dependency. A name the system has stays as it came. The
+    screen compares the saved zone with the device's by the name the browser gives each.
   - Configurações gains "Seu dia": the zone in use, the hour the day turns, and, when the device is
     in another zone, a line that says so with one action to use it, saved with the page's own
     "Salvar".
   - `GET /api/session/closing/` gains `return_tomorrow`, so the screen no longer assumes a zone to
     say "amanhã".
-  - A test fails when code in `activity`, `content` or `organization` reads a day without
-    `organization.days`. The lines of the measurement are marked "Bahia day" and are the exception.
+  - A test fails when code in `activity`, `content` or `organization` reads a day in one of the
+    usual ways without `organization.days`. It reads the text of the code, so it is a net and not a
+    proof. The lines of the measurement are marked "Bahia day" and are the exception.
 - Left out: the day 28 verdict on the person's own day, which is Diogo's to decide after the windows
   close, since its rule was written before the numbers; another default than Bahia at midnight;
   setting the zone without the person asking; a history of the setting; an hour after 6; a list of
@@ -3003,8 +3010,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     changes their own caps and return session inside the window, and the product's days and the
     verdict's days then differ for them.
   - `reviews_done` joins the day a queue was stored under, now the person's, with the Bahia day of
-    the reviews. For someone who moved their day, that support number can be off around the turn. It
-    decides nothing (D-041).
+    the reviews. A review in the hours where the two days differ, as many as the person's day is
+    apart from Bahia's, is counted against another day's queue, or against none. For someone far
+    from Bahia that support number can read 0%. It decides nothing (D-041).
   - Moving the zone back and forth moves the start of "today", so it can also free runs of "Gerar
     com IA" beyond the daily quota, which cost money. Nothing stops it; the spend limit in the
     Anthropic Console (D-049) is the ceiling.
@@ -3013,6 +3021,11 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     queries, a number that does not grow with the history.
   - The screen offers only the zone of the device, so someone who wants another one has to open
     Configurações on a device set to it.
+  - The old zone names depend on a file of the base image. With another image that lacks it, a
+    device that reports one of them has its zone refused again, and a test says so. The `tzdata`
+    package would carry every name; it is a new production dependency, so it waits for Diogo's ok.
+    The list of zones of the production database was not read; the current names are in every
+    list.
   - `.claude/rules/backend.md` still names `timezone.localdate()`, and `AGENTS.md` still says that
     every product day is Bahia's. Only Diogo changes them, on his machine.
   - Nobody has used it yet.
@@ -3030,11 +3043,17 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - It extends spec 4.5 (items 7 and 8) and 4.7. Configurações gains "Seu plano": "Depois de
     [rotina], abro [o quê]", with an optional plan B and an optional hour. Both parts of the
     sentence come together, or neither. "Depois de" joins the article of the routine ("do café").
+    The parts are stored as typed and the server writes the sentence: words the screen already
+    says ("depois", "de", "abro", "se não der") go when typed again, the sentence brings its own
+    comma and full stop, and it keeps a closing "!", "?" or "…" the person chose. A part with no
+    word in it is stored empty.
+  - Início shows the day's reviews, the plan and the week as lines under one rule.
   - Início shows the plan as one quiet sentence on its board, under the reviews of the day, with a
     link to change it. Nothing checks whether it was followed, and no text says it was not.
   - Once a week (Monday to Sunday of the person's days, D-083), Início invites the person to keep
-    the plan or change it. With no plan and no goal (D-085), one line offers to write a plan, with
-    "Agora não". It stays until it is answered. The server stores when, in `plan_answered_at`.
+    the plan or change it. With a goal and no plan it asks to keep things as they are, and names no
+    plan. With no plan and no goal (D-085), one line offers to write a plan, with "Agora não". It
+    stays until it is answered. The server stores when, in `plan_answered_at`.
   - Saving a change to the plan or to the goal in Configurações answers it too: the person has just
     looked at them.
   - It never shows before the first study, nor on a day after 3 or more full days without study
@@ -3055,14 +3074,17 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   A reminder makes people open the app (medium) and does not guarantee study.
 - Measure: none is recorded here. Whether the plan was followed is not known, by design.
 - Cost and risks:
-  - The invitation is one more thing on Início, and it makes the board taller: on a 1440x900 window
-    the page scrolls a little with a plan, a week and an invitation at once.
+  - The invitation is one more thing on Início, and the lines make the board taller. Measured on a
+    1440x900 window: the page still fits with a plan and a week, and with the invitation to write a
+    plan. It scrolls 33 px with both lines once the opening also offers "Encerrar por hoje", and
+    from 17 to 89 px on the days the weekly invitation shows beside a plan or a week.
   - The reminder repeats every day, also for someone who wants 3 days a week, who has to change it in
     their calendar. After a change to the plan, the old event stays there until the file is
     downloaded and imported again.
   - Whether importing it again replaces the event depends on the calendar app. The file was read as
     text and tested against the format's rules, not opened in a real calendar.
-  - The "Depois de" joining knows only "o", "a", "os" and "as", so another opening can read oddly.
+  - The "Depois de" joining knows the articles, "de", "do", "da", "dos", "das" and "que". Another
+    opening, such as "às 7h", still reads oddly.
   - A rollback of the code alone keeps working, and the plans stay stored. An export made after this
     change does not load into the code from before it, which does not know the fields.
   - Nobody has used any of it yet. Tests written by the agent: `backend/tests/test_plan_and_week.py`
@@ -3143,9 +3165,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   else, what stayed. In the plan's sources, following one's progress has strong evidence, outside
   studying, and a broken streak discourages, with medium evidence, so nothing here can break.
 - Cost and risks:
-  - The numbers can go down, only by what the person does: reopening a subtopic, adding one to a
-    completed concept, archiving or reporting a question, suspending a card, or missing a question
-    later on the day that made it firm. Changing the time zone or the hour the day turns (D-083)
+  - The numbers can go down, only by what the person does: reopening or deleting a completed
+    subtopic, adding one to a completed concept, archiving a question (by importing a text without
+    it) or reporting one, suspending a card, or missing a question later on the day that made it
+    firm. Changing the time zone or the hour the day turns (D-083)
     regroups the days. Time alone never lowers them, so a firm item may be forgotten by now and
     still count.
   - "Three days" is a convention. The sources themselves refuse it as a universal rule.
@@ -3187,15 +3210,20 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     Passed, it offers completing, reading anyway or going on in Prática. Leaving in the middle keeps
     the answers and the draft, and the check goes on from the next question.
   - Before this, a first section that fits the window was marked read on arrival, which would have
-    ended every check before the offer was seen. Now, while the offer is on the page, read marks
-    wait until it leaves the screen and the scroll stops. Leaving the reading by any way other
-    than the check marks the sections seen to their end, as arriving did before, so ignoring the
-    offer reads as it always did and the day counts as a day of study. With no offer nothing
-    changes.
+    ended every check before the offer was seen. Now, while the offer is on the page, the reading
+    opens at its start and only the read marks wait: a section seen starts its event at once, so
+    "where I stopped" keeps the order of the visit, and its mark waits until the offer leaves the
+    screen and the scroll stops. Leaving the reading by any way other than the check, a reload or
+    a closed tab included, marks the sections seen to their end, as arriving did before: the
+    browser finishes those requests after the page is gone. So ignoring the offer reads as it
+    always did and the day counts as a day of study. With no offer nothing changes.
   - The API gains `completion_reason` (`read` or `check`) and `check` (its state and its question
     ids), so each screen words the suggestion by its reason. Início leads to confirming a subtopic
-    whose completion is suggested, also when it is only the next one or the first of a track. The
-    return session still shows only the point where the person stopped (spec 4.7).
+    whose completion is suggested, also when it is only the next one or the first of a track, and
+    the "next subtopic" of a completed one leads the same way. The return session still shows only
+    the point where the person stopped (spec 4.7).
+  - A check that stopped keeps its one action, to the reading, until every section was read. From
+    then on its address is plain Prática.
   - The request of "Novo tema" (D-040, D-073) says how much support each level gets, and asks for
     the first questions of Prática to cover the central ideas, from the most basic one.
 - Left out: a stored result; a check made of objective questions; a check that adapts its questions;
@@ -3214,9 +3242,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     may miss the central ideas.
   - Subtopics with first answers already right before any reading are suggested at once.
   - While the offer is on screen, the reading's progress stays at zero, and what was seen is marked
-    only on leaving: closing the tab or reloading loses those marks, and the next screen can show
-    the progress from before for a moment. Seeing the first screen and leaving ends the offer for
-    that subtopic, as any reading does.
+    only on leaving, so the next screen can show the progress from before for a moment. On a
+    reload or a closed tab the marks depend on the browser finishing two small requests after the
+    page is gone, which a browser that is being closed or a lost connection can still drop. Seeing
+    the first screen and leaving ends the offer for that subtopic, as any reading does.
   - The request's new rule never ran against the real AI, and the `athenas-tema` skill keeps the old
     request until Diogo rewrites it.
   - Nobody has used any of it. No migration.
