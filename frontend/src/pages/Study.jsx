@@ -246,8 +246,9 @@ export default function Study({ subtopicId }) {
     document.addEventListener("scroll", spy, { capture: true, passive: true });
 
     // The first section often fits the window, and marking it read on arrival would take the offer
-    // of the check away unseen (D-087). So marks wait until the offer leaves the screen, or the
-    // text's last end shows, and the scroll that did it stops. With no scroll, a delay stands in.
+    // of the check away unseen (D-087). So marks wait until the offer leaves the screen and the
+    // scroll that did it stops, or until the person leaves the reading by another way than the
+    // check, so that ignoring the offer marks what it always did.
     let holding = offer.current !== null;
     const held = new Set();
     let releaseTimer;
@@ -272,7 +273,6 @@ export default function Study({ subtopicId }) {
       const order = Number(end.dataset.order);
       const node = sections.current.get(order);
       const topVisible = node && node.getBoundingClientRect().top >= -40;
-      if (holding && order === placed.at(-1)[0]) letGo();
       if (!reached.current.has(order) && !topVisible) return;
       if (holding) held.add(order);
       else finish(order);
@@ -299,6 +299,13 @@ export default function Study({ subtopicId }) {
       clearTimeout(releaseTimer);
       window.removeEventListener("scrollend", release);
       recheckEnds.current = null;
+      if (!window.location.hash.startsWith(`#/pratica/${subtopicId}?conferir=1`)) {
+        held.forEach((order) =>
+          start(order)
+            .then((event) => api.post(`/api/events/${event.id}/complete/`))
+            .catch(() => {}),
+        );
+      }
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
     // eslint-disable-next-line react-hooks/exhaustive-deps

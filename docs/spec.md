@@ -171,8 +171,10 @@ closing the session (4.5.6). Never edited or deleted by the app. It is not an ac
 never makes a session (`DECISIONS.md` D-069).
 
 **Settings**: daily review cap (default 20), daily new card cap (default 5), desired retention
-(default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations. The backup
-folders live in `.env.use`, not here (`DECISIONS.md` D-019).
+(default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations, the person's
+time zone and the hour their day turns (3.3, item 4), their plan with its optional hour, when
+the weekly invitation was last answered (4.5, items 7 and 8) and the optional weekly goal (4.5,
+item 9). The backup folders live in `.env.use`, not here (`DECISIONS.md` D-019).
 
 ### 3.3 Invariants
 

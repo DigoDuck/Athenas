@@ -3188,8 +3188,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     the answers and the draft, and the check goes on from the next question.
   - Before this, a first section that fits the window was marked read on arrival, which would have
     ended every check before the offer was seen. Now, while the offer is on the page, read marks
-    wait until it leaves the screen, or the end of the text shows, and the scroll stops. With no
-    offer nothing changes.
+    wait until it leaves the screen and the scroll stops. Leaving the reading by any way other
+    than the check marks the sections seen to their end, as arriving did before, so ignoring the
+    offer reads as it always did and the day counts as a day of study. With no offer nothing
+    changes.
   - The API gains `completion_reason` (`read` or `check`) and `check` (its state and its question
     ids), so each screen words the suggestion by its reason. Início leads to confirming a subtopic
     whose completion is suggested, also when it is only the next one or the first of a track. The
@@ -3211,9 +3213,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Contents from before this entry were not written with the first questions as a check, so theirs
     may miss the central ideas.
   - Subtopics with first answers already right before any reading are suggested at once.
-  - Someone who leaves with the offer still on screen has no section marked read, even a short one
-    they did read. A text that fits whole on the screen, offer included, loses the offer after about
-    two seconds.
+  - While the offer is on screen, the reading's progress stays at zero, and what was seen is marked
+    only on leaving: closing the tab or reloading loses those marks, and the next screen can show
+    the progress from before for a moment. Seeing the first screen and leaving ends the offer for
+    that subtopic, as any reading does.
   - The request's new rule never ran against the real AI, and the `athenas-tema` skill keeps the old
     request until Diogo rewrites it.
   - Nobody has used any of it. No migration.
