@@ -47,6 +47,15 @@ try {
     renderToStaticMarkup(createElement(Markdown, { text: "Fato [1].", sources })),
     /Fato<sup class="ui-markdown__note"><a href="#fonte-1" aria-label="Fonte 1">1<\/a><\/sup>\./,
   );
+
+  // As one list item (a key idea of Prática, D-081): a single line is inline text, as inside a
+  // list, so a `#`, `>` or `+` that opens it stays on the page.
+  const item = (text) => renderToStaticMarkup(createElement(Markdown, { text, item: true }));
+  assert.equal(item("# inicia um comentário"), '<div class="ui-markdown"><p># inicia um comentário</p></div>');
+  assert.equal(item("> compara se é **maior**"), '<div class="ui-markdown"><p>&gt; compara se é <strong>maior</strong></p></div>');
+  assert.equal(item("+ soma dois números"), '<div class="ui-markdown"><p>+ soma dois números</p></div>');
+  assert.equal(item("Uma ideia comum."), html("Uma ideia comum."));
+  assert.equal(item("Duas partes:\n- uma\n- outra"), html("Duas partes:\n- uma\n- outra"));
   console.log("Markdown self-check passed");
 } finally {
   await vite.close();

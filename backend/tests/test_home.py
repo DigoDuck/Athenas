@@ -21,7 +21,13 @@ from activity.services import (
 )
 from content.models import DailyReviewQueue, Flashcard
 from content.parser import parse_markdown
-from content.services import approve_card, import_content, rate_card, review_queue
+from content.services import (
+    approve_card,
+    create_manual_card,
+    import_content,
+    rate_card,
+    review_queue,
+)
 from django.utils import timezone
 from organization.models import Area, Concept, Settings, Step, Subtopic, Track
 
@@ -227,6 +233,44 @@ def test_a_review_cap_below_5_is_the_cap_of_a_return_session_too(owner, subtopic
     assert in_return_session(owner, now=FRIDAY) is True
     assert review_cap_today(owner, now=FRIDAY) is None
     assert queue_ids(owner, FRIDAY) == []
+
+
+def test_every_screen_follows_once_a_return_session_has_no_review_left(owner, subtopic, client):
+    now = timezone.now()
+    session_at(owner, now - timedelta(days=4), subtopic=subtopic)
+    track = Track.objects.create(owner=owner, name="Back-end")
+    Step.objects.create(track=track, concept=subtopic.concept)
+    # The only card due lives in another subtopic; the fixture's ten are new and wait (D-078).
+    other = Subtopic.objects.create(concept=subtopic.concept, name="Herança")
+    due = create_manual_card(front="Frente", back="Verso", subtopic=other)
+    for at in (now - timedelta(days=60), now - timedelta(days=60) + timedelta(minutes=10)):
+        rate_card(due, "good", now=at, enable_fuzzing=False)
+
+    def screens():
+        home = client.post("/api/home/", content_type="application/json").json()
+        marked = {s["id"] for s in client.get("/api/subtopics/").json() if s["has_cards_due"]}
+        counts = [
+            home["reviews_today"],
+            client.get("/api/session/").json()["warmup"]["reviews"],
+            client.get("/api/nav-summary/").json()["reviews_today"],
+            client.get("/api/reviews/today/").json()["count"],
+        ]
+        return home, marked, counts
+
+    assert screens()[1:] == ({other.pk}, [1, 1, 1, 1])
+
+    rate_card(due, "good", enable_fuzzing=False)
+
+    home, marked, counts = screens()
+    assert (marked, counts) == ({subtopic.pk}, [10, 10, 10, 10])
+    # Início is still the return session's: the point where the person stopped, no next steps.
+    assert (home["return_session"], home["next_steps"], home["flagged_subtopics"]) == (True, [], [])
+    assert home["resume"] == {"action": "read", **home["last_stop"]}
+    assert client.get("/api/session/").json()["resume"] == home["resume"]
+
+    # Another activity ends the return session, and the steps it held are there (D-026).
+    session_at(owner, now, subtopic=subtopic)
+    assert client.post("/api/home/", content_type="application/json").json()["next_steps"]
 
 
 def test_home_leads_with_the_last_block_opened_and_each_tracks_next_step(owner, subtopic, client):

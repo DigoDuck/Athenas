@@ -125,8 +125,12 @@ def _option_notes(q, format) -> list[str]:
     notes = q.get("comentarios")
     if format != ObjectiveQuestion.Format.CHOICES or not isinstance(notes, list):
         return []
-    # PostgreSQL takes no NUL in JSON, and one such line would cost the whole run.
-    notes = [n.strip() if isinstance(n, str) and "\x00" not in n else "" for n in notes]
+    # PostgreSQL's JSON takes neither a NUL nor a lone surrogate, and one such line would cost the
+    # whole run.
+    notes = [
+        n.strip() if isinstance(n, str) and not re.search("[\x00\ud800-\udfff]", n) else ""
+        for n in notes
+    ]
     return notes if len(notes) == 5 and all(notes) else []
 
 

@@ -39,8 +39,10 @@ export default function Review() {
   const [loadError, setLoadError] = useState(null);
   // Counts ratings, so a card shown again after a rating is a new showing with a new event.
   const [round, setRound] = useState(0);
-  // Highest remaining count seen during this visit, used for calm session progress (never overdue totals).
-  const [sessionTotal, setSessionTotal] = useState(0);
+  // Cards of today's count that left it during this visit, for a calm session progress (never an
+  // overdue total). Counted here, not derived from the count, which can grow in the middle of a
+  // visit: a return session that runs out of reviews takes the day's new cards (D-082).
+  const [done, setDone] = useState(0);
   const [studiedPending, setStudiedPending] = useState(0);
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
@@ -59,7 +61,6 @@ export default function Review() {
     return api.get("/api/reviews/today/").then(
       (data) => {
         setQueue(data);
-        setSessionTotal((prev) => Math.max(prev, data.count ?? 0));
         setLoadError(null);
       },
       setLoadError,
@@ -70,7 +71,10 @@ export default function Review() {
     load();
   }, [load]);
 
-  async function onRated() {
+  async function onRated(left = true) {
+    // The card shown is the first of the queue, and same-day repeats come first (D-022): it was
+    // one of today's count only when no repeat was ahead of it.
+    if (left && queue.cards.length === queue.count) setDone((n) => n + 1);
     notifyCountsChanged();
     await load();
     setRound((n) => n + 1);
@@ -86,10 +90,10 @@ export default function Review() {
           {queue && (
             <div className="reviews__progress">
               <p className="t-meta">Revisões de hoje: {queue.count}</p>
-              {sessionTotal > 0 && (
+              {done + queue.count > 0 && (
                 <ProgressBar
-                  value={Math.max(0, sessionTotal - queue.count)}
-                  max={sessionTotal}
+                  value={done}
+                  max={done + queue.count}
                   unit="concluídos nesta sessão"
                   label="Progresso das revisões de hoje"
                 />
@@ -232,7 +236,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
         return;
       } catch (e) {
         // Already rated, or no longer active: the queue reloads past this card.
-        if (e.status === 409) return onRated();
+        if (e.status === 409) return onRated(false);
         setError(`Não foi possível salvar a avaliação. ${e.message}`);
       }
       setBusy(null);
@@ -250,7 +254,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
       await onRated();
       return;
     } catch (e) {
-      if (e.status === 409) return onRated();
+      if (e.status === 409) return onRated(false);
       setError(`Não foi possível reportar o cartão. ${e.message}`);
     }
     setBusy(null);

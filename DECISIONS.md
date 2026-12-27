@@ -2847,14 +2847,16 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   text of Prática, so that section loses its read mark (D-015). A text saved before this change that
   already had `Dica:` lines gets them as hints when the migration runs: content 0016 adds the column
   with a database default and then reads each stored text once, as 0005 did for `origem`. From then
-  on the reading leaves those lines out, as it does for every hint. The `athenas-tema` skill keeps
-  the old request until Diogo rewrites it on his PC. The test suite of the code from before the
-  migration passes on the new schema, so a rollback of the code alone keeps importing. That old code
-  never writes the column: hints already stored stay as they were, and questions it imports get
-  none. After the update, only saving such a text again in the subtopic's editor fills them, because
-  pasting the same theme again and `scripts/theme.py push` skip a text that did not change; until
-  then its `Dica:` lines show only in the editor. An export made after this change does not load
-  into the code from before it, which does not know the field. Tests written by the agent:
+  on the reading leaves those lines out, as it does for every hint. An export made before this
+  change holds those texts and no hints, and `loaddata` runs no migration, so the README's restore
+  gains a step that reads them again. The `athenas-tema` skill keeps the old request until Diogo
+  rewrites it on his PC. The test suite of the code from before the migration passes on the new
+  schema, so a rollback of the code alone keeps importing. That old code never writes the column:
+  hints already stored stay as they were, and questions it imports get none. After the update, only
+  saving such a text again in the subtopic's editor fills them, because pasting the same theme again
+  and `scripts/theme.py push` skip a text that did not change; until then its `Dica:` lines show
+  only in the editor. An export made after this change does not load into the code from before it,
+  which does not know the field. Tests written by the agent:
   `backend/tests/test_hints_and_ideas.py`.
 
 ### D-081: A reference answer made of key ideas is checked idea by idea, and the app suggests a rating
@@ -2870,14 +2872,17 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     `1.`, of two to five top-level items. An indented line continues its item, and blank lines
     between items are fine. Any other shape (a paragraph, one item, six or more, a sentence before
     or after the list, two lists) keeps the screen as it was, and so does an answer with a code
-    block, a stored picture or an `[!ia]` callout anywhere in it, because the checklist shows plain
-    text only.
+    block, or with a stored picture or an `[!ia]` callout on a line of its own, because the
+    checklist shows text only.
   - It is computed from the stored answer each time, so content from before gets it when its answer
-    already has that shape. No migration.
-  - Under "Resposta de referência", each idea is a checkbox. Once one is touched, a line by the
-    rating says, for example, "Pelas ideias marcadas: Parcial. A avaliação é sua.", and that button
-    gets a tint and the line as its description. None marked suggests Errei, some Parcial, all
-    Acertei.
+    already has that shape. No migration. An answer saved from a list indented under a bulleted
+    label was stored without the indent of its first item, so it gets the checklist only after its
+    text is saved again in the editor.
+  - Under "Resposta de referência", each idea is a checkbox, with its text shown as the list item
+    was: a single line is inline text, so a `#` or a `>` that opens it stays on the page. Once one
+    is touched, a line under the rating says, for example, "Pelas ideias marcadas: Parcial. A
+    avaliação é sua.", and that button gets a tint and the line as its description. None marked
+    suggests Errei, some Parcial, all Acertei.
   - The suggestion never rates by itself: nothing is selected or sent, and the three buttons and the
     keys 1, 2 and 3 work whatever is marked, from a focused checkbox too.
   - The request of "Novo tema" (D-040, D-073) asks for the reference as a list of two to five short
@@ -2932,5 +2937,11 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - With fewer than 5 cards due, the new cards and the questions come right after the last review,
     with no need for 5.
   - Each read in a return session builds the review queue once more, to know whether it has a card.
+  - When the hold lifts, "Revisões de hoje: N" grows once, by what the normal caps let in, where
+    D-078 says N only drops. Revisões now counts the cards done in the visit instead of reading
+    them off N, so its progress line does not go back at that moment.
+  - The day's stored queue (D-041) grows at that moment too. For the same reviews, the share of
+    the day's reviews done on a return day reads lower than before this entry, so return days from
+    before and after it do not compare on that measure.
   - No migration. Tests written by the agent: `backend/tests/test_session_closing.py`,
     `backend/tests/test_missed.py` and `backend/tests/test_home.py`.

@@ -67,6 +67,14 @@ restoring one, derive it again from the saved Markdown (safe on any export, `DEC
 docker compose --env-file .env.use exec backend python manage.py shell -c "from content.models import Content; from content.parser import parse_markdown; [Content.objects.filter(pk=c.pk).update(generated_by=parse_markdown(c.raw_markdown).generated_by) for c in Content.objects.all()]"
 ```
 
+An export made before content migration 0016 has no hints, and loaddata does not run the step
+that reads them from the saved texts, so a question whose text has `Dica:` lines would offer
+none. After restoring one, read them again (safe on any export, `DECISIONS.md` D-080):
+
+```bash
+docker compose --env-file .env.use exec backend python manage.py shell -c "from importlib import import_module; from django.apps import apps; import_module('content.migrations.0016_practicequestion_hints').read_hints(apps, None)"
+```
+
 ## Day 28 metric
 
 Prints the blocks of the first month and the reading of `DECISIONS.md` D-010, as Markdown for

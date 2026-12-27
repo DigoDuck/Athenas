@@ -248,13 +248,24 @@ def test_an_answer_that_starts_on_the_line_of_its_label_keeps_its_indents():
 def test_text_saved_before_hints_existed_gets_them_from_its_own_lines(subtopic):
     practice = f"{QUESTION}Dica: Uma pista.\n{ANSWER}### P2: E sem dica?\n{ANSWER}"
     import_content(subtopic, parse_markdown(doc(practice)))
-    # A row from before the column: the line is in the stored text and no hint is stored.
+    # Another person's P1: a label names a question only inside its subtopic.
+    other = get_user_model().objects.create(username="outra-pessoa")
+    concept = Concept.objects.create(area=Area.objects.create(owner=other, name="Inglês"), name="A")
+    theirs = Subtopic.objects.create(concept=concept, name="Verbos")
+    import_content(theirs, parse_markdown(doc(f"{QUESTION}Dica: Outra pista.\n{ANSWER}")))
+    # Rows from before the column: the lines are in the stored texts and no hint is stored.
     PracticeQuestion.objects.update(hints=[])
 
-    import_module("content.migrations.0016_practicequestion_hints").read_hints(apps, None)
+    # The step the migration runs, taken from its operations, not the function alone.
+    *_, step = import_module("content.migrations.0016_practicequestion_hints").Migration.operations
+    step.code(apps, None)
 
-    stored = PracticeQuestion.objects.order_by("label").values_list("label", "hints")
-    assert list(stored) == [("P1", ["Uma pista."]), ("P2", [])]
+    stored = PracticeQuestion.objects.order_by("subtopic_id", "label")
+    assert list(stored.values_list("subtopic_id", "label", "hints")) == [
+        (subtopic.pk, "P1", ["Uma pista."]),
+        (subtopic.pk, "P2", []),
+        (theirs.pk, "P1", ["Outra pista."]),
+    ]
 
 
 @pytest.mark.django_db(transaction=True)

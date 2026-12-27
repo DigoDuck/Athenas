@@ -700,7 +700,7 @@ function AnswerForm({
                         setMarks(ideas.map((_, n) => (n === i ? e.target.checked : (marks?.[n] ?? false))))
                       }
                     />
-                    <Markdown text={idea} sources={sourceUrls} />
+                    <Markdown text={idea} sources={sourceUrls} item />
                   </label>
                 ))}
               </div>
