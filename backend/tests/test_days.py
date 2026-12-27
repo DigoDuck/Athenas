@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from activity.models import SessionEvent
-from organization.days import day_in_sql, day_of, day_start
+from organization.days import day_in_sql, day_of, day_range, day_start
 from organization.models import Settings
 
 pytestmark = pytest.mark.django_db
@@ -53,7 +53,9 @@ def test_the_database_and_python_agree_on_the_day_of_every_instant(owner, zone, 
     for started_at, day in rows.values_list("started_at", "day"):
         assert day == day_of(owner, started_at), started_at
         # A day holds exactly the instants from its start to the start of the next one.
-        assert day_start(owner, day) <= started_at < day_start(owner, day + timedelta(days=1))
+        start, end = day_range(owner, day)
+        assert (start, end) == (day_start(owner, day), day_start(owner, day + timedelta(days=1)))
+        assert start <= started_at < end
 
 
 def test_each_person_has_their_own_day(owner, django_user_model):

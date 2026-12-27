@@ -753,8 +753,10 @@ def open_to_start(owner, *, start, end) -> dict:
 
 def reviews_done(owner, *, start, end) -> dict:
     """Distinct cards rated over the day's capped queue, never the backlog (D-011, D-041)."""
-    # shortcut: queues are stored under the person's day and reviews read on the Bahia day, so the
-    # two can part around the turn; read both alike when the measurement changes day (D-083).
+    # shortcut: queues are stored under the person's day and reviews read on the Bahia day, so a
+    # review in the hours where the two days differ is counted against another day's queue, or
+    # against none, and far from Bahia the fraction can read 0; read both alike when the
+    # measurement changes day (D-083).
     queues = DailyReviewQueue.objects.filter(owner=owner, day__range=(start, end), offered__gt=0)
     offered = dict(queues.values_list("day", "offered"))
     rated = dict(

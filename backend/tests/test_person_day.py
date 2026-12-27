@@ -6,15 +6,16 @@ whose day turns at 4h and for someone in Tokyo whose day does.
 """
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, available_timezones
 
 import pytest
 from activity.models import SessionEvent, SessionRecall
 from activity.services import (
     in_return_session,
     measured_days,
+    plan_and_week,
     session_closing,
     session_days,
     studied_today,
@@ -27,6 +28,7 @@ from content.models import (
     ObjectiveAnswer,
     ObjectiveQuestion,
     PracticeQuestion,
+    ReviewLog,
 )
 from content.questions import missed_today, performance
 from content.services import (
@@ -41,7 +43,9 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import Client
 from django.utils import timezone
+from organization.days import day_of
 from organization.models import Area, Concept, Settings, Subtopic
+from organization.plan import answer_invitation, reminder
 
 pytestmark = pytest.mark.django_db
 
@@ -277,18 +281,65 @@ def test_the_generation_quota_resets_when_the_persons_day_turns(owner, at):
     assert generations_left(owner, now=at(3, 4)) == 3
 
 
+# The plan, the week and the measures (D-076, D-084, D-085)
+
+
+def test_the_reminder_starts_on_the_persons_day(owner, at):
+    Settings.objects.filter(owner=owner).update(
+        plan_cue="o café", plan_action="Inglês", plan_time=time(7, 30)
+    )
+
+    assert "DTSTART:20261102T073000" in reminder(owner, now=at(3, 3)).split("\r\n")
+    assert "DTSTART:20261103T073000" in reminder(owner, now=at(3, 9)).split("\r\n")
+
+
+def test_an_answer_on_the_persons_monday_holds_the_invitation_for_their_week(owner, at):
+    # Wednesday's study keeps Friday from being a day of return, and Sunday's the next Monday.
+    for day in (1, 4, 8):
+        finish(owner, at(day, 12))
+    answer_invitation(owner, now=at(2, 8))
+
+    assert plan_and_week(owner, now=at(2, 20))["invite"] is None
+    assert plan_and_week(owner, now=at(6, 12))["invite"] is None
+    assert plan_and_week(owner, now=at(9, 12))["invite"] == "write"
+
+
+def test_the_measures_are_read_on_the_persons_today_by_default(
+    owner, subtopic, at, monkeypatch, capsys
+):
+    objective(subtopic, (at(4, 4, 30), True))
+    monkeypatch.setattr(timezone, "now", lambda: at(4, 5))
+
+    call_command("study_measures", "--user", owner.username)
+
+    out = capsys.readouterr().out
+    assert out.startswith("Study measures (D-076), read on 2026-11-04.")
+    assert "| objective | 0 | 1 | 0 | 0 |" in out
+
+
 # The measurement keeps the Bahia day (spec 4.11)
 
 
 @pytest.mark.parametrize("tester", [False, True])
-def test_day28_prints_the_same_whatever_the_persons_day_is(owner, tester, capsys):
+def test_day28_prints_the_same_whatever_the_persons_day_is(owner, subtopic, tester, capsys):
     owner.is_superuser = not tester
     owner.save()
     for day, hour in ((17, 1), (17, 23), (18, 1), (20, 1), (26, 12)):
         when = datetime(2026, 10, day, hour, tzinfo=BAHIA)
         SessionEvent.objects.create(owner=owner, kind=Kind.APP_OPENED, started_at=when)
         finish(owner, when + timedelta(minutes=1))
+    # Two cards rated at both ends of the Bahia day of a queue, 15 days after their concept was
+    # completed, also past midnight: an hour's difference in any of the days would lose them.
     DailyReviewQueue.objects.create(owner=owner, day=date(2026, 10, 18), offered=2)
+    Subtopic.objects.filter(pk=subtopic.pk).update(
+        study_status="completed", completed_at=datetime(2026, 10, 3, 0, 30, tzinfo=BAHIA)
+    )
+    for card, (hour, rating) in zip(cards(subtopic, 2), ((0, "good"), (23, "hard")), strict=True):
+        ReviewLog.objects.create(
+            flashcard=card,
+            rating=rating,
+            reviewed_at=datetime(2026, 10, 18, hour, 30, tzinfo=BAHIA),
+        )
 
     def printed():
         call_command("day28", "--today", "2026-10-28", "--user", owner.username)
@@ -296,6 +347,8 @@ def test_day28_prints_the_same_whatever_the_persons_day_is(owner, tester, capsys
 
     before = printed()
     assert "| 1 | 2026-10-17 to 2026-10-23 | 3 | 10-17, 10-18, 10-20 | met |" in before
+    assert "- Reviews done: 2 of 2 cards in the day's queue (100%); days with a queue: 1." in before
+    assert "earlier: 2 of 2 recalled (100%); again 0, hard 1, good 1." in before
     for zone, hour in (("America/Bahia", 4), ("Asia/Tokyo", 4), ("Pacific/Honolulu", 6)):
         Settings.objects.update_or_create(
             owner=owner, defaults={"timezone": zone, "day_start_hour": hour}
@@ -331,8 +384,30 @@ def test_the_settings_take_a_zone_and_an_hour(client, owner):
     assert name.endswith(f'-{day:%Y%m%d}.json"')
 
 
+def test_a_zone_under_a_name_the_system_dropped_is_kept_under_the_one_that_replaced_it(
+    client, owner, monkeypatch
+):
+    # Browsers still say "Asia/Calcutta", and the backend image's list has only "Asia/Kolkata".
+    known = available_timezones() - {"Asia/Calcutta"}
+    monkeypatch.setattr("organization.days.available_timezones", lambda: known)
+    monkeypatch.setattr("organization.serializers.available_timezones", lambda: known)
+
+    response = patch(client, timezone="Asia/Calcutta")
+
+    assert (response.status_code, response.json()["timezone"]) == (200, "Asia/Kolkata")
+    # 20:00 UTC is 01:30 of the next day in India.
+    assert day_of(owner, datetime(2026, 11, 3, 20, tzinfo=UTC)) == date(2026, 11, 4)
+    # A name the system has stays as it came, also when it is a link to another zone.
+    for zone in ("Europe/Oslo", "UTC"):
+        assert patch(client, timezone=zone).json()["timezone"] == zone
+
+
 # PostgreSQL alone has "posixrules" and takes any case; a path or an empty name is no zone at all.
-@pytest.mark.parametrize("zone", ["Marte/Cratera", "posixrules", "asia/tokyo", "../etc", "", None])
+# "CET" and "EET" are in one system's list and not in another's: a device says "Area/City" or UTC.
+@pytest.mark.parametrize(
+    "zone",
+    ["Marte/Cratera", "posixrules", "asia/tokyo", "../etc", "", None, "CET", "EET", "+00:00"],
+)
 def test_a_zone_the_app_or_the_database_does_not_know_is_refused(client, owner, zone):
     response = patch(client, timezone=zone, day_start_hour=3)
 
@@ -375,7 +450,8 @@ def test_one_persons_setting_never_changes_anothers_day(client, owner):
 # The guard
 
 DAY_BY_HAND = re.compile(
-    r"\b(localdate|localtime|make_aware|TruncDate|TruncDay)\(|\w__date(?![a-z])|\.date\(\)"
+    r"\b(localdate|localtime|make_aware|TruncDate|TruncDay|Trunc)\(|\w__date(?![a-z])"
+    r"|\.date\(\)|\bdate\.today\("
 )
 
 

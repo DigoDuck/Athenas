@@ -5,7 +5,7 @@ from django.db.models import Max
 from django.utils import timezone
 from rest_framework import serializers
 
-from . import services
+from . import days, services
 from .models import Area, Concept, Settings, Step, Subtopic, Track
 from .owners import OwnedRelations
 
@@ -198,6 +198,8 @@ class SettingsSerializer(serializers.ModelSerializer):
         }
 
     def validate_timezone(self, value):
+        # A device says "Area/City" or UTC. Other names are in one system's list and not another's.
+        value = days.current_zone_name(value) if "/" in value or value == "UTC" else ""
         # Python and PostgreSQL both turn instants into the person's days, each with its own list.
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1 FROM pg_timezone_names WHERE name = %s", [value])

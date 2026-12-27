@@ -2,14 +2,36 @@
 their hour. Midnight in America/Bahia until they change it. Every product day comes from here; the
 day 28 window keeps the Bahia day (D-061)."""
 
+import re
 from datetime import UTC, date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
+from functools import cache
+from pathlib import Path
+from zoneinfo import TZPATH, ZoneInfo, available_timezones
 
 from django.db.models import F
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from .models import Settings
+
+
+@cache
+def _renamed() -> dict:
+    """Each zone name that was replaced and the name that replaced it, from the system's links."""
+    for folder in TZPATH:
+        try:
+            text = Path(folder, "tzdata.zi").read_text(encoding="utf-8")
+        except OSError:
+            continue
+        return {old: new for new, old in re.findall(r"^L (\S+) (\S+)$", text, flags=re.MULTILINE)}
+    return {}
+
+
+def current_zone_name(name: str) -> str:
+    """The name this system has for a zone. Browsers still report some zones by a name the
+    system's list dropped ("Asia/Calcutta" for "Asia/Kolkata"); any other name comes back as it
+    is, known or not."""
+    return name if name in available_timezones() else _renamed().get(name, name)
 
 
 def _rule(owner):

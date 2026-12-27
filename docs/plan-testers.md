@@ -261,7 +261,8 @@ should know that before its largest slice.
    history. From T5 on, use mode is read-only history.
 9. **The day's time zone.** Every product day is a Bahia calendar day (UTC-3, same as Brasília).
    Testers elsewhere in Brazil see their day change one or two hours off; acceptable for this
-   phase.
+   phase. D-083, once merged, gives each person their own zone and the hour their day turns, and
+   keeps the measurement on the Bahia day.
 
 ## 9. Questions only Diogo answers
 
