@@ -30,6 +30,12 @@ def day_start(owner, day) -> datetime:
     return datetime.combine(day, time.min, tzinfo=zone).astimezone(UTC) + turn
 
 
+def day_range(owner, day) -> tuple[datetime, datetime]:
+    """Where the person's `day` begins and where the next one does, which is not always 24 hours
+    later. For a `__gte` and `__lt` filter."""
+    return day_start(owner, day), day_start(owner, day + timedelta(days=1))
+
+
 def day_in_sql(owner, field):
     """The person's day of a timestamp column, to annotate, group or filter by."""
     zone, turn = _rule(owner)

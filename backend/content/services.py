@@ -6,7 +6,7 @@ import logging
 import re
 import threading
 from collections import Counter, defaultdict
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, timedelta
 from pathlib import Path
 
 import fsrs
@@ -16,6 +16,7 @@ from django.db import connection, connections, transaction
 from django.db.models import Min, Q, Value
 from django.db.models.functions import Replace
 from django.utils import timezone
+from organization.days import day_of, day_range, day_start
 from organization.models import Area, Concept, Settings, Step, Track
 from organization.owners import owned
 from organization.serializers import StepSerializer, SubtopicSerializer
@@ -603,8 +604,8 @@ def reviews_today_peek(owner, *, now=None, return_cap=None) -> int:
 
 
 def next_review_day(owner, *, now=None):
-    """The next Bahia day, always after today, whose queue has a card, or None (D-069)."""
-    tomorrow = timezone.localdate(now) + timedelta(days=1)
+    """The person's next day, always after today, whose queue has a card, or None (D-069)."""
+    tomorrow = day_of(owner, now) + timedelta(days=1)
     active = owned(Flashcard.objects.filter(state=Flashcard.State.ACTIVE), owner)
     # Filtered, not `Settings.load`, which would create the row on a read.
     takes_new = not Settings.objects.filter(owner=owner, new_card_cap=0).exists()
@@ -612,13 +613,13 @@ def next_review_day(owner, *, now=None):
         return tomorrow
     due = active.filter(reviews__isnull=False).aggregate(first=Min("due"))["first"]
     # A card the cap left out keeps its past date (D-011) and competes again tomorrow.
-    return due and max(timezone.localdate(due), tomorrow)
+    return due and max(day_of(owner, due), tomorrow)
 
 
 def _today(owner, now, return_cap, *, record_offer=True):
     now = _utc(now)
-    start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))
-    end = start + timedelta(days=1)
+    today = day_of(owner, now)
+    start, end = day_range(owner, today)
     settings = Settings.load(owner)
     active = owned(
         Flashcard.objects.filter(state=Flashcard.State.ACTIVE).select_related(
@@ -637,7 +638,7 @@ def _today(owner, now, return_cap, *, record_offer=True):
         .count()
     )
     returning = return_cap is not None
-    # The review cap counts distinct cards per Bahia day (Q14).
+    # The review cap counts distinct cards per day (Q14).
     review_cap = min(return_cap, settings.review_cap) if returning else settings.review_cap
     free = max(review_cap - len(seen_today), 0)
 
@@ -657,7 +658,7 @@ def _today(owner, now, return_cap, *, record_offer=True):
     new = list(active.filter(reviews__isnull=True).order_by("id")[:new_slots])
     repeats = list(active.filter(id__in=seen_today, due__lte=now).order_by("due", "id"))
     if record_offer:
-        _record_offer(owner, start.date(), len(seen_today) + len(new) + len(due))
+        _record_offer(owner, today, len(seen_today) + len(new) + len(due))
     return repeats, new + due
 
 
@@ -710,9 +711,9 @@ NO_GENERATIONS_LEFT = {
 
 
 def generations_left(owner, kind=THEORY, *, now=None) -> int:
-    """Today's (Bahia day) runs left. A run that failed before Claude wrote anything is free."""
+    """The runs left in the person's day. A run that failed before Claude wrote anything is free."""
     now = now or timezone.now()
-    start = timezone.make_aware(datetime.combine(timezone.localdate(now), time.min))
+    start = day_start(owner, day_of(owner, now))
     used = (
         Generation.objects.filter(owner=owner, kind=kind, created_at__gte=start)
         .exclude(status=Generation.Status.FAILED, output_tokens=0)

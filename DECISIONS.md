@@ -365,6 +365,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 - Risk: under a long backlog, the new cards take up to 5 of the 20 slots, so the backlog drains
   more slowly. The UI never shows it (spec 4.6.4).
 - Note: new cards taking their slots first is superseded by D-078.
+- Note: the day the queue fills is changed by D-083.
 ### D-023: Reading after D-020: read marks across a re-import, hidden answers, block order
 
 - Date: 2026-10-16. Source: review of the study reading slice (S1) after PR #22; Diogo asked to
@@ -459,6 +460,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   layout until another activity is completed that day.
 - Note: how a return session picks its cards, new ones first, is superseded by D-078, and what it
   holds back once it has no review left by D-082.
+- Note: the day a return session counts is changed by D-083.
 
 ### D-028: Backup layout, and how the 30-day retention reaches the vault
 
@@ -1551,6 +1553,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   yet: the first ones, on the host with Diogo's key, give the measured cost.
 - Note: D-064 raises the request to 80,000 characters, so it can carry a text of the person's own,
   and turns prompt caching on. The rest of this entry stands.
+- Note: the day the quota counts is changed by D-083.
 
 ### D-050: Objective questions reach a person's bank only when a blind second call agrees with the key
 
@@ -1834,6 +1837,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   with their old result. Tests written by the agent in `backend/tests/test_objective_questions.py`
   (Bahia day edges, first answer per day, the 5-answer minimum and name order, reported
   questions, another person's answers). No migration.
+- Note: the day answers count on is changed by D-083.
 
 ### D-056: Cadernos freeze the bank's questions under a name, and a simulado hides the key until it is handed in
 

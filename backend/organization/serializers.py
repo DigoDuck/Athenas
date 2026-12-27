@@ -1,4 +1,6 @@
-from django.db import transaction
+from zoneinfo import available_timezones
+
+from django.db import connection, transaction
 from django.db.models import Max
 from rest_framework import serializers
 
@@ -152,6 +154,8 @@ class SettingsSerializer(serializers.ModelSerializer):
             "desired_retention",
             "pomodoro_focus_minutes",
             "pomodoro_break_minutes",
+            "timezone",
+            "day_start_hour",
         ]
         # Bounds a typo cannot cross (DECISIONS.md D-037); the model keeps the wider ones.
         extra_kwargs = {
@@ -161,7 +165,20 @@ class SettingsSerializer(serializers.ModelSerializer):
             "desired_retention": _bounds(0.7, 0.97, "Use um valor entre 70%% e 97%%."),
             "pomodoro_focus_minutes": _bounds(1, 180),
             "pomodoro_break_minutes": _bounds(1, 60),
+            "day_start_hour": _bounds(0, 6),
         }
+
+    def validate_timezone(self, value):
+        # Python and PostgreSQL both turn instants into the person's days, each with its own list.
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1 FROM pg_timezone_names WHERE name = %s", [value])
+            known = cursor.fetchone() and value in available_timezones()
+        if not known:
+            raise serializers.ValidationError(
+                "O Athenas não reconhece este fuso horário. Recarregue a página para voltar ao "
+                "que estava salvo."
+            )
+        return value
 
     def validate(self, attrs):
         # New cards take their slots inside the review cap (D-022), so a larger number does nothing.

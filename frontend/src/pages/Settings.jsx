@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
 import { Button, Inline, Panel, StateMessage, Switch, TextField } from "../ui/index.js";
+import SettingsDay from "./SettingsDay.jsx";
 import "./settings.css";
 
 // Configurações (spec 3.2, DECISIONS.md D-037). The API checks the bounds and names the field.
@@ -176,6 +177,7 @@ export default function Settings() {
               ))}
             </fieldset>
           ))}
+          <SettingsDay form={form} errors={errors} change={change} />
           <Inline gap={4} className="settings__actions">
             <Button type="submit" loading={saving}>
               Salvar

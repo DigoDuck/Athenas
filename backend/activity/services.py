@@ -24,6 +24,7 @@ from django.db import transaction
 from django.db.models import Count
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
+from organization.days import day_in_sql, day_of, day_range
 from organization.models import Concept, Subtopic, Track
 from organization.owners import owned
 from organization.services import PASSING, completion_suggested, next_for_subtopic, next_step
@@ -211,10 +212,23 @@ def notebook(subtopic) -> dict:
 
 
 def session_days(owner) -> set:
-    """Bahia calendar days with at least one completed activity (spec 3.1, 4.11.2)."""
+    """The person's days with at least one completed activity (spec 3.1, D-083)."""
+    completed = SessionEvent.objects.filter(owner=owner).exclude(completed_at=None)
+    days = completed.annotate(day=day_in_sql(owner, "completed_at"))
+    return set(days.values_list("day", flat=True))
+
+
+# The measurement (spec 4.11) keeps the calendar day of America/Bahia for everyone, whatever the
+# person's own day is (DECISIONS.md D-083). Each line that reads one ends in "Bahia day", which is
+# what `backend/tests/test_person_day.py` lets through.
+
+
+def measured_days(owner) -> set:
+    """Bahia calendar days with at least one completed activity, for the day 28 metric (4.11.2)."""
     completed = SessionEvent.objects.filter(owner=owner).exclude(completed_at=None)
     # TruncDate uses the current time zone, America/Bahia, never the UTC date.
-    return set(completed.annotate(day=TruncDate("completed_at")).values_list("day", flat=True))
+    days = completed.annotate(day=TruncDate("completed_at"))  # Bahia day
+    return set(days.values_list("day", flat=True))
 
 
 # The day 28 window: blocks of 7 Bahia days from day 1, a block counts with 3 days of use, and a
@@ -277,7 +291,7 @@ def first_sign_in(owner):
     first sign-in. Django's own `last_login` keeps only the latest one.
     """
     first = SessionEvent.objects.filter(owner=owner).order_by("started_at").first()
-    return first and timezone.localdate(first.started_at)
+    return first and timezone.localdate(first.started_at)  # Bahia day
 
 
 def tester_metric(days, *, today, day_1) -> dict:
@@ -296,8 +310,8 @@ RETURN_SESSION_REVIEWS = 5
 
 
 def in_return_session(owner, *, now=None) -> bool:
-    """The first 5 reviews of a day after 3 or more full Bahia days without a session (4.7)."""
-    today = timezone.localdate(now)
+    """The first 5 reviews of a day after 3 or more full days without a session (4.7)."""
+    today = day_of(owner, now)
     earlier = [day for day in session_days(owner) if day < today]
     # Last session on Monday: Tuesday to Thursday are the full days, so Friday returns.
     if not earlier or (today - max(earlier)).days - 1 < RETURN_AFTER_DAYS:
@@ -306,9 +320,10 @@ def in_return_session(owner, *, now=None) -> bool:
     # by count; any other activity completed today ends it at once (DECISIONS.md D-026).
     studied = SessionEvent.objects.filter(owner=owner).exclude(completed_at=None)
     studied = studied.exclude(kind=Kind.REVIEW_SESSION)
-    if studied.filter(completed_at__date=today).exists():
+    start, end = day_range(owner, today)
+    if studied.filter(completed_at__gte=start, completed_at__lt=end).exists():
         return False
-    reviewed = owned(ReviewLog.objects.filter(reviewed_at__date=today), owner)
+    reviewed = owned(ReviewLog.objects.filter(reviewed_at__gte=start, reviewed_at__lt=end), owner)
     reviewed = reviewed.values("flashcard").distinct()
     return reviewed.count() < RETURN_SESSION_REVIEWS
 
@@ -391,23 +406,26 @@ def session_state(owner, *, now=None) -> dict:
 
 def studied_today(owner, *, now=None) -> bool:
     """Whether any activity was completed today; opening the app never completes one (D-069)."""
-    today = timezone.localdate(now)
-    return SessionEvent.objects.filter(owner=owner, completed_at__date=today).exists()
+    start, end = day_range(owner, day_of(owner, now))
+    completed = SessionEvent.objects.filter(completed_at__gte=start, completed_at__lt=end)
+    return completed.filter(owner=owner).exists()
 
 
 def session_closing(owner, *, now=None) -> dict:
     """What the closing screen shows (D-069, D-075, D-077). It writes nothing."""
-    today = timezone.localdate(now)
+    today = day_of(owner, now)
+    start, end = day_range(owner, today)
     redo_day, recovered = redo_outlook(owner, now=now)
     days = {"reviews": next_review_day(owner, now=now), "questions": redo_day}
     return_day = min((day for day in days.values() if day), default=None)
     return {
         "return_day": return_day,
+        "return_tomorrow": return_day == today + timedelta(days=1),
         "return_with": [kind for kind, day in days.items() if day and day == return_day],
         "recovered_today": recovered,
         "next": _focus_step(owner, in_return_session(owner, now=now)),
         "recalled_today": SessionRecall.objects.filter(
-            owner=owner, created_at__date=today
+            owner=owner, created_at__gte=start, created_at__lt=end
         ).exists(),
     }
 
@@ -689,7 +707,7 @@ def open_to_start(owner, *, start, end) -> dict:
     """Seconds from opening the app to starting an activity, the same Bahia day."""
     events = (
         SessionEvent.objects.filter(owner=owner)
-        .annotate(day=TruncDate("started_at"))
+        .annotate(day=TruncDate("started_at"))  # Bahia day
         .filter(day__range=(start, end))
         .order_by("started_at", "id")
     )
@@ -705,11 +723,13 @@ def open_to_start(owner, *, start, end) -> dict:
 
 def reviews_done(owner, *, start, end) -> dict:
     """Distinct cards rated over the day's capped queue, never the backlog (D-011, D-041)."""
+    # shortcut: queues are stored under the person's day and reviews read on the Bahia day, so the
+    # two can part around the turn; read both alike when the measurement changes day (D-083).
     queues = DailyReviewQueue.objects.filter(owner=owner, day__range=(start, end), offered__gt=0)
     offered = dict(queues.values_list("day", "offered"))
     rated = dict(
         owned(ReviewLog.objects.all(), owner)
-        .annotate(day=TruncDate("reviewed_at"))
+        .annotate(day=TruncDate("reviewed_at"))  # Bahia day
         .filter(day__in=offered)
         .values("day")
         .annotate(cards=Count("flashcard", distinct=True))
@@ -735,11 +755,11 @@ def late_card_accuracy(owner, *, start, end) -> dict:
         dates = [s.completed_at for s in concept.subtopics.all()]
         # Subtopics completed before D-041 have no date, so their concept cannot be placed.
         if dates and all(dates):
-            completed[concept.id] = timezone.localdate(max(dates))
+            completed[concept.id] = timezone.localdate(max(dates))  # Bahia day
     logs = (
         owned(ReviewLog.objects.all(), owner)
         .annotate(
-            day=TruncDate("reviewed_at"),
+            day=TruncDate("reviewed_at"),  # Bahia day
             concept=Coalesce("flashcard__concept", "flashcard__subtopic__concept"),
         )
         .filter(day__range=(start, end), concept__in=completed)

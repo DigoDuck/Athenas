@@ -180,9 +180,12 @@ folders live in `.env.use`, not here (`DECISIONS.md` D-019).
    `C` label.
 3. A pending, suspended or rejected card is never shown in a review session and never
    counted in "reviews today".
-4. Py-FSRS works in UTC. Every "day" in the product (caps, return session, measurement)
-   is a calendar day in `America/Bahia` (UTC-3, no daylight saving) `[R7]`, starting at
-   midnight `[Q9]`.
+4. Py-FSRS works in UTC. Every "day" in the product (caps, return session, questions that
+   return, Desempenho, runs of "Gerar com IA") is the person's: a calendar day in their time
+   zone that turns at an hour they choose, from midnight to 6h, both in Configurações. Until
+   they change it, it is the day of `America/Bahia` (UTC-3, no daylight saving) `[R7]`, starting
+   at midnight `[Q9]`. Past days are read by the current choice. The measurement (4.11) keeps the
+   Bahia day at midnight for everyone (`DECISIONS.md` D-083).
 5. Rating or editing a card never erases its review history. Editing question text never
    erases its attempts `[C2]`.
 
@@ -375,9 +378,9 @@ questions to redo (4.5.5) and the new cards wait while it has a review left, bec
 question would end it (D-026, D-067). With no review left, from the start or after the last one,
 they show within the normal caps (D-082).
 
-"3 or more days without a session" means at least 3 full Bahia calendar days with no completed
-activity between the last day with a session and today. Example: last session on Monday, the
-return session opens from Friday on.
+"3 or more days without a session" means at least 3 full days of the person (3.3, item 4,
+D-083) with no completed activity between the last day with a session and today. Example: last
+session on Monday, the return session opens from Friday on.
 
 After the return session, the normal caps and order (4.6) apply for the rest of the day, and the
 return session's reviews count toward them `[Q15]`.
@@ -429,7 +432,8 @@ blocks studying and never competes visually with the content.
 1. Session events are recorded for every activity. There is no screen for them in v1.
 2. Primary success metric `[D10]`: at least 3 distinct days with a completed activity, in at
    least 3 of 4 blocks of 7 consecutive days counted from day 1, in Bahia time. Several sessions
-   on the same day count once.
+   on the same day count once. The days here and in item 3 are Bahia days from midnight for
+   everyone, whatever the person's own day is (`DECISIONS.md` D-083).
 3. Support metrics: time between opening the app and starting an activity; fraction of the
    day's reviews done; accuracy on cards from concepts completed more than 14 days earlier.
 4. Day 28: a verdict written in `DECISIONS.md` with, in this order, the numbers per block, the

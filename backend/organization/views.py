@@ -1,13 +1,13 @@
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.http import HttpResponse
-from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import services
+from .days import day_of
 from .models import Area, Concept, Settings, Step, Subtopic, Track
 from .owners import owned, owner_export
 from .serializers import (
@@ -155,7 +155,7 @@ class SettingsView(APIView):
 
 class MyDataView(APIView):
     def get(self, request):
-        name = f"athenas-{request.user.username}-{timezone.localdate():%Y%m%d}.json"
+        name = f"athenas-{request.user.username}-{day_of(request.user):%Y%m%d}.json"
         return HttpResponse(
             owner_export(request.user),
             content_type="application/json",

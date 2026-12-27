@@ -7,8 +7,8 @@ from datetime import timedelta
 
 from django.db import transaction
 from django.db.models import Case, Count, Max, OuterRef, Q, Subquery, Value, When
-from django.db.models.functions import TruncDate
 from django.utils import timezone
+from organization.days import day_in_sql, day_of
 from organization.models import Area, Concept
 from organization.owners import owned
 
@@ -28,7 +28,7 @@ from .models import (
 PER_RUN = 10
 MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
 COLLECTION_MAX = 200
-MISSED_CAP = 5  # questions to redo a Bahia day, objective and open together (D-067, D-075)
+MISSED_CAP = 5  # questions to redo a day, objective and open together (D-067, D-075)
 LADDER = (1, 7, 21)  # days until a question on step 1, 2 or 3 returns; past them it is firm
 RIGHT, PARTIAL, MISS = range(3)  # what a day's answers amount to: the worst of them (D-075)
 OBJECTIVE, OPEN = range(2)  # at the same step and return day, objective questions come first
@@ -223,7 +223,7 @@ def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]
     """What is left to redo today: ids of objective questions, then open questions, each in the
     order of the day's list (D-075). Derived on every call, never stored. A return session with a
     review left has only that, so callers check `review_cap_today` first (D-082)."""
-    today = timezone.localdate(now)
+    today = day_of(owner, now)
     waiting = []
     for key, (offered, days) in _day_results(owner).items():
         # Only the days before today, so the list stays put while the person answers.
@@ -241,7 +241,7 @@ def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]
 def redo_outlook(owner, *, now=None) -> tuple:
     """For the closing: the next day, always after today, with a question to redo, or None (D-075);
     and how many questions, missed the last time on another day, came out right today (D-077)."""
-    today = timezone.localdate(now)
+    today = day_of(owner, now)
     tomorrow = today + timedelta(days=1)
     returns, recovered = [], 0
     for offered, days in _day_results(owner).values():
@@ -276,18 +276,18 @@ def redo_measures(owner, *, today) -> dict:
 
 
 def _day_results(owner) -> dict:
-    """Every answered question, `{(kind, id): (offered now, [(Bahia day, result), ...])}`, days in
+    """Every answered question, `{(kind, id): (offered now, [(day, result), ...])}`, days in
     order. One result per day, the worst: a repeat right after the key proves little (D-075)."""
     # shortcut: reads the person's whole history on each load, store each question's step and
     # return day when Início or the session gets slow.
     objective = ObjectiveAnswer.objects.annotate(
-        day=TruncDate("answered_at"),
+        day=day_in_sql(owner, "answered_at"),
         result=Case(When(Q(correct=False) | Q(guessed=True), then=MISS), default=RIGHT),
         offered=Q(question__status=ObjectiveQuestion.Status.ACTIVE),
     )
     # "Explicar com minhas palavras" has no question. Offered are the ones Prática shows.
     practice = Attempt.objects.exclude(question=None).annotate(
-        day=TruncDate("created_at"),
+        day=day_in_sql(owner, "created_at"),
         result=Case(
             When(self_assessment=Attempt.SelfAssessment.WRONG, then=MISS),
             When(self_assessment=Attempt.SelfAssessment.PARTIAL, then=PARTIAL),
@@ -350,19 +350,19 @@ def score(flags) -> dict:
 
 
 def performance(owner, *, now=None) -> dict:
-    """Answers and accuracy per discipline and subject over the last 7 and 30 Bahia days (D-055).
+    """Answers and accuracy per discipline and subject over the last 7 and 30 days (D-055).
 
     One answer counts per question per day, the first: the key shows right after an answer, so a
     same-day retry tests the memory of it. Reported questions leave the count, since their key is
     in doubt. Sorted by name, never by accuracy, so nothing reads as a ranking.
     """
-    today = timezone.localdate(now)
+    today = day_of(owner, now)
     week = today - timedelta(days=6)
     rows = (
         owned(
             ObjectiveAnswer.objects.filter(question__status=ObjectiveQuestion.Status.ACTIVE), owner
         )
-        .annotate(day=TruncDate("answered_at"))
+        .annotate(day=day_in_sql(owner, "answered_at"))
         .filter(day__range=(today - timedelta(days=29), today))
         .order_by("question_id", "day", "answered_at", "id")
         .distinct("question_id", "day")

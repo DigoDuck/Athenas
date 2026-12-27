@@ -208,7 +208,7 @@ class ReviewLog(models.Model):
 
 
 class DailyReviewQueue(models.Model):
-    """The largest capped queue offered on a Bahia day, for spec 4.11.3 (DECISIONS.md D-041)."""
+    """The largest capped queue offered on a person's day, for spec 4.11.3 (DECISIONS.md D-041)."""
 
     OWNER = "owner"
 
