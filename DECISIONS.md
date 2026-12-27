@@ -2983,8 +2983,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     counts are made again inside them: a cap can open or close a few slots once.
   - `PATCH /api/settings/` takes `timezone`, only a name both Python and PostgreSQL know, because
     both turn instants into days, and `day_start_hour`, from 0 to 6 (the model keeps a wider bound,
-    as in D-037). The name is "Area/City" or UTC, the forms a device reports: a short name such as
-    "CET" is in one system's list and not in another's, so it is refused everywhere.
+    as in D-037). The name is "Area/City" or UTC, the forms a device normally reports: a short name
+    such as "CET" is in one system's list and not in another's, so it is refused everywhere. A
+    device set to "EST5EDT", or to one of the three names like it, reports that very name: its
+    zone is refused, and nothing of that save goes through until the page is loaded again.
   - Browsers still report some zones by a name the backend image's list no longer carries
     ("Asia/Calcutta" for "Asia/Kolkata", and the like for Argentina, Ukraine, Vietnam, Nepal and
     others). Such a name is stored under the one that replaced it, read from the system's own list
@@ -3044,9 +3046,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     [rotina], abro [o quê]", with an optional plan B and an optional hour. Both parts of the
     sentence come together, or neither. "Depois de" joins the article of the routine ("do café").
     The parts are stored as typed and the server writes the sentence: words the screen already
-    says ("depois", "de", "abro", "se não der") go when typed again, the sentence brings its own
-    comma and full stop, and it keeps a closing "!", "?" or "…" the person chose. A part with no
-    word in it is stored empty.
+    says ("depois", "de", "abro", "se não der") go when typed again, with a mark after them or
+    not, the sentence brings its own comma and full stop, and it keeps a closing "!", "?" or "…"
+    the person chose. A plan B that starts with "se" is the person's own condition and stays
+    whole ("Se não der tempo, leio no ônibus"). A part with no word in it is stored empty.
   - Início shows the day's reviews, the plan and the week as lines under one rule.
   - Início shows the plan as one quiet sentence on its board, under the reviews of the day, with a
     link to change it. Nothing checks whether it was followed, and no text says it was not.
@@ -3078,6 +3081,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     1440x900 window: the page still fits with a plan and a week, and with the invitation to write a
     plan. It scrolls 33 px with both lines once the opening also offers "Encerrar por hoje", and
     from 17 to 89 px on the days the weekly invitation shows beside a plan or a week.
+  - Someone with no plan and no goal is offered to write a plan every week, also after "Agora
+    não", which holds it only until the next Monday. Asking once and never again is a one-line
+    change, if the weekly offer reads as insistence.
   - The reminder repeats every day, also for someone who wants 3 days a week, who has to change it in
     their calendar. After a change to the plan, the old event stays there until the file is
     downloaded and imported again.
@@ -3165,12 +3171,13 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   else, what stayed. In the plan's sources, following one's progress has strong evidence, outside
   studying, and a broken streak discourages, with medium evidence, so nothing here can break.
 - Cost and risks:
-  - The numbers can go down, only by what the person does: reopening or deleting a completed
-    subtopic, adding one to a completed concept, archiving a question (by importing a text without
-    it) or reporting one, suspending a card, or missing a question later on the day that made it
-    firm. Changing the time zone or the hour the day turns (D-083)
-    regroups the days. Time alone never lowers them, so a firm item may be forgotten by now and
-    still count.
+  - The numbers can go down, only by what the person does: reopening a completed subtopic, adding
+    one to a completed concept, archiving a question (by importing a text without it) or reporting
+    one, suspending a card, or missing a question later on the day that made it firm. A completed
+    subtopic cannot be deleted, since its text and its answers hold it (409). Moving one to
+    another concept, which the API takes and no screen offers, can leave a completed concept
+    empty. Changing the time zone or the hour the day turns (D-083) regroups the days. Time alone
+    never lowers them, so a firm item may be forgotten by now and still count.
   - "Three days" is a convention. The sources themselves refuse it as a universal rule.
   - For open questions and cards the person's own rating decides what is firm.
   - An item that stops being firm in the ladder of D-075, after a miss, stays firm here: the word
@@ -3213,10 +3220,14 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     ended every check before the offer was seen. Now, while the offer is on the page, the reading
     opens at its start and only the read marks wait: a section seen starts its event at once, so
     "where I stopped" keeps the order of the visit, and its mark waits until the offer leaves the
-    screen and the scroll stops. Leaving the reading by any way other than the check, a reload or
-    a closed tab included, marks the sections seen to their end, as arriving did before: the
-    browser finishes those requests after the page is gone. So ignoring the offer reads as it
-    always did and the day counts as a day of study. With no offer nothing changes.
+    screen and the scroll stops. Leaving the reading by any way other than the check, a reload, a
+    closed tab or "Sair" included, marks the sections seen to their end, as arriving did before:
+    the browser finishes those requests after the page is gone, and signing out waits for them.
+    So ignoring the offer reads as it always did and the day counts as a day of study. A click on
+    the offer with any button is leaving by the check, also when it opens in another tab: the
+    reading left behind then marks nothing on leaving, only when it is read on. A page the browser
+    kept and shows again after such marks loads anew, since its offer no longer holds. With no
+    offer nothing changes.
   - The API gains `completion_reason` (`read` or `check`) and `check` (its state and its question
     ids), so each screen words the suggestion by its reason. Início leads to confirming a subtopic
     whose completion is suggested, also when it is only the next one or the first of a track, and
@@ -3244,8 +3255,14 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - While the offer is on screen, the reading's progress stays at zero, and what was seen is marked
     only on leaving, so the next screen can show the progress from before for a moment. On a
     reload or a closed tab the marks depend on the browser finishing two small requests after the
-    page is gone, which a browser that is being closed or a lost connection can still drop. Seeing
-    the first screen and leaving ends the offer for that subtopic, as any reading does.
+    page is gone, which a browser that is being closed or a lost connection can still drop. A mark
+    that fails on the way out, by any exit, is dropped without a word and not tried again: the
+    screen that would say so is gone. Seeing the first screen and leaving ends the offer for that
+    subtopic, as any reading does.
+  - A click of the other button on the offer counts as taking the check even when the menu it opens
+    is closed again, so that visit marks what was seen only if it is read on. A browser that opens
+    the check in another tab without telling the page of any click leaves the first tab marking on
+    leaving, which ends the check.
   - The request's new rule never ran against the real AI, and the `athenas-tema` skill keeps the old
     request until Diogo rewrites it.
   - Nobody has used any of it. No migration.
