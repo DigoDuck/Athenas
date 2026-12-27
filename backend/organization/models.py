@@ -158,6 +158,12 @@ class Settings(models.Model):
     pomodoro_break_minutes = models.PositiveIntegerField(
         default=5, validators=[MinValueValidator(1), MaxValueValidator(60)]
     )
+    # The person's day (D-083): the time zone it is counted in and the hour it turns at. Read
+    # through `organization.days`. The database defaults keep older code inserting the row.
+    timezone = models.CharField(max_length=64, default="America/Bahia", db_default="America/Bahia")
+    day_start_hour = models.PositiveSmallIntegerField(
+        default=0, db_default=0, validators=[MaxValueValidator(23)]
+    )
 
     class Meta:
         verbose_name_plural = "settings"

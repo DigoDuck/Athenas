@@ -1,0 +1,37 @@
+"""A person's day (spec 3.3, DECISIONS.md D-083): a calendar day in their time zone that turns at
+their hour. Midnight in America/Bahia until they change it. Every product day comes from here; the
+day 28 window keeps the Bahia day (D-061)."""
+
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from django.db.models import F
+from django.db.models.functions import TruncDate
+from django.utils import timezone
+
+from .models import Settings
+
+
+def _rule(owner):
+    # Never `Settings.load`, which would create the row on a read.
+    row = Settings.objects.filter(owner=owner).first() or Settings()
+    return ZoneInfo(row.timezone), timedelta(hours=row.day_start_hour)
+
+
+def day_of(owner, instant=None) -> date:
+    """The person's day `instant` falls in; today when it is None."""
+    zone, turn = _rule(owner)
+    return ((instant or timezone.now()) - turn).astimezone(zone).date()
+
+
+def day_start(owner, day) -> datetime:
+    """The instant the person's `day` begins. It ends where the next day begins."""
+    zone, turn = _rule(owner)
+    return datetime.combine(day, time.min, tzinfo=zone).astimezone(UTC) + turn
+
+
+def day_in_sql(owner, field):
+    """The person's day of a timestamp column, to annotate, group or filter by."""
+    zone, turn = _rule(owner)
+    # The hours are taken off the instant, as in `day_of`, so the two never disagree.
+    return TruncDate(F(field) - turn if turn else field, tzinfo=zone)
