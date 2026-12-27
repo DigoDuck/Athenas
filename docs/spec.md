@@ -291,8 +291,9 @@ image is a line of its own,
 3. Completing a step ends that study cycle. Reviews stay available afterwards `[briefing]`.
 4. Configurable completion criteria are out of scope `[V1]`, so v1 has fixed suggestion
    criteria `[Q3]`:
-   - A subtopic is suggested complete when all its blocks were read and it has at least one
-     attempt rated right or partial.
+   - A subtopic is suggested complete when it has blocks and at least one attempt rated right or
+     partial, and either all its blocks were read or its check before reading was passed
+     (section 4.8, item 5; `DECISIONS.md` D-087).
    - A concept is complete when all its subtopics are complete.
 5. A subtopic moves from not started to in progress when its first block is opened `[Q4]`.
 6. A concept's status is derived from its subtopics `[Q4]`: not started while all are not
@@ -409,6 +410,13 @@ return session's reviews count toward them `[Q15]`.
    (`DECISIONS.md` D-068).
 4. Interrupting any activity does not lose progress `[briefing]`: a draft answer and the
    current block survive closing the browser.
+5. While no block of a subtopic was read, Study offers a check, "Já conheço isto": the first
+   three questions Practice offers, or two when there are only two, answered from memory, one at a
+   time and with no hints. It is passed when the first attempt at each one was rated right and came
+   before the first block was read through; partial does not pass. It stops at the first answer
+   that is not right and leads to the reading. A passed check stands in for the reading in the
+   suggestion of section 4.4, item 4. It is read from the attempts each time, never stored, and
+   reading stays available (`DECISIONS.md` D-087).
 
 ### 4.9 Pomodoro
 

@@ -295,6 +295,11 @@
   background: var(--color-selected);
 }
 
+/* Takes the focus when the check ends, to be read out; nothing on it can be pressed. */
+.practice__outcome:focus {
+  outline: none;
+}
+
 .practice__saved {
   font-weight: var(--weight-semibold);
   color: var(--color-success);

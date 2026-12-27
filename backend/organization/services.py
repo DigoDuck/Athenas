@@ -1,6 +1,8 @@
-"""Study status and completion (spec 4.4, DECISIONS.md D-024) and the next step (spec 4.5.1)."""
+"""Study status and completion (spec 4.4, DECISIONS.md D-024, D-087) and the next step
+(spec 4.5.1)."""
 
-from content.models import Attempt, Block
+from activity.models import SessionEvent
+from content.models import Attempt, Block, PracticeQuestion
 from django.db import transaction
 from django.utils import timezone
 
@@ -8,18 +10,53 @@ from .models import Subtopic
 
 Status = Subtopic.StudyStatus
 PASSING = [Attempt.SelfAssessment.RIGHT, Attempt.SelfAssessment.PARTIAL]
+CHECK_QUESTIONS = 3  # the first ones Prática offers; with fewer than two there is no check (D-087)
+
+
+def knowledge_check(subtopic) -> dict:
+    """ "Já conheço isto" (D-087): its questions, in order, and where it stands, read from history.
+    `passed` when each first answer was right and came before the first reading finished, `failed`
+    when one of those was not right, `open` while it can still pass, `none` when it cannot."""
+    questions = list(
+        PracticeQuestion.objects.filter(subtopic=subtopic, archived=False)
+        .exclude(reference_answer="")
+        .values_list("id", flat=True)[:CHECK_QUESTIONS]
+    )
+    if len(questions) < 2:
+        return {"state": "none", "questions": []}
+    readings = subtopic.events.filter(kind=SessionEvent.Kind.READING).exclude(completed_at=None)
+    first_read = readings.order_by("completed_at").values_list("completed_at", flat=True).first()
+    first_answers = (
+        subtopic.attempts.filter(question__in=questions)
+        .order_by("question_id", "created_at", "id")
+        .distinct("question_id")
+        .values_list("self_assessment", "created_at")
+    )
+    before = [rating for rating, at in first_answers if first_read is None or at < first_read]
+    if any(rating != Attempt.SelfAssessment.RIGHT for rating in before):
+        state = "failed"
+    elif len(before) == len(questions):
+        state = "passed"
+    else:
+        state = "open" if first_read is None else "none"
+    return {"state": state, "questions": questions}
+
+
+def completion_reason(subtopic) -> str | None:
+    """Why completion is suggested, or None: one attempt rated right or partial, and either every
+    block "read" or a passed "check" in its place (D-087); never for an empty subtopic."""
+    if subtopic.study_status == Status.COMPLETED:
+        return None
+    blocks = Block.objects.filter(content__subtopic=subtopic)
+    if not (blocks.exists() and subtopic.attempts.filter(self_assessment__in=PASSING).exists()):
+        return None
+    if not blocks.filter(read_at=None).exists():
+        return "read"
+    return "check" if knowledge_check(subtopic)["state"] == "passed" else None
 
 
 def completion_suggested(subtopic) -> bool:
-    """Every block read and one attempt rated right or partial; never for an empty subtopic."""
-    if subtopic.study_status == Status.COMPLETED:
-        return False
-    blocks = Block.objects.filter(content__subtopic=subtopic)
-    return (
-        blocks.exists()
-        and not blocks.filter(read_at=None).exists()
-        and subtopic.attempts.filter(self_assessment__in=PASSING).exists()
-    )
+    return completion_reason(subtopic) is not None
 
 
 @transaction.atomic

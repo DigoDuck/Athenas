@@ -27,7 +27,13 @@ from django.utils import timezone
 from organization.days import day_in_sql, day_of, day_range
 from organization.models import Concept, Subtopic, Track
 from organization.owners import owned
-from organization.services import PASSING, completion_suggested, next_for_subtopic, next_step
+from organization.services import (
+    PASSING,
+    completion_reason,
+    knowledge_check,
+    next_for_subtopic,
+    next_step,
+)
 
 from .models import SessionEvent, SessionRecall
 
@@ -368,13 +374,16 @@ def subtopic_station(subtopic, owner) -> dict:
         }
         for item in subtopic.concept.subtopics.order_by("order", "id")
     ]
+    reason = completion_reason(subtopic)
     return {
         "area": subtopic.concept.area.name,
         "area_id": subtopic.concept.area_id,
         "concept_id": subtopic.concept_id,
         "study_status": subtopic.study_status,
         "review_needed": subtopic.review_needed,
-        "completion_suggested": completion_suggested(subtopic),
+        "completion_suggested": reason is not None,
+        "completion_reason": reason,
+        "check": knowledge_check(subtopic),
         "siblings": siblings,
         "progress": {
             "blocks_total": len(blocks),
@@ -465,9 +474,19 @@ def _missed(owner, now):
 def _focus_step(owner, returning, next_steps=None):
     """The adaptive resume; in a return session, only the point where Diogo stopped (spec 4.7)."""
     if not returning:
-        return _smart_resume(owner, next_steps)
+        return _confirm_first(_smart_resume(owner, next_steps))
     last_stop = _last_stop(owner)
     return last_stop and {"action": "read", **last_stop}
+
+
+def _confirm_first(resume):
+    """A subtopic about to be started may already be known: its check passed in Prática, with no
+    reading to resume, so the step is confirming it, not reading it (D-087)."""
+    if resume and resume["action"] in ("start_track", "next"):
+        reason = completion_reason(Subtopic.objects.get(pk=resume["subtopic"]))
+        if reason:
+            return {**resume, "action": "complete", "completion_reason": reason}
+    return resume
 
 
 def open_home(owner, *, now=None) -> dict:
@@ -542,9 +561,12 @@ def _smart_resume(owner, next_steps=None):
     pending_cards = subtopic.flashcards.filter(state=Flashcard.State.PENDING).count()
 
     if subtopic.study_status != Subtopic.StudyStatus.COMPLETED:
-        if all_read:
+        # A passed check stands in for the reading, so there is none to go back to (D-087).
+        reason = completion_reason(subtopic)
+        if all_read or reason:
             return {
-                "action": "complete" if completion_suggested(subtopic) else "practice",
+                "action": "complete" if reason else "practice",
+                "completion_reason": reason,
                 "subtopic": subtopic.pk,
                 "subtopic_name": subtopic.name,
                 "concept_name": subtopic.concept.name,

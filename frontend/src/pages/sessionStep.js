@@ -46,12 +46,16 @@ export function heroConfig(resume, hasSubtopics) {
         eyebrow: "Pronto para concluir",
         title: resume.subtopic_name,
         subtitle: resume.concept_name,
-        note: "Leitura e prática concluídas. Confirme a conclusão quando quiser avançar.",
+        note:
+          resume.completion_reason === "check"
+            ? "Suas respostas mostram que você já conhece o assunto. Confirme a conclusão quando quiser avançar."
+            : "Leitura e prática concluídas. Confirme a conclusão quando quiser avançar.",
         href: `#/pratica/${resume.subtopic}`,
         cta: "Revisar e concluir",
         step: `revisar e concluir ${resume.subtopic_name}`,
         skip: "Pular para a conclusão",
         canFocus: false,
+        pendingNotice: resume.pending_notice,
       };
     case "next":
     case "start_track":

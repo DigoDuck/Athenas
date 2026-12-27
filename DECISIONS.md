@@ -339,6 +339,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   bringing the select back.
 - Risk: a reopened subtopic that still meets the criteria is suggested again right away. Status
   values set by hand before this entry stay as they are; use mode holds no data yet (D-016).
+- Note: reading every block as the only way to a suggestion is changed by D-087.
 ### D-022: How the review queue fills a Bahia day
 
 - Date: 2026-10-16. Source: review scheduling slice (S4); Diogo accepted the recommended options.

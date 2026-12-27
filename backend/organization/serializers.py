@@ -78,9 +78,15 @@ class SubtopicDetailSerializer(SubtopicSerializer):
 
     completion_suggested = serializers.SerializerMethodField()
     next_up = serializers.SerializerMethodField()
+    completion_reason = serializers.SerializerMethodField()
 
     class Meta(SubtopicSerializer.Meta):
-        fields = [*SubtopicSerializer.Meta.fields, "completion_suggested", "next_up"]
+        fields = [
+            *SubtopicSerializer.Meta.fields,
+            "completion_suggested",
+            "next_up",
+            "completion_reason",
+        ]
 
     def get_completion_suggested(self, subtopic):
         return services.completion_suggested(subtopic)
@@ -88,6 +94,9 @@ class SubtopicDetailSerializer(SubtopicSerializer):
     def get_next_up(self, subtopic):
         owner = self.context["request"].user if "request" in self.context else self.context["owner"]
         return services.next_for_subtopic(subtopic, owner)
+
+    def get_completion_reason(self, subtopic):
+        return services.completion_reason(subtopic)
 
 
 class StepSerializer(OwnedRelations, serializers.ModelSerializer):

@@ -1,21 +1,30 @@
-"""Study status and completion (spec 4.4, 4.5.1, DECISIONS.md D-024).
+"""Study status and completion (spec 4.4, 4.5.1, 4.8.5, DECISIONS.md D-024, D-087).
 
-Scenario numbers 20 to 24 match section 8 of docs/spec.md; the letter suffixes cover D-024.
+Scenario numbers 20 to 24 match section 8 of docs/spec.md; the letter suffixes cover D-024. The
+check before reading (D-087) has no scenario there, so its tests, at the end, have no number.
 Written by the agent at Diogo's request, outside tests/acceptance/, so they check the agent's own
 reading of the spec.
 """
 
 import pytest
 from activity.models import SessionEvent
-from activity.services import complete_activity, record_attempt, start_activity
+from activity.services import (
+    complete_activity,
+    open_home,
+    record_attempt,
+    start_activity,
+    subtopic_station,
+)
 from content.models import Block
 from content.parser import parse_markdown
 from content.services import import_content
 from organization.models import Area, Concept, Step, Subtopic, Track
 from organization.services import (
     complete_subtopic,
+    completion_reason,
     completion_suggested,
     concept_status,
+    knowledge_check,
     next_step,
     reopen_subtopic,
 )
@@ -249,3 +258,200 @@ def test_24b_the_next_step_is_the_first_concept_that_is_not_completed(
     data = client.get("/api/tracks/").json()[0]
     assert data["next_step"] == second.pk
     assert [s["concept_status"] for s in data["steps"]] == [Status.COMPLETED, Status.NOT_STARTED]
+
+
+# "Já conheço isto": the check before reading (D-087).
+
+
+def with_questions(count, first=1):
+    """The document with `count` questions, from `P<first>` on."""
+    questions = "".join(
+        f"### P{n}: Pergunta {n}?\nResposta de referência: Resposta {n}.\n"
+        for n in range(first, first + count)
+    )
+    return parse_markdown(f"## Ideia central\nEsconder o estado.\n\n## Prática\n{questions}")
+
+
+@pytest.fixture
+def known(concept):
+    subtopic = Subtopic.objects.create(concept=concept, name="Polimorfismo")
+    import_content(subtopic, with_questions(4))
+    return subtopic
+
+
+def answer(subtopic, label, rating):
+    owner = subtopic.concept.area.owner
+    question = subtopic.questions.get(label=label)
+    event = start_activity(Kind.QUESTION, owner=owner, question=question)
+    return record_attempt(event, text="De memória.", self_assessment=rating)
+
+
+def answer_right(subtopic, *labels):
+    for label in labels:
+        answer(subtopic, label, "right")
+
+
+def state(subtopic):
+    return knowledge_check(subtopic)["state"]
+
+
+def test_three_first_answers_right_before_reading_complete_a_subtopic_from_not_started(
+    known, client
+):
+    assert state(known) == "open"
+    answer_right(known, "P1", "P2")
+    assert (state(known), completion_suggested(known)) == ("open", False)
+    answer_right(known, "P3")
+
+    detail = client.get(f"/api/subtopics/{known.pk}/").json()
+    assert (detail["completion_suggested"], detail["completion_reason"]) == (True, "check")
+    assert status_of(known) == Status.NOT_STARTED
+    assert not Block.objects.filter(content__subtopic=known).exclude(read_at=None).exists()
+
+    url = f"/api/subtopics/{known.pk}/complete/"
+    assert client.post(url, content_type="application/json").status_code == 200
+    assert status_of(known) == Status.COMPLETED
+
+
+def test_the_check_is_the_first_three_questions_pratica_offers(known):
+    labels = ["P1", "P2", "P3"]
+    ids = [known.questions.get(label=label).pk for label in labels]
+    assert knowledge_check(known) == {"state": "open", "questions": ids}
+
+
+@pytest.mark.parametrize("rating", ["partial", "wrong"])
+def test_one_first_answer_that_is_not_right_asks_for_the_reading_again(known, rating):
+    answer_right(known, "P1")
+    answer(known, "P2", rating)
+    assert state(known) == "failed"
+    answer_right(known, "P3")
+
+    assert (state(known), completion_suggested(known)) == ("failed", False)
+
+    read_all(known)
+    assert completion_reason(known) == "read"
+
+
+def test_a_later_right_answer_does_not_repair_a_first_wrong_one(known):
+    answer(known, "P1", "wrong")
+    answer_right(known, "P1", "P2", "P3")
+
+    assert (state(known), completion_suggested(known)) == ("failed", False)
+
+
+def test_a_later_wrong_answer_does_not_undo_a_passed_check(known):
+    answer_right(known, "P1", "P2", "P3")
+    answer(known, "P1", "wrong")
+
+    assert completion_reason(known) == "check"
+
+
+def test_a_first_answer_after_a_block_was_read_does_not_count_for_the_check(owner, known):
+    answer_right(known, "P1", "P2")
+    reading = start_activity(Kind.READING, owner=owner, subtopic=known, block_order=0)
+    # Opening the text is not reading it: only a finished reading closes the check.
+    assert state(known) == "open"
+    complete_activity(reading)
+    answer_right(known, "P3")
+
+    assert (state(known), completion_suggested(known)) == ("none", False)
+
+
+def test_reading_after_a_passed_check_keeps_it_passed(owner, known):
+    answer_right(known, "P1", "P2", "P3")
+    complete_activity(start_activity(Kind.READING, owner=owner, subtopic=known, block_order=0))
+
+    assert completion_reason(known) == "check"
+
+
+def test_an_explanation_is_not_part_of_the_check(known):
+    attempt(known, "wrong")
+    answer_right(known, "P1", "P2", "P3")
+
+    assert state(known) == "passed"
+
+
+def test_two_questions_make_a_check_of_two_and_one_makes_none(known, subtopic):
+    import_content(known, with_questions(2))
+    answer_right(known, "P1", "P2")
+    assert completion_reason(known) == "check"
+
+    answer_right(subtopic, "P1")
+    assert knowledge_check(subtopic) == {"state": "none", "questions": []}
+    assert not completion_suggested(subtopic)
+
+
+def test_a_new_text_changes_the_check_and_the_rule_follows_the_current_questions(known):
+    answer_right(known, "P1", "P2", "P3")
+
+    # Without P1, P4 enters the check, and nobody answered it yet.
+    import_content(known, with_questions(3, first=2))
+    assert not known.questions.filter(label="P1", archived=False).exists()
+    assert (state(known), completion_suggested(known)) == ("open", False)
+
+    answer(known, "P4", "partial")
+    assert state(known) == "failed"
+    import_content(known, with_questions(4))
+    assert completion_reason(known) == "check"
+
+
+def test_a_question_without_a_reference_answer_is_not_in_the_check(known):
+    known.questions.filter(label="P1").update(reference_answer="")
+    answer_right(known, "P2", "P3", "P4")
+
+    assert completion_reason(known) == "check"
+
+
+def test_the_suggestion_says_read_when_the_text_was_read(known):
+    answer_right(known, "P1", "P2", "P3")
+    read_all(known)
+
+    assert completion_reason(known) == "read"
+
+
+def test_the_station_and_home_lead_to_completion_when_the_check_is_passed(owner, known):
+    # Opened, never read through: where the resume would go back to.
+    start_activity(Kind.READING, owner=owner, subtopic=known, block_order=0)
+    assert open_home(owner)["resume"]["action"] == "read"
+    answer_right(known, "P1", "P2", "P3")
+
+    station = subtopic_station(known, owner)
+    assert (station["completion_suggested"], station["completion_reason"]) == (True, "check")
+    assert station["check"]["state"] == "passed"
+    resume = open_home(owner)["resume"]
+    assert (resume["action"], resume["subtopic"]) == ("complete", known.pk)
+    assert resume["completion_reason"] == "check"
+
+
+def test_home_confirms_a_known_subtopic_before_starting_a_track_with_it(owner, known):
+    track = Track.objects.create(name="Back-end")
+    Step.objects.create(track=track, concept=known.concept)
+    assert open_home(owner)["resume"]["action"] == "start_track"
+    answer_right(known, "P1", "P2", "P3")
+
+    resume = open_home(owner)["resume"]
+    assert (resume["action"], resume["subtopic"]) == ("complete", known.pk)
+
+
+def test_home_confirms_a_known_subtopic_that_comes_next(owner, known, subtopic):
+    answer_right(known, "P1", "P2", "P3")
+    read_all(subtopic)
+    attempt(subtopic, "right")
+    complete_subtopic(subtopic)
+    resume = open_home(owner)["resume"]
+    assert (resume["action"], resume["subtopic"]) == ("complete", known.pk)
+
+
+def test_one_persons_answers_never_pass_anothers_check(known, django_user_model, client):
+    other = django_user_model.objects.create_user("outra")
+    area = Area.objects.create(owner=other, name="Programação")
+    concept = Concept.objects.create(area=area, name="Orientação a objetos")
+    theirs = Subtopic.objects.create(concept=concept, name="Polimorfismo")
+    import_content(theirs, with_questions(4))
+    answer_right(theirs, "P1", "P2", "P3")
+
+    assert (state(theirs), state(known)) == ("passed", "open")
+    assert not completion_suggested(known)
+    reading = client.get(f"/api/subtopics/{known.pk}/reading/").json()
+    assert reading["check"]["state"] == "open"
+    assert client.get(f"/api/subtopics/{theirs.pk}/reading/").status_code == 404

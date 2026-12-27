@@ -30,6 +30,7 @@ import "./study.css";
 // (zero AI in the loop), keyboard shortcuts (Ctrl+Enter, 1/2/3), and 1-click card creation.
 // A question can give hints one at a time before the answer is sent (D-080), and a reference made
 // of key ideas becomes a checklist that suggests a rating, never gives it (D-081).
+// `?conferir=1` is "Já conheço isto": the first questions one at a time, before reading (D-087).
 
 const ASSESSMENTS = [
   { value: "wrong", label: "Errei", icon: "close", tone: "neutral", key: "1" },
@@ -45,11 +46,16 @@ function suggestedBy(marks) {
 
 const draftKey = (subtopicId, item) => `athenas:pratica:${subtopicId}:${item.key}`;
 
-// `?item=` opens one item, and `de=leitura` says the person came from the end of the reading.
+// `?item=` opens one item, `de=leitura` says the person came from the end of the reading, and
+// `conferir=1` asks for the check.
 function readRequest() {
   const [, query = ""] = window.location.hash.split("?");
   const params = new URLSearchParams(query);
-  return { item: params.get("item"), fromReading: params.get("de") === "leitura" };
+  return {
+    item: params.get("item"),
+    fromReading: params.get("de") === "leitura",
+    checking: params.get("conferir") === "1",
+  };
 }
 
 function readDraft(key) {
@@ -80,6 +86,7 @@ export default function Practice({ subtopicId }) {
   const [loadError, setLoadError] = useState(null);
   const [openKey, setOpenKey] = useState(() => readRequest().item);
   const [fromReading, setFromReading] = useState(() => readRequest().fromReading);
+  const [checking, setChecking] = useState(() => readRequest().checking);
   const [saved, setSaved] = useState(null);
   const [focusMode, toggleFocusMode] = useFocusMode();
 
@@ -98,7 +105,11 @@ export default function Practice({ subtopicId }) {
 
   useEffect(() => {
     function syncRequested() {
+      // Leaving for another screen: the address is no longer this one's to change.
+      if (window.location.hash.split("?")[0] !== `#/pratica/${subtopicId}`) return;
       const request = readRequest();
+      setChecking(request.checking);
+      if (checking !== request.checking) setSaved(null);
       if (!request.item) return;
       setSaved(null);
       setOpenKey(request.item);
@@ -106,12 +117,14 @@ export default function Practice({ subtopicId }) {
     }
     window.addEventListener("hashchange", syncRequested);
     return () => window.removeEventListener("hashchange", syncRequested);
-  }, []);
+  }, [checking, subtopicId]);
 
   // Once the item is saved or skipped, a reload or the way back must not open it again.
   useEffect(() => {
-    if (openKey === null) window.history.replaceState(null, "", `#/pratica/${subtopicId}`);
-  }, [openKey, subtopicId]);
+    if (openKey === null && !checking) {
+      window.history.replaceState(null, "", `#/pratica/${subtopicId}`);
+    }
+  }, [openKey, checking, subtopicId]);
 
   const sources = useMemo(() => {
     if (!practice?.sources_blocks) return [];
@@ -210,6 +223,57 @@ export default function Practice({ subtopicId }) {
     load();
     setOpenKey(null);
     setSaved(item.key);
+  }
+
+  const check = practice.check;
+  if (checking && check && check.state !== "none" && practice.study_status !== "completed") {
+    const position = check.questions.findIndex(
+      (id) => !practice.attempts.some((a) => a.question === id),
+    );
+    return (
+      <div className="study study--practice">
+        <SubtopicHeader
+          subtopicId={subtopicId}
+          current="pratica"
+          data={practice}
+          provenanceNote="Responda sem consultar. A resposta de referência aparece depois do envio."
+          actions={<FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />}
+        />
+        <Panel raised className="study__column practice" aria-labelledby="conferir">
+          <Stack gap={5}>
+            <Inline justify="between" align="baseline">
+              <h2 id="conferir">Já conheço isto</h2>
+              <p className="t-meta" role="status">
+                {saved && "Resposta salva. "}
+                {check.state === "open" && `Pergunta ${position + 1} de ${check.questions.length}`}
+              </p>
+            </Inline>
+            {check.state === "open" ? (
+              <CheckQuestion
+                key={check.questions[position]}
+                item={items.find((i) => i.question?.id === check.questions[position])}
+                subtopicId={subtopicId}
+                subtopicName={practice.subtopic}
+                referenceBlocks={practice.reference_blocks ?? []}
+                sources={sources}
+                onSaved={onSaved}
+                onCardCreated={load}
+              />
+            ) : (
+              <CheckOutcome
+                passed={check.state === "passed"}
+                subtopicId={subtopicId}
+                onCompleted={() => {
+                  setSaved(null);
+                  setChecking(false);
+                  load();
+                }}
+              />
+            )}
+          </Stack>
+        </Panel>
+      </div>
+    );
   }
 
   const nextQuestion = saved ? nextUnansweredAfter(saved) : null;
@@ -316,6 +380,75 @@ export default function Practice({ subtopicId }) {
   );
 }
 
+// One question of the check, answered from memory: the usual form without its hints (D-087).
+function CheckQuestion({ item, subtopicId, onSaved, ...form }) {
+  return (
+    <Stack gap={4} role="group" aria-labelledby="conferir-pergunta">
+      <div id="conferir-pergunta">
+        <QuestionHead item={item} />
+      </div>
+      <AnswerForm
+        {...form}
+        item={{ ...item, question: { ...item.question, hints: [] }, close: "Ir para a leitura" }}
+        subtopicId={subtopicId}
+        draftStorage={draftKey(subtopicId, item)}
+        attempts={[]}
+        mirrorBlocks={[]}
+        onDraft={() => {}}
+        onClose={() => {
+          window.location.hash = `#/estudo/${subtopicId}`;
+        }}
+        onSaved={() => onSaved(item)}
+      />
+    </Stack>
+  );
+}
+
+function CheckOutcome({ passed, subtopicId, onCompleted }) {
+  const sentence = useRef(null);
+  // The answer form left with the focus.
+  useEffect(() => sentence.current?.focus(), []);
+  return (
+    <>
+      <p ref={sentence} tabIndex={-1} className="t-reading practice__outcome">
+        {passed
+          ? "Você já conhece este assunto e pode seguir sem a leitura."
+          : "Vale a pena ler este texto: ele passa por estes pontos com calma."}
+      </p>
+      {passed && <CompletionSuggestion subtopicId={subtopicId} onCompleted={onCompleted} />}
+      <Inline gap={3}>
+        <Button
+          variant={passed ? "tertiary" : "primary"}
+          href={`#/estudo/${subtopicId}`}
+          iconEnd={passed ? undefined : "arrow-right"}
+        >
+          {passed ? "Ler mesmo assim" : "Começar a leitura"}
+        </Button>
+        {passed && (
+          <Button variant="tertiary" href={`#/pratica/${subtopicId}`}>
+            Continuar na Prática
+          </Button>
+        )}
+      </Inline>
+    </>
+  );
+}
+
+function QuestionHead({ item }) {
+  return (
+    <div className="practice__question-head">
+      <span className="practice__label">{item.title}</span>
+      <div className="practice__prompt">
+        {item.promptSegments?.length ? (
+          <Segments segments={item.promptSegments} />
+        ) : (
+          <Markdown text={item.prompt} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PracticeItem({
   item,
   subtopicId,
@@ -351,16 +484,7 @@ function PracticeItem({
       <Stack gap={3}>
         <div id={headingId} className="practice__title">
           {item.kind === "question" ? (
-            <div className="practice__question-head">
-              <span className="practice__label">{item.title}</span>
-              <div className="practice__prompt">
-                {item.promptSegments?.length ? (
-                  <Segments segments={item.promptSegments} />
-                ) : (
-                  <Markdown text={item.prompt} />
-                )}
-              </div>
-            </div>
+            <QuestionHead item={item} />
           ) : (
             <>
               <h2 className="practice__explanation-title">{item.title}</h2>

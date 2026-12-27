@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { api } from "../api.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
@@ -115,6 +116,7 @@ export default function Study({ subtopicId }) {
   const jumpRelease = useRef(null);
   const recheckEnds = useRef(null);
   const focusToggle = useRef(null);
+  const offer = useRef(null);
 
   const fetchReading = useCallback(
     () => api.get(`/api/subtopics/${subtopicId}/reading/`),
@@ -197,7 +199,14 @@ export default function Study({ subtopicId }) {
       try {
         const event = await start(order);
         await api.post(`/api/events/${event.id}/complete/`);
-        setReading(await fetchReading());
+        const next = await fetchReading();
+        // The offer of the check goes with the first mark; the text stays where the reader has it.
+        const node = offer.current && sections.current.get(order);
+        const before = node?.getBoundingClientRect().top;
+        flushSync(() => setReading(next));
+        if (node && !offer.current) {
+          window.scrollBy({ top: node.getBoundingClientRect().top - before, behavior: "instant" });
+        }
       } catch (e) {
         done.current.delete(order);
         setError(`Não foi possível registrar a leitura. ${e.message}`);
@@ -212,7 +221,11 @@ export default function Study({ subtopicId }) {
     if (!ready) return;
     const placed = [...sections.current.entries()];
     if (placed.length === 0) return;
-    const resume = placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
+    // After a check that stopped with nothing read yet, the reading opens at its start (D-087).
+    const fromStart = reading.check?.state === "failed" && reading.progress.blocks_read === 0;
+    const resume = fromStart
+      ? undefined
+      : placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
     if (resume && resume[0] > 0) {
       guardJump(() => resume[1].scrollIntoView({ block: "start" }));
     }
@@ -232,12 +245,37 @@ export default function Study({ subtopicId }) {
     spy();
     document.addEventListener("scroll", spy, { capture: true, passive: true });
 
+    // The first section often fits the window, and marking it read on arrival would take the offer
+    // of the check away unseen (D-087). So marks wait until the offer leaves the screen, or the
+    // text's last end shows, and the scroll that did it stops. With no scroll, a delay stands in.
+    let holding = offer.current !== null;
+    const held = new Set();
+    let releaseTimer;
+    const release = () => {
+      clearTimeout(releaseTimer);
+      window.removeEventListener("scrollend", release);
+      holding = false;
+      held.forEach(finish);
+      held.clear();
+    };
+    const letGo = () => {
+      window.addEventListener("scrollend", release);
+      releaseTimer ??= setTimeout(release, 2000);
+    };
+    const offerLeaves = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) letGo();
+    });
+    if (holding) offerLeaves.observe(offer.current);
+
     // A section's end on screen means it was read through, except while a programmatic jump flies past it.
     const readThrough = (end) => {
       const order = Number(end.dataset.order);
       const node = sections.current.get(order);
       const topVisible = node && node.getBoundingClientRect().top >= -40;
-      if (reached.current.has(order) || topVisible) finish(order);
+      if (holding && order === placed.at(-1)[0]) letGo();
+      if (!reached.current.has(order) && !topVisible) return;
+      if (holding) held.add(order);
+      else finish(order);
     };
     const ends = new IntersectionObserver((entries) =>
       entries.forEach((entry) => {
@@ -257,6 +295,9 @@ export default function Study({ subtopicId }) {
       cancelAnimationFrame(frame);
       document.removeEventListener("scroll", spy, { capture: true });
       ends.disconnect();
+      offerLeaves.disconnect();
+      clearTimeout(releaseTimer);
+      window.removeEventListener("scrollend", release);
       recheckEnds.current = null;
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
@@ -320,6 +361,10 @@ export default function Study({ subtopicId }) {
   const activeCards = reading.progress?.cards_active ?? 0;
   const totalCards = pendingCards + activeCards;
   const ideaBlock = blocks.find((b) => b.kind === "Ideia central");
+  const offersCheck =
+    reading.check?.state === "open" &&
+    unread.length === blocks.length &&
+    reading.study_status !== "completed";
 
   function jump(order, subheadingIndex = null) {
     const sectionNode = sections.current.get(order);
@@ -420,6 +465,24 @@ export default function Study({ subtopicId }) {
       ) : (
         <>
           <Panel as="article" raised className="study__column study__sheet" aria-label="Texto do subtema">
+            {offersCheck && (
+              <div ref={offer} className="study__offer">
+                <div>
+                  <p>
+                    Já sabe este assunto? Responda a {reading.check.questions.length} perguntas de
+                    memória.
+                  </p>
+                  <p className="t-meta">{WHY.check}</p>
+                </div>
+                <Button
+                  variant="secondary"
+                  href={`#/pratica/${subtopicId}?conferir=1`}
+                  iconEnd="arrow-right"
+                >
+                  Já conheço isto
+                </Button>
+              </div>
+            )}
             {blocks.map((block) => (
               <Section
                 key={block.order}
@@ -437,7 +500,7 @@ export default function Study({ subtopicId }) {
             ))}
             <ActionError>{error}</ActionError>
             <footer className="study__finish">
-              {unread.length > 0 ? (
+              {unread.length > 0 && (
                 <p className="t-meta">
                   {unread.length === 1
                     ? "1 seção ainda não foi lida até o fim."
@@ -446,10 +509,11 @@ export default function Study({ subtopicId }) {
                     Ir para a primeira
                   </button>
                 </p>
-              ) : (
+              )}
+              {(unread.length === 0 || reading.completion_suggested) && (
                 <CompletionSuggestion
                   // Remounts once completed, so the panel below is the only one with next steps.
-                  key={reading.study_status}
+                  key={`${reading.study_status}:${reading.completion_reason}`}
                   subtopicId={subtopicId}
                   onCompleted={load}
                   variant="secondary"
