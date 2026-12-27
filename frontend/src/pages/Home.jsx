@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
 import { Button, Icon, Inline, Panel, StateMessage } from "../ui/index.js";
+import HomePlan from "./HomePlan.jsx";
 import { startFocusSession } from "./Pomodoro.jsx";
 import { cardsToday, heroConfig, nextStep, warmupNote } from "./sessionStep.js";
 import "./home.css";
@@ -111,6 +112,7 @@ export default function Home() {
             {home.reviews_today > 0 ? cardsToday(home.reviews_today) : "Nenhum cartão para hoje"}.
           </p>
         </section>
+        {home.plan_week && <HomePlan {...home.plan_week} />}
       </Panel>
     </div>
   );

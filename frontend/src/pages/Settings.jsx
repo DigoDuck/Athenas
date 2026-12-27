@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
 import { Button, Inline, Panel, StateMessage, Switch, TextField } from "../ui/index.js";
+import PlanGroup from "./PlanGroup.jsx";
 import SettingsDay from "./SettingsDay.jsx";
+import WeekGroup from "./WeekGroup.jsx";
 import "./settings.css";
 
 // Configurações (spec 3.2, DECISIONS.md D-037). The API checks the bounds and names the field.
@@ -58,7 +60,7 @@ const GROUPS = [
 ];
 
 const toForm = (data) => ({
-  ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value)])),
+  ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value ?? "")])),
   desired_retention: String(Math.round(data.desired_retention * 100)),
 });
 
@@ -67,6 +69,10 @@ const toForm = (data) => ({
 const toApi = (form) => ({
   ...form,
   desired_retention: form.desired_retention === "" ? "" : Math.round(Number(form.desired_retention)) / 100,
+  // Empty is no hour and no goal. The server dates the answer to the weekly invitation by itself.
+  plan_time: form.plan_time || null,
+  weekly_goal_days: form.weekly_goal_days || null,
+  plan_answered_at: undefined,
 });
 
 // The theme lives in this browser, not in the API: index.html reads it before the first paint,
@@ -85,6 +91,7 @@ function saveTheme(dark) {
 export default function Settings() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const [form, setForm] = useState(null);
+  const [saved, setSaved] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -103,6 +110,7 @@ export default function Settings() {
       api.get("/api/settings/").then(
         (data) => {
           setForm(toForm(data));
+          setSaved(toForm(data));
           setLoadError(null);
         },
         setLoadError,
@@ -125,7 +133,12 @@ export default function Settings() {
     setSaving(true);
     setStatus(null);
     try {
-      setForm(toForm(await api.patch("/api/settings/", toApi(form))));
+      const body = toApi(form);
+      // An hour typed by half reads as empty; sent as unreadable, the API asks for the rest.
+      if (formRef.current.elements.plan_time.validity.badInput) body.plan_time = "?";
+      const data = toForm(await api.patch("/api/settings/", body));
+      setForm(data);
+      setSaved(data);
       setErrors({});
       setStatus({ kind: "saved", text: "Configurações salvas." });
     } catch (e) {
@@ -157,6 +170,8 @@ export default function Settings() {
         <p className="t-meta">Carregando…</p>
       ) : (
         <Panel as="form" ref={formRef} className="settings__form" noValidate onSubmit={submit}>
+          <PlanGroup form={form} saved={saved} errors={errors} change={change} />
+          <WeekGroup form={form} errors={errors} change={change} />
           {GROUPS.map((group) => (
             <fieldset key={group.legend} className="settings__group">
               <legend className="t-section-title">{group.legend}</legend>

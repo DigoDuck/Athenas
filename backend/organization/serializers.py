@@ -2,6 +2,7 @@ from zoneinfo import available_timezones
 
 from django.db import connection, transaction
 from django.db.models import Max
+from django.utils import timezone
 from rest_framework import serializers
 
 from . import services
@@ -154,6 +155,14 @@ def _bounds(low, high, message=None):
     }
 
 
+def _at_most(length):
+    return {"error_messages": {"max_length": f"Use até {length} caracteres."}}
+
+
+# Writing any of these answers the week's invitation: the person has just looked at the plan.
+PLAN_FIELDS = ("plan_cue", "plan_action", "plan_fallback", "plan_time", "weekly_goal_days")
+
+
 class SettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Settings
@@ -165,7 +174,10 @@ class SettingsSerializer(serializers.ModelSerializer):
             "pomodoro_break_minutes",
             "timezone",
             "day_start_hour",
+            *PLAN_FIELDS,
+            "plan_answered_at",
         ]
+        read_only_fields = ["plan_answered_at"]
         # Bounds a typo cannot cross (DECISIONS.md D-037); the model keeps the wider ones.
         extra_kwargs = {
             "review_cap": _bounds(1, 200),
@@ -175,6 +187,14 @@ class SettingsSerializer(serializers.ModelSerializer):
             "pomodoro_focus_minutes": _bounds(1, 180),
             "pomodoro_break_minutes": _bounds(1, 60),
             "day_start_hour": _bounds(0, 6),
+            "plan_cue": _at_most(120),
+            "plan_action": _at_most(120),
+            "plan_fallback": _at_most(160),
+            "plan_time": {
+                "format": "%H:%M",
+                "error_messages": {"invalid": "Use uma hora completa, como 07:30."},
+            },
+            "weekly_goal_days": _bounds(1, 7),
         }
 
     def validate_timezone(self, value):
@@ -197,4 +217,19 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"new_card_cap": "Use até o limite de revisões por dia, que já inclui os novos."}
             )
+        cue = attrs.get("plan_cue", self.instance.plan_cue)
+        action = attrs.get("plan_action", self.instance.plan_action)
+        if bool(cue) != bool(action):
+            gap = "plan_action" if cue else "plan_cue"
+            raise serializers.ValidationError(
+                {gap: "Complete a frase, ou deixe as duas partes vazias."}
+            )
         return attrs
+
+    def update(self, instance, validated_data):
+        if any(
+            validated_data.get(name, getattr(instance, name)) != getattr(instance, name)
+            for name in PLAN_FIELDS
+        ):
+            validated_data["plan_answered_at"] = timezone.now()
+        return super().update(instance, validated_data)

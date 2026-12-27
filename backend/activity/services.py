@@ -25,8 +25,9 @@ from django.db.models import Count
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 from organization.days import day_in_sql, day_of, day_range
-from organization.models import Concept, Subtopic, Track
+from organization.models import Concept, Settings, Subtopic, Track
 from organization.owners import owned
+from organization.plan import plan_text
 from organization.services import (
     PASSING,
     completion_reason,
@@ -506,6 +507,8 @@ def open_home(owner, *, now=None) -> dict:
         # With nothing to resume, tells a new account from one with something to read (D-063).
         "has_subtopics": owned(Subtopic.objects.all(), owner).exists(),
         "studied_today": studied_today(owner, now=now),
+        # In a return session, only the stop and the reviews (spec 4.7).
+        "plan_week": None if returning else plan_and_week(owner, now=now),
     }
 
 
@@ -799,3 +802,38 @@ def late_card_accuracy(owner, *, start, end) -> dict:
         "ratings": {rating: ratings[rating] for rating in ReviewLog.Rating.values},
         "accuracy": recalled / total if total else None,
     }
+
+
+def plan_and_week(owner, *, now=None) -> dict:
+    """The plan, the week and whether to invite the person to look at them again (spec 4.5.7 to
+    4.5.9, DECISIONS.md D-084, D-085). It writes nothing."""
+    settings = Settings.objects.filter(owner=owner).first() or Settings()
+    today = day_of(owner, now)
+    monday = today - timedelta(days=today.weekday())
+    studied = {day for day in session_days(owner) if day <= today}
+    done = sum(day >= monday for day in studied)
+    # Today is not over, so it can still become a day of study.
+    left = 7 - today.weekday() - (today in studied)
+    goal = settings.weekly_goal_days
+    plan = plan_text(settings)
+    answered = settings.plan_answered_at
+    invite = None
+    if (
+        studied
+        and not _day_of_return(studied, today)
+        and (answered is None or day_of(owner, answered) < monday)
+    ):
+        invite = "review" if plan or goal else "write"
+    return {
+        "plan": plan,
+        # Out of reach, the goal is not named again until the next week: no state of failure.
+        "goal": goal if goal and done + left >= goal else None,
+        "week": {"done": done, "total": len(studied)} if goal and done else None,
+        "invite": invite,
+    }
+
+
+def _day_of_return(studied, today) -> bool:
+    """A day after 3 or more full days without study (spec 4.7), its return session over or not."""
+    earlier = [day for day in studied if day < today]
+    return bool(earlier) and (today - max(earlier)).days - 1 >= RETURN_AFTER_DAYS

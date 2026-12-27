@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import services
+from . import plan, services
 from .days import day_of
 from .models import Area, Concept, Settings, Step, Subtopic, Track
 from .owners import owned, owner_export
@@ -151,6 +151,26 @@ class SettingsView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+
+class PlanAnswerView(APIView):
+    def post(self, request):
+        plan.answer_invitation(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PlanReminderView(APIView):
+    def get(self, request):
+        text = plan.reminder(request.user)
+        if text is None:
+            return Response(
+                {"detail": "Seu plano ainda não tem uma hora."}, status=status.HTTP_404_NOT_FOUND
+            )
+        return HttpResponse(
+            text,
+            content_type="text/calendar; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="athenas-lembrete.ics"'},
+        )
 
 
 class MyDataView(APIView):

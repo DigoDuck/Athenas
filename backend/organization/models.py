@@ -164,6 +164,15 @@ class Settings(models.Model):
     day_start_hour = models.PositiveSmallIntegerField(
         default=0, db_default=0, validators=[MaxValueValidator(23)]
     )
+    # The plan of when and where (D-084) and the week's optional goal (D-085), all off by default.
+    plan_cue = models.CharField(max_length=120, blank=True, default="", db_default="")
+    plan_action = models.CharField(max_length=120, blank=True, default="", db_default="")
+    plan_fallback = models.CharField(max_length=160, blank=True, default="", db_default="")
+    plan_time = models.TimeField(null=True, blank=True)
+    plan_answered_at = models.DateTimeField(null=True, blank=True)
+    weekly_goal_days = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(7)]
+    )
 
     class Meta:
         verbose_name_plural = "settings"

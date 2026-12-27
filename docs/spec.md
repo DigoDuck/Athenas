@@ -349,6 +349,23 @@ image is a line of its own,
    Início and the end of a step offer it only when an activity was completed today. Outside a
    completed subtopic (item 2), the end of a step makes it the step itself only when no step of the
    session is left.
+7. The person can write a plan in Configurações, "Depois de [rotina], abro [o quê]", with an
+   optional plan B (D-084). Início shows it as one quiet sentence with a link to change it. It is a
+   cue: nothing checks whether it was followed, and no text says so. Once a week (Monday to Sunday
+   of the person's days), until it is answered, Início invites the person to keep the plan or
+   change it, or to write one when there is no plan and no goal. Keeping, changing or "agora não"
+   answers it until the next week, and so does saving a change to the plan or the goal. It never
+   shows before the first study, nor on a day that comes after 3 or more full days without study,
+   even once that day's return session ended.
+8. When the plan has an hour, Configurações offers its reminder as a calendar file: one event a
+   day at that hour, on the clock of the device, kept in the person's own calendar (D-084). The app
+   sends no reminder and does not know whether that one rang.
+9. The person can choose how many days to study in a week, from 1 to 7, or no goal, the default
+   (D-085). With a goal, Início says the days of study done this week and the goal; once it is
+   reached, that the other days are slack; and once it is out of reach, only the days done. A week
+   with no study shows no number. The days studied since the beginning may show beside it and never
+   go back to zero. No text says a goal was missed, nothing is said about the week that ended, and
+   nothing counts weeks in a row.
 
 ### 4.6 Review scheduling (Py-FSRS)
 
@@ -374,7 +391,8 @@ image is a line of its own,
 
 After 3 or more days without a session, the app opens a return session: the point where Diogo
 stopped and at most 5 reviews: the due cards most likely to be recalled, with no new card
-(D-078). With fewer than 5 due, it has only those. No text mentions the absence `[R4]`. The
+(D-078). With fewer than 5 due, it has only those. No text mentions the absence `[R4]`. The plan,
+the week and the weekly invitation (4.5.7 to 4.5.9) do not show in it (D-084, D-085). The
 questions to redo (4.5.5) and the new cards wait while it has a review left, because finishing a
 question would end it (D-026, D-067). With no review left, from the start or after the last one,
 they show within the normal caps (D-082).
