@@ -6,6 +6,8 @@ Written by the agent at Diogo's request, outside tests/acceptance/, so they chec
 reading of the spec.
 """
 
+from datetime import timedelta
+
 import pytest
 from activity.models import SessionEvent
 from activity.services import (
@@ -18,6 +20,7 @@ from activity.services import (
 from content.models import Block
 from content.parser import parse_markdown
 from content.services import import_content
+from django.utils import timezone
 from organization.models import Area, Concept, Step, Subtopic, Track
 from organization.services import (
     complete_subtopic,
@@ -440,6 +443,46 @@ def test_home_confirms_a_known_subtopic_that_comes_next(owner, known, subtopic):
     complete_subtopic(subtopic)
     resume = open_home(owner)["resume"]
     assert (resume["action"], resume["subtopic"]) == ("complete", known.pk)
+
+
+def test_the_station_says_when_the_next_subtopic_only_waits_to_be_confirmed(owner, known, subtopic):
+    read_all(subtopic)
+    attempt(subtopic, "right")
+    complete_subtopic(subtopic)
+    assert subtopic_station(subtopic, owner)["next_up"]["completion_reason"] is None
+
+    answer_right(known, "P1", "P2", "P3")
+
+    next_up = subtopic_station(subtopic, owner)["next_up"]
+    assert (next_up["subtopic"], next_up["completion_reason"]) == (known.pk, "check")
+
+
+def test_the_station_says_it_too_for_the_next_step_of_a_track(owner, subtopic):
+    later = Concept.objects.create(area=subtopic.concept.area, name="Arquitetura")
+    ahead = Subtopic.objects.create(concept=later, name="Camadas")
+    import_content(ahead, with_questions(3))
+    track = Track.objects.create(name="Back-end")
+    Step.objects.create(track=track, concept=subtopic.concept, order=0)
+    Step.objects.create(track=track, concept=later, order=1)
+    read_all(subtopic)
+    attempt(subtopic, "right")
+    complete_subtopic(subtopic)
+    answer_right(ahead, "P1", "P2", "P3")
+
+    next_up = subtopic_station(subtopic, owner)["next_up"]
+
+    assert (next_up["kind"], next_up["subtopic"]) == ("track_subtopic", ahead.pk)
+    assert next_up["completion_reason"] == "check"
+
+
+def test_a_return_session_shows_only_the_last_stop_even_when_its_check_is_passed(owner, known):
+    start_activity(Kind.READING, owner=owner, subtopic=known, block_order=0)
+    answer_right(known, "P1", "P2", "P3")
+
+    home = open_home(owner, now=timezone.now() + timedelta(days=6))
+
+    assert home["return_session"] is True
+    assert (home["resume"]["action"], home["resume"]["subtopic"]) == ("read", known.pk)
 
 
 def test_one_persons_answers_never_pass_anothers_check(known, django_user_model, client):

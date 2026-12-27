@@ -114,6 +114,8 @@ def next_for_subtopic(subtopic, owner) -> dict | None:
                 "subtopic": candidate.pk,
                 "subtopic_name": candidate.name,
                 "concept_name": subtopic.concept.name,
+                # Set when it only waits to be confirmed: the link then skips its reading (D-087).
+                "completion_reason": completion_reason(candidate),
             }
     tracks = Track.objects.filter(owner=owner, steps__concept=subtopic.concept).prefetch_related(
         "steps__concept__area", "steps__concept__subtopics"
@@ -137,6 +139,7 @@ def next_for_subtopic(subtopic, owner) -> dict | None:
                     "concept_name": step.concept.name,
                     "subtopic": target.pk,
                     "subtopic_name": target.name,
+                    "completion_reason": completion_reason(target),
                 }
             return {
                 "kind": "track_concept",

@@ -221,8 +221,11 @@ export default function Study({ subtopicId }) {
     if (!ready) return;
     const placed = [...sections.current.entries()];
     if (placed.length === 0) return;
-    // After a check that stopped with nothing read yet, the reading opens at its start (D-087).
-    const fromStart = reading.check?.state === "failed" && reading.progress.blocks_read === 0;
+    // While the check is offered, and after one that stopped with nothing read yet, the reading
+    // opens at its start (D-087): a section merely reached must not scroll the offer away.
+    const fromStart =
+      offer.current !== null ||
+      (reading.check?.state === "failed" && reading.progress.blocks_read === 0);
     const resume = fromStart
       ? undefined
       : placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
@@ -259,6 +262,17 @@ export default function Study({ subtopicId }) {
       held.forEach(finish);
       held.clear();
     };
+    // Also on a reload or a closed tab, where no cleanup runs: the browser finishes the requests.
+    const leave = () => {
+      if (window.location.hash.startsWith(`#/pratica/${subtopicId}?conferir=1`)) return;
+      held.forEach((order) =>
+        start(order)
+          .then((event) => api.post(`/api/events/${event.id}/complete/`, undefined, true))
+          .catch(() => {}),
+      );
+      held.clear();
+    };
+    window.addEventListener("pagehide", leave);
     const letGo = () => {
       window.addEventListener("scrollend", release);
       releaseTimer ??= setTimeout(release, 2000);
@@ -274,8 +288,10 @@ export default function Study({ subtopicId }) {
       const node = sections.current.get(order);
       const topVisible = node && node.getBoundingClientRect().top >= -40;
       if (!reached.current.has(order) && !topVisible) return;
-      if (holding) held.add(order);
-      else finish(order);
+      if (!holding) return void finish(order);
+      // Only the mark waits: the event starts now, so "where I stopped" keeps the order of the visit.
+      held.add(order);
+      start(order);
     };
     const ends = new IntersectionObserver((entries) =>
       entries.forEach((entry) => {
@@ -299,13 +315,8 @@ export default function Study({ subtopicId }) {
       clearTimeout(releaseTimer);
       window.removeEventListener("scrollend", release);
       recheckEnds.current = null;
-      if (!window.location.hash.startsWith(`#/pratica/${subtopicId}?conferir=1`)) {
-        held.forEach((order) =>
-          start(order)
-            .then((event) => api.post(`/api/events/${event.id}/complete/`))
-            .catch(() => {}),
-        );
-      }
+      window.removeEventListener("pagehide", leave);
+      leave();
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -226,7 +226,16 @@ export default function Practice({ subtopicId }) {
   }
 
   const check = practice.check;
-  if (checking && check && check.state !== "none" && practice.study_status !== "completed") {
+  // A check that stopped leads to the reading; with it all read, this address is plain Prática.
+  const stopped =
+    check?.state === "failed" && practice.progress.blocks_read === practice.progress.blocks_total;
+  if (
+    checking &&
+    check &&
+    check.state !== "none" &&
+    !stopped &&
+    practice.study_status !== "completed"
+  ) {
     const position = check.questions.findIndex(
       (id) => !practice.attempts.some((a) => a.question === id),
     );
@@ -262,6 +271,7 @@ export default function Practice({ subtopicId }) {
             ) : (
               <CheckOutcome
                 passed={check.state === "passed"}
+                reading={practice.progress.blocks_read > 0}
                 subtopicId={subtopicId}
                 onCompleted={() => {
                   setSaved(null);
@@ -404,7 +414,7 @@ function CheckQuestion({ item, subtopicId, onSaved, ...form }) {
   );
 }
 
-function CheckOutcome({ passed, subtopicId, onCompleted }) {
+function CheckOutcome({ passed, reading, subtopicId, onCompleted }) {
   const sentence = useRef(null);
   // The answer form left with the focus.
   useEffect(() => sentence.current?.focus(), []);
@@ -422,7 +432,7 @@ function CheckOutcome({ passed, subtopicId, onCompleted }) {
           href={`#/estudo/${subtopicId}`}
           iconEnd={passed ? undefined : "arrow-right"}
         >
-          {passed ? "Ler mesmo assim" : "Começar a leitura"}
+          {passed ? "Ler mesmo assim" : reading ? "Continuar a leitura" : "Começar a leitura"}
         </Button>
         {passed && (
           <Button variant="tertiary" href={`#/pratica/${subtopicId}`}>
