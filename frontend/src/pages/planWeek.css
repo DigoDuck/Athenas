@@ -5,11 +5,6 @@
   max-width: none;
 }
 
-/* The arrow stays inside the short select. */
-.week-group .ui-select {
-  max-width: 10rem;
-}
-
 .plan-group__reminder {
   display: grid;
   justify-items: start;

@@ -1,5 +1,4 @@
 import { Select } from "../ui/index.js";
-import "./planWeek.css";
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -12,7 +11,7 @@ function slack(goal) {
 // "Sua semana" (DECISIONS.md D-085).
 export default function WeekGroup({ form, errors, change }) {
   return (
-    <fieldset className="settings__group week-group">
+    <fieldset className="settings__group">
       <legend className="t-section-title">Sua semana</legend>
       <Select
         label="Dias de estudo por semana"
