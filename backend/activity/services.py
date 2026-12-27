@@ -316,12 +316,17 @@ RETURN_AFTER_DAYS = 3
 RETURN_SESSION_REVIEWS = 5
 
 
+def _day_of_return(studied, today) -> bool:
+    """A day after 3 or more full days without study (spec 4.7), its return session over or not."""
+    earlier = [day for day in studied if day < today]
+    # Last session on Monday: Tuesday to Thursday are the full days, so Friday returns.
+    return bool(earlier) and (today - max(earlier)).days - 1 >= RETURN_AFTER_DAYS
+
+
 def in_return_session(owner, *, now=None) -> bool:
     """The first 5 reviews of a day after 3 or more full days without a session (4.7)."""
     today = day_of(owner, now)
-    earlier = [day for day in session_days(owner) if day < today]
-    # Last session on Monday: Tuesday to Thursday are the full days, so Friday returns.
-    if not earlier or (today - max(earlier)).days - 1 < RETURN_AFTER_DAYS:
+    if not _day_of_return(session_days(owner), today):
         return False
     # Each card rated completes its own review event (D-025), so reviews end the return session
     # by count; any other activity completed today ends it at once (DECISIONS.md D-026).
@@ -831,9 +836,3 @@ def plan_and_week(owner, *, now=None) -> dict:
         "week": {"done": done, "total": len(studied)} if goal and done else None,
         "invite": invite,
     }
-
-
-def _day_of_return(studied, today) -> bool:
-    """A day after 3 or more full days without study (spec 4.7), its return session over or not."""
-    earlier = [day for day in studied if day < today]
-    return bool(earlier) and (today - max(earlier)).days - 1 >= RETURN_AFTER_DAYS

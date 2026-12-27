@@ -58,10 +58,6 @@ def test_the_week_starts_on_the_monday_of_the_persons_day(owner):
     assert plan_and_week(owner, now=at(day(7), 5))["week"] is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="session_days still counts Bahia days; remove this mark when it follows D-083",
-)
 def test_a_study_before_the_persons_day_turns_belongs_to_the_week_before(owner):
     configure(owner, weekly_goal_days=4, day_start_hour=4)
     study(owner, at(day(0), 1))

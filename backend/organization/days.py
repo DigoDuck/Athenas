@@ -14,8 +14,15 @@ from .models import Settings
 
 def _rule(owner):
     # Never `Settings.load`, which would create the row on a read.
+    # shortcut: one query per call, and a screen asks many times; keep the rule for the length of
+    # a request when Início gets slow.
     row = Settings.objects.filter(owner=owner).first() or Settings()
     return ZoneInfo(row.timezone), timedelta(hours=row.day_start_hour)
+
+
+def _start(rule, day):
+    zone, turn = rule
+    return datetime.combine(day, time.min, tzinfo=zone).astimezone(UTC) + turn
 
 
 def day_of(owner, instant=None) -> date:
@@ -26,14 +33,14 @@ def day_of(owner, instant=None) -> date:
 
 def day_start(owner, day) -> datetime:
     """The instant the person's `day` begins. It ends where the next day begins."""
-    zone, turn = _rule(owner)
-    return datetime.combine(day, time.min, tzinfo=zone).astimezone(UTC) + turn
+    return _start(_rule(owner), day)
 
 
 def day_range(owner, day) -> tuple[datetime, datetime]:
     """Where the person's `day` begins and where the next one does, which is not always 24 hours
     later. For a `__gte` and `__lt` filter."""
-    return day_start(owner, day), day_start(owner, day + timedelta(days=1))
+    rule = _rule(owner)
+    return _start(rule, day), _start(rule, day + timedelta(days=1))
 
 
 def day_in_sql(owner, field):

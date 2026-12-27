@@ -140,9 +140,6 @@ def test_the_days_of_study_are_every_day_since_the_first_one(ana):
     assert days["total"] == len(session_days(ana))
 
 
-@pytest.mark.xfail(
-    strict=True, reason="session_days still counts Bahia days; drop this mark once it follows D-083"
-)
 def test_the_days_of_study_turn_at_the_persons_hour(ana):
     Settings.objects.create(owner=ana, day_start_hour=4)
     studied(ana, MONDAY)
@@ -213,5 +210,6 @@ def test_the_number_of_queries_does_not_grow_with_the_items(ana, django_assert_m
         card(ana, *[(day(d), "good") for d in range(3)])
         subtopic(ana, f"Subtema {n}", concept=f"Conceito {n}")
 
-    with django_assert_max_num_queries(10):
+    # Four of them read the person's day rule (organization.days).
+    with django_assert_max_num_queries(12):
         memory_panel(ana)
