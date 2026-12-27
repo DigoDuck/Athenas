@@ -329,10 +329,11 @@ def test_day28_prints_the_same_whatever_the_persons_day_is(owner, subtopic, test
         SessionEvent.objects.create(owner=owner, kind=Kind.APP_OPENED, started_at=when)
         finish(owner, when + timedelta(minutes=1))
     # Two cards rated at both ends of the Bahia day of a queue, 15 days after their concept was
-    # completed, also past midnight: an hour's difference in any of the days would lose them.
+    # completed late in the evening: a review read on another day, or the completion on the next
+    # one, would lose them.
     DailyReviewQueue.objects.create(owner=owner, day=date(2026, 10, 18), offered=2)
     Subtopic.objects.filter(pk=subtopic.pk).update(
-        study_status="completed", completed_at=datetime(2026, 10, 3, 0, 30, tzinfo=BAHIA)
+        study_status="completed", completed_at=datetime(2026, 10, 3, 23, 30, tzinfo=BAHIA)
     )
     for card, (hour, rating) in zip(cards(subtopic, 2), ((0, "good"), (23, "hard")), strict=True):
         ReviewLog.objects.create(
