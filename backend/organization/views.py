@@ -164,7 +164,8 @@ class PlanReminderView(APIView):
         text = plan.reminder(request.user)
         if text is None:
             return Response(
-                {"detail": "Seu plano ainda não tem uma hora."}, status=status.HTTP_404_NOT_FOUND
+                {"detail": "Complete seu plano e a hora do lembrete antes de baixar."},
+                status=status.HTTP_404_NOT_FOUND,
             )
         return HttpResponse(
             text,

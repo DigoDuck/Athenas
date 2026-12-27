@@ -74,9 +74,9 @@ export default function Memory() {
       <Stack gap={4}>
         <h1>Memória</h1>
         <p className="t-meta memory__intro">
-          O que ficou do seu estudo até aqui. Uma questão ou um cartão é um item firme depois de acertos em
-          três dias diferentes, porque acertar em dias separados costuma mostrar mais do que repetir no
-          mesmo dia.
+          O que ficou do seu estudo até aqui. Uma questão que você acertou, ou um cartão que você lembrou,
+          em três dias diferentes é um item firme, porque lembrar em dias separados costuma mostrar mais
+          do que repetir no mesmo dia.
         </p>
       </Stack>
       {error ? (

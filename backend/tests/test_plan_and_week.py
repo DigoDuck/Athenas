@@ -130,12 +130,42 @@ def test_the_invitation_comes_once_a_week_until_it_is_answered(owner):
     assert plan_and_week(owner, now=at(day(7)))["invite"] == "write"
 
 
+def test_an_answer_on_monday_morning_holds_the_invitation_for_that_week(owner):
+    # Thursday's and Saturday's studies keep the days after them from being a day of return.
+    study(owner, at(day(-1)), at(day(3)), at(day(5)))
+    answer_invitation(owner, now=at(day(0), 9))
+
+    assert plan_and_week(owner, now=at(day(0), 21))["invite"] is None
+    assert plan_and_week(owner, now=at(day(6), 21))["invite"] is None
+    assert plan_and_week(owner, now=at(day(7)))["invite"] == "write"
+
+
+def test_an_answer_late_on_sunday_holds_until_the_persons_monday_begins(owner):
+    configure(owner, day_start_hour=4)
+    study(owner, at(day(5)))
+    answer_invitation(owner, now=at(day(6), 23))
+
+    # 03:00 on Monday is still Sunday for who turns the day at 4.
+    assert plan_and_week(owner, now=at(day(7), 3))["invite"] is None
+    assert plan_and_week(owner, now=at(day(7), 4))["invite"] == "write"
+
+
 @pytest.mark.parametrize("fields", [PLAN, {"weekly_goal_days": 4}])
 def test_with_a_plan_or_a_goal_the_invitation_is_to_review_it(owner, fields):
     configure(owner, **fields)
     study(owner, at(day(-1)))
 
     assert plan_and_week(owner, now=at(day(0)))["invite"] == "review"
+
+
+def test_a_goal_out_of_reach_is_reviewed_without_being_named(owner):
+    configure(owner, weekly_goal_days=6)
+    study(owner, at(day(-1)))
+
+    # On Wednesday five days are left, and the goal was six.
+    home = plan_and_week(owner, now=at(day(2)))
+
+    assert home == {"plan": None, "goal": None, "week": None, "invite": "review"}
 
 
 def test_there_is_no_invitation_before_the_first_study(owner):
@@ -213,6 +243,46 @@ def test_the_sentence_joins_the_article_of_the_routine(cue, sentence):
     plan = plan_text(Settings(plan_cue=cue, plan_action="Inglês.", plan_fallback="leio no ônibus"))
 
     assert plan == {"sentence": sentence, "fallback": "Se não der, leio no ônibus."}
+
+
+@pytest.mark.parametrize(
+    ("typed", "said"),
+    [
+        # The screen already says "Depois de", "Abro" and "Se não der": typed again, they go.
+        (("do almoço", "x", ""), "Depois do almoço, abro x."),
+        (("Da aula", "x", ""), "Depois da aula, abro x."),
+        (("depois do almoço", "abro Inglês", ""), "Depois do almoço, abro Inglês."),
+        (("Depois de almoçar", "Abro Inglês", ""), "Depois de almoçar, abro Inglês."),
+        (("que eu acordar", "x", ""), "Depois que eu acordar, abro x."),
+        (("dar aula", "x", ""), "Depois de dar aula, abro x."),
+        # The sentence brings its own comma and full stop, and keeps a mark the person chose.
+        (("o almoço.", "Direito", ""), "Depois do almoço, abro Direito."),
+        (("o café!", "Inglês,", ""), "Depois do café, abro Inglês."),
+        (("o café", "Inglês!", ""), "Depois do café, abro Inglês!"),
+        (("o café", "x", "Se não der, leio."), "Depois do café, abro x. Se não der, leio."),
+        (("o café", "x", "amanhã…"), "Depois do café, abro x. Se não der, amanhã…"),
+    ],
+)
+def test_the_sentence_reads_well_however_its_parts_were_typed(typed, said):
+    cue, action, fallback = typed
+
+    plan = plan_text(Settings(plan_cue=cue, plan_action=action, plan_fallback=fallback))
+
+    assert " ".join(filter(None, plan.values())) == said
+
+
+def test_a_part_with_no_words_is_a_gap_in_the_sentence(client):
+    assert plan_text(Settings(plan_cue="o café", plan_action=" . ")) is None
+    assert plan_text(Settings(plan_cue="Depois de", plan_action="Inglês")) is None
+
+    sent = {"plan_cue": "o café", "plan_action": ".", "plan_fallback": "!"}
+    response = client.patch("/api/settings/", sent, "application/json")
+    assert (response.status_code, list(response.json())) == (400, ["plan_action"])
+
+    # With no word in either part there is no plan, and nothing of it is kept.
+    saved = client.patch("/api/settings/", sent | {"plan_cue": "Depois de"}, "application/json")
+    assert saved.status_code == 200
+    assert [saved.json()[name] for name in sent] == ["", "", ""]
 
 
 @pytest.mark.parametrize(
@@ -302,6 +372,15 @@ def test_the_persons_words_never_break_the_file(owner):
     assert "DESCRIPTION:Se não der\\, leio\\, só um pouco." in lines
 
 
+def test_the_reminder_starts_on_the_persons_day(owner):
+    configure(owner, day_start_hour=4, plan_time=time(7, 30), **PLAN)
+
+    # 01:00 on Tuesday is still Monday for who turns the day at 4.
+    lines = unfold(reminder(owner, now=at(day(1), 1)))
+
+    assert "DTSTART:20261102T073000" in lines
+
+
 def test_the_reminder_downloads_as_a_calendar_with_a_uid_that_stays(client, owner):
     configure(owner, plan_time=time(7, 30), **PLAN)
     first = client.get("/api/plan/reminder.ics")
@@ -324,6 +403,14 @@ def test_without_an_hour_there_is_no_reminder(client, owner):
 
     assert response.status_code == 404
     assert list(response.json()) == ["detail"]
+
+
+def test_a_visitor_who_is_not_signed_in_gets_none_of_it():
+    visitor = Client()
+
+    assert visitor.post("/api/plan/answer/", {}, "application/json").status_code == 403
+    assert visitor.get("/api/plan/reminder.ics").status_code == 403
+    assert visitor.get("/api/memory/").status_code == 403
 
 
 def test_one_persons_plan_week_and_reminder_never_show_for_another(client, owner, admin_user):

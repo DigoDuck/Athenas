@@ -11,6 +11,7 @@ from activity.memory import memory_panel
 from activity.models import SessionEvent
 from activity.services import session_days
 from content.models import Flashcard, ReviewLog
+from content.questions import report
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from organization.models import Area, Concept, Settings, Subtopic
@@ -85,6 +86,11 @@ def test_a_guess_a_partial_and_a_miss_later_the_same_day_are_not_right_days(ana)
 
 
 def test_a_question_no_longer_offered_leaves_the_count(ana):
+    reported = objective(ana, *[(day(n), True) for n in range(3)])
+    assert firm(ana) == (1, 0)
+
+    # "Gabarito errado", as the person does it on the screen.
+    report(reported)
     objective(ana, *[(day(n), True) for n in range(3)], status="contested")
     practice(ana, *[(day(n), "right") for n in range(3)], archived=True)
     practice(ana, *[(day(n), "right") for n in range(3)], reference_answer="")
@@ -160,8 +166,8 @@ def test_a_reopened_subtopic_leaves_the_count_and_its_concept_with_it(ana):
 
 
 def test_the_areas_come_by_name_and_only_with_something_in_them(ana):
-    subtopic(ana, "Laços", area="programação", concept="Python")
-    subtopic(ana, "Funções", area="programação", concept="Python")
+    subtopic(ana, "Laços", area="direito", concept="Python")
+    subtopic(ana, "Funções", area="direito", concept="Python")
     subtopic(ana, "Phrasal verbs", status="in_progress", area="Inglês", concept="Verbos")
     objective(ana, *[(day(n), True) for n in range(3)])
     practice(ana, *[(day(n), "right") for n in range(3)])
@@ -172,7 +178,8 @@ def test_the_areas_come_by_name_and_only_with_something_in_them(ana):
 
     rows = [(a["name"], a["firm"], a["subtopics"]) for a in memory_panel(ana)["areas"]]
 
-    assert rows == [("Português", 3, 0), ("programação", 1, 2)]
+    # A capital letter does not put a name first.
+    assert rows == [("direito", 1, 2), ("Português", 3, 0)]
 
 
 def test_the_page_writes_nothing_and_shows_only_the_persons_own_numbers(ana, client):

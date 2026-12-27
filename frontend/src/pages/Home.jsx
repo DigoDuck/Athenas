@@ -104,15 +104,17 @@ export default function Home() {
             )}
           </div>
         )}
-        <section className="home__reviews" aria-labelledby="home-reviews">
-          <Icon name="reviews" size={28} />
-          <h2 id="home-reviews">Revisões de hoje</h2>
-          {/* The way in is the opening action above, so this only says how many. */}
-          <p>
-            {home.reviews_today > 0 ? cardsToday(home.reviews_today) : "Nenhum cartão para hoje"}.
-          </p>
-        </section>
-        {home.plan_week && <HomePlan {...home.plan_week} />}
+        <div className="home__lines">
+          <section className="home__reviews" aria-labelledby="home-reviews">
+            <Icon name="reviews" size={28} />
+            <h2 id="home-reviews">Revisões de hoje</h2>
+            {/* The way in is the opening action above, so this only says how many. */}
+            <p>
+              {home.reviews_today > 0 ? cardsToday(home.reviews_today) : "Nenhum cartão para hoje"}.
+            </p>
+          </section>
+          {home.plan_week && <HomePlan {...home.plan_week} />}
+        </div>
       </Panel>
     </div>
   );

@@ -11,19 +11,6 @@
   gap: var(--space-3);
 }
 
-/* One block under the day's reviews: its lines share a single rule above them. */
-.home-plan {
-  display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.home-plan .home__reviews {
-  padding-top: 0;
-  border-top: 0;
-}
-
 /* Beside its label on a wide board, and under it when the room is short. */
 .home-plan__text {
   flex: 0 1 auto;

@@ -135,9 +135,14 @@ export default function Settings() {
     try {
       const body = toApi(form);
       // An hour typed by half reads as empty; sent as unreadable, the API asks for the rest.
-      if (formRef.current.elements.plan_time.validity.badInput) body.plan_time = "?";
+      if (formRef.current.elements.plan_time?.validity.badInput) body.plan_time = "?";
       const data = toForm(await api.patch("/api/settings/", body));
-      setForm(data);
+      // A field changed while the save was on its way keeps what the person typed.
+      setForm((now) =>
+        Object.fromEntries(
+          Object.entries(data).map(([key, value]) => [key, now[key] === form[key] ? value : now[key]]),
+        ),
+      );
       setSaved(data);
       setErrors({});
       setStatus({ kind: "saved", text: "Configurações salvas." });
@@ -152,6 +157,9 @@ export default function Settings() {
     }
     setSaving(false);
   }
+
+  // Right after a save, only what was typed while it was on its way differs from the server.
+  const unsaved = form && Object.keys(saved).some((key) => form[key] !== saved[key]);
 
   return (
     <div className="settings">
@@ -170,8 +178,13 @@ export default function Settings() {
         <p className="t-meta">Carregando…</p>
       ) : (
         <Panel as="form" ref={formRef} className="settings__form" noValidate onSubmit={submit}>
-          <PlanGroup form={form} saved={saved} errors={errors} change={change} />
-          <WeekGroup form={form} errors={errors} change={change} />
+          {/* An API from before these groups sends none of their fields. */}
+          {"plan_cue" in form && (
+            <>
+              <PlanGroup form={form} saved={saved} errors={errors} change={change} />
+              <WeekGroup form={form} errors={errors} change={change} />
+            </>
+          )}
           {GROUPS.map((group) => (
             <fieldset key={group.legend} className="settings__group">
               <legend className="t-section-title">{group.legend}</legend>
@@ -192,14 +205,16 @@ export default function Settings() {
               ))}
             </fieldset>
           ))}
-          <SettingsDay form={form} errors={errors} change={change} />
+          {"timezone" in form && <SettingsDay form={form} errors={errors} change={change} />}
           <Inline gap={4} className="settings__actions">
             <Button type="submit" loading={saving}>
               Salvar
             </Button>
             {/* Present before any text, so the result is announced when it appears. */}
             <p className="settings__status" role="status" data-kind={status?.kind}>
-              {status?.text}
+              {status?.kind === "saved" && unsaved
+                ? "Configurações salvas. O que você mudou depois ainda não foi salvo."
+                : status?.text}
             </p>
           </Inline>
         </Panel>

@@ -10,20 +10,51 @@ from . import days
 from .models import Settings
 
 
+def _bare(text, marks=".,;:"):
+    """A typed part without the punctuation the sentence brings, or "" when it has no word."""
+    return text.strip().rstrip(marks + " \t") if re.search(r"\w", text) else ""
+
+
+def _without(lead, text):
+    # The screen already says these words, and some people type them again.
+    return re.sub(rf"^{lead}(\s+|$)", "", text, flags=re.IGNORECASE)
+
+
+def cue_of(text) -> str:
+    """What follows "Depois": "do café", "de almoçar", "que eu acordar". "" for a gap."""
+    cue = _without("depois", _bare(text, ".,;:!?…"))
+    link = re.match(r"(de|do|da|dos|das|que|o|a|os|as)(\s+|$)", cue, flags=re.IGNORECASE)
+    rest = cue[link.end() :] if link else cue
+    if not rest:
+        return ""
+    word = link[1].lower() if link else "de"
+    # "de" joins the article the routine starts with: "o café" becomes "do café".
+    return f"{word if word[0] in 'dq' else 'd' + word} {rest}"
+
+
+def action_of(text) -> str:
+    """What follows "abro", keeping a closing mark the person chose. "" for a gap."""
+    return _bare(_without("abro", _bare(text)))
+
+
+def fallback_of(text) -> str:
+    """What follows "Se não der,". "" when there is none."""
+    return _bare(_without("se não der,?", _bare(text)))
+
+
+def _closed(text):
+    return text if text[-1] in "!?…" else f"{text}."
+
+
 def plan_text(settings) -> dict | None:
     """The plan as the screens and the calendar say it, or None while the sentence has a gap."""
-    if not (settings.plan_cue and settings.plan_action):
+    cue, action = cue_of(settings.plan_cue), action_of(settings.plan_action)
+    if not (cue and action):
         return None
-    # "de" joins the article the routine starts with: "o café" becomes "do café".
-    cue = re.sub(
-        r"^(o|a|os|as)\s", lambda m: f"d{m[1].lower()} ", settings.plan_cue, flags=re.IGNORECASE
-    )
-    if cue == settings.plan_cue:
-        cue = f"de {cue}"
-    fallback = settings.plan_fallback.rstrip(".")
+    fallback = fallback_of(settings.plan_fallback)
     return {
-        "sentence": f"Depois {cue}, abro {settings.plan_action.rstrip('.')}.",
-        "fallback": fallback and f"Se não der, {fallback}.",
+        "sentence": _closed(f"Depois {cue}, abro {action}"),
+        "fallback": fallback and _closed(f"Se não der, {fallback}"),
     }
 
 

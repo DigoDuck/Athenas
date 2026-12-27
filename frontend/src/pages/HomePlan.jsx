@@ -8,13 +8,12 @@ const SETTINGS = "#/configuracoes";
 const daysOf = (n) => (n === 1 ? "1 dia" : `${n} dias`);
 
 // The plan, the week and the weekly invitation on Início (spec 4.5.7 to 4.5.9). Quiet lines on the
-// board: the way forward stays the opening action.
+// board, under the day's reviews: the way forward stays the opening action.
 export default function HomePlan({ plan, goal, week, invite }) {
   const [answer, setAnswer] = useState(null);
   const asking = invite && !answer;
-  if (!plan && !week && !invite) return null;
   return (
-    <div className="home-plan">
+    <>
       {plan && (
         <section className="home__reviews" aria-labelledby="home-plan">
           <Icon name="clock" size={28} />
@@ -41,8 +40,16 @@ export default function HomePlan({ plan, goal, week, invite }) {
           </p>
         </section>
       )}
-      {invite && <Invitation kind={invite} goal={goal} answer={answer} onAnswer={setAnswer} />}
-    </div>
+      {invite && (
+        <Invitation
+          kind={invite}
+          goal={goal}
+          hasPlan={Boolean(plan)}
+          answer={answer}
+          onAnswer={setAnswer}
+        />
+      )}
+    </>
   );
 }
 
@@ -53,15 +60,16 @@ function weekLine(done, goal) {
   return `Você chegou a ${daysOf(goal)} de estudo nesta semana${goal < 7 ? "; os outros são folga" : ""}.`;
 }
 
-function invitationText(kind, goal) {
+function invitationText(kind, goal, hasPlan) {
   if (kind === "write") return "Um plano costuma ajudar a começar. Quer escrever o seu?";
   const week = goal ? `: ${daysOf(goal)}${goal === 1 ? " qualquer" : goal < 7 ? " quaisquer" : ""}` : "";
-  return `Semana nova${week}. Quer manter seu plano ou mudar?`;
+  // With a goal and no plan there is no plan to name, and a goal out of reach is not named either.
+  return `Semana nova${week}. Quer manter ${hasPlan ? "seu plano" : "assim"} ou mudar?`;
 }
 
 const reveal = (line) => line?.scrollIntoView({ block: "end" });
 
-function Invitation({ kind, goal, answer, onAnswer }) {
+function Invitation({ kind, goal, hasPlan, answer, onAnswer }) {
   const [sending, setSending] = useState(null);
   const [error, setError] = useState(null);
   const done = useRef(null);
@@ -98,13 +106,17 @@ function Invitation({ kind, goal, answer, onAnswer }) {
   if (answer) {
     return (
       <p ref={done} tabIndex={-1} className="home-plan__invite t-meta">
-        {answer === "keep" ? "Plano mantido." : "Certo. O plano fica em Configurações, se quiser."}
+        {answer !== "keep"
+          ? "Certo. O plano fica em Configurações, se quiser."
+          : hasPlan
+            ? "Plano mantido."
+            : "Certo, fica como está."}
       </p>
     );
   }
   return (
-    <section className="home-plan__invite" aria-label="Seu plano nesta semana">
-      <p>{invitationText(kind, goal)}</p>
+    <section className="home-plan__invite" aria-label="Convite da semana">
+      <p>{invitationText(kind, goal, hasPlan)}</p>
       <Inline gap={3}>
         {kind === "write" ? button("change", "Escrever plano") : button("keep", "Manter")}
         {kind === "write" ? button("later", "Agora não") : button("change", "Mudar")}

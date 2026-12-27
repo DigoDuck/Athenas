@@ -5,7 +5,7 @@ from django.db.models import Max
 from django.utils import timezone
 from rest_framework import serializers
 
-from . import days, services
+from . import days, plan, services
 from .models import Area, Concept, Settings, Step, Subtopic, Track
 from .owners import OwnedRelations
 
@@ -210,6 +210,16 @@ class SettingsSerializer(serializers.ModelSerializer):
                 "que estava salvo."
             )
         return value
+
+    # A part with no word in it says nothing: it is stored empty, so the sentence has no gap.
+    def validate_plan_cue(self, value):
+        return value if plan.cue_of(value) else ""
+
+    def validate_plan_action(self, value):
+        return value if plan.action_of(value) else ""
+
+    def validate_plan_fallback(self, value):
+        return value if plan.fallback_of(value) else ""
 
     def validate(self, attrs):
         # New cards take their slots inside the review cap (D-022), so a larger number does nothing.
