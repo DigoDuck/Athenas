@@ -1120,8 +1120,16 @@ a.ui-list__title:hover {
     padding-block: var(--space-4);
   }
 
+  .ui-nav .ui-nav__list {
+    gap: var(--space-1);
+  }
+
   .ui-nav > .ui-nav__list {
-    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .ui-nav__brand {
+    padding-bottom: var(--space-4);
   }
 }
 

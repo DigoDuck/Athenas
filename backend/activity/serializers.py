@@ -182,9 +182,11 @@ def _figure(segment, image):
 
 
 class MockExamStartSerializer(serializers.Serializer):
-    """A new simulado: from the whole bank or one caderno, its size and an optional limit."""
+    """A new simulado: from the whole bank, one caderno or one theme, its size and an optional
+    limit."""
 
     collection = serializers.IntegerField(required=False, allow_null=True)
+    track = serializers.IntegerField(required=False, allow_null=True)
     size = serializers.IntegerField(min_value=5, max_value=100)
     time_limit = serializers.IntegerField(
         min_value=5, max_value=300, required=False, allow_null=True

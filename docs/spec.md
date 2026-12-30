@@ -53,8 +53,9 @@ screen, which imports a pasted AI answer, `DECISIONS.md` D-040), history-based
 recommendations (except the questions that return in the warm-up on set days, 4.5.5,
 `DECISIONS.md` D-067 and D-075), mobile screens, deploy, login, drag-to-reorder, prerequisite
 graphs, configurable completion criteria, rich text editor, restore through the UI, metrics
-dashboard (except the memory panel, 4.12, `DECISIONS.md` D-086), folders deeper than three levels,
-multi-user. Any change to this list needs Diogo's ok.
+dashboard (except Desempenho, `DECISIONS.md` D-055, the memory panel, 4.12, `DECISIONS.md` D-086,
+and the profile page, 4.13, `DECISIONS.md` D-088), folders deeper than three levels, multi-user.
+Any change to this list needs Diogo's ok.
 `DECISIONS.md` D-042 (2026-10-30) moves some of these items into the next phase, a hosted
 Athenas for three testers; `docs/plan-testers.md` orders that work.
 
@@ -461,7 +462,8 @@ blocks studying and never competes visually with the content.
 
 ### 4.11 Measurement
 
-1. Session events are recorded for every activity. There is no screen for them in v1.
+1. Session events are recorded for every activity. The profile page (4.13) shows how many a day
+   had; the metrics below have no screen in v1.
 2. Primary success metric `[D10]`: at least 3 distinct days with a completed activity, in at
    least 3 of 4 blocks of 7 consecutive days counted from day 1, in Bahia time. Several sessions
    on the same day count once. The days here and in item 3 are Bahia days from midnight for
@@ -494,6 +496,43 @@ reads.
 4. The page never has a chart, a map or row of days, a streak, a percentage, a goal, a comparison
    with another period or person, the chance of recalling a card, anything overdue, a word about
    days without study, or how far an item is from firm.
+
+### 4.13 Profile
+
+1. The page shows the days of study and a level per theme, and writes nothing
+   (`DECISIONS.md` D-088). On this page a theme (Tema) is a track, an Assunto is a concept of the
+   track and a Subtema is a subtopic.
+2. The days are a grid of the last 53 weeks, Monday first, one square per day of the person, in
+   four tones by how many activities were completed that day. A day without study gets no words,
+   and there is no streak.
+3. The level in a theme has five stages. Each asks everything the ones before it ask, and each
+   asks 10 minutes of study for every subtopic it asks completed.
+
+   | Level | Asks |
+   | --- | --- |
+   | Iniciante | the theme began: a completed subtopic, an answer or study time |
+   | Básico | a quarter of the subtopics completed, at least 1; 5 items answered; 50% right |
+   | Intermediário | half, at least 3; 65% right; a quarter of the theme's cards and open questions answered |
+   | Avançado | two thirds, at least 6, with 1 in every assunto; 80% right; half of the cards and open questions answered; 3 items right on 2 different days in every assunto |
+   | Especialista | all, with 3 or more in every assunto; proven mastery of every assunto; the theme's proof |
+4. An item is an objective question, an open question or a card still offered. It is right by its
+   last day and firm when right on 3 different days, read as the memory panel reads them (4.12).
+   Study time is the time between two marks of activity in a row, when it is 15 minutes or less;
+   a simulado adds its length, at most 2 minutes for each question chosen.
+5. Proven mastery of an assunto: 3 or more subtopics, all completed; 10 or more items answered,
+   80% of them right; 80% of its cards and open questions answered; 5 firm items.
+6. The theme's proof is a simulado with, among its questions of the theme, 20 or more that count,
+   3 or more from every assunto, and 80% right. A question answered, or part of another simulado that
+   ended, from 14 days before it began until it ended does not count. A simulado can start from
+   a theme, and then draws first the questions that count. The proof is judged against the
+   assuntos the theme has today.
+7. The level is not the level of 3.2, which describes the material, and the page writes it as
+   "Nível no tema". It reads the study status and neither the perceived difficulty nor the review
+   need. It goes down only by something the person does, never because time passed.
+8. The page shows what the next level asks beside what the person has. Too few subtopics or too
+   few objective questions for an ask are shown as missing material, not as something the person
+   owes. Themes come by name, never by level. An assunto in no theme is listed apart, with facts
+   and no level.
 
 ## 5. Environments
 
