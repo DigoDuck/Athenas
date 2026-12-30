@@ -391,7 +391,9 @@ function Setup({ onStart, onClose }) {
       noValidate
       onSubmit={submit}
       onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
+        if (e.key !== "Escape") return;
+        e.preventDefault(); // focus mode must not take the same key
+        onClose();
       }}
     >
       <div className="pomodoro__head">

@@ -1205,6 +1205,17 @@ a.ui-list__title:hover {
   margin-bottom: var(--space-6);
 }
 
+/* A short window, such as 1440x900: closer items, so Configurações stays in view. */
+@media (min-width: 1200px) and (max-height: 979px) {
+  .ui-nav {
+    padding-block: var(--space-4);
+  }
+
+  .ui-nav > .ui-nav__list {
+    gap: var(--space-2);
+  }
+}
+
 /* Over a panorama the foot of the navigation would lie on the photograph (design system 6). */
 .ui-shell[data-scene] .ui-nav__secondary {
   padding: var(--space-4) var(--space-1) var(--space-2) 0;

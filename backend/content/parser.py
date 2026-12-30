@@ -4,6 +4,7 @@ import os
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from textwrap import dedent
 
 CONTRACT_ORDER = (
     "Objetivo",
@@ -40,16 +41,22 @@ IMAGE_RE = re.compile(r'^!\[([^\]]*)\]\(/api/images/([a-z0-9][a-z0-9-]*)/?(?:\s+
 # Never a lowercase mention in a sentence ("compare com a resposta de referência: ...").
 # 💡, and ℹ️ or 1️⃣, which start with a word character; atomic, so a long run never backtracks.
 EMOJI = r"(?>(?:\w\ufe0f\u20e3?|[^\w\s*_])+)"
-REFERENCE_RE = re.compile(
+LABEL_OPEN = (
     r"^[ \t]*(?:(?:\*|\d+[.)]|" + EMOJI + r")[ \t]+)*(?:" + EMOJI + r"(?=[*_]))?(?P<m>[*_]+)?"
     r"(?:(?:\d+[.)]|" + EMOJI + r")[^\S\n]*)?"
-    r"(?i:resposta de refer[êe]ncia)"
-    # The closing run mirrors the opening one or ends before a space, so the answer's own markers
-    # (`__init__`, `*args`) stay; `_reference_answer` finds a closer that is not here.
-    r"(?(m)(?:(?P=m):|[*_]{0,3}:[*_]{1,3}(?=\s|$)|:(?P=m)|[*_]{0,3}:)|:)"
-    r"|Resposta de referência:",
+)
+# The closing run mirrors the opening one or ends before a space, so the answer's own markers
+# (`__init__`, `*args`) stay; `_after_label` finds a closer that is not here.
+LABEL_CLOSE = r"(?(m)(?:(?P=m):|[*_]{0,3}:[*_]{1,3}(?=\s|$)|:(?P=m)|[*_]{0,3}:)|:)"
+REFERENCE_RE = re.compile(
+    LABEL_OPEN + r"(?i:resposta de refer[êe]ncia)" + LABEL_CLOSE + r"|Resposta de referência:",
     re.MULTILINE,
 )
+# A hint line, `Dica: ...`, read as tolerantly as the label above: `**Dica 2:** ...`, `- Dica: ...`
+# (DECISIONS.md D-080). Only at the start of a line, so a mention in a sentence is never one.
+HINT_RE = re.compile(LABEL_OPEN + r"(?i:dica)(?:[^\S\n]*\d+)?" + LABEL_CLOSE)
+# A top-level item of a list of key ideas (D-081).
+IDEA_RE = re.compile(r"^([-*]|\d+\.)\s+(\S.*)$")
 # A line in Prática that looks like a question but is not `### P<n>:`, so the parser would merge it
 # into the previous answer: `**P2:**`, `### P2.`, `### P2 sem dois-pontos`, or any heading before
 # an answer.
@@ -80,6 +87,7 @@ class Question:
     label: str
     prompt: str
     reference_answer: str | None
+    hints: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -284,7 +292,44 @@ def _parse_questions(body: str) -> list[Question]:
             found.append((*match.groups(), []))
         elif found:
             found[-1][2].append(line)
-    return [Question(label, prompt, _reference_answer(lines)) for label, prompt, lines in found]
+    return [
+        Question(label, prompt, _reference_answer(lines), _hints(lines))
+        for label, prompt, lines in found
+    ]
+
+
+def _hints(lines: list[str]) -> list[str]:
+    """The `Dica:` lines before the reference answer, in order; a blank one is dropped (D-080)."""
+    text = "\n".join(lines)
+    if marker := REFERENCE_RE.search(text):
+        text = text[: marker.start()]
+    found = (
+        _after_label(line, hint).strip()
+        for line, in_fence in _outside_fences(text.split("\n"))
+        if not in_fence and (hint := HINT_RE.match(line))
+    )
+    return [hint for hint in found if hint]
+
+
+def reference_ideas(answer: str) -> list[str]:
+    """The key ideas of a reference answer that is one list of 2 to 5 items, or none (D-081)."""
+    # The checklist shows plain text: code, a picture or a callout needs the screen as it was.
+    if [segment.kind for segment in split_segments(answer)] != ["text"]:
+        return []
+    ideas: list[list[str]] = []
+    kinds = set()
+    for line in answer.split("\n"):
+        if ideas and (not line.strip() or line[0].isspace()):
+            ideas[-1].append(line)
+        elif (item := IDEA_RE.match(line)) and not RULE_RE.match(line.strip()):
+            # Another marker starts another list in Markdown.
+            kinds.add(item[1] if item[1] in "-*" else "1.")
+            ideas.append([item[2]])
+        else:
+            return []
+    if not 2 <= len(ideas) <= 5 or len(kinds) > 1:
+        return []
+    return ["\n".join([first, dedent("\n".join(rest))]).strip() for first, *rest in ideas]
 
 
 def _reference_answer(lines: list[str]) -> str | None:
@@ -292,9 +337,7 @@ def _reference_answer(lines: list[str]) -> str | None:
     text = "\n".join(lines)
     if not (marker := REFERENCE_RE.search(text)):
         return None
-    answer = text[marker.end() :]
-    if marker["m"] and not re.search(r"[*_]:?$", marker[0]):
-        answer = _without_closer(answer, marker["m"])
+    answer = _after_label(text, marker)
     if quote := re.match(r"[ \t]*>", text[marker.start() :]):
         # An answer quoted line by line, blank lines between its paragraphs included, up to its
         # first unquoted line (code after it keeps `>>>`) or a callout of its own (`> [!ia]`).
@@ -305,7 +348,18 @@ def _reference_answer(lines: list[str]) -> str | None:
                 break
             lines[n] = lines[n].removeprefix(quote[0]).removeprefix(" ")
         answer = "\n".join(lines)
+    if not answer.partition("\n")[0].strip():
+        # An answer that starts under its label, as a list nested in `- Resposta de referência:`,
+        # loses the indent its lines share, or its first item alone would lose it (D-081).
+        answer = dedent(answer)
     return answer.strip() or None
+
+
+def _after_label(text: str, marker: re.Match) -> str:
+    answer = text[marker.end() :]
+    if marker["m"] and not re.search(r"[*_]:?$", marker[0]):
+        return _without_closer(answer, marker["m"])
+    return answer
 
 
 def _without_closer(answer: str, opener: str) -> str:
@@ -430,9 +484,11 @@ def reading_key(body: str) -> str:
 
 
 def without_reference_answers(body: str) -> str:
-    """The "Prática" body minus each reference answer, which shows only after an attempt (4.8.3).
+    """The "Prática" body minus each reference answer, which shows only after an attempt (4.8.3),
+    and minus the hints, which show only when asked for in Prática (D-080).
 
-    Cuts what `_reference_answer` reads: from the marker to the next question.
+    Cuts what `_reference_answer` reads, from the marker to the next question, and what `_hints`
+    reads before it.
     """
     kept: list[str] = []
     in_question = hiding = False
@@ -444,11 +500,14 @@ def without_reference_answers(body: str) -> str:
             continue
         elif in_question and (marker := REFERENCE_RE.search(line)):
             hiding = True
-            if before := line[: marker.start()].rstrip():
+            before = line[: marker.start()].rstrip()
+            if before and (in_fence or not HINT_RE.match(before)):
                 kept.append(before)
             if fence:
                 kept.append(fence)
                 fence = None
+            continue
+        elif in_question and not in_fence and HINT_RE.match(line):
             continue
         kept.append(line)
         marker = _fence_marker(line)
@@ -1043,11 +1102,16 @@ def contract_gaps(parsed: ParsedContent) -> list[str]:
     if "http" not in sources and "material próprio" not in sources:
         gaps.append("Fontes sem nenhum link")
     for block in (b for b in parsed.blocks if b.kind == "Prática"):
-        odd, orphan, between, answer, label = [], [], [], False, None
+        odd, orphan, between, late, answer, label = [], [], [], [], False, None
         for line, in_fence in _outside_fences(block.body.split("\n")):
             if not in_fence and (question := QUESTION_RE.match(line)):
                 answer, label = False, question[1]
                 continue
+            if label and not in_fence and HINT_RE.match(line):
+                if answer:
+                    late.append(label)
+                elif not REFERENCE_RE.search(line):
+                    continue
             if label and not answer and line.strip() and not REFERENCE_RE.search(line):
                 between.append(label)
             if in_fence:
@@ -1075,6 +1139,11 @@ def contract_gaps(parsed: ParsedContent) -> list[str]:
             gaps.append(
                 f"Texto entre ### {between[0]} e a resposta de referência: a Prática mostra só a "
                 "linha da pergunta"
+            )
+        if late:
+            gaps.append(
+                f"Dica: depois da resposta de referência em ### {late[0]}: ela fica dentro da "
+                "resposta; ponha a dica entre a pergunta e a resposta"
             )
     if unanswered := [q.label for q in parsed.questions if not q.reference_answer]:
         # Also the sign of a label written in a way the parser does not read.

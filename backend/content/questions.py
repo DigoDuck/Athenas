@@ -3,22 +3,25 @@ check keeps, and the "gabarito errado" report. The run itself is `services.run_g
 
 import random
 import re
+from collections import Counter
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, OuterRef, Q, Subquery
-from django.db.models.functions import TruncDate
+from django.db.models import Case, Count, Max, OuterRef, Q, Subquery, Value, When
 from django.utils import timezone
+from organization.days import day_in_sql, day_of
 from organization.models import Area, Concept
 from organization.owners import owned
 
 from .ai import LETTERS
 from .models import (
+    Attempt,
     Content,
     MockExam,
     MockExamItem,
     ObjectiveAnswer,
     ObjectiveQuestion,
+    PracticeQuestion,
     QuestionCollection,
     QuestionCollectionItem,
 )
@@ -26,6 +29,11 @@ from .models import (
 PER_RUN = 10
 MIN_ANSWERS = 5  # below this, a percentage says more about luck than about the subject
 COLLECTION_MAX = 200
+MISSED_CAP = 5  # questions to redo a day, objective and open together (D-067, D-075)
+LADDER = (1, 7, 21)  # days until a question on step 1, 2 or 3 returns; past them it is firm
+RIGHT, PARTIAL, MISS = range(3)  # what a day's answers amount to: the worst of them (D-075)
+FIRM_DAYS = 3  # right days that make an item firm, in D-076 and on the memory panel (D-086)
+OBJECTIVE, OPEN = range(2)  # at the same step and return day, objective questions come first
 WHOLE_BANK = "Todo o banco"
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
@@ -36,6 +44,11 @@ FORMATS = {
 }
 # "A) texto", "(b) texto", "C - texto": the screen adds the letters itself.
 OPTION_LETTER = re.compile(r"^\(?[A-Ea-e][).:\-–]\s+")
+
+OPTION_NOTES = (
+    "- Comentários: uma linha curta para cada alternativa, na ordem das alternativas, dizendo por "
+    "que a errada está errada e por que a certa está certa, sem citar letras."
+)
 
 
 def request_for(*, discipline, subject, board, format, subtopic=None):
@@ -58,8 +71,8 @@ def request_for(*, discipline, subject, board, format, subtopic=None):
         if board
         else "- Nunca uma questão real de prova.",
         "- Cada questão tem uma única resposta correta, sem ambiguidade, que segue a fonte aberta.",
-        "- Explicação curta: por que a resposta está certa"
-        + (" e por que as outras estão erradas." if format == "choices" else "."),
+        "- Explicação curta: por que a resposta está certa.",
+        *([OPTION_NOTES] if format == "choices" else []),
         "- Base: a fonte e o ponto dela que sustentam o gabarito (a lei e o artigo, a obra e o "
         "capítulo, a página da documentação), com o endereço da página aberta.",
         "- Alternativas sem a letra na frente.",
@@ -88,6 +101,7 @@ def save(job, result) -> str:
             format=params["format"],
             statement=q.get("enunciado", "").strip(),
             options=[OPTION_LETTER.sub("", o.strip()) for o in q.get("alternativas", [])],
+            option_notes=_option_notes(q, params["format"]),
             key=q.get("gabarito", ""),
             explanation=q.get("explicacao", "").strip(),
             basis=q.get("base", "").strip(),
@@ -106,6 +120,27 @@ def save(job, result) -> str:
     ObjectiveQuestion.objects.bulk_create(rows)
     kept = sum(r.status == ObjectiveQuestion.Status.ACTIVE for r in rows)
     return f"{kept} de {len(rows)} questões passaram na checagem e foram para o banco."
+
+
+def _option_notes(q, format) -> list[str]:
+    """The five lines, or none: a line out of place would explain the wrong option (D-079)."""
+    notes = q.get("comentarios")
+    if format != ObjectiveQuestion.Format.CHOICES or not isinstance(notes, list):
+        return []
+    # PostgreSQL's JSON takes neither a NUL nor a lone surrogate, and one such line would cost the
+    # whole run.
+    notes = [
+        n.strip() if isinstance(n, str) and not re.search("[\x00\ud800-\udfff]", n) else ""
+        for n in notes
+    ]
+    return notes if len(notes) == 5 and all(notes) else []
+
+
+def choice_note(question, choice) -> str:
+    """The line on the option marked, when it is not the key. Only for after the answer."""
+    if choice == question.key:
+        return ""
+    return dict(zip(LETTERS["choices"], question.option_notes, strict=False)).get(choice, "")
 
 
 def _malformed(row) -> str:
@@ -145,9 +180,11 @@ def bank(
     q="",
     collection=None,
     state="todas",
+    now=None,
 ):
     """The person's questions in the bank that match the filters, oldest first. "Erradas" and
-    "acertadas" follow the latest answer, so a question answered again can change lists."""
+    "acertadas" follow the latest answer, so a question answered again can change lists.
+    "Refazer" is today's capped list in its own order; other filters narrow it (D-067, D-075)."""
     rows = owned(ObjectiveQuestion.objects.filter(status=ObjectiveQuestion.Status.ACTIVE), owner)
     if discipline:
         rows = rows.filter(concept__area_id=discipline)
@@ -173,7 +210,133 @@ def bank(
         rows = rows.annotate(last=Subquery(latest.values("correct")[:1])).filter(
             last=state == "acertadas"
         )
+    elif state == "refazer":
+        # Imported here because `activity.services` imports this module.
+        from activity.services import review_cap_today
+
+        ids = [] if review_cap_today(owner, now=now) else missed_today(owner, now=now)[0]
+        # By id, never the sliced queryset, so the result can still be filtered and counted.
+        rows = rows.filter(pk__in=ids)
+        rows = rows.order_by(Case(*[When(pk=pk, then=Value(n)) for n, pk in enumerate(ids)]))
     return rows
+
+
+def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]:
+    """What is left to redo today: ids of objective questions, then open questions, each in the
+    order of the day's list (D-075). Derived on every call, never stored. A return session with a
+    review left has only that, so callers check `review_cap_today` first (D-082)."""
+    today = day_of(owner, now)
+    waiting = []
+    for key, (offered, days) in _day_results(owner).items():
+        # Only the days before today, so the list stays put while the person answers.
+        step, due = _step(days, before=today)
+        redone = days[-1][0] >= today
+        if due and due <= today and (offered or redone):
+            waiting.append((step, due, *key, redone))
+    # The cap cuts the list the day began with; only then what was redone leaves it, slot and all.
+    left = [row for row in sorted(waiting)[:MISSED_CAP] if not row[-1]]
+    ids = [[pk for _, _, kind, pk, _ in left if kind == wanted] for wanted in (OBJECTIVE, OPEN)]
+    practice = PracticeQuestion.objects.in_bulk(ids[1])
+    return ids[0], [practice[pk] for pk in ids[1]]
+
+
+def redo_outlook(owner, *, now=None) -> tuple:
+    """For the closing: the next day, always after today, with a question to redo, or None (D-075);
+    and how many questions, missed the last time on another day, came out right today (D-077)."""
+    today = day_of(owner, now)
+    tomorrow = today + timedelta(days=1)
+    returns, recovered = [], 0
+    for offered, days in _day_results(owner).values():
+        _, due = _step(days, before=tomorrow)
+        if offered and due:
+            # What the cap left out keeps its past return day and competes again tomorrow.
+            returns.append(max(due, tomorrow))
+        recovered += _step(days, before=today)[0] == 1 and (today, RIGHT) in days
+    return min(returns, default=None), recovered
+
+
+def redo_measures(owner, *, today) -> dict:
+    """The plan's C2, read only (D-076): what became of each missed question, and on how many
+    distinct days each question came out right. Per kind, over the questions still offered."""
+    measures = {}
+    rows = _day_results(owner)
+    for name, wanted in (("objective", OBJECTIVE), ("open", OPEN)):
+        missed = {"recovered": 0, "not_yet": 0, "never_redone": 0}
+        right_days = [0] * (FIRM_DAYS + 1)  # questions with 0, 1, 2 and 3 or more
+        for (kind, _), (offered, days) in rows.items():
+            days = [(day, result) for day, result in days if day <= today]
+            if kind != wanted or not offered or not days:
+                continue
+            results = [result for _, result in days]
+            right_days[min(results.count(RIGHT), FIRM_DAYS)] += 1
+            if MISS in results:
+                later = results[results.index(MISS) + 1 :]
+                outcome = "recovered" if RIGHT in later else "not_yet" if later else "never_redone"
+                missed[outcome] += 1
+        measures[name] = {"missed": missed, "right_days": right_days}
+    return measures
+
+
+def firm_questions(owner) -> Counter:
+    """How many questions still offered were right on FIRM_DAYS or more days, by area (D-086)."""
+    firm = {OBJECTIVE: [], OPEN: []}
+    for (kind, pk), (offered, days) in _day_results(owner).items():
+        if offered and [result for _, result in days].count(RIGHT) >= FIRM_DAYS:
+            firm[kind].append(pk)
+    objective = ObjectiveQuestion.objects.filter(pk__in=firm[OBJECTIVE])
+    practice = PracticeQuestion.objects.filter(pk__in=firm[OPEN])
+    areas = Counter(objective.values_list("concept__area", flat=True))
+    areas.update(practice.values_list("subtopic__concept__area", flat=True))
+    return areas
+
+
+def _day_results(owner) -> dict:
+    """Every answered question, `{(kind, id): (offered now, [(day, result), ...])}`, days in
+    order. One result per day, the worst: a repeat right after the key proves little (D-075)."""
+    # shortcut: reads the person's whole history on each load, store each question's step and
+    # return day when Início or the session gets slow.
+    objective = ObjectiveAnswer.objects.annotate(
+        day=day_in_sql(owner, "answered_at"),
+        result=Case(When(Q(correct=False) | Q(guessed=True), then=MISS), default=RIGHT),
+        offered=Q(question__status=ObjectiveQuestion.Status.ACTIVE),
+    )
+    # "Explicar com minhas palavras" has no question. Offered are the ones Prática shows.
+    practice = Attempt.objects.exclude(question=None).annotate(
+        day=day_in_sql(owner, "created_at"),
+        result=Case(
+            When(self_assessment=Attempt.SelfAssessment.WRONG, then=MISS),
+            When(self_assessment=Attempt.SelfAssessment.PARTIAL, then=PARTIAL),
+            default=RIGHT,
+        ),
+        offered=Q(question__archived=False) & ~Q(question__reference_answer=""),
+    )
+    results = {}
+    for kind, answers in ((OBJECTIVE, objective), (OPEN, practice)):
+        rows = owned(answers, owner).values_list("question_id", "offered", "day")
+        for pk, offered, day, worst in rows.annotate(worst=Max("result")).order_by("day"):
+            results.setdefault((kind, pk), (offered, []))[1].append((day, worst))
+    return results
+
+
+def _step(days, *, before) -> tuple:
+    """The step the days before `before` leave a question on, 0 with none, and the day it returns,
+    None when it does not (D-075)."""
+    step, due = 0, None
+    for day, result in days:
+        if day >= before:
+            break
+        if result == MISS:
+            step = 1
+        elif result == PARTIAL:
+            step = 2
+        elif step == 0:
+            step = len(LADDER)  # a first right answer earns one late return
+        elif step > len(LADDER) or day < due:
+            continue  # firm, or an early repeat, which proves little
+        else:
+            step += 1
+        due = day + timedelta(days=LADDER[step - 1]) if step <= len(LADDER) else None
+    return step, due
 
 
 def facets(owner) -> dict:
@@ -202,19 +365,19 @@ def score(flags) -> dict:
 
 
 def performance(owner, *, now=None) -> dict:
-    """Answers and accuracy per discipline and subject over the last 7 and 30 Bahia days (D-055).
+    """Answers and accuracy per discipline and subject over the last 7 and 30 days (D-055).
 
     One answer counts per question per day, the first: the key shows right after an answer, so a
     same-day retry tests the memory of it. Reported questions leave the count, since their key is
     in doubt. Sorted by name, never by accuracy, so nothing reads as a ranking.
     """
-    today = timezone.localdate(now)
+    today = day_of(owner, now)
     week = today - timedelta(days=6)
     rows = (
         owned(
             ObjectiveAnswer.objects.filter(question__status=ObjectiveQuestion.Status.ACTIVE), owner
         )
-        .annotate(day=TruncDate("answered_at"))
+        .annotate(day=day_in_sql(owner, "answered_at"))
         .filter(day__range=(today - timedelta(days=29), today))
         .order_by("question_id", "day", "answered_at", "id")
         .distinct("question_id", "day")

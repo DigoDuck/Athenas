@@ -75,6 +75,24 @@
   padding-bottom: var(--space-6);
 }
 
+/* An hour needs little room. */
+.settings__group .ui-input {
+  max-width: 10rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The longest zone name in full, such as "America/Argentina/ComodRivadavia". */
+.settings__group .settings__zone {
+  max-width: 22rem;
+  /* Read only: quieter than the fields one types in. */
+  background: var(--color-surface-muted);
+}
+
+/* The chevron is placed on the wrapper, so the wrapper takes the width of its control. */
+.settings__group .ui-select {
+  max-width: 10rem;
+}
+
 .settings__status {
   font-size: var(--text-meta);
   color: var(--color-text-muted);
