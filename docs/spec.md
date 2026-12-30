@@ -51,7 +51,8 @@ Each item at its minimum `[D3]`:
 Integrated AI, automatic generation of activities, structured import (except the "Novo tema"
 screen, which imports a pasted AI answer, `DECISIONS.md` D-040), history-based
 recommendations, mobile screens, deploy, login, drag-to-reorder, prerequisite graphs,
-configurable completion criteria, rich text editor, restore through the UI, metrics dashboard,
+configurable completion criteria, rich text editor, restore through the UI, metrics dashboard
+(except Desempenho, `DECISIONS.md` D-055, and the profile page, 4.12, `DECISIONS.md` D-088),
 folders deeper than three levels, multi-user. Any change to this list needs Diogo's ok.
 `DECISIONS.md` D-042 (2026-10-30) moves some of these items into the next phase, a hosted
 Athenas for three testers; `docs/plan-testers.md` orders that work.
@@ -365,7 +366,8 @@ blocks studying and never competes visually with the content.
 
 ### 4.11 Measurement
 
-1. Session events are recorded for every activity. There is no screen for them in v1.
+1. Session events are recorded for every activity. The profile page (4.12) shows how many a day
+   had; the metrics below have no screen in v1.
 2. Primary success metric `[D10]`: at least 3 distinct days with a completed activity, in at
    least 3 of 4 blocks of 7 consecutive days counted from day 1, in Bahia time. Several sessions
    on the same day count once.
@@ -377,6 +379,26 @@ blocks studying and never competes visually with the content.
 5. Day 1 is the first day use mode runs a release that passes the M1 gate of `docs/plan.md`,
    with at least one concept registered (`DECISIONS.md` D-016). Its date is recorded in
    `DECISIONS.md` when it happens.
+
+### 4.12 Profile
+
+1. The page shows the days of study and a level per concept, and writes nothing
+   (`DECISIONS.md` D-088).
+2. The days are a grid of the last 53 weeks, Monday first, one square per Bahia day, in four tones
+   by how many activities were completed that day. A day without study gets no words, and there is
+   no streak.
+3. The level is read from the first answer of each item (objective question, open question or
+   card) on each day. It is not the level of 3.2, which describes the material, and it reads
+   neither the study status nor the perceived difficulty nor the review need.
+
+   | Level | Rule |
+   | --- | --- |
+   | Poucos dados | fewer than 5 items answered |
+   | Começando | under 60% of the items right the last time |
+   | Em construção | from 60% to under 80% |
+   | Consistente | 80% or more |
+   | Firme | 80% or more, and half of the items right on 3 or more different days |
+4. Time alone never lowers a level. Concepts come by area and name, never by level.
 
 ## 5. Environments
 

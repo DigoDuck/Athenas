@@ -2165,3 +2165,50 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   sign-in, it would change the screen inside that tester's 28 days (D-061). The video shows the
   review screen without it. Renaming the rating or changing what it maps to would change spec
   4.6.2 and is not decided here. No migration and no new test: it is screen copy.
+
+### D-088: A profile page shows the days of study in a year's grid and a level per concept
+
+- Date: 2026-12-30. Source: Diogo's request ("quero no site uma aba de perfil onde fica lá as
+  métricas de estudo, como seu nível em cada tema, dias estudados", like GitHub's commit grid). The
+  request is his ok for the change to spec 2.2, which kept a metrics dashboard out of v1. The
+  numbers and rules below are the agent's choice. D-066 to D-087 are taken by open pull requests.
+- Decision:
+  - "Perfil" (`#/perfil`) sits at the foot of the navigation, above Configurações. It reads
+    `GET /api/profile/`, which writes nothing. Spec 4.12 describes it.
+  - The grid has 53 weeks, from Monday to Sunday, with today in the last column. A day of study is a
+    Bahia day with a completed activity, as in `session_days`. Its tone follows the activities
+    completed: 1 to 4, 5 to 14, 15 to 29, 30 or more. The limits are fixed, so a strong day never
+    fades the others.
+  - A day without study shows only its date when pointed at, and the days before the first study
+    are fainter. There is no streak, no goal and no count of empty days (D-005).
+  - "Tema" is the concept, the unit Desempenho uses, grouped by area. Only concepts with an answer
+    have a row. They come by name, so nothing reads as a ranking (D-055).
+  - The level comes from answers alone: active objective questions, open questions not archived and
+    active cards. The first answer of each item on each day counts (D-055). Right is the key,
+    "Acertei" on an open question, and "Acertei" or "Parcial" on a card (as in D-041).
+  - Under 5 items: "Poucos dados". By the share of items right on their last day: "Começando" under
+    60%, "Em construção" under 80%, "Consistente" from 80%. "Firme" also asks that half of the items
+    were right on 3 or more different days. The row shows the counts the level came from.
+  - The words differ on purpose from iniciante, intermediário, avançado and especialista, the level
+    of the material (spec 3.2). The two never share a screen element.
+  - Reading and completing do not move the level, since completing is not proof of mastery. Time
+    does not lower it either, so an absence is never charged.
+- Left out: streaks, points, an average level, a level per area, a history of the level, and
+  accuracy over time, which is in Desempenho, linked from the page.
+- Why: a level only from items right on several days would keep in "Começando" someone who gets 90%
+  of new questions right, since objective questions seldom come back. A level only from accuracy
+  would call one good day mastery. The top step asks for both.
+- Cost and risks:
+  - 60%, 80% and one half are conventions, not measured. Nobody has used them.
+  - For open questions and cards the person's own rating decides, so a generous judge gets a higher
+    level.
+  - Right answers on a few items of a large concept are enough: the row shows how many items were
+    answered, never how many exist.
+  - New items enter the count, so "Firme" can go back to "Consistente" with no mistake. The page
+    says so.
+  - Something learned long ago and forgotten keeps its level until the next answer.
+  - The grid shows gaps by its nature, which D-055 avoided. Diogo asked for it.
+  - Activities are not all the same size: a card is one, and so is a long section read.
+  - Each load reads the person's whole history in a fixed number of queries. A comment in
+    `activity/profile.py` says when to store it.
+- No migration. Tests written by the agent: `backend/tests/test_profile.py`.

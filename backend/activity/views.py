@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import SessionEvent
+from .profile import profile
 from .serializers import (
     AttemptSerializer,
     MockExamChoiceSerializer,
@@ -212,6 +213,13 @@ class HomeView(APIView):
 
     def post(self, request):
         return Response(open_home(request.user))
+
+
+class ProfileView(APIView):
+    """The level of each concept and the days of study (spec 4.12, D-088)."""
+
+    def get(self, request):
+        return Response(profile(request.user))
 
 
 class ObjectiveAnswerView(APIView):

@@ -13,6 +13,7 @@ import Notebook from "./pages/Notebook.jsx";
 import Performance from "./pages/Performance.jsx";
 import Pomodoro from "./pages/Pomodoro.jsx";
 import Practice from "./pages/Practice.jsx";
+import Profile from "./pages/Profile.jsx";
 import Questions from "./pages/Questions.jsx";
 import Review from "./pages/Review.jsx";
 import Roadmap from "./pages/Roadmap.jsx";
@@ -36,8 +37,9 @@ const PAGES = {
   "novo-tema": { label: "Novo tema", icon: "plus", Component: NewTheme },
 };
 
-// Configurações is a secondary action at the foot of the navigation (design system 4).
+// Perfil and Configurações are secondary, at the foot of the navigation (design system 4).
 const SECONDARY_PAGES = {
+  perfil: { label: "Perfil", icon: "user", Component: Profile },
   configuracoes: { label: "Configurações", icon: "settings", Component: Settings },
 };
 
