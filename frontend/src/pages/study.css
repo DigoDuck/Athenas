@@ -882,8 +882,10 @@ details[open] > .study__tool-summary > .study__chevron {
     grid-area: outline;
   }
 
+  /* Ends above the pomodoro, which says how much of the corner it takes while it runs. */
   [data-focus-mode="on"] .study__tools {
     grid-area: tools;
+    max-height: calc(100vh - 2 * var(--space-5) - var(--pomodoro-room, 0px));
   }
 }
 
@@ -895,6 +897,10 @@ details[open] > .study__tool-summary > .study__chevron {
   [data-focus-mode="on"] :is(.study__outline-nav, .study__tools) {
     zoom: 1.15;
     max-height: calc((100vh - 2 * var(--space-5)) / 1.15);
+  }
+
+  [data-focus-mode="on"] .study__tools {
+    max-height: calc((100vh - 2 * var(--space-5) - var(--pomodoro-room, 0px)) / 1.15);
   }
 
   [data-focus-mode="on"] .study:has(> .study__aside) {
