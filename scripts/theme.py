@@ -15,7 +15,10 @@ download:  save one Wikimedia Commons file into the theme folder (DECISIONS.md D
 
 import argparse
 import base64
+import getpass
+import http.cookiejar
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -93,24 +96,49 @@ def check(folder):
     return theme, problems
 
 
+COOKIES = http.cookiejar.CookieJar()
+SESSION = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(COOKIES))
+
+
 def api(base, method, path, body=None):
+    # The session cookie and the CSRF token every write sends back (DECISIONS.md D-044). Django
+    # asks for the Referer too when the address is https.
+    token = next((c.value for c in COOKIES if c.name == "csrftoken"), "")
     request = urllib.request.Request(
         base + path,
         data=None if body is None else json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "X-CSRFToken": token,
+            "Referer": f"{base}/",
+        },
         method=method,
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with SESSION.open(request, timeout=60) as response:
             return response.status, json.load(response)
     except urllib.error.HTTPError as error:
         return error.code, error.read().decode("utf-8", "replace")
 
 
+def sign_in(base):
+    """Signs in as ATHENAS_USER, asking in the terminal for what the environment lacks.
+
+    Never an argument: a password there stays in the shell's history and in the process list.
+    """
+    username, password = os.environ.get("ATHENAS_USER"), os.environ.get("ATHENAS_PASSWORD")
+    if not (username and password) and not sys.stdin.isatty():
+        sys.exit("push signs in: set ATHENAS_USER and ATHENAS_PASSWORD, or run it in a terminal")
+    username = username or input("Athenas user: ")
+    password = password or getpass.getpass("Password: ")
+    api(base, "GET", "/api/auth/me/")  # sets the CSRF cookie
+    call(base, "POST", "/api/auth/login/", {"username": username, "password": password})
+
+
 def image_bytes(base, name):
     """The stored image's bytes, or None when the app has no image by that name."""
     try:
-        with urllib.request.urlopen(f"{base}/api/images/{name}/", timeout=60) as response:
+        with SESSION.open(f"{base}/api/images/{name}/", timeout=60) as response:
             return response.read()
     except urllib.error.HTTPError as error:
         if error.code == 404:
@@ -130,6 +158,7 @@ def push(folder, base, first, replace):
     if problems:
         print("\n".join(problems))
         return 1
+    sign_in(base)
     areas = {a["name"]: a for a in call(base, "GET", "/api/areas/")}
     tracks = {t["name"]: t for t in call(base, "GET", "/api/tracks/")}
     concepts = {(c["area"], c["name"]): c for c in call(base, "GET", "/api/concepts/")}

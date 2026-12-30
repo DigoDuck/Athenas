@@ -20,8 +20,10 @@ async function request(method, url, body, again = false, keepalive = false) {
   });
   // A 403 did nothing on the server, so the same request goes again after the sign-in and nothing
   // written on the screen is lost. Asking /me first also renews a missing CSRF cookie.
-  if (response.status === 403 && !again && !url.startsWith("/api/auth/")) {
-    if ((await fetch("/api/auth/me/")).status === 403) await signedInAgain();
+  // The sign-in screens only need the cookie: with no session there, /me answers 403 by design.
+  if (response.status === 403 && !again && url !== "/api/auth/me/") {
+    const signedOut = (await fetch("/api/auth/me/")).status === 403;
+    if (signedOut && !url.startsWith("/api/auth/")) await signedInAgain();
     return request(method, url, body, true, keepalive);
   }
   if (response.status === 204) return null;
@@ -38,7 +40,7 @@ async function request(method, url, body, again = false, keepalive = false) {
 function errorMessage(data, status) {
   if (!data) return `Erro ${status}.`;
   if (data.detail) return data.detail;
-  if (data.errors) return data.errors.join(" ");
+  if (data.errors) return data.errors.join(" ") || `Erro ${status}.`;
   return Object.values(data).flat().join(" ");
 }
 

@@ -105,6 +105,8 @@ D-030). Open Claude Code in this folder and type, for example:
 
 It writes `temas/<slug>/` (git-ignored) from sources it opened, checks it with
 `python scripts/theme.py check`, and saves it into use mode with `python scripts/theme.py push`.
+`push` signs in as the account that will own the theme: it reads `ATHENAS_USER` and
+`ATHENAS_PASSWORD` from the environment, or asks for them in the terminal.
 A subtopic already in the app is replaced only when its file is named after the folder,
 `push temas/<slug> --replace <file>`, and the app's copy is kept beside it as
 `<file>.app-<time>.md`.

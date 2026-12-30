@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import Cards from "./pages/Cards.jsx";
 import Closing from "./pages/Closing.jsx";
@@ -72,11 +72,13 @@ const QUESTION_PAGES = { simulados: MockExams, simulado: MockExam, desempenho: P
 function currentRoute() {
   const [path] = window.location.hash.replace("#/", "").split("?");
   const [key, id] = path.split("/");
-  if (key in SUBTOPIC_PAGES && /^\d+$/.test(id ?? "")) {
+  if (Object.hasOwn(SUBTOPIC_PAGES, key) && /^\d+$/.test(id ?? "")) {
     return { page: "biblioteca", Subpage: SUBTOPIC_PAGES[key], subtopic: Number(id), key };
   }
   if (Object.hasOwn(QUESTION_PAGES, key)) {
     const pageId = /^\d+$/.test(id ?? "") ? Number(id) : null;
+    // A simulado without its number is the list of them.
+    if (key === "simulado" && pageId === null) return { page: "questoes", Component: MockExams, key };
     return { page: "questoes", Component: QUESTION_PAGES[key], key: `${key}/${pageId}`, id: pageId };
   }
   // Closing the session (D-069) is reached from the study screens, never from the navigation.
@@ -108,8 +110,16 @@ function useSession() {
 // "#/acesso/<uid>/<token>": a first-access or recovery link (D-057), open with or without a session.
 const accessLink = () => window.location.hash.match(/^#\/acesso\/([^/]+)\/([^/?]+)$/);
 
+// Every tab shares one session cookie, so each says when it signed in or out: the others check who
+// it is now before the next click writes into someone else's account (DECISIONS.md D-091).
+const tabs = new BroadcastChannel("athenas:session");
+
 export default function App() {
-  const { user, setUser, ask } = useSession();
+  const { user, setUser: setSession, ask } = useSession();
+  const setUser = (account) => {
+    setSession(account);
+    tabs.postMessage("changed");
+  };
   // A link pasted into an open tab only changes the hash: render again to catch it.
   const [, setHash] = useState(window.location.hash);
   useEffect(() => {
@@ -127,7 +137,8 @@ export default function App() {
       window.history.replaceState(null, "", "/");
       setUser(account);
     };
-    return <Access uid={link[1]} token={link[2]} onSignedIn={signedIn} />;
+    // By token, so another link pasted into the same tab starts from its own check.
+    return <Access key={link[2]} uid={link[1]} token={link[2]} onSignedIn={signedIn} />;
   }
   if (user instanceof Error) {
     return (
@@ -149,6 +160,7 @@ export default function App() {
 // A full reload drops every screen's state, and the address goes with it: it can hold a search or
 // a name, so nothing of one account reaches the next.
 function startOver() {
+  tabs.postMessage("changed");
   window.history.replaceState(null, "", "/");
   window.location.reload();
 }
@@ -164,29 +176,45 @@ function SignedIn({ account }) {
     return () => window.removeEventListener("athenas:session-ended", onSessionEnded);
   }, []);
 
-  // Someone else may have signed in from another tab: this one would write into their account.
-  useEffect(() => {
-    const checkAccount = () => {
-      if (document.visibilityState !== "visible") return;
-      api.get("/api/auth/me/").then(
-        (user) => {
-          if (user.username !== account) startOver();
-        },
-        () => {},
-      );
-    };
-    document.addEventListener("visibilitychange", checkAccount);
-    return () => document.removeEventListener("visibilitychange", checkAccount);
-  }, [account]);
-
   // The requests refused meanwhile go again (api.js). Someone else gets a clean page instead.
+  const back = useCallback(
+    (user) => {
+      if (user.username !== account) startOver();
+      else {
+        setSessionEnded(false);
+        window.dispatchEvent(new Event("athenas:signed-in"));
+      }
+    },
+    [account],
+  );
   const onSignedInAgain = (user) => {
-    if (user.username !== account) startOver();
-    else {
-      setSessionEnded(false);
-      window.dispatchEvent(new Event("athenas:signed-in"));
-    }
+    tabs.postMessage("changed");
+    back(user);
   };
+
+  // Someone else may have signed in from another tab: this one would write into their account.
+  // Also when the same person came back there: this one's sign-in has nothing left to ask.
+  useEffect(() => {
+    const checkAccount = () =>
+      api.get("/api/auth/me/").then(back, (e) => e.status === 403 && setSessionEnded(true));
+    const onVisible = () => document.visibilityState === "visible" && checkAccount();
+    document.addEventListener("visibilitychange", onVisible);
+    tabs.addEventListener("message", checkAccount);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      tabs.removeEventListener("message", checkAccount);
+    };
+  }, [back]);
+
+  // The screens listen for their shortcuts on the window, which `inert` does not reach: a key
+  // pressed over the sign-in rated the card behind it. Caught first, it only does what the browser
+  // does with it (typing, Tab, Enter).
+  useEffect(() => {
+    if (!sessionEnded) return undefined;
+    const stop = (e) => e.stopPropagation();
+    window.addEventListener("keydown", stop, { capture: true });
+    return () => window.removeEventListener("keydown", stop, { capture: true });
+  }, [sessionEnded]);
 
   useEffect(() => {
     const refreshNav = () =>
