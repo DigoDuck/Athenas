@@ -83,6 +83,9 @@ class PracticeQuestion(models.Model):
     label = models.CharField(max_length=10)
     prompt = models.TextField()
     reference_answer = models.TextField(blank=True)
+    # The `Dica:` lines, in order (D-080). The database default lets code from before this column
+    # keep importing after a rollback.
+    hints = models.JSONField(default=list, db_default=[], blank=True)
     archived = models.BooleanField(default=False)
 
     class Meta:
@@ -205,7 +208,7 @@ class ReviewLog(models.Model):
 
 
 class DailyReviewQueue(models.Model):
-    """The largest capped queue offered on a Bahia day, for spec 4.11.3 (DECISIONS.md D-041)."""
+    """The largest capped queue offered on a person's day, for spec 4.11.3 (DECISIONS.md D-041)."""
 
     OWNER = "owner"
 
@@ -297,6 +300,10 @@ class ObjectiveQuestion(models.Model):
     statement = models.TextField()
     # The five texts of A to E, in order; empty for Certo ou Errado.
     options = models.JSONField(default=list, blank=True)
+    # One line on each of A to E, in order; empty for Certo ou Errado and for older questions.
+    # They give the key away, so only `questions.choice_note` hands one out (D-079).
+    # The database default lets code from before this column keep saving after a rollback.
+    option_notes = models.JSONField(default=list, db_default=[], blank=True)
     key = models.CharField(max_length=1)
     explanation = models.TextField()
     basis = models.TextField()

@@ -23,5 +23,6 @@ urlpatterns = [
     path("session/", views.SessionView.as_view()),
     path("session/closing/", views.SessionClosingView.as_view()),
     path("session/recall/", views.SessionRecallView.as_view()),
+    path("memory/", views.MemoryView.as_view()),
     path("", include(router.urls)),
 ]

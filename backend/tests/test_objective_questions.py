@@ -340,6 +340,66 @@ def test_answering_reveals_the_key_records_history_and_counts_as_a_day_of_use(cl
     assert timezone.localdate() in session_days(owner)
 
 
+def test_only_the_request_for_a_to_e_asks_for_a_line_per_option():
+    typed = {"discipline": "Biologia", "subject": "Fotossíntese", "board": ""}
+
+    choices, _ = questions.request_for(**typed, format="choices")
+    judged, _ = questions.request_for(**typed, format="true_false")
+
+    assert "uma linha curta para cada alternativa, na ordem das alternativas" in choices
+    assert "sem citar letras" in choices
+    assert "Comentários" not in judged and "linha curta" not in judged
+
+
+NOTES = ["Nota um.", "Nota dois.", "Nota três.", "Nota quatro.", "Nota cinco."]
+
+
+@pytest.mark.parametrize(
+    "fmt, changes, kept",
+    [
+        ("choices", {"comentarios": [f"  {n}\n" for n in NOTES]}, NOTES),
+        ("choices", {"comentarios": NOTES[:4]}, []),
+        ("choices", {"comentarios": [*NOTES, "Nota seis."]}, []),
+        ("choices", {"comentarios": [*NOTES[:4], "  "]}, []),
+        ("choices", {"comentarios": [*NOTES[:4], None]}, []),
+        ("choices", {"comentarios": [*NOTES[:4], "Nota\x00cinco."]}, []),
+        ("choices", {"comentarios": [*NOTES[:4], "Nota\ud800cinco."]}, []),
+        ("choices", {"comentarios": [*NOTES[:4], "Nota\udc00cinco."]}, []),
+        ("choices", {"comentarios": None}, []),
+        ("choices", {}, []),
+        ("true_false", {"alternativas": [], "gabarito": "C", "comentarios": NOTES}, []),
+    ],
+)
+def test_five_whole_lines_are_kept_and_bad_ones_never_cost_the_question(
+    client, key, claude, django_capture_on_commit_callbacks, fmt, changes, kept
+):
+    asked = question(**changes)
+    claude.outcomes.append(written([asked], [check(1, asked["gabarito"])]))
+
+    generate(client, django_capture_on_commit_callbacks, ASK | {"format": fmt})
+
+    saved = ObjectiveQuestion.objects.get()
+    assert (saved.status, saved.option_notes) == ("active", kept)
+
+
+def test_the_line_on_a_wrong_choice_comes_only_with_its_answer(client, owner):
+    q = make(owner, key="C", option_notes=NOTES)
+    before = make(owner, key="C")
+    judged = make(owner, format="true_false", options=[], key="E")
+
+    shown = client.get(f"/api/objective-questions/{q.id}/").json()
+    assert not {"option_notes", "choice_note"} & set(shown)
+    assert "Nota" not in json.dumps([shown, bank(client)])
+
+    wrong = answer(client, q.id, "B").json()
+    assert wrong["choice_note"] == "Nota dois."
+    # The other lines stay behind.
+    assert "option_notes" not in wrong and "Nota três." not in json.dumps(wrong)
+    assert answer(client, q.id, "C").json()["choice_note"] == ""
+    assert answer(client, before.id, "B").json()["choice_note"] == ""
+    assert answer(client, judged.id, "C").json()["choice_note"] == ""
+
+
 def test_an_answer_needs_a_letter_of_its_format_and_ends_one_event_once(client, owner):
     q = make(owner, format="true_false", options=[], key="E")
     event = send(client, "/api/events/", {"kind": "objective"}).json()["id"]
@@ -502,7 +562,7 @@ def api(monkeypatch):
 
 def test_the_check_never_sees_the_key_and_both_calls_are_billed(api):
     sent, outcomes = api
-    secret = question("D", explicacao="SEGREDO", base="FONTE SECRETA")
+    secret = question("D", explicacao="SEGREDO", base="FONTE SECRETA", comentarios=NOTES)
     outcomes.append(
         message(
             block("server_tool_use"),
@@ -521,15 +581,28 @@ def test_the_check_never_sees_the_key_and_both_calls_are_billed(api):
     assert result.checks == [check(1, "D")]
     tool = sent[0]["tools"][-1]
     assert (tool["name"], tool["strict"]) == ("registrar_questoes", True)
+    assert "comentarios" in tool["input_schema"]["properties"]["questoes"]["items"]["required"]
     asked = sent[1]["messages"][0]["content"]
     assert secret["enunciado"] in asked and "E) Cinco" in asked
     assert "SEGREDO" not in asked and "FONTE SECRETA" not in asked and "gabarito" not in asked
+    assert "Nota" not in asked and "comentarios" not in asked
     # One pass with no searches: caching it would only add the price of writing the cache.
     assert "tools" not in sent[1] and "cache_control" not in sent[1]
     assert sent[1]["output_config"]["format"]["type"] == "json_schema"
     assert sent[1]["output_config"]["effort"] == "high"
     # 1,000 and 2,000 tokens at the fallback's price, then at Opus 5.5's, and a search each.
     assert result.cost_usd == Decimal("0.065") + Decimal("0.054")
+
+
+def test_certo_ou_errado_has_no_lines_to_hand_over(api):
+    sent, outcomes = api
+    outcomes.append(message(tool_call([question("C", alternativas=[])]), stop_reason="tool_use"))
+    outcomes.append(message(block("text", json.dumps({"respostas": [check(1, "C")]}))))
+
+    ai.write_questions("pedido", "true_false")
+
+    fields = sent[0]["tools"][-1]["input_schema"]["properties"]["questoes"]["items"]["properties"]
+    assert "comentarios" not in fields and "explicacao" in fields
 
 
 def test_no_questions_or_an_unreadable_check_fail_with_what_was_spent(api):

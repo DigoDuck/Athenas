@@ -39,8 +39,17 @@ export default function Review() {
   const [loadError, setLoadError] = useState(null);
   // Counts ratings, so a card shown again after a rating is a new showing with a new event.
   const [round, setRound] = useState(0);
-  // Highest remaining count seen during this visit, used for calm session progress (never overdue totals).
-  const [sessionTotal, setSessionTotal] = useState(0);
+  // Cards of today's count rated or reported in this visit, for a calm session progress (never an
+  // overdue total). Not read off the count, which also moves for other reasons: it grows when a
+  // return session runs out of reviews (D-082), and what a lower cap or another tab takes from it
+  // was not done here. Added up when a reload arrives, in the same render as its queue, so the
+  // line never pairs one count with the other's total.
+  const [done, setDone] = useState(0);
+  // The cards of the count rated or reported since the last reload that arrived.
+  const rated = useRef(0);
+  // Numbers the reloads. An answer that is not from the latest one is dropped: arriving late, it
+  // would put back a queue whose first card was already rated.
+  const loads = useRef(0);
   const [studiedPending, setStudiedPending] = useState(0);
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
@@ -56,13 +65,19 @@ export default function Review() {
 
   const load = useCallback(() => {
     loadSummary();
+    const request = ++loads.current;
     return api.get("/api/reviews/today/").then(
       (data) => {
+        if (request !== loads.current) return;
+        const more = rated.current;
+        rated.current = 0;
         setQueue(data);
-        setSessionTotal((prev) => Math.max(prev, data.count ?? 0));
+        setDone((n) => n + more);
         setLoadError(null);
       },
-      setLoadError,
+      (error) => {
+        if (request === loads.current) setLoadError(error);
+      },
     );
   }, [loadSummary]);
 
@@ -71,6 +86,9 @@ export default function Review() {
   }, [load]);
 
   async function onRated() {
+    // The card shown is the first of the queue, and same-day repeats come first (D-022): it was
+    // one of today's count only when no repeat was ahead of it.
+    if (queue.cards.length === queue.count) rated.current += 1;
     notifyCountsChanged();
     await load();
     setRound((n) => n + 1);
@@ -86,10 +104,10 @@ export default function Review() {
           {queue && (
             <div className="reviews__progress">
               <p className="t-meta">Revisões de hoje: {queue.count}</p>
-              {sessionTotal > 0 && (
+              {done + queue.count > 0 && (
                 <ProgressBar
-                  value={Math.max(0, sessionTotal - queue.count)}
-                  max={sessionTotal}
+                  value={done}
+                  max={done + queue.count}
                   unit="concluídos nesta sessão"
                   label="Progresso das revisões de hoje"
                 />

@@ -2,7 +2,8 @@
 
 Written by the agent at Diogo's request (S6 thread); `tests/acceptance/` stays his. 51 is the new
 scenario docs/plan.md names for S6. The rules the spec leaves open are in DECISIONS.md D-026.
-The warm-up and `GET /api/session/` (D-066) are at the end, also written by the agent.
+The warm-up and `GET /api/session/` (D-066) are at the end, also written by the agent, and so are
+the cards a return session takes (D-078).
 """
 
 from datetime import datetime, timedelta
@@ -14,12 +15,19 @@ from activity.services import (
     complete_activity,
     in_return_session,
     open_home,
+    review_cap_today,
     session_state,
     start_activity,
 )
 from content.models import DailyReviewQueue, Flashcard
 from content.parser import parse_markdown
-from content.services import approve_card, import_content, rate_card
+from content.services import (
+    approve_card,
+    create_manual_card,
+    import_content,
+    rate_card,
+    review_queue,
+)
 from django.utils import timezone
 from organization.models import Area, Concept, Settings, Step, Subtopic, Track
 
@@ -62,8 +70,26 @@ def session_at(owner, when, kind=Kind.READING, subtopic=None, completed=True):
     return event
 
 
+def make_due(count, *, now):
+    """The first `count` cards, reviewed long ago and due by `now`, the most forgotten first."""
+    cards = list(Flashcard.objects.order_by("id")[:count])
+    for index, card in enumerate(cards):
+        # Two Good ratings 10 minutes apart take a new card out of learning.
+        at = now - timedelta(days=60 - index)
+        rate_card(card, "good", now=at, enable_fuzzing=False)
+        rate_card(card, "good", now=at + timedelta(minutes=10), enable_fuzzing=False)
+    return [card.id for card in cards]
+
+
+def queue_ids(owner, now):
+    """What Revisões gets at `now`, in a return session or not."""
+    cap = review_cap_today(owner, now=now)
+    return [card.id for card in review_queue(owner, now=now, return_cap=cap)]
+
+
 def test_12_last_session_on_monday_opening_on_friday_starts_a_return_session(owner, subtopic):
     session_at(owner, MONDAY, subtopic=subtopic)
+    make_due(10, now=FRIDAY)
     Track.objects.create(name="Back-end").steps.create(concept=subtopic.concept)
 
     home = open_home(owner, now=FRIDAY)
@@ -89,6 +115,7 @@ def test_14_reviews_done_in_the_return_session_count_toward_that_days_cap(owner,
     settings = Settings.load(owner)
     settings.review_cap = 8
     settings.save()
+    make_due(10, now=FRIDAY)
 
     cards = list(Flashcard.objects.order_by("id"))
     rate_card(cards[0], "good", now=FRIDAY, enable_fuzzing=False)
@@ -143,11 +170,126 @@ def test_51_opening_the_app_does_not_count_as_a_session(owner, subtopic):
 
 def test_the_review_screen_gets_at_most_5_cards_in_a_return_session(owner, subtopic, client):
     session_at(owner, timezone.now() - timedelta(days=4), subtopic=subtopic)
+    due = make_due(10, now=timezone.now())
 
     today = client.get("/api/reviews/today/").json()
 
+    assert [card["id"] for card in today["cards"]] == due[:4:-1]
+    assert client.get("/api/nav-summary/").json()["reviews_today"] == 5
+    assert client.get("/api/session/").json()["warmup"]["reviews"] == 5
     assert today["count"] == 5
     assert len(today["cards"]) == 5
+
+
+def test_a_return_session_takes_the_due_cards_most_likely_to_be_recalled(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    due = make_due(8, now=FRIDAY)
+    settings = Settings.load(owner)
+    settings.review_cap = 7
+    settings.save()
+
+    picked = queue_ids(owner, FRIDAY)
+    # The most recently reviewed first, and none of the two new cards.
+    assert picked == due[:2:-1]
+
+    for card in Flashcard.objects.filter(id__in=picked):
+        rate_card(card, "good", now=FRIDAY, enable_fuzzing=False)
+
+    # Over: the normal rule again, the most forgotten first, with 2 slots left of the cap of 7.
+    assert in_return_session(owner, now=FRIDAY) is False
+    assert queue_ids(owner, FRIDAY) == due[:2]
+
+
+def test_new_cards_wait_until_the_return_session_ends(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    due = make_due(2, now=FRIDAY)
+
+    assert queue_ids(owner, FRIDAY) == due[::-1]
+    assert open_home(owner, now=FRIDAY)["reviews_today"] == 2
+    assert DailyReviewQueue.objects.get().offered == 2
+
+    session_at(owner, FRIDAY, subtopic=subtopic)
+
+    new = Flashcard.objects.exclude(id__in=due).order_by("id").values_list("id", flat=True)
+    assert queue_ids(owner, FRIDAY) == [*new, *due]
+    assert open_home(owner, now=FRIDAY)["reviews_today"] == 10
+    assert DailyReviewQueue.objects.get().offered == 10
+
+
+def test_a_review_cap_below_5_is_the_cap_of_a_return_session_too(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    settings = Settings.load(owner)
+    settings.review_cap, settings.new_card_cap = 3, 3
+    settings.save()
+    due = make_due(8, now=FRIDAY)
+
+    picked = queue_ids(owner, FRIDAY)
+    assert picked == due[:4:-1]
+
+    for card in Flashcard.objects.filter(id__in=picked):
+        rate_card(card, "good", now=FRIDAY, enable_fuzzing=False)
+
+    # Five reviews will never come, and with the day's cap spent it holds nothing back (D-082).
+    assert in_return_session(owner, now=FRIDAY) is True
+    assert review_cap_today(owner, now=FRIDAY) is None
+    assert queue_ids(owner, FRIDAY) == []
+
+
+def test_a_card_missed_in_a_return_session_does_not_bring_its_hold_back(owner, subtopic):
+    session_at(owner, MONDAY, subtopic=subtopic)
+    (due,) = make_due(1, now=FRIDAY)
+    new = Flashcard.objects.exclude(id=due).order_by("id").values_list("id", flat=True)
+    assert queue_ids(owner, FRIDAY) == [due]
+
+    # Rated "Errei", it is due again within the hour: a same-day repeat, never one of the day's
+    # count (D-022), so it is not a review the return session still has to offer.
+    rate_card(Flashcard.objects.get(pk=due), "again", now=FRIDAY, enable_fuzzing=False)
+    later = FRIDAY + timedelta(hours=1)
+
+    assert review_cap_today(owner, now=later) is None
+    assert queue_ids(owner, later) == [due, *new]
+    assert open_home(owner, now=later)["reviews_today"] == 9
+
+
+def test_every_screen_follows_once_a_return_session_has_no_review_left(owner, subtopic, client):
+    now = timezone.now()
+    session_at(owner, now - timedelta(days=4), subtopic=subtopic)
+    track = Track.objects.create(owner=owner, name="Back-end")
+    Step.objects.create(track=track, concept=subtopic.concept)
+    # The only card due lives in another subtopic; the fixture's ten are new and wait (D-078).
+    other = Subtopic.objects.create(concept=subtopic.concept, name="Herança")
+    due = create_manual_card(front="Frente", back="Verso", subtopic=other)
+    for at in (now - timedelta(days=60), now - timedelta(days=60) + timedelta(minutes=10)):
+        rate_card(due, "good", now=at, enable_fuzzing=False)
+
+    def screens():
+        home = client.post("/api/home/", content_type="application/json").json()
+        marked = {s["id"] for s in client.get("/api/subtopics/").json() if s["has_cards_due"]}
+        review = client.get("/api/reviews/today/").json()
+        counts = [
+            home["reviews_today"],
+            client.get("/api/session/").json()["warmup"]["reviews"],
+            client.get("/api/nav-summary/").json()["reviews_today"],
+            review["count"],
+            # No card was rated "Errei", so Revisões holds exactly the cards it counts.
+            len(review["cards"]),
+        ]
+        return home, marked, counts
+
+    assert screens()[1:] == ({other.pk}, [1, 1, 1, 1, 1])
+
+    rate_card(due, "good", enable_fuzzing=False)
+
+    home, marked, counts = screens()
+    assert (marked, counts) == ({subtopic.pk}, [10, 10, 10, 10, 10])
+    # Início is still the return session's: the point where the person stopped, no next steps.
+    assert (home["return_session"], home["next_steps"], home["flagged_subtopics"]) == (True, [], [])
+    assert home["resume"] == {"action": "read", **home["last_stop"]}
+    assert client.get("/api/session/").json()["resume"] == home["resume"]
+
+    # Another activity ends the return session, and the steps it held are there (D-026).
+    session_at(owner, now, subtopic=subtopic)
+    assert client.post("/api/home/", content_type="application/json").json()["next_steps"]
 
 
 def test_home_leads_with_the_last_block_opened_and_each_tracks_next_step(owner, subtopic, client):
@@ -326,6 +468,7 @@ def test_without_reviews_the_session_goes_straight_to_the_focus_step(owner, subt
 
 def test_a_return_session_warms_up_with_5_cards_and_resumes_at_the_last_stop(owner, subtopic):
     session_at(owner, MONDAY, subtopic=subtopic)
+    make_due(10, now=FRIDAY)
     # Out of a return session this would hand over to the next subtopic.
     Subtopic.objects.create(concept=subtopic.concept, name="Herança")
     subtopic.study_status = Subtopic.StudyStatus.COMPLETED

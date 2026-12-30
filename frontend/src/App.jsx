@@ -7,6 +7,7 @@ import Home from "./pages/Home.jsx";
 import Library from "./pages/Library.jsx";
 import Access from "./pages/Access.jsx";
 import Login from "./pages/Login.jsx";
+import Memory from "./pages/Memory.jsx";
 import MockExam from "./pages/MockExam.jsx";
 import MockExams from "./pages/MockExams.jsx";
 import NewTheme from "./pages/NewTheme.jsx";
@@ -27,6 +28,7 @@ const PAGES = {
   roadmap: { label: "Roadmap", icon: "roadmap", Component: Roadmap },
   revisoes: { label: "Revisões", icon: "reviews", Component: Review },
   questoes: { label: "Questões", icon: "list", Component: Questions },
+  memoria: { label: "Memória", icon: "layers", Component: Memory },
   biblioteca: {
     label: "Biblioteca",
     icon: "library",
@@ -210,7 +212,13 @@ function SignedIn({ account }) {
     item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
 
-  const signOut = () => api.post("/api/auth/logout/").finally(startOver);
+  // A screen may still hold writes (Leitura's read marks, D-087): they go before the session ends.
+  const signOut = async () => {
+    const last = [];
+    window.dispatchEvent(new CustomEvent("athenas:signing-out", { detail: last }));
+    await Promise.allSettled(last);
+    api.post("/api/auth/logout/").finally(startOver);
+  };
 
   const shell = (
     <AppShell

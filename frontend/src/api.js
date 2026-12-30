@@ -9,19 +9,20 @@ const signedInAgain = () =>
     window.dispatchEvent(new Event("athenas:session-ended"));
   });
 
-async function request(method, url, body, again = false) {
+async function request(method, url, body, again = false, keepalive = false) {
   const headers = method === "GET" ? {} : { "X-CSRFToken": csrfToken() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(url, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    keepalive,
   });
   // A 403 did nothing on the server, so the same request goes again after the sign-in and nothing
   // written on the screen is lost. Asking /me first also renews a missing CSRF cookie.
   if (response.status === 403 && !again && !url.startsWith("/api/auth/")) {
     if ((await fetch("/api/auth/me/")).status === 403) await signedInAgain();
-    return request(method, url, body, true);
+    return request(method, url, body, true, keepalive);
   }
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
@@ -43,7 +44,8 @@ function errorMessage(data, status) {
 
 export const api = {
   get: (url) => request("GET", url),
-  post: (url, body) => request("POST", url, body ?? {}),
+  // `keepalive` lets a small write outlive the page (a reload, a closed tab).
+  post: (url, body, keepalive) => request("POST", url, body ?? {}, false, keepalive),
   put: (url, body) => request("PUT", url, body),
   patch: (url, body) => request("PATCH", url, body),
   delete: (url) => request("DELETE", url),

@@ -46,12 +46,16 @@ export function heroConfig(resume, hasSubtopics) {
         eyebrow: "Pronto para concluir",
         title: resume.subtopic_name,
         subtitle: resume.concept_name,
-        note: "Leitura e prática concluídas. Confirme a conclusão quando quiser avançar.",
+        note:
+          resume.completion_reason === "check"
+            ? "Suas respostas mostram que você já conhece o assunto. Confirme a conclusão quando quiser avançar."
+            : "Leitura e prática concluídas. Confirme a conclusão quando quiser avançar.",
         href: `#/pratica/${resume.subtopic}`,
         cta: "Revisar e concluir",
         step: `revisar e concluir ${resume.subtopic_name}`,
         skip: "Pular para a conclusão",
         canFocus: false,
+        pendingNotice: resume.pending_notice,
       };
     case "next":
     case "start_track":
@@ -147,7 +151,7 @@ export function warmupNote({ reviews, missed }) {
   return `${reviews === 1 ? "1 cartão" : `${reviews} cartões`} e ${toRedo(missed)}`;
 }
 
-// The questions missed on another day (D-067): the objective ones in Questões, an open one in
+// The questions back on their day (D-067, D-075): the objective ones in Questões, an open one in
 // Prática.
 export const REDO_HREF = "#/questoes?situacao=refazer";
 const missedHref = (next) =>

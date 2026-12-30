@@ -29,10 +29,9 @@ function writeDraft(account, text) {
   }
 }
 
-// The server's days are Bahia days (spec 3.3), so "tomorrow" is read there too.
-function dayInWords(day) {
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  if (day === tomorrow.toLocaleDateString("en-CA", { timeZone: "America/Bahia" })) return "amanhã";
+// The server knows the person's day (D-083), so it says whether the day of return is tomorrow.
+function dayInWords(day, tomorrow) {
+  if (tomorrow) return "amanhã";
   return new Date(`${day}T12:00:00`).toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
@@ -42,6 +41,9 @@ function dayInWords(day) {
 
 // With everything done the step would be looking for a new subject, which the closing never offers.
 const nextInWords = (next) => (next && next.action !== "all_done" ? heroConfig(next).step : null);
+
+// What the server says returns on that day (D-075).
+const RETURNS = { reviews: "suas revisões", questions: "questões para refazer" };
 
 export default function Closing({ account }) {
   const [closing, setClosing] = useState(null);
@@ -82,6 +84,13 @@ export default function Closing({ account }) {
           <section aria-labelledby="closing-title">
             <Stack gap={3}>
               <h2 id="closing-title">Por hoje está bom.</h2>
+              {closing.recovered_today > 0 && (
+                <p>
+                  {closing.recovered_today === 1
+                    ? "Hoje você acertou uma questão que tinha errado em outro dia."
+                    : `Hoje você acertou ${closing.recovered_today} questões que tinha errado em outro dia.`}
+                </p>
+              )}
               {(next || closing.return_day) && (
                 <dl className="closing__next">
                   {next && (
@@ -93,7 +102,11 @@ export default function Closing({ account }) {
                   {closing.return_day && (
                     <div>
                       <dt>Dia da volta</dt>
-                      <dd>{dayInWords(closing.return_day)}, com suas revisões</dd>
+                      <dd>
+                        {dayInWords(closing.return_day, closing.return_tomorrow)}, com{" "}
+                        {/* A server from before D-075 names no reason: its day was the cards'. */}
+                        {(closing.return_with ?? ["reviews"]).map((kind) => RETURNS[kind]).join(" e ")}
+                      </dd>
                     </div>
                   )}
                 </dl>

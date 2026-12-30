@@ -228,8 +228,8 @@ class ReviewTodayView(APIView):
     def get(self, request):
         # A return session offers at most 5 reviews; they count toward the day's cap (4.7).
         cap = review_cap_today(request.user)
-        cards = FlashcardSerializer(review_queue(request.user, cap=cap), many=True).data
-        return Response({"count": reviews_today(request.user, cap=cap), "cards": cards})
+        cards = FlashcardSerializer(review_queue(request.user, return_cap=cap), many=True).data
+        return Response({"count": reviews_today(request.user, return_cap=cap), "cards": cards})
 
 
 class NavSummaryView(APIView):
@@ -243,7 +243,7 @@ class NavSummaryView(APIView):
         ).count()
         return Response(
             {
-                "reviews_today": reviews_today_peek(request.user, cap=cap),
+                "reviews_today": reviews_today_peek(request.user, return_cap=cap),
                 "pending_cards": pending.count(),
                 "studied_pending_cards": studied_pending,
             }
