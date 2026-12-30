@@ -347,6 +347,12 @@ function Corrected({ item, total }) {
             <Icon name={item.counted && item.correct ? "check-circle" : "close"} size={24} />
             {verdict}
           </p>
+          {item.choice_note && (
+            <Stack gap={2}>
+              <h3 className="question__subtitle">Por que não é a {choice}</h3>
+              <Markdown text={item.choice_note} />
+            </Stack>
+          )}
           <details className="exam__details">
             <summary>Explicação e base</summary>
             <Stack gap={4}>

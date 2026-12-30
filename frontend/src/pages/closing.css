@@ -1,0 +1,61 @@
+/* Closing the session (D-069): one calm column on plain marble, short enough for one view. */
+.closing {
+  max-width: 46rem;
+}
+
+.closing__recall {
+  gap: var(--space-3);
+}
+
+.closing__recall .ui-field__label {
+  font-family: var(--font-display);
+  font-size: var(--text-section-title);
+  line-height: var(--leading-section-title);
+  color: var(--color-heading);
+}
+
+.closing__saved > .ui-icon {
+  color: var(--color-success);
+}
+
+/* Focused only so the keyboard follows the save; the words are the confirmation. */
+.closing__saved > p:focus {
+  outline: none;
+}
+
+.closing__next > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.closing__next > div:last-child {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.closing__next dt {
+  color: var(--color-text-muted);
+}
+
+.closing__next dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.closing__next dd::first-letter {
+  text-transform: uppercase;
+}
+
+/* The text of the quiet link lines up with the column, not its padding. */
+.closing__home {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+@media (max-width: 767px) {
+  .closing__next > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}

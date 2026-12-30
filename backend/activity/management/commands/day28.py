@@ -16,9 +16,9 @@ from activity.services import (
     day28_metric,
     first_sign_in,
     late_card_accuracy,
+    measured_days,
     open_to_start,
     reviews_done,
-    session_days,
     tester_metric,
 )
 
@@ -141,7 +141,7 @@ class Command(BaseCommand):
         parser.add_argument("--user", help="whose data to read (default: the only account)")
 
     def handle(self, *args, today=None, user=None, **options):
-        today = today or timezone.localdate()
+        today = today or timezone.localdate()  # Bahia day
         accounts = get_user_model().objects.order_by("id")
         owner = accounts.filter(username=user).first() if user else None
         if user and owner is None:
@@ -157,7 +157,7 @@ class Command(BaseCommand):
                 with connection.cursor() as cursor:
                     # One snapshot for every query, as the backup export takes (D-028).
                     cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-            days = session_days(owner)
+            days = measured_days(owner)
             if not tester:
                 metric = day28_metric(days, today=today)
             elif day_1 := first_sign_in(owner):

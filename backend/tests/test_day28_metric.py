@@ -188,7 +188,7 @@ def test_the_command_cannot_write(monkeypatch):
     def write_instead(owner):
         Area.objects.create(name="Programação")
 
-    monkeypatch.setattr("activity.management.commands.day28.session_days", write_instead)
+    monkeypatch.setattr("activity.management.commands.day28.measured_days", write_instead)
     with pytest.raises(DatabaseError, match="read-only transaction"):
         call_command("day28")
     assert not Area.objects.exists()

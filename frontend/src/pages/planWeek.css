@@ -1,0 +1,33 @@
+/* The plan and the week: their lines on Início's board and their groups in Configurações. */
+
+/* Words, not numbers: the field takes the sheet's width. */
+.settings__group .ui-input.plan-group__text {
+  max-width: none;
+}
+
+.plan-group__reminder {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+/* Beside its label on a wide board, and under it when the room is short. */
+.home-plan__text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.home-plan__invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.home-plan__error {
+  flex-basis: 100%;
+  scroll-margin-bottom: var(--space-6);
+  font-size: var(--text-meta);
+  color: var(--color-error);
+}

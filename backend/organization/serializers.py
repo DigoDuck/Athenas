@@ -1,8 +1,11 @@
-from django.db import transaction
+from zoneinfo import available_timezones
+
+from django.db import connection, transaction
 from django.db.models import Max
+from django.utils import timezone
 from rest_framework import serializers
 
-from . import services
+from . import days, plan, services
 from .models import Area, Concept, Settings, Step, Subtopic, Track
 from .owners import OwnedRelations
 
@@ -76,9 +79,15 @@ class SubtopicDetailSerializer(SubtopicSerializer):
 
     completion_suggested = serializers.SerializerMethodField()
     next_up = serializers.SerializerMethodField()
+    completion_reason = serializers.SerializerMethodField()
 
     class Meta(SubtopicSerializer.Meta):
-        fields = [*SubtopicSerializer.Meta.fields, "completion_suggested", "next_up"]
+        fields = [
+            *SubtopicSerializer.Meta.fields,
+            "completion_suggested",
+            "next_up",
+            "completion_reason",
+        ]
 
     def get_completion_suggested(self, subtopic):
         return services.completion_suggested(subtopic)
@@ -86,6 +95,9 @@ class SubtopicDetailSerializer(SubtopicSerializer):
     def get_next_up(self, subtopic):
         owner = self.context["request"].user if "request" in self.context else self.context["owner"]
         return services.next_for_subtopic(subtopic, owner)
+
+    def get_completion_reason(self, subtopic):
+        return services.completion_reason(subtopic)
 
 
 class StepSerializer(OwnedRelations, serializers.ModelSerializer):
@@ -143,6 +155,14 @@ def _bounds(low, high, message=None):
     }
 
 
+def _at_most(length):
+    return {"error_messages": {"max_length": f"Use até {length} caracteres."}}
+
+
+# Writing any of these answers the week's invitation: the person has just looked at the plan.
+PLAN_FIELDS = ("plan_cue", "plan_action", "plan_fallback", "plan_time", "weekly_goal_days")
+
+
 class SettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Settings
@@ -152,7 +172,12 @@ class SettingsSerializer(serializers.ModelSerializer):
             "desired_retention",
             "pomodoro_focus_minutes",
             "pomodoro_break_minutes",
+            "timezone",
+            "day_start_hour",
+            *PLAN_FIELDS,
+            "plan_answered_at",
         ]
+        read_only_fields = ["plan_answered_at"]
         # Bounds a typo cannot cross (DECISIONS.md D-037); the model keeps the wider ones.
         extra_kwargs = {
             "review_cap": _bounds(1, 200),
@@ -161,7 +186,40 @@ class SettingsSerializer(serializers.ModelSerializer):
             "desired_retention": _bounds(0.7, 0.97, "Use um valor entre 70%% e 97%%."),
             "pomodoro_focus_minutes": _bounds(1, 180),
             "pomodoro_break_minutes": _bounds(1, 60),
+            "day_start_hour": _bounds(0, 6),
+            "plan_cue": _at_most(120),
+            "plan_action": _at_most(120),
+            "plan_fallback": _at_most(160),
+            "plan_time": {
+                "format": "%H:%M",
+                "error_messages": {"invalid": "Use uma hora completa, como 07:30."},
+            },
+            "weekly_goal_days": _bounds(1, 7),
         }
+
+    def validate_timezone(self, value):
+        # A device says "Area/City" or UTC. Other names are in one system's list and not another's.
+        value = days.current_zone_name(value) if "/" in value or value == "UTC" else ""
+        # Python and PostgreSQL both turn instants into the person's days, each with its own list.
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1 FROM pg_timezone_names WHERE name = %s", [value])
+            known = cursor.fetchone() and value in available_timezones()
+        if not known:
+            raise serializers.ValidationError(
+                "O Athenas não reconhece este fuso horário. Recarregue a página para voltar ao "
+                "que estava salvo."
+            )
+        return value
+
+    # A part with no word in it says nothing: it is stored empty, so the sentence has no gap.
+    def validate_plan_cue(self, value):
+        return value if plan.cue_of(value) else ""
+
+    def validate_plan_action(self, value):
+        return value if plan.action_of(value) else ""
+
+    def validate_plan_fallback(self, value):
+        return value if plan.fallback_of(value) else ""
 
     def validate(self, attrs):
         # New cards take their slots inside the review cap (D-022), so a larger number does nothing.
@@ -171,4 +229,19 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"new_card_cap": "Use até o limite de revisões por dia, que já inclui os novos."}
             )
+        cue = attrs.get("plan_cue", self.instance.plan_cue)
+        action = attrs.get("plan_action", self.instance.plan_action)
+        if bool(cue) != bool(action):
+            gap = "plan_action" if cue else "plan_cue"
+            raise serializers.ValidationError(
+                {gap: "Complete a frase, ou deixe as duas partes vazias."}
+            )
         return attrs
+
+    def update(self, instance, validated_data):
+        if any(
+            validated_data.get(name, getattr(instance, name)) != getattr(instance, name)
+            for name in PLAN_FIELDS
+        ):
+            validated_data["plan_answered_at"] = timezone.now()
+        return super().update(instance, validated_data)

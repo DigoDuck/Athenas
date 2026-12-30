@@ -17,7 +17,10 @@ import {
   TextArea,
 } from "../ui/index.js";
 import { ActionError, toOptions } from "./forms.jsx";
+import SessionNext from "./SessionNext.jsx";
 import { notifyCountsChanged } from "./SubtopicHeader.jsx";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
+import { WHY } from "./why.js";
 import "./review.css";
 import "./study.css";
 
@@ -36,12 +39,22 @@ export default function Review() {
   const [loadError, setLoadError] = useState(null);
   // Counts ratings, so a card shown again after a rating is a new showing with a new event.
   const [round, setRound] = useState(0);
-  // Highest remaining count seen during this visit, used for calm session progress (never overdue totals).
-  const [sessionTotal, setSessionTotal] = useState(0);
+  // Cards of today's count rated or reported in this visit, for a calm session progress (never an
+  // overdue total). Not read off the count, which also moves for other reasons: it grows when a
+  // return session runs out of reviews (D-082), and what a lower cap or another tab takes from it
+  // was not done here. Added up when a reload arrives, in the same render as its queue, so the
+  // line never pairs one count with the other's total.
+  const [done, setDone] = useState(0);
+  // The cards of the count rated or reported since the last reload that arrived.
+  const rated = useRef(0);
+  // Numbers the reloads. An answer that is not from the latest one is dropped: arriving late, it
+  // would put back a queue whose first card was already rated.
+  const loads = useRef(0);
   const [studiedPending, setStudiedPending] = useState(0);
   const [creating, setCreating] = useState(false);
   // Kept here so the typed card survives closing the form.
   const [newCard, setNewCard] = useState({ front: "", back: "" });
+  const [focusMode, toggleFocusMode] = useFocusMode();
 
   const loadSummary = useCallback(() => {
     api.get("/api/nav-summary/").then(
@@ -52,13 +65,19 @@ export default function Review() {
 
   const load = useCallback(() => {
     loadSummary();
+    const request = ++loads.current;
     return api.get("/api/reviews/today/").then(
       (data) => {
+        if (request !== loads.current) return;
+        const more = rated.current;
+        rated.current = 0;
         setQueue(data);
-        setSessionTotal((prev) => Math.max(prev, data.count ?? 0));
+        setDone((n) => n + more);
         setLoadError(null);
       },
-      setLoadError,
+      (error) => {
+        if (request === loads.current) setLoadError(error);
+      },
     );
   }, [loadSummary]);
 
@@ -67,6 +86,9 @@ export default function Review() {
   }, [load]);
 
   async function onRated() {
+    // The card shown is the first of the queue, and same-day repeats come first (D-022): it was
+    // one of today's count only when no repeat was ahead of it.
+    if (queue.cards.length === queue.count) rated.current += 1;
     notifyCountsChanged();
     await load();
     setRound((n) => n + 1);
@@ -82,10 +104,10 @@ export default function Review() {
           {queue && (
             <div className="reviews__progress">
               <p className="t-meta">Revisões de hoje: {queue.count}</p>
-              {sessionTotal > 0 && (
+              {done + queue.count > 0 && (
                 <ProgressBar
-                  value={Math.max(0, sessionTotal - queue.count)}
-                  max={sessionTotal}
+                  value={done}
+                  max={done + queue.count}
                   unit="concluídos nesta sessão"
                   label="Progresso das revisões de hoje"
                 />
@@ -93,15 +115,18 @@ export default function Review() {
             </div>
           )}
         </Stack>
-        <Button
-          variant="secondary"
-          icon={creating ? "close" : "plus"}
-          aria-expanded={creating}
-          aria-controls={creating ? "novo-cartao-form" : undefined}
-          onClick={() => setCreating(!creating)}
-        >
-          {creating ? "Fechar novo cartão" : "Novo cartão"}
-        </Button>
+        <Inline gap={2}>
+          <Button
+            variant="secondary"
+            icon={creating ? "close" : "plus"}
+            aria-expanded={creating}
+            aria-controls={creating ? "novo-cartao-form" : undefined}
+            onClick={() => setCreating(!creating)}
+          >
+            {creating ? "Fechar novo cartão" : "Novo cartão"}
+          </Button>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
       </header>
       {/* Reloading under a card on screen could swap it for the new one and abandon its event. */}
       {creating && (
@@ -126,16 +151,21 @@ export default function Review() {
       ) : !queue ? (
         <p className="t-meta">Carregando…</p>
       ) : card ? (
-        <ReviewCard key={`${card.id}:${round}`} card={card} focusOnShow={round > 0} onRated={onRated} />
+        <ReviewCard key={`${card.id}:${round}`} card={card} firstOfVisit={round === 0} onRated={onRated} />
       ) : (
         <Panel raised as="div" className="reviews__empty">
           <Icon name="cards" size={56} />
           <p className="ui-state__title">Nenhum cartão para revisar agora.</p>
           <p className="ui-state__text">Os próximos aparecem aqui quando chegar a hora de revê-los.</p>
           <Inline gap={5} justify="center" className="reviews__empty-actions">
-            <Button href="#/inicio" iconEnd="arrow-right">
-              Voltar ao estudo
-            </Button>
+            <SessionNext
+              skip={["reviews"]}
+              fallback={
+                <Button href="#/inicio" iconEnd="arrow-right">
+                  Voltar ao estudo
+                </Button>
+              }
+            />
             <Button variant="secondary" icon="refresh" onClick={load}>
               Procurar de novo
             </Button>
@@ -169,7 +199,7 @@ export default function Review() {
   );
 }
 
-function ReviewCard({ card, focusOnShow, onRated }) {
+function ReviewCard({ card, firstOfVisit, onRated }) {
   const [currentCard, setCurrentCard] = useState(card);
   const [event, setEvent] = useState(null);
   const [revealed, setRevealed] = useState(false);
@@ -201,8 +231,8 @@ function ReviewCard({ card, focusOnShow, onRated }) {
     if (started.current) return;
     started.current = true;
     start();
-    if (focusOnShow) front.current?.focus();
-  }, [start, focusOnShow]);
+    if (!firstOfVisit) front.current?.focus();
+  }, [start, firstOfVisit]);
 
   useEffect(() => {
     if (revealed) back.current?.focus();
@@ -349,6 +379,9 @@ function ReviewCard({ card, focusOnShow, onRated }) {
                   </Button>
                 ))}
               </Inline>
+              <p className="t-meta">
+                Parcial é para quando você lembrou com esforço. Se faltou o essencial, marque Errei.
+              </p>
             </fieldset>
             {mode === "edit" ? (
               <Stack
@@ -472,6 +505,7 @@ function ReviewCard({ card, focusOnShow, onRated }) {
           </>
         ) : (
           <div className="review__assess">
+            {firstOfVisit && <p className="t-meta">{WHY.review}</p>}
             <Button onClick={() => setRevealed(true)}>
               Mostrar resposta <kbd>Espaço</kbd>
             </Button>
