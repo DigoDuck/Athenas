@@ -890,9 +890,14 @@ details[open] > .study__tool-summary > .study__chevron {
     zoom: 1.2;
   }
 
-  /* Questões has its filters over the question: it gets wider first, to keep the answers in view. */
+  /* Questões has its filters over the question: it gets wider, and what is above it shorter, so the
+     answers and "Responder" stay in view. */
   [data-focus-mode="on"] .ui-shell__content:has(.questions) {
-    max-width: 110rem;
+    max-width: 130rem;
+  }
+
+  [data-focus-mode="on"] .questions__intro {
+    max-width: none;
   }
 
   [data-focus-mode="on"] :is(.study__outline-nav, .study__tools) {
@@ -927,7 +932,7 @@ details[open] > .study__tool-summary > .study__chevron {
   }
 
   [data-focus-mode="on"] .ui-shell__content:has(.questions) {
-    zoom: 1.3;
+    zoom: 1.1;
   }
 
   [data-focus-mode="on"] :is(.study__outline-nav, .study__tools) {

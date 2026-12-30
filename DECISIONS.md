@@ -3283,7 +3283,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     holds larger type instead of longer lines. "A-" and "A+" still apply on top.
   - Prática and Revisões grow the same way, 1.2 times from 1700 px, then 1.4 and 1.5 from 2300 px.
   - Questões has its filters over the question, so growing would push the answers out of view: it
-    gets wider from 1700 px and grows, 1.3 times, only from 2300 px.
+    gets wider from 1700 px and grows only 1.1 times from 2300 px.
   - Entering and leaving focus mode keeps the line at the top of the window where it was.
   - "Sair do foco" shows beside the outline only once the header's button has scrolled away. The two
     used to appear together.
