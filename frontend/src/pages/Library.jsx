@@ -515,7 +515,8 @@ function Concept({
                                   aria-pressed={contentOf === s.id}
                                   onClick={() => {
                                     close();
-                                    onContent(contentOf === s.id ? null : s.id);
+                                    if (contentOf === s.id) onCloseContent();
+                                    else onContent(s.id);
                                   }}
                                 >
                                   <Icon name="file-text" size={18} />

@@ -6,8 +6,8 @@ import re
 from collections import Counter
 from datetime import timedelta
 
-from django.db import transaction
-from django.db.models import Case, Count, Max, OuterRef, Q, Subquery, Value, When
+from django.db import IntegrityError, transaction
+from django.db.models import Case, Count, F, Max, OuterRef, Q, Subquery, Value, When
 from django.utils import timezone
 from organization.days import day_in_sql, day_of
 from organization.models import Area, Concept
@@ -35,6 +35,7 @@ RIGHT, PARTIAL, MISS = range(3)  # what a day's answers amount to: the worst of 
 FIRM_DAYS = 3  # right days that make an item firm, in D-076 and on the memory panel (D-086)
 OBJECTIVE, OPEN = range(2)  # at the same step and return day, objective questions come first
 WHOLE_BANK = "Todo o banco"
+TAKEN = "Já existe um caderno com este nome."
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
     ObjectiveQuestion.Format.CHOICES: "cinco alternativas (A a E), só uma correta",
@@ -89,9 +90,9 @@ def save(job, result) -> str:
     check answered with the key go to the bank. Returns the line the screen shows."""
     params = job.params
     area = Area.objects.filter(owner=job.owner, name__iexact=params["discipline"]).first()
-    area = area or Area.objects.create(owner=job.owner, name=params["discipline"])
+    area = area or Area.objects.get_or_create(owner=job.owner, name=params["discipline"])[0]
     concept = Concept.objects.filter(area=area, name__iexact=params["subject"]).first()
-    concept = concept or Concept.objects.create(area=area, name=params["subject"])
+    concept = concept or Concept.objects.get_or_create(area=area, name=params["subject"])[0]
     checks = {c.get("numero"): c for c in result.checks}
     rows = []
     for number, q in enumerate(result.questions, 1):
@@ -116,6 +117,9 @@ def save(job, result) -> str:
         if problem or row.check_answer != row.key:
             row.status = ObjectiveQuestion.Status.DISCARDED
             row.check_note = problem or row.check_note or "A checagem não respondeu esta questão."
+            # Cut to their columns only now, so "Certo" is never read as a valid "C": one bad row
+            # would take the whole paid batch with it.
+            row.key, row.difficulty = row.key[:1], row.difficulty[:7]
         rows.append(row)
     ObjectiveQuestion.objects.bulk_create(rows)
     kept = sum(r.status == ObjectiveQuestion.Status.ACTIVE for r in rows)
@@ -429,15 +433,18 @@ def performance(owner, *, now=None) -> dict:
 def save_collection(owner, *, name, **filters) -> QuestionCollection:
     """Freezes the questions the filters show now under a name (D-056)."""
     if owned(QuestionCollection.objects.filter(name__iexact=name), owner).exists():
-        raise ValueError("Já existe um caderno com este nome.")
+        raise ValueError(TAKEN)
     ids = list(bank(owner, **filters).values_list("id", flat=True)[:COLLECTION_MAX])
     if not ids:
         raise ValueError("Nenhuma questão com estes filtros para guardar.")
-    with transaction.atomic():
-        collection = QuestionCollection.objects.create(owner=owner, name=name)
-        QuestionCollectionItem.objects.bulk_create(
-            QuestionCollectionItem(collection=collection, question_id=pk) for pk in ids
-        )
+    try:
+        with transaction.atomic():
+            collection = QuestionCollection.objects.create(owner=owner, name=name)
+            QuestionCollectionItem.objects.bulk_create(
+                QuestionCollectionItem(collection=collection, question_id=pk) for pk in ids
+            )
+    except IntegrityError as error:  # a second click saved it since the check above
+        raise ValueError(TAKEN) from error
     return collection
 
 
@@ -470,10 +477,24 @@ def start_exam(owner, *, size, collection=None, time_limit=None, now=None) -> Mo
     return exam
 
 
-def exam_result(items) -> dict:
+# An item of a finished simulado that does not count: its question left the bank before the end,
+# whether it was marked (so no answer was kept) or blank. `item_counts` is the same rule in Python.
+DROPPED = Q(items__answer=None) & (
+    ~Q(items__choice="") | Q(items__question__reported_at__lte=F("finished_at"))
+)
+
+
+def item_counts(item, finished_at) -> bool:
+    if item.answer_id:
+        return True
+    reported_at = item.question.reported_at
+    return not item.choice and (reported_at is None or reported_at > finished_at)
+
+
+def exam_result(items, finished_at) -> dict:
     """Right answers over the questions that count, in all and per discipline. A blank counts
     as wrong; a question taken out of the bank before the end does not count."""
-    counted = [i for i in items if i.answer_id or not i.choice]
+    counted = [i for i in items if item_counts(i, finished_at)]
     groups = {}
     for item in counted:
         area = item.question.concept.area

@@ -56,6 +56,11 @@ class ThrottledBackend(ModelBackend):
         return None
 
 
+def _body(request):
+    """The JSON object sent, or an empty one for a list, a number or null."""
+    return request.data if isinstance(request.data, dict) else {}
+
+
 @ensure_csrf_cookie
 @api_view(["GET"])
 @permission_classes([AllowAny])
@@ -71,12 +76,11 @@ def me(request):
 def login_view(request):
     # DRF only checks CSRF for a signed-in session; a login form needs it too (login CSRF).
     SessionAuthentication().enforce_csrf(request)
-    username = str(request.data.get("username", ""))
+    data = _body(request)
+    username = str(data.get("username", ""))
     if locked(username):
         return Response({"detail": TOO_MANY}, status=429)
-    user = authenticate(
-        request._request, username=username, password=str(request.data.get("password", ""))
-    )
+    user = authenticate(request._request, username=username, password=str(data.get("password", "")))
     if user is None:
         return Response({"detail": "Usuário ou senha incorretos."}, status=400)
     login(request._request, user)
@@ -117,12 +121,13 @@ def access_view(request):
     POST, so the token travels in the body and stays out of the access logs.
     """
     SessionAuthentication().enforce_csrf(request)
-    user = _link_user(request.data.get("uid", ""), request.data.get("token", ""))
+    data = _body(request)
+    user = _link_user(data.get("uid", ""), data.get("token", ""))
     if user is None:
         return Response({"detail": "Este link não vale mais. Peça um novo ao Diogo."}, status=400)
-    if "password" not in request.data:
+    if "password" not in data:
         return Response({"username": user.get_username()})
-    password = str(request.data["password"])
+    password = str(data["password"])
     try:
         validate_password(password, user)
     except ValidationError as error:

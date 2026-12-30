@@ -88,6 +88,15 @@
     background-color var(--motion-duration) var(--motion-easing);
 }
 
+/* Certo ou Errado has no letter, so it has no column for one. */
+.question__options[data-format="true_false"] .question__option {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.question__options[data-format="true_false"] .question__mark {
+  grid-column: 2;
+}
+
 .question__option:hover {
   border-color: var(--color-control-border);
 }

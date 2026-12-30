@@ -151,7 +151,13 @@ export default function Review() {
       ) : !queue ? (
         <p className="t-meta">Carregando…</p>
       ) : card ? (
-        <ReviewCard key={`${card.id}:${round}`} card={card} firstOfVisit={round === 0} onRated={onRated} />
+        <ReviewCard
+          key={`${card.id}:${round}`}
+          card={card}
+          firstOfVisit={round === 0}
+          creating={creating}
+          onRated={onRated}
+        />
       ) : (
         <Panel raised as="div" className="reviews__empty">
           <Icon name="cards" size={56} />
@@ -199,7 +205,7 @@ export default function Review() {
   );
 }
 
-function ReviewCard({ card, firstOfVisit, onRated }) {
+function ReviewCard({ card, firstOfVisit, creating, onRated }) {
   const [currentCard, setCurrentCard] = useState(card);
   const [event, setEvent] = useState(null);
   const [revealed, setRevealed] = useState(false);
@@ -209,6 +215,8 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
   const [note, setNote] = useState("");
   const [editDraft, setEditDraft] = useState({ front: card.front, back: card.back });
   const [editErrors, setEditErrors] = useState({});
+  // A card form is open on this screen, so nothing is rated, by click or by key (D-060).
+  const writing = creating || mode !== null;
   const front = useRef(null);
   const back = useRef(null);
   const reportButton = useRef(null);
@@ -241,7 +249,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
   const rate = useCallback(
     async (rating) => {
       // Rating brings the next card, and the text in an open form would go with this one.
-      if (!event || busy !== null || mode !== null) return;
+      if (!event || busy !== null || writing) return;
       setBusy(rating);
       setError(null);
       try {
@@ -255,7 +263,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
       }
       setBusy(null);
     },
-    [event, busy, mode, currentCard.id, onRated],
+    [event, busy, writing, currentCard.id, onRated],
   );
 
   // "Reportar erro" (D-048): the card leaves this person's review until its text changes.
@@ -362,8 +370,12 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
             </div>
             <fieldset className="review__assess">
               <legend>Como foi?</legend>
-              {mode !== null && (
-                <p className="t-meta">Salve ou cancele o que está aberto abaixo antes de avaliar.</p>
+              {writing && (
+                <p className="t-meta">
+                  {mode !== null
+                    ? "Salve ou cancele o que está aberto abaixo antes de avaliar."
+                    : "Feche o novo cartão antes de avaliar. O que você escreveu fica guardado."}
+                </p>
               )}
               <Inline gap={3}>
                 {RATINGS.map((r) => (
@@ -372,7 +384,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
                     variant="secondary"
                     icon={r.icon}
                     loading={busy === r.value}
-                    disabled={!event || mode !== null || (busy !== null && busy !== r.value)}
+                    disabled={!event || writing || (busy !== null && busy !== r.value)}
                     onClick={() => rate(r.value)}
                   >
                     {r.label} <kbd>{r.key}</kbd>
@@ -422,6 +434,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
                   </Button>
                   <Button
                     variant="tertiary"
+                    disabled={busy === "edit"}
                     onClick={() => {
                       flushSync(() => setMode(null));
                       editButton.current?.focus();
@@ -454,6 +467,7 @@ function ReviewCard({ card, firstOfVisit, onRated }) {
                   </Button>
                   <Button
                     variant="tertiary"
+                    disabled={busy === "report"}
                     onClick={() => {
                       // Back to the button that opened it, so keyboard users keep their place.
                       flushSync(() => setMode(null));
@@ -557,7 +571,15 @@ function ManualCardForm({ text, onText, onCreated }) {
   }, [loadLists]);
 
   if (!lists) {
-    return listError ? <ActionError>{`Não foi possível carregar os conceitos. ${listError}`}</ActionError> : null;
+    return listError ? (
+      <StateMessage
+        kind="error"
+        title="Não foi possível carregar os conceitos."
+        action={<Button onClick={loadLists}>Tentar novamente</Button>}
+      >
+        {listError}
+      </StateMessage>
+    ) : null;
   }
 
   const [areas, concepts, subtopics] = lists;

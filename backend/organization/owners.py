@@ -19,6 +19,8 @@ from rest_framework import serializers
 
 def owned(queryset, owner):
     """`queryset` cut to `owner`'s rows; a card reaches its owner by subtopic or by concept."""
+    if owner is None:
+        return queryset.none()  # a card's unused path is null, so None would match every card
     paths = queryset.model.OWNER
     query = Q()
     for path in (paths,) if isinstance(paths, str) else paths:

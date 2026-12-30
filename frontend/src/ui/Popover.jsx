@@ -15,7 +15,7 @@ export default function Popover({ trigger, label, align = "start", className = "
     if (!open) return;
     // The current item when there is one, so the list opens where the reader is.
     const panel = root.current.querySelector(".ui-popover__panel");
-    (panel.querySelector("[aria-current]") ?? panel.querySelector("button, a, select, input"))?.focus();
+    (panel.querySelector("[aria-current]") ?? panel.querySelector(":is(button, a, select, input):not(:disabled)"))?.focus();
     function onPointerDown(e) {
       if (!root.current.contains(e.target)) setOpen(false);
     }

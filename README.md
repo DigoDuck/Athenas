@@ -14,6 +14,7 @@ Hot reload, own database and volume (`athenas-dev`).
 make dev-up      # frontend on http://127.0.0.1:5470, API on http://127.0.0.1:8471
 make dev-down
 make lint        # ruff + eslint, inside containers
+make check       # Markdown self-check, frontend build, missing migrations
 make test        # pytest against the dev Postgres
 ```
 
@@ -105,6 +106,8 @@ D-030). Open Claude Code in this folder and type, for example:
 
 It writes `temas/<slug>/` (git-ignored) from sources it opened, checks it with
 `python scripts/theme.py check`, and saves it into use mode with `python scripts/theme.py push`.
+`push` signs in as the account that will own the theme: it reads `ATHENAS_USER` and
+`ATHENAS_PASSWORD` from the environment, or asks for them in the terminal.
 A subtopic already in the app is replaced only when its file is named after the folder,
 `push temas/<slug> --replace <file>`, and the app's copy is kept beside it as
 `<file>.app-<time>.md`.
