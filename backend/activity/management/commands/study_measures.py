@@ -10,7 +10,7 @@ from content.questions import redo_measures
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
-from django.utils import timezone
+from organization.days import day_of
 
 
 def report(measures, today):
@@ -37,12 +37,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            "--today", type=date.fromisoformat, help="Bahia date to read on (default: today)"
+            "--today", type=date.fromisoformat, help="date to read on (default: the person's today)"
         )
         parser.add_argument("--user", help="whose data to read (default: the only account)")
 
     def handle(self, *args, today=None, user=None, **options):
-        today = today or timezone.localdate()
         accounts = get_user_model().objects.order_by("id")
         owner = accounts.filter(username=user).first() if user else None
         if user and owner is None:
@@ -51,6 +50,7 @@ class Command(BaseCommand):
             if accounts.count() > 1:
                 raise CommandError("More than one account: name one with --user.")
             owner = accounts.first()
+        today = today or day_of(owner)
         outermost = not connection.in_atomic_block
         with transaction.atomic():
             if outermost:  # inside a test's transaction it would stay read-only after this

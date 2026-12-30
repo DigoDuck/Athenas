@@ -53,7 +53,8 @@ screen, which imports a pasted AI answer, `DECISIONS.md` D-040), history-based
 recommendations (except the questions that return in the warm-up on set days, 4.5.5,
 `DECISIONS.md` D-067 and D-075), mobile screens, deploy, login, drag-to-reorder, prerequisite
 graphs, configurable completion criteria, rich text editor, restore through the UI, metrics
-dashboard, folders deeper than three levels, multi-user. Any change to this list needs Diogo's ok.
+dashboard (except the memory panel, 4.12, `DECISIONS.md` D-086), folders deeper than three levels,
+multi-user. Any change to this list needs Diogo's ok.
 `DECISIONS.md` D-042 (2026-10-30) moves some of these items into the next phase, a hosted
 Athenas for three testers; `docs/plan-testers.md` orders that work.
 
@@ -170,8 +171,10 @@ closing the session (4.5.6). Never edited or deleted by the app. It is not an ac
 never makes a session (`DECISIONS.md` D-069).
 
 **Settings**: daily review cap (default 20), daily new card cap (default 5), desired retention
-(default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations. The backup
-folders live in `.env.use`, not here (`DECISIONS.md` D-019).
+(default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations, the person's
+time zone and the hour their day turns (3.3, item 4), their plan with its optional hour, when
+the weekly invitation was last answered (4.5, items 7 and 8) and the optional weekly goal (4.5,
+item 9). The backup folders live in `.env.use`, not here (`DECISIONS.md` D-019).
 
 ### 3.3 Invariants
 
@@ -180,9 +183,12 @@ folders live in `.env.use`, not here (`DECISIONS.md` D-019).
    `C` label.
 3. A pending, suspended or rejected card is never shown in a review session and never
    counted in "reviews today".
-4. Py-FSRS works in UTC. Every "day" in the product (caps, return session, measurement)
-   is a calendar day in `America/Bahia` (UTC-3, no daylight saving) `[R7]`, starting at
-   midnight `[Q9]`.
+4. Py-FSRS works in UTC. Every "day" in the product (caps, return session, questions that
+   return, Desempenho, runs of "Gerar com IA") is the person's: a calendar day in their time
+   zone that turns at an hour they choose, from midnight to 6h, both in Configurações. Until
+   they change it, it is the day of `America/Bahia` (UTC-3, no daylight saving) `[R7]`, starting
+   at midnight `[Q9]`. Past days are read by the current choice. The measurement (4.11) keeps the
+   Bahia day at midnight for everyone (`DECISIONS.md` D-083).
 5. Rating or editing a card never erases its review history. Editing question text never
    erases its attempts `[C2]`.
 
@@ -288,8 +294,9 @@ image is a line of its own,
 3. Completing a step ends that study cycle. Reviews stay available afterwards `[briefing]`.
 4. Configurable completion criteria are out of scope `[V1]`, so v1 has fixed suggestion
    criteria `[Q3]`:
-   - A subtopic is suggested complete when all its blocks were read and it has at least one
-     attempt rated right or partial.
+   - A subtopic is suggested complete when it has blocks and at least one attempt rated right or
+     partial, and either all its blocks were read or its check before reading was passed
+     (section 4.8, item 5; `DECISIONS.md` D-087).
    - A concept is complete when all its subtopics are complete.
 5. A subtopic moves from not started to in progress when its first block is opened `[Q4]`.
 6. A concept's status is derived from its subtopics `[Q4]`: not started while all are not
@@ -309,11 +316,13 @@ image is a line of its own,
 
    "Continue where I stopped" is taken from the subtopic Diogo last read (D-052). While some
    block is unread, it resumes reading at the last block he was on. Once every block is read,
-   it points to Prática, or to confirming completion when 4.4.4 allows it. A completed
-   subtopic hands over to the next subtopic still to finish in its concept, then along its
-   track, where a next concept with no subtopic yet is offered for preparing; then to the next
-   step of any track, any other subtopic still to finish, any track concept still to prepare,
-   or its pending cards. Below come the next suggested step and "revisões de hoje: N" `[R2]`.
+   it points to Prática, or to confirming completion when 4.4.4 allows it. A passed check (4.8,
+   item 5) leads to confirming completion even with blocks unread, also when the subtopic is only
+   the next one to start or the first of a track (D-087). A completed subtopic hands over to the
+   next subtopic still to finish in its concept, then along its track, where a next concept with
+   no subtopic yet is offered for preparing; then to the next step of any track, any other
+   subtopic still to finish, any track concept still to prepare, or its pending cards. Below come
+   the next suggested step and "revisões de hoje: N" `[R2]`.
 
    On a day with an activity completed, Leitura and Prática of a completed subtopic lead with
    closing the session (4.5.6), and the next subtopic stays one touch away (D-069). The exception
@@ -345,6 +354,24 @@ image is a line of its own,
    Início and the end of a step offer it only when an activity was completed today. Outside a
    completed subtopic (item 2), the end of a step makes it the step itself only when no step of the
    session is left.
+7. The person can write a plan in Configurações, "Depois de [rotina], abro [o quê]", with an
+   optional plan B (D-084). Início shows it as one quiet sentence with a link to change it. It is a
+   cue: nothing checks whether it was followed, and no text says so. Once a week (Monday to Sunday
+   of the person's days), until it is answered, Início invites the person to keep the plan or
+   change it, to keep things as they are when there is a goal and no plan, or to write a plan
+   when there is neither. Keeping, changing or "agora não" answers it until the next week, and so
+   does saving a change to the plan or the goal. It never shows before the first study, nor on a
+   day that comes after 3 or more full days without study, even once that day's return session
+   ended.
+8. When the plan has an hour, Configurações offers its reminder as a calendar file: one event a
+   day at that hour, on the clock of the device, kept in the person's own calendar (D-084). The app
+   sends no reminder and does not know whether that one rang.
+9. The person can choose how many days to study in a week, from 1 to 7, or no goal, the default
+   (D-085). With a goal, Início says the days of study done this week and the goal; once it is
+   reached, that the other days are slack; and once it is out of reach, only the days done. A week
+   with no study shows no number. The days studied since the beginning may show beside it and never
+   go back to zero. No text says a goal was missed, nothing is said about the week that ended, and
+   nothing counts weeks in a row.
 
 ### 4.6 Review scheduling (Py-FSRS)
 
@@ -370,14 +397,15 @@ image is a line of its own,
 
 After 3 or more days without a session, the app opens a return session: the point where Diogo
 stopped and at most 5 reviews: the due cards most likely to be recalled, with no new card
-(D-078). With fewer than 5 due, it has only those. No text mentions the absence `[R4]`. The
+(D-078). With fewer than 5 due, it has only those. No text mentions the absence `[R4]`. The plan,
+the week and the weekly invitation (4.5.7 to 4.5.9) do not show in it (D-084, D-085). The
 questions to redo (4.5.5) and the new cards wait while it has a review left, because finishing a
 question would end it (D-026, D-067). With no review left, from the start or after the last one,
 they show within the normal caps (D-082).
 
-"3 or more days without a session" means at least 3 full Bahia calendar days with no completed
-activity between the last day with a session and today. Example: last session on Monday, the
-return session opens from Friday on.
+"3 or more days without a session" means at least 3 full days of the person (3.3, item 4,
+D-083) with no completed activity between the last day with a session and today. Example: last
+session on Monday, the return session opens from Friday on.
 
 After the return session, the normal caps and order (4.6) apply for the rest of the day, and the
 return session's reviews count toward them `[Q15]`.
@@ -406,6 +434,13 @@ return session's reviews count toward them `[Q15]`.
    (`DECISIONS.md` D-068).
 4. Interrupting any activity does not lose progress `[briefing]`: a draft answer and the
    current block survive closing the browser.
+5. While no block of a subtopic was read, Study offers a check, "Já conheço isto": the first
+   three questions Practice offers, or two when there are only two, answered from memory, one at a
+   time and with no hints. It is passed when the first attempt at each one was rated right and came
+   before the first block was read through; partial does not pass. It stops at the first answer
+   that is not right and leads to the reading. A passed check stands in for the reading in the
+   suggestion of section 4.4, item 4. It is read from the attempts each time, never stored, and
+   reading stays available (`DECISIONS.md` D-087).
 
 ### 4.9 Pomodoro
 
@@ -429,7 +464,8 @@ blocks studying and never competes visually with the content.
 1. Session events are recorded for every activity. There is no screen for them in v1.
 2. Primary success metric `[D10]`: at least 3 distinct days with a completed activity, in at
    least 3 of 4 blocks of 7 consecutive days counted from day 1, in Bahia time. Several sessions
-   on the same day count once.
+   on the same day count once. The days here and in item 3 are Bahia days from midnight for
+   everyone, whatever the person's own day is (`DECISIONS.md` D-083).
 3. Support metrics: time between opening the app and starting an activity; fraction of the
    day's reviews done; accuracy on cards from concepts completed more than 14 days earlier.
 4. Day 28: a verdict written in `DECISIONS.md` with, in this order, the numbers per block, the
@@ -438,6 +474,26 @@ blocks studying and never competes visually with the content.
 5. Day 1 is the first day use mode runs a release that passes the M1 gate of `docs/plan.md`,
    with at least one concept registered (`DECISIONS.md` D-016). Its date is recorded in
    `DECISIONS.md` when it happens.
+
+### 4.12 Memory panel
+
+"Memória", in the main navigation, shows what stayed from studying (`DECISIONS.md` D-086). It only
+reads.
+
+1. Three numbers, none of them cut by a calendar:
+   - Firm items: questions and cards right on three or more different days. Several right answers
+     on one day count as one day. A question's day counts by its worst answer, and a guess or a
+     partial is not right (`DECISIONS.md` D-075, D-076). A card's day counts by its first rating,
+     and partial counts as recalled. Only questions still offered and active cards count.
+   - Completed subtopics, with the concepts whose subtopics are all completed.
+   - Days of study: days with a completed activity, since the first one, which is named.
+2. Under them, one row per area with its firm items and completed subtopics, by name, never by size.
+   A number still at zero is not shown, and a new account sees a sentence instead of the numbers.
+3. A number goes down only by something the person does, such as reopening a subtopic, archiving or
+   reporting a question or suspending a card, never because time passed.
+4. The page never has a chart, a map or row of days, a streak, a percentage, a goal, a comparison
+   with another period or person, the chance of recalling a card, anything overdue, a word about
+   days without study, or how far an item is from firm.
 
 ## 5. Environments
 

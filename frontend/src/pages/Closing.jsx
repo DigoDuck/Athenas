@@ -29,10 +29,9 @@ function writeDraft(account, text) {
   }
 }
 
-// The server's days are Bahia days (spec 3.3), so "tomorrow" is read there too.
-function dayInWords(day) {
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  if (day === tomorrow.toLocaleDateString("en-CA", { timeZone: "America/Bahia" })) return "amanhã";
+// The server knows the person's day (D-083), so it says whether the day of return is tomorrow.
+function dayInWords(day, tomorrow) {
+  if (tomorrow) return "amanhã";
   return new Date(`${day}T12:00:00`).toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
@@ -104,7 +103,7 @@ export default function Closing({ account }) {
                     <div>
                       <dt>Dia da volta</dt>
                       <dd>
-                        {dayInWords(closing.return_day)}, com{" "}
+                        {dayInWords(closing.return_day, closing.return_tomorrow)}, com{" "}
                         {/* A server from before D-075 names no reason: its day was the cards'. */}
                         {(closing.return_with ?? ["reviews"]).map((kind) => RETURNS[kind]).join(" e ")}
                       </dd>

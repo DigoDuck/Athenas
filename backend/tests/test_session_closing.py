@@ -435,6 +435,7 @@ def test_the_closing_has_the_day_the_next_step_and_nothing_else(owner, subtopic)
     assert (closing["next"]["action"], closing["next"]["subtopic"]) == ("read", subtopic.pk)
     assert closing == {
         "return_day": date(2026, 11, 12),
+        "return_tomorrow": False,
         "return_with": ["reviews"],
         "recovered_today": 0,
         "next": session_state(owner, now=NOW)["resume"],

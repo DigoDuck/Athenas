@@ -182,6 +182,8 @@ export function SubtopicParts({
 // of a part or a day with no study yet, the next subtopic leads.
 export function NextUpActions({ nextUp, pendingCards = 0, subtopicId, closing }) {
   const nextVariant = closing ? "tertiary" : "primary";
+  // A next subtopic whose check stands in for its reading opens where it is confirmed (D-087).
+  const nextHref = `#/${nextUp?.completion_reason === "check" ? "pratica" : "estudo"}/${nextUp?.subtopic}`;
   return (
     <Inline gap={3} justify="center" className="study__next-actions">
       {closing && (
@@ -197,12 +199,12 @@ export function NextUpActions({ nextUp, pendingCards = 0, subtopicId, closing })
         </Button>
       )}
       {nextUp?.kind === "subtopic" && (
-        <Button variant={nextVariant} href={`#/estudo/${nextUp.subtopic}`} iconEnd="arrow-right">
+        <Button variant={nextVariant} href={nextHref} iconEnd="arrow-right">
           Próximo subtema: {nextUp.subtopic_name}
         </Button>
       )}
       {nextUp?.kind === "track_subtopic" && (
-        <Button variant={nextVariant} href={`#/estudo/${nextUp.subtopic}`} iconEnd="arrow-right">
+        <Button variant={nextVariant} href={nextHref} iconEnd="arrow-right">
           Próxima etapa: {nextUp.subtopic_name}
         </Button>
       )}

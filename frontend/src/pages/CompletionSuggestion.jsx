@@ -54,8 +54,10 @@ export default function CompletionSuggestion({ subtopicId, onCompleted, variant 
     <Callout variant="info" title="Este subtema pode ser concluído">
       <Stack gap={3}>
         <p>
-          Você leu todas as seções e tem uma tentativa certa ou parcial. Concluir encerra este ciclo
-          de estudo; a decisão é sua.
+          {detail.completion_reason === "check"
+            ? "Você acertou as primeiras perguntas de memória, e isso dispensa a leitura."
+            : "Você leu todas as seções e tem uma tentativa certa ou parcial."}{" "}
+          Concluir encerra este ciclo de estudo; a decisão é sua.
         </p>
         <ActionError>{error}</ActionError>
         <div>

@@ -101,6 +101,7 @@ def test_station_endpoints_share_siblings_progress_next_up_and_hide_reference_in
         "subtopic": second.pk,
         "subtopic_name": "Herança",
         "concept_name": "POO",
+        "completion_reason": None,
     }
     assert len(reading["questions"]) == 1
     assert "reference_answer" not in reading["questions"][0]
@@ -116,6 +117,7 @@ def test_station_endpoints_share_siblings_progress_next_up_and_hide_reference_in
         "concept_name": "Arquitetura",
         "subtopic": later_sub.pk,
         "subtopic_name": "Camadas",
+        "completion_reason": None,
     }
     assert [b["kind"] for b in practice["mirror_blocks"]] == [
         "Ideia central",

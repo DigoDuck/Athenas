@@ -1,13 +1,13 @@
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.http import HttpResponse
-from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import services
+from . import plan, services
+from .days import day_of
 from .models import Area, Concept, Settings, Step, Subtopic, Track
 from .owners import owned, owner_export
 from .serializers import (
@@ -153,9 +153,30 @@ class SettingsView(APIView):
         return Response(serializer.data)
 
 
+class PlanAnswerView(APIView):
+    def post(self, request):
+        plan.answer_invitation(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PlanReminderView(APIView):
+    def get(self, request):
+        text = plan.reminder(request.user)
+        if text is None:
+            return Response(
+                {"detail": "Complete seu plano e a hora do lembrete antes de baixar."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return HttpResponse(
+            text,
+            content_type="text/calendar; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="athenas-lembrete.ics"'},
+        )
+
+
 class MyDataView(APIView):
     def get(self, request):
-        name = f"athenas-{request.user.username}-{timezone.localdate():%Y%m%d}.json"
+        name = f"athenas-{request.user.username}-{day_of(request.user):%Y%m%d}.json"
         return HttpResponse(
             owner_export(request.user),
             content_type="application/json",

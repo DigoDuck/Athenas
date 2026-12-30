@@ -18,6 +18,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .memory import memory_panel
 from .models import SessionEvent
 from .serializers import (
     AttemptSerializer,
@@ -355,3 +356,10 @@ class MockExamChoiceView(APIView):
 class MockExamFinishView(APIView):
     def post(self, request, pk):
         return Response(mock_exam(finish_exam(_exam(request, pk))))
+
+
+class MemoryView(APIView):
+    """Read-only: the memory panel (spec 4.12, D-086)."""
+
+    def get(self, request):
+        return Response(memory_panel(request.user))

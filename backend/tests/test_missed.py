@@ -460,13 +460,14 @@ def test_the_session_and_home_carry_the_count_and_the_next_one(owner, client):
 def test_the_list_costs_the_same_queries_whatever_the_history(owner, django_assert_num_queries):
     objective(owner, (MONDAY, False))
     practice(owner, (MONDAY, "wrong"))
-    with django_assert_num_queries(3):
+    # Three read the answers and the open questions, three the person's day (D-083).
+    with django_assert_num_queries(6):
         missed_today(owner, now=TUESDAY)
 
     for n in range(8):
         objective(owner, *[(day(-m), True) for m in range(1, 5)])
         practice(owner, *[(day(-m), "wrong") for m in range(n)])
-    with django_assert_num_queries(3):
+    with django_assert_num_queries(6):
         missed_today(owner, now=TUESDAY)
 
 

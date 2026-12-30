@@ -1,6 +1,6 @@
 // The request the "Novo tema" screen copies for any chat AI (DECISIONS.md D-040). It carries the
-// content contract of spec 4.1, the athenas-tema skill's rules and those of D-073, D-080 and D-081,
-// so a chat answer passes the same parser as a pushed theme. The ## headings are the parser's
+// content contract of spec 4.1, the athenas-tema skill's rules and those of D-073, D-080, D-081 and
+// D-087, so a chat answer passes the same parser as a pushed theme. The ## headings are the parser's
 // contract: never reword them.
 
 export const LEVELS = [
@@ -9,6 +9,19 @@ export const LEVELS = [
   ["avançado", "Avançado"],
   ["especialista", "Especialista"],
 ];
+
+// How much support each level gets: it helps a beginner and gets in the way of who knows (D-087).
+const FOR_BEGINNER =
+  "dê bastante apoio. O primeiro exemplo vem resolvido, com todos os passos à vista, e as perguntas da Prática começam por lembrar e só depois pedem para aplicar.";
+const FOR_ADVANCED =
+  "dê menos apoio. A Explicação é mais curta, perto do menor tamanho pedido, sem explicar o que quem está neste nível já sabe, e as perguntas da Prática pedem para aplicar.";
+const SUPPORT = {
+  iniciante: FOR_BEGINNER,
+  intermediário:
+    "dê apoio médio. A Explicação vai direto ao mecanismo, e as perguntas da Prática misturam lembrar e aplicar.",
+  avançado: FOR_ADVANCED,
+  especialista: FOR_ADVANCED,
+};
 
 const HEADINGS = [
   "Objetivo",
@@ -88,6 +101,8 @@ Escreva só o próximo conceito da trilha, ${from.track}, responda apenas TRILHA
 
 Divida o conceito em ${from.subtopics} subtemas, cada um para uma sessão de 20 a 40 minutos, e escreva um documento por subtema. Dê nomes curtos, em português, e diferentes dos conceitos acima.
 
+O nível é ${level}: ${SUPPORT[level]}
+
 # Formato da resposta
 
 Responda com um único bloco de código que abre com a linha ~~~~markdown e fecha com a linha ~~~~, sem nada antes nem depois dele. Dentro do bloco, os documentos um depois do outro e, depois do último, a linha <!-- fim -->, que mostra ao app que a resposta chegou inteira. Cada documento começa com este cabeçalho, substituindo cada <...> inteiro pelo nome real, sem os sinais < e >:
@@ -112,7 +127,7 @@ O que vai em cada título:
 - Explicação: ${from.words}, com as suas palavras, dividida em duas a quatro partes, cada uma com um subtítulo ### e uma ideia só. Explique o porquê e o mecanismo, como a coisa funciona por dentro, e não só o que ela é. Inclua ao menos um caso limite ou um contraexemplo. Deixe de fora curiosidades e histórias que não sirvam ao Objetivo.
 - Exemplo: dois ou três exemplos concretos da mesma ideia, em situações que pareçam diferentes. Comente o primeiro passo a passo: o que cada parte faz e o que muda se você alterar uma delas. Os outros são curtos, de poucas linhas, e dizem onde a mesma ideia aparece. Se o tema for de programação, use código e, no primeiro exemplo, abra cada passo com um comentário que diz o que ele alcança, não o comando que ele usa. Se o tema for um idioma, use frases em contexto.
 - Confusões comuns: de dois a quatro enganos, cada um com a correção.
-- Prática: de duas a quatro perguntas, e ao menos uma pede para aplicar, não só lembrar.
+- Prática: de duas a quatro perguntas, e ao menos uma pede para aplicar, não só lembrar. As primeiras cobrem as ideias centrais, começando pela mais básica, porque servem de teste para quem já conhece o assunto e quer pular a leitura.
 - Resumo para o caderno: de quatro a oito linhas curtas, para eu copiar à mão.
 - Fontes: um link por linha, numerados pela ordem: o primeiro é [1], o segundo [2].
 - Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto. Se o tema for um idioma, cada palavra ou expressão nova pede dois cartões, que contam no limite de seis: um para reconhecer, com ela na frente e o significado no verso, e outro para produzir, com o significado na frente e ela no verso.
