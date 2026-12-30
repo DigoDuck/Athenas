@@ -130,7 +130,7 @@ Desktop a partir de 1200 px: navegação de 224 px, área de trabalho flexível,
 
 Tablet entre 768 e 1199 px: navegação recolhida acessível por botão com rótulo; margem de 24 px; assistente em sobreposição. Celular abaixo de 768 px: coluna única, margem de 16 px, navegação em menu e roadmap em lista vertical. A decoração nunca causa rolagem horizontal.
 
-Página inicial: cenário de pôr do sol presente, retomada do estudo em primeiro plano, revisões e próximo passo abaixo. Biblioteca: organização em listas e pastas. Estudo: superfície branca, subtemas acessíveis, assistente opcional. Modo de foco oculta o cenário e os elementos decorativos. Modo caderno remove navegação, ornamentos e sombras na impressão.
+Página inicial: cenário de pôr do sol presente, retomada do estudo em primeiro plano, revisões e próximo passo abaixo. Biblioteca: organização em listas e pastas. Estudo: superfície branca, subtemas acessíveis, assistente opcional. Modo de foco oculta o cenário e os elementos decorativos, e a leitura ocupa a janela inteira (D-090). Modo caderno remove navegação, ornamentos e sombras na impressão.
 
 ### 6. Imagens e movimento
 

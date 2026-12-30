@@ -2165,3 +2165,26 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   sign-in, it would change the screen inside that tester's 28 days (D-061). The video shows the
   review screen without it. Renaming the rating or changing what it maps to would change spec
   4.6.2 and is not decided here. No migration and no new test: it is screen copy.
+
+### D-090: Focus mode gives the reading the whole window
+
+- Date: 2026-12-30. Source: Diogo, with a capture of a 2506 px window: focus mode "só faz ocultar a
+  barra lateral", and the content could reach the empty sides, most of all on a 2560 px monitor and
+  also on a 1920 px one. D-066 to D-089 are taken
+  by pull requests still open.
+- Decision, on the reading screen in focus mode only:
+  - From 1700 px the screen has three columns: the outline ("Neste subtema") before the text, the
+    sheet, and the tools (key idea, draft, review flag) after it. Below that the outline and the
+    tools share one column, as before. Past 2560 px the extra width goes to the margins.
+  - The sheet takes everything the columns leave. Boxes, code and tables fill it; running text stops
+    at 72ch, about 80 characters a line, from 66ch and about 70.
+  - The sheet grows as a whole, 1.1 times from 1400 px and 1.3 from 2300 px, so the added width
+    holds larger type instead of longer lines. "A-" and "A+" still apply on top.
+  - Entering and leaving focus mode keeps the line at the top of the window where it was.
+  - "Sair do foco" shows beside the outline only once the header's button has scrolled away. The two
+    used to appear together.
+- Why not text from edge to edge: at 2506 px it would run to about 190 characters a line at the old
+  size, and the eye loses the start of the next line.
+- Cost and risks: at 2506 px running text still ends about 250 px before the boxes do, and 64 px at
+  1903 px. With the outline drawn before the sheet, Tab still reaches it after the text. The size comes from
+  the CSS `zoom` property, which Firefox only has since version 126.
