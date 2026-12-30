@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from activity.models import SessionEvent
 from activity.services import record_attempt, start_activity
-from content.models import Content, Flashcard, ReviewLog
+from content.models import Content, Flashcard, ObjectiveQuestion, ReviewLog
 from content.parser import parse_markdown
 from content.services import approve_card, import_content, rate_card
 from django.core.management import call_command
@@ -136,6 +136,34 @@ def test_restore_loads_the_json_back_into_an_empty_database(owner, staging):
     assert SessionEvent.objects.filter(completed_at__isnull=False).exists()
     # loaddata resets the sequences, so new rows do not collide with restored ids.
     assert Area.objects.create(name="Novo").pk > area.pk
+
+
+@pytest.mark.django_db(transaction=True)
+def test_restore_brings_back_the_line_of_each_option(owner, staging):
+    concept = Concept.objects.create(
+        area=Area.objects.create(owner=owner, name="Português"), name="Crase"
+    )
+    fields = {"concept": concept, "format": "choices", "options": ["a", "b", "c", "d", "e"]}
+    fields |= {"statement": "Qual?", "key": "A", "explanation": "x", "basis": "y"}
+    notes = ["Nota A.", "Nota B.", "Nota C.", "Nota D.", "Nota E."]
+    ObjectiveQuestion.objects.create(**fields, option_notes=notes)
+    ObjectiveQuestion.objects.create(**fields)
+    call_command("backup")
+    [export] = staging.iterdir()
+    data = export / "data.json"
+
+    call_command("flush", interactive=False)
+    call_command("loaddata", str(data))
+    assert [q.option_notes for q in ObjectiveQuestion.objects.all()] == [notes, []]
+
+    # An export from before the field loads too, with no lines.
+    rows = json.loads(data.read_text(encoding="utf-8"))
+    for row in rows:
+        row["fields"].pop("option_notes", None)
+    data.write_text(json.dumps(rows), encoding="utf-8")
+    call_command("flush", interactive=False)
+    call_command("loaddata", str(data))
+    assert [q.option_notes for q in ObjectiveQuestion.objects.all()] == [[], []]
 
 
 def load_script():

@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from activity.models import SessionEvent
-from activity.services import complete_activity, start_activity
+from activity.services import complete_activity, session_state, start_activity
 from content.models import DailyReviewQueue, Flashcard, Image, PracticeQuestion, ReviewLog
 from content.parser import parse_markdown
 from content.services import approve_card, import_content, rate_card, save_image
@@ -93,12 +93,26 @@ def test_lists_show_none_of_another_persons_rows(ana, bruno):
         "pending_cards": 0,
         "studied_pending_cards": 0,
     }
+    # Ana needs something of her own to leak: a card for today, a reading to resume and an activity
+    # completed today.
+    Flashcard.objects.create(subtopic=ana["subtopic"], front="F", back="V", state="active")
+    start_activity(
+        SessionEvent.Kind.READING, owner=ana["user"], subtopic=ana["subtopic"], block_order=0
+    )
+    complete_activity(ana["event"])
+    state = session_state(ana["user"])
+    assert (state["warmup"]["reviews"], state["studied_today"]) == (1, True)
+    assert bruno.get("/api/session/").json() == {
+        "warmup": {"reviews": 0, "missed": 0, "missed_next": None},
+        "resume": None,
+        "studied_today": False,
+    }
     assert not DailyReviewQueue.objects.filter(owner=bruno.user).exists()
     assert bruno.get("/api/reviews/today/").json() == {"count": 0, "cards": []}
     home = send(bruno, "post", "/api/home/").json()
     assert (home["last_stop"], home["next_steps"], home["reviews_today"]) == (None, [], 0)
     assert (home["resume"], home["flagged_subtopics"]) == (None, [])
-    assert home["has_subtopics"] is False
+    assert (home["has_subtopics"], home["studied_today"]) == (False, False)
     assert bruno.get("/api/settings/").json()["review_cap"] == 20
 
 

@@ -177,10 +177,20 @@ export function SubtopicParts({
   );
 }
 
-// Where the learner goes next once a subtopic is completed (or at the end of a part).
-export function NextUpActions({ nextUp, pendingCards = 0, subtopicId }) {
+// Where the learner goes next once a subtopic is completed. With `closing`, a day with study,
+// closing the session leads and the next subtopic stays one touch away (D-069). Without it, the end
+// of a part or a day with no study yet, the next subtopic leads.
+export function NextUpActions({ nextUp, pendingCards = 0, subtopicId, closing }) {
+  const nextVariant = closing ? "tertiary" : "primary";
+  // A next subtopic whose check stands in for its reading opens where it is confirmed (D-087).
+  const nextHref = `#/${nextUp?.completion_reason === "check" ? "pratica" : "estudo"}/${nextUp?.subtopic}`;
   return (
     <Inline gap={3} justify="center" className="study__next-actions">
+      {closing && (
+        <Button href="#/fechar" iconEnd="arrow-right">
+          Fechar a sessão
+        </Button>
+      )}
       {pendingCards > 0 && (
         <Button variant="secondary" icon="cards" href={`#/cartoes/${subtopicId}`}>
           {pendingCards === 1
@@ -189,22 +199,22 @@ export function NextUpActions({ nextUp, pendingCards = 0, subtopicId }) {
         </Button>
       )}
       {nextUp?.kind === "subtopic" && (
-        <Button href={`#/estudo/${nextUp.subtopic}`} iconEnd="arrow-right">
+        <Button variant={nextVariant} href={nextHref} iconEnd="arrow-right">
           Próximo subtema: {nextUp.subtopic_name}
         </Button>
       )}
       {nextUp?.kind === "track_subtopic" && (
-        <Button href={`#/estudo/${nextUp.subtopic}`} iconEnd="arrow-right">
+        <Button variant={nextVariant} href={nextHref} iconEnd="arrow-right">
           Próxima etapa: {nextUp.subtopic_name}
         </Button>
       )}
       {nextUp?.kind === "track_concept" && (
-        <Button href={`#/roadmap/${nextUp.track}`} iconEnd="arrow-right">
+        <Button variant={nextVariant} href={`#/roadmap/${nextUp.track}`} iconEnd="arrow-right">
           Ver próxima etapa: {nextUp.concept_name}
         </Button>
       )}
       {!nextUp && (
-        <Button variant="secondary" href="#/roadmap" iconEnd="arrow-right">
+        <Button variant={closing ? "tertiary" : "secondary"} href="#/roadmap" iconEnd="arrow-right">
           Abrir Roadmap
         </Button>
       )}

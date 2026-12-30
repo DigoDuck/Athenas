@@ -133,11 +133,13 @@ def write_questions(request: str, format: str) -> Result:
     """Questions written from pages opened in this run, then answered by a second call that never
     sees the keys (D-050). Both calls share one deadline, so the job's STALE still holds."""
     options = {"alternativas": {"type": "array", "items": {"type": "string"}}}
+    notes = {"comentarios": {"type": "array", "items": {"type": "string"}}}
     question = {
         "enunciado": {"type": "string"},
         **(options if format == "choices" else {}),
         "gabarito": {"type": "string", "enum": LETTERS[format]},
         "explicacao": {"type": "string"},
+        **(notes if format == "choices" else {}),
         "base": {"type": "string"},
         "dificuldade": {"type": "string", "enum": ["facil", "media", "dificil"]},
     }
@@ -182,7 +184,8 @@ def write_questions(request: str, format: str) -> Result:
 
 
 def blind(questions, format) -> str:
-    """The questions as the check reads them: statement and options, never key or explanation."""
+    """The questions as the check reads them: statement and options, never the key, the
+    explanation or the line on each option (D-079)."""
     how = (
         "Cada uma tem cinco alternativas, de A a E; responda a letra da correta."
         if format == "choices"
