@@ -105,6 +105,7 @@ def test_a_simulado_hides_the_key_until_it_ends_and_then_records_answers(client,
     assert {i["key"] for i in done["items"]} == {"A"}
     assert again["finished_at"] == done["finished_at"]
     assert ObjectiveAnswer.objects.count() == 3
+    assert not ObjectiveAnswer.objects.filter(guessed=True).exists()  # no "Chutei" here (D-071)
     events = SessionEvent.objects.filter(kind="objective")
     assert events.count() == 3 and not events.filter(completed_at=None).exists()
     wrong = {i["question"]["id"] for i in done["items"][1:3]}
@@ -114,6 +115,26 @@ def test_a_simulado_hides_the_key_until_it_ends_and_then_records_answers(client,
     assert [(e["source"], e["size"], e["correct"], e["counted"]) for e in listed] == [
         ("Todo o banco", 5, 1, 5)
     ]
+
+
+def test_a_simulado_shows_the_line_on_each_wrong_choice_only_after_it_ends(client, owner):
+    notes = ["Nota A.", "Nota B.", "Nota C.", "Nota D.", "Nota E."]
+    for _ in range(5):
+        make(owner, option_notes=notes)
+    exam = start(client)
+    for position, choice in enumerate("ABCD", start=1):
+        choose(client, exam, position, choice)
+    contested = exam["items"][3]["question"]["id"]
+    send(client, f"/api/objective-questions/{contested}/report/")
+
+    running = client.get(f"/api/mock-exams/{exam['id']}/").json()
+    done = send(client, f"/api/mock-exams/{exam['id']}/finish/").json()
+
+    for shown in (exam, running):
+        assert "Nota" not in json.dumps(shown) and "_note" not in json.dumps(shown)
+    # Right, wrong, wrong, contested on the way and blank.
+    assert [i["choice_note"] for i in done["items"]] == ["", "Nota B.", "Nota C.", "", ""]
+    assert "option_notes" not in json.dumps(done)
 
 
 def test_a_simulado_ends_when_its_time_runs_out(client, owner):

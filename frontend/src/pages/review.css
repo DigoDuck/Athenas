@@ -52,6 +52,7 @@
 
 .reviews__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
@@ -96,7 +97,9 @@
   color: var(--color-bronze);
 }
 
+/* Centers the row once the line above it takes the full width. */
 .reviews__empty-actions {
+  justify-content: center;
   margin-top: var(--space-4);
 }
 
@@ -135,6 +138,11 @@
 .reviews__empty .ui-state__text {
   max-width: 22em;
   font-size: var(--text-lead);
+}
+
+/* The line that names the next step sits above the buttons. */
+.reviews__empty-actions > p {
+  flex-basis: 100%;
 }
 
 .reviews__empty-actions .ui-button {
@@ -178,7 +186,7 @@
 }
 
 .reviews__title-block {
-  flex: 1;
+  flex: 1 1 14rem;
   min-width: 0;
   max-width: 34rem;
 }

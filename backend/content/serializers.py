@@ -156,7 +156,7 @@ class BankFilterSerializer(serializers.Serializer):
     q = serializers.CharField(max_length=100, required=False, allow_blank=True)
     collection = serializers.IntegerField(required=False)
     state = serializers.ChoiceField(
-        ["todas", "nao-respondidas", "erradas", "acertadas"], default="todas"
+        ["todas", "nao-respondidas", "refazer", "erradas", "acertadas"], default="todas"
     )
 
 
@@ -167,7 +167,8 @@ class QuestionCollectionSerializer(BankFilterSerializer):
 
 
 class ObjectiveQuestionSerializer(serializers.ModelSerializer):
-    """A question as shown before answering: never its key, explanation or basis."""
+    """A question as shown before answering: never its key, explanation, basis or lines
+    on the options."""
 
     discipline = serializers.CharField(source="concept.area.name")
     subject = serializers.CharField(source="concept.name")

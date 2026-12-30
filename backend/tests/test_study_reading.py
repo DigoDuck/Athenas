@@ -10,6 +10,7 @@ import pytest
 from activity.models import SessionEvent
 from activity.services import (
     complete_activity,
+    record_attempt,
     resume_block_order,
     session_days,
     start_activity,
@@ -120,6 +121,20 @@ def test_50_reopening_a_subtopic_resumes_at_the_last_block_opened(owner, subtopi
 
     assert resume_block_order(subtopic) == 2
     assert client.get(f"/api/subtopics/{subtopic.pk}/reading/").json()["resume_block_order"] == 2
+
+
+def test_the_reading_says_whether_an_explanation_was_already_written(owner, subtopic, client):
+    """What the end of the reading asks for depends on it (D-068)."""
+    url = f"/api/subtopics/{subtopic.pk}/reading/"
+    question = subtopic.questions.create(label="P1", prompt="Por que esconder o estado?")
+    answered = start_activity(Kind.QUESTION, owner=owner, question=question)
+    record_attempt(answered, text="Para validar.", self_assessment="right")
+    event = start_activity(Kind.EXPLANATION, owner=owner, subtopic=subtopic)
+    # An answered question is not a recall, and neither is a form opened and skipped.
+    assert client.get(url).json()["explained"] is False
+
+    record_attempt(event, text="O estado muda por métodos.", self_assessment="wrong")
+    assert client.get(url).json()["explained"] is True
 
 
 def test_50_resume_stays_inside_the_blocks_after_a_re_import_removes_some(owner, subtopic):

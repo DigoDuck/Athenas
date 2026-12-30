@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { api } from "../api.js";
 import CompletionSuggestion from "./CompletionSuggestion.jsx";
@@ -22,11 +23,12 @@ import {
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
 import SubtopicHeader, { NextUpActions, SubtopicParts } from "./SubtopicHeader.jsx";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
+import { WHY } from "./why.js";
 import "./study.css";
 
 export { SubtopicParts };
 
-const FOCUS_KEY = "athenas:modo-foco";
 const SCALE_KEY = "athenas:escala-leitura";
 const SCALES = [1, 1.1, 1.2];
 
@@ -35,14 +37,6 @@ const ASSESSMENT_BADGE = {
   partial: { label: "Parcial", tone: "warning", icon: "circle" },
   wrong: { label: "Errei", tone: "neutral", icon: "close" },
 };
-
-function readBool(key) {
-  try {
-    return localStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
 
 function readScale() {
   try {
@@ -53,35 +47,33 @@ function readScale() {
   }
 }
 
-function explanationDraftKey(subtopicId) {
-  return `athenas:pratica:${subtopicId}:explicacao`;
+// Whether Prática holds an explanation still being written, or notes typed here before D-068, when
+// both shared this key.
+function hasExplanationDraft(subtopicId) {
+  try {
+    const draft = JSON.parse(localStorage.getItem(`athenas:pratica:${subtopicId}:explicacao`));
+    return Boolean(draft?.text?.trim());
+  } catch {
+    return false;
+  }
 }
 
-function readExplanationDraft(subtopicId) {
+// Notes typed with the text in view, apart from the explanation's draft so they never show up as a
+// ready recall (D-068). Prática shows them again once the recall is sent.
+const notesKey = (subtopicId) => `athenas:notas:${subtopicId}`;
+
+export function readNotes(subtopicId) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(explanationDraftKey(subtopicId)));
-    return parsed?.text ?? "";
+    return localStorage.getItem(notesKey(subtopicId)) ?? "";
   } catch {
     return "";
   }
 }
 
-function writeExplanationDraft(subtopicId, text) {
+function writeNotes(subtopicId, text) {
   try {
-    const key = explanationDraftKey(subtopicId);
-    if (text.trim()) {
-      const existing = JSON.parse(localStorage.getItem(key) || "null");
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          text,
-          submitted: Boolean(existing?.submitted && existing?.text === text),
-          savedAt: new Date().toISOString(),
-        }),
-      );
-    } else {
-      localStorage.removeItem(key);
-    }
+    if (text.trim()) localStorage.setItem(notesKey(subtopicId), text);
+    else localStorage.removeItem(notesKey(subtopicId));
     return true;
   } catch {
     return false;
@@ -110,7 +102,7 @@ export default function Study({ subtopicId }) {
   const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
   const [current, setCurrent] = useState(null);
-  const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_KEY));
+  const [focusMode, toggleFocusMode] = useFocusMode();
   const [scaleIndex, setScaleIndex] = useState(readScale);
   const [inspectedNote, setInspectedNote] = useState(null);
   const [returnAnchor, setReturnAnchor] = useState(null);
@@ -125,6 +117,9 @@ export default function Study({ subtopicId }) {
   const recheckEnds = useRef(null);
   const focusToggle = useRef(null);
   const [toggleInView, setToggleInView] = useState(true);
+  const offer = useRef(null);
+  // The check opened from the offer, also in another tab, where this page's address stays.
+  const tookCheck = useRef(false);
 
   const fetchReading = useCallback(
     () => api.get(`/api/subtopics/${subtopicId}/reading/`),
@@ -143,32 +138,6 @@ export default function Study({ subtopicId }) {
   useEffect(() => {
     fetchReading().then(setReading, setLoadError);
   }, [fetchReading, subtopicId]);
-
-  useEffect(() => {
-    // The sheet changes size with the mode: the line at the top of the window stays there.
-    const line =
-      window.scrollY > 0 &&
-      [...document.querySelectorAll(".study__sheet :is(h2, h3, p, li, tr, pre)")].find(
-        (node) => node.getBoundingClientRect().top >= 0,
-      );
-    const before = line && line.getBoundingClientRect().top;
-    document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
-    if (line) {
-      window.scrollBy({ top: line.getBoundingClientRect().top - before, behavior: "instant" });
-    }
-    try {
-      localStorage.setItem(FOCUS_KEY, focusMode ? "1" : "0");
-    } catch {
-      // Kept in memory only.
-    }
-  }, [focusMode]);
-
-  useEffect(
-    () => () => {
-      document.documentElement.dataset.focusMode = "off";
-    },
-    [],
-  );
 
   function changeScale(next) {
     const clamped = Math.max(0, Math.min(SCALES.length - 1, next));
@@ -233,7 +202,14 @@ export default function Study({ subtopicId }) {
       try {
         const event = await start(order);
         await api.post(`/api/events/${event.id}/complete/`);
-        setReading(await fetchReading());
+        const next = await fetchReading();
+        // The offer of the check goes with the first mark; the text stays where the reader has it.
+        const node = offer.current && sections.current.get(order);
+        const before = node?.getBoundingClientRect().top;
+        flushSync(() => setReading(next));
+        if (node && !offer.current) {
+          window.scrollBy({ top: node.getBoundingClientRect().top - before, behavior: "instant" });
+        }
       } catch (e) {
         done.current.delete(order);
         setError(`Não foi possível registrar a leitura. ${e.message}`);
@@ -248,7 +224,14 @@ export default function Study({ subtopicId }) {
     if (!ready) return;
     const placed = [...sections.current.entries()];
     if (placed.length === 0) return;
-    const resume = placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
+    // While the check is offered, and after one that stopped with nothing read yet, the reading
+    // opens at its start (D-087): a section merely reached must not scroll the offer away.
+    const fromStart =
+      offer.current !== null ||
+      (reading.check?.state === "failed" && reading.progress.blocks_read === 0);
+    const resume = fromStart
+      ? undefined
+      : placed.filter(([order]) => order <= reading.resume_block_order).at(-1);
     if (resume && resume[0] > 0) {
       guardJump(() => resume[1].scrollIntoView({ block: "start" }));
     }
@@ -268,12 +251,59 @@ export default function Study({ subtopicId }) {
     spy();
     document.addEventListener("scroll", spy, { capture: true, passive: true });
 
+    // The first section often fits the window, and marking it read on arrival would take the offer
+    // of the check away unseen (D-087). So marks wait until the offer leaves the screen and the
+    // scroll that did it stops, or until the person leaves the reading by another way than the
+    // check, so that ignoring the offer marks what it always did.
+    let holding = offer.current !== null;
+    const held = new Set();
+    let releaseTimer;
+    const release = () => {
+      clearTimeout(releaseTimer);
+      window.removeEventListener("scrollend", release);
+      holding = false;
+      held.forEach(finish);
+      held.clear();
+    };
+    // Also on a reload or a closed tab, where no cleanup runs: the browser finishes the requests.
+    const leave = (event) => {
+      const toCheck = window.location.hash.startsWith(`#/pratica/${subtopicId}?conferir=1`);
+      if (tookCheck.current || toCheck) return [];
+      // A page the browser keeps and shows again would still have its offer: it loads anew.
+      if (event?.persisted && held.size) {
+        window.addEventListener("pageshow", () => window.location.reload(), { once: true });
+      }
+      const sent = [...held].map((order) =>
+        start(order)
+          .then((started) => api.post(`/api/events/${started.id}/complete/`, undefined, true))
+          .catch(() => {}),
+      );
+      held.clear();
+      return sent;
+    };
+    window.addEventListener("pagehide", leave);
+    // Signing out waits for these marks, which the session it ends would refuse (App.jsx).
+    const signingOut = (event) => event.detail.push(...leave());
+    window.addEventListener("athenas:signing-out", signingOut);
+    const letGo = () => {
+      window.addEventListener("scrollend", release);
+      releaseTimer ??= setTimeout(release, 2000);
+    };
+    const offerLeaves = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) letGo();
+    });
+    if (holding) offerLeaves.observe(offer.current);
+
     // A section's end on screen means it was read through, except while a programmatic jump flies past it.
     const readThrough = (end) => {
       const order = Number(end.dataset.order);
       const node = sections.current.get(order);
       const topVisible = node && node.getBoundingClientRect().top >= -40;
-      if (reached.current.has(order) || topVisible) finish(order);
+      if (!reached.current.has(order) && !topVisible) return;
+      if (!holding) return void finish(order);
+      // Only the mark waits: the event starts now, so "where I stopped" keeps the order of the visit.
+      held.add(order);
+      start(order);
     };
     const ends = new IntersectionObserver((entries) =>
       entries.forEach((entry) => {
@@ -293,7 +323,13 @@ export default function Study({ subtopicId }) {
       cancelAnimationFrame(frame);
       document.removeEventListener("scroll", spy, { capture: true });
       ends.disconnect();
+      offerLeaves.disconnect();
+      clearTimeout(releaseTimer);
+      window.removeEventListener("scrollend", release);
       recheckEnds.current = null;
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("athenas:signing-out", signingOut);
+      leave();
     };
     // Only once per visit: later fetches refresh the read marks, never the position.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -306,40 +342,28 @@ export default function Study({ subtopicId }) {
     return () => seen.disconnect();
   }, [focusMode, ready]);
 
-  // Keyboard shortcuts: F toggles focus mode, Escape closes the source inspector or focus mode.
+  // Escape closes the source inspector first; in the capture phase, so focus mode sees it handled.
   useEffect(() => {
+    if (!inspectedNote) return undefined;
     function onKeyDown(e) {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-      if (e.key === "Escape") {
-        if (inspectedNote) {
-          e.preventDefault();
-          const anchor = inspectedNote.anchor;
-          setInspectedNote(null);
-          anchor?.focus();
-          return;
-        }
-        if (focusMode) {
-          e.preventDefault();
-          setFocusMode(false);
-        }
-        return;
-      }
-      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-      if (e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        setFocusMode((v) => !v);
-      }
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.key !== "Escape") return;
+      e.preventDefault();
+      setInspectedNote(null);
+      inspectedNote.anchor?.focus();
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inspectedNote, focusMode]);
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, [inspectedNote]);
 
   if (loadError || !reading) {
     const missing = loadError?.status === 404;
     return (
       <Stack gap={6}>
         <Breadcrumb items={[{ label: "Biblioteca", href: "#/biblioteca" }, { label: "Estudo" }]} />
-        <h1>Estudo</h1>
+        <Inline justify="between">
+          <h1>Estudo</h1>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
         {missing ? (
           <StateMessage
             kind="error"
@@ -375,6 +399,10 @@ export default function Study({ subtopicId }) {
   const activeCards = reading.progress?.cards_active ?? 0;
   const totalCards = pendingCards + activeCards;
   const ideaBlock = blocks.find((b) => b.kind === "Ideia central");
+  const offersCheck =
+    reading.check?.state === "open" &&
+    unread.length === blocks.length &&
+    reading.study_status !== "completed";
 
   function jump(order, subheadingIndex = null) {
     const sectionNode = sections.current.get(order);
@@ -458,15 +486,7 @@ export default function Study({ subtopicId }) {
                   A+
                 </button>
               </div>
-              <Button
-                ref={focusToggle}
-                variant="secondary"
-                icon={focusMode ? "minimize" : "maximize"}
-                aria-pressed={focusMode}
-                onClick={() => setFocusMode(!focusMode)}
-              >
-                {focusMode ? "Sair do foco" : "Modo foco"} <kbd>F</kbd>
-              </Button>
+              <FocusToggle ref={focusToggle} focusMode={focusMode} onToggle={toggleFocusMode} />
             </Inline>
           )
         }
@@ -483,6 +503,26 @@ export default function Study({ subtopicId }) {
       ) : (
         <>
           <Panel as="article" raised className="study__column study__sheet" aria-label="Texto do subtema">
+            {offersCheck && (
+              <div ref={offer} className="study__offer">
+                <div>
+                  <p>
+                    Já sabe este assunto? Responda a {reading.check.questions.length} perguntas de
+                    memória.
+                  </p>
+                  <p className="t-meta">{WHY.check}</p>
+                </div>
+                <Button
+                  variant="secondary"
+                  href={`#/pratica/${subtopicId}?conferir=1`}
+                  iconEnd="arrow-right"
+                  onClick={() => (tookCheck.current = true)}
+                  onAuxClick={() => (tookCheck.current = true)}
+                >
+                  Já conheço isto
+                </Button>
+              </div>
+            )}
             {blocks.map((block) => (
               <Section
                 key={block.order}
@@ -500,7 +540,7 @@ export default function Study({ subtopicId }) {
             ))}
             <ActionError>{error}</ActionError>
             <footer className="study__finish">
-              {unread.length > 0 ? (
+              {unread.length > 0 && (
                 <p className="t-meta">
                   {unread.length === 1
                     ? "1 seção ainda não foi lida até o fim."
@@ -509,27 +549,17 @@ export default function Study({ subtopicId }) {
                     Ir para a primeira
                   </button>
                 </p>
-              ) : (
-                <Stack gap={4} className="study__finish-done">
-                  <p className="t-meta">
-                    {reading.study_status === "completed"
-                      ? "Subtema concluído. Você pode reler qualquer seção ou seguir adiante."
-                      : "Você leu todo o subtema. Agora, veja o que ficou respondendo sem consultar."}
-                  </p>
-                  <CompletionSuggestion subtopicId={subtopicId} onCompleted={load} />
-                </Stack>
               )}
-              {reading.study_status === "completed" ? (
-                <NextUpActions
-                  nextUp={reading.next_up}
-                  pendingCards={pendingCards}
+              {(unread.length === 0 || reading.completion_suggested) && (
+                <CompletionSuggestion
+                  // Remounts once completed, so the panel below is the only one with next steps.
+                  key={`${reading.study_status}:${reading.completion_reason}`}
                   subtopicId={subtopicId}
+                  onCompleted={load}
+                  variant="secondary"
                 />
-              ) : (
-                <Button href={`#/pratica/${subtopicId}`} iconEnd="arrow-right">
-                  Praticar
-                </Button>
               )}
+              <RecallPanel reading={reading} subtopicId={subtopicId} pendingCards={pendingCards} />
             </footer>
           </Panel>
           <Aside
@@ -541,10 +571,11 @@ export default function Study({ subtopicId }) {
             exitHidden={toggleInView}
             onExitFocus={
               focusMode
-                ? () => {
-                    // This button leaves with focus mode; the header toggle keeps the keyboard place.
-                    focusToggle.current?.focus({ preventScroll: true });
-                    setFocusMode(false);
+                ? (e) => {
+                    // This button leaves with focus mode. From the keyboard (detail 0) the header
+                    // toggle keeps the place; after a pointer click Space goes back to the text.
+                    if (e.detail === 0) focusToggle.current?.focus({ preventScroll: true });
+                    toggleFocusMode();
                   }
                 : null
             }
@@ -721,15 +752,6 @@ const Section = forwardRef(function Section(
             );
           })}
         </ol>
-        <Inline gap={3}>
-          <Button
-            variant="tertiary"
-            icon="pencil"
-            href={`#/pratica/${subtopicId}?item=explicacao`}
-          >
-            Explicar com minhas palavras
-          </Button>
-        </Inline>
         {end}
       </section>
     );
@@ -764,7 +786,69 @@ const Section = forwardRef(function Section(
   );
 });
 
-// Beside the text: where the reader is, what was read, a peek at the key idea, and a live scratchpad.
+// The reading ends in recall (DECISIONS.md D-068): Prática's own explanation form, which leaves the
+// text behind. It never holds anyone back, and once an explanation exists it is only offered again.
+function RecallPanel({ reading, subtopicId, pendingCards }) {
+  const recall = `#/pratica/${subtopicId}?item=explicacao&de=leitura`;
+  if (reading.study_status === "completed") {
+    return (
+      <>
+        <p className="t-meta">
+          Subtema concluído. Você pode reler qualquer seção, escrever o que lembra ou seguir adiante.
+        </p>
+        <Inline gap={3}>
+          <NextUpActions
+            nextUp={reading.next_up}
+            pendingCards={pendingCards}
+            subtopicId={subtopicId}
+            closing={reading.studied_today}
+          />
+          <Button variant="tertiary" icon="pencil" href={recall}>
+            Escrever o que lembro
+          </Button>
+        </Inline>
+      </>
+    );
+  }
+  const { explained } = reading;
+  // With no question to answer, Prática would only hold the step being skipped.
+  const [onwardHref, onwardName] =
+    reading.questions.length > 0
+      ? [`#/pratica/${subtopicId}`, "as perguntas"]
+      : [`#/cartoes/${subtopicId}`, "os cartões"];
+  return (
+    <section className="study__recall" aria-labelledby="recordar">
+      <h2 id="recordar">O que ficou da leitura?</h2>
+      <p>
+        {explained
+          ? `Você já escreveu o que lembra deste subtema. Siga para ${onwardName} ou escreva de novo, sem olhar o texto.`
+          : "O texto sai da tela e você escreve o que lembra: dois ou três minutos bastam. Depois ele volta, para você conferir e completar."}
+      </p>
+      {!explained && <p className="t-meta">{WHY.recall}</p>}
+      <Inline gap={3}>
+        {!explained && (
+          <Button href={recall} iconEnd="arrow-right">
+            Escrever o que lembro
+          </Button>
+        )}
+        <Button
+          variant={explained ? "primary" : "tertiary"}
+          href={onwardHref}
+          iconEnd={explained ? "arrow-right" : undefined}
+        >
+          {explained ? "Seguir" : "Pular"} para {onwardName}
+        </Button>
+        {explained && (
+          <Button variant="tertiary" icon="pencil" href={recall}>
+            Escrever de novo
+          </Button>
+        )}
+      </Inline>
+    </section>
+  );
+}
+
+// Beside the text: where the reader is, what was read, a peek at the key idea, and the notes.
 function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus, exitHidden }) {
   const listed = blocks.filter((b) => b.kind !== "Flashcards");
   const read = listed.filter((b) => b.read_at).length;
@@ -844,7 +928,7 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus, ex
           </details>
         )}
 
-        <LiveScratchpad key={subtopicId} subtopicId={subtopicId} />
+        <ReadingNotes key={subtopicId} subtopicId={subtopicId} />
 
         <ul className="study__support">
           <li>
@@ -856,17 +940,18 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus, ex
   );
 }
 
-// Synced with Practice's "Explicar com minhas palavras" draft in localStorage.
-function LiveScratchpad({ subtopicId }) {
-  const [text, setText] = useState(() => readExplanationDraft(subtopicId));
-  const [saved, setSaved] = useState(false);
-  // Opens by itself only when a draft is waiting; afterwards it stays as the reader leaves it.
-  const [open, setOpen] = useState(() => Boolean(text.trim()));
+function ReadingNotes({ subtopicId }) {
+  const [text, setText] = useState(() => readNotes(subtopicId));
+  // null until something is typed, then whether the browser kept it.
+  const [saved, setSaved] = useState(null);
+  const [draftWaiting] = useState(() => hasExplanationDraft(subtopicId));
+  // Opens by itself only when something is waiting; afterwards it stays as the reader leaves it.
+  const [open, setOpen] = useState(() => Boolean(text.trim()) || draftWaiting);
 
   function onChange(e) {
     const next = e.target.value;
     setText(next);
-    setSaved(writeExplanationDraft(subtopicId, next));
+    setSaved(writeNotes(subtopicId, next));
   }
 
   return (
@@ -877,21 +962,30 @@ function LiveScratchpad({ subtopicId }) {
     >
       <summary className="study__tool-summary">
         <Icon name="pencil" size={20} />
-        <span>Rascunhar minha explicação</span>
+        <span>Notas da leitura</span>
         <Icon name="chevron-down" size={18} className="study__chevron" />
       </summary>
       <div className="study__tool-body">
         <TextArea
-          label="Notas com suas palavras"
-          help="Fica salvo automaticamente na Prática para quando você for explicar sem consultar."
+          label="Suas notas"
+          help="Ficam guardadas neste navegador e aparecem na Prática depois que você enviar o que lembra."
           rows={4}
           value={text}
-          status={saved && text.trim() ? "Salvo para a Prática." : undefined}
+          status={
+            saved === false
+              ? "Não foi possível guardar as notas neste navegador."
+              : saved && text.trim()
+                ? "Notas salvas."
+                : undefined
+          }
           onChange={onChange}
         />
-        <a className="study__scratch-link" href={`#/pratica/${subtopicId}?item=explicacao`}>
-          Continuar na Prática <Icon name="arrow-right" size={16} />
-        </a>
+        {draftWaiting && (
+          <p className="t-meta">
+            O rascunho da sua explicação está guardado na Prática.{" "}
+            <a href={`#/pratica/${subtopicId}?item=explicacao`}>Continuar o rascunho</a>
+          </p>
+        )}
       </div>
     </details>
   );

@@ -101,7 +101,9 @@ with "Gabarito errado", for review.
   `sh -c 'E=$(ls -d /backup/athenas-*[0-9] | tail -1) && python manage.py flush --noinput && python manage.py loaddata "$E/data.json"'`
   (or name the export instead of the newest), redeploy, check the log, then put the export
   command back. It replaces everything in the database, so make an export first. An export from
-  before a deletion brings that person back: run `delete_owner` for them again (D-062).
+  before a deletion brings that person back: run `delete_owner` for them again (D-062). An export
+  from before D-080 has no hints: after it loads, run the `python manage.py shell -c "..."` of the
+  README's step that reads them again, as the start command inside the same `sh -c '...'`.
 - Each person: Configurações, "Baixar meus dados" downloads a JSON of their own rows, without
   the account. It is a copy for them, not a restore path.
 

@@ -3,14 +3,15 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Button, Callout, Stack, StateMessage } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
-import { NextUpActions, notifyCountsChanged } from "./SubtopicHeader.jsx";
+import { notifyCountsChanged } from "./SubtopicHeader.jsx";
 
 // The app suggests, Diogo decides (spec 4.4.2, DECISIONS.md D-024). The server owns the criteria,
 // so this asks it each time it mounts; remount it with a new key after anything that may count.
-export default function CompletionSuggestion({ subtopicId, onCompleted }) {
+// Once completed it only confirms: the screen reloads and shows the next steps itself (D-069).
+export default function CompletionSuggestion({ subtopicId, onCompleted, variant }) {
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [completed, setCompleted] = useState(null);
+  const [completed, setCompleted] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function CompletionSuggestion({ subtopicId, onCompleted }) {
     setError(null);
     try {
       const saved = await api.post(`/api/subtopics/${subtopicId}/complete/`);
-      setCompleted(saved);
+      setCompleted(true);
       notifyCountsChanged();
       onCompleted?.(saved);
     } catch (e) {
@@ -42,17 +43,7 @@ export default function CompletionSuggestion({ subtopicId, onCompleted }) {
   if (completed) {
     return (
       <div role="status">
-        <StateMessage
-          kind="success"
-          title="Subtema concluído."
-          action={
-            <NextUpActions
-              nextUp={completed.next_up}
-              pendingCards={completed.pending_cards_count ?? 0}
-              subtopicId={subtopicId}
-            />
-          }
-        >
+        <StateMessage kind="success" title="Subtema concluído.">
           Os cartões aprovados continuam na revisão. Se mudar de ideia, reabra na Biblioteca.
         </StateMessage>
       </div>
@@ -63,12 +54,20 @@ export default function CompletionSuggestion({ subtopicId, onCompleted }) {
     <Callout variant="info" title="Este subtema pode ser concluído">
       <Stack gap={3}>
         <p>
-          Você leu todas as seções e tem uma tentativa certa ou parcial. Concluir encerra este ciclo
-          de estudo; a decisão é sua.
+          {detail.completion_reason === "check"
+            ? "Você acertou as primeiras perguntas de memória, e isso dispensa a leitura."
+            : "Você leu todas as seções e tem uma tentativa certa ou parcial."}{" "}
+          Concluir encerra este ciclo de estudo; a decisão é sua.
         </p>
         <ActionError>{error}</ActionError>
         <div>
-          <Button icon="check-circle" loading={busy} loadingLabel="Concluindo…" onClick={complete}>
+          <Button
+            variant={variant}
+            icon="check-circle"
+            loading={busy}
+            loadingLabel="Concluindo…"
+            onClick={complete}
+          >
             Concluir subtema
           </Button>
         </div>

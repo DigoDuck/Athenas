@@ -6,10 +6,17 @@ import { Fragment } from "react";
 // inline bold, italic, code, links and bare URLs.
 // With `sources` (the subtopic's "Fontes", in order), a link to one of them becomes a numbered
 // note that points to `#fonte-<n>`, so a citation never interrupts the sentence (D-051).
-export default function Markdown({ text, sources, onCiteClick }) {
+// With `item`, the text is one list item shown alone: a single line is inline text, as inside a
+// list, so a `#` or `>` that opens it is not read as a block.
+export default function Markdown({ text, sources, onCiteClick, item = false }) {
+  const cited = sources?.length ? cite(text, sources) : text;
   return (
     <div className="ui-markdown">
-      {blocks(sources?.length ? cite(text, sources) : text, onCiteClick)}
+      {item && !cited.includes("\n") ? (
+        <p>{inline(cited, onCiteClick)}</p>
+      ) : (
+        blocks(cited, onCiteClick)
+      )}
     </div>
   );
 }

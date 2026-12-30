@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import {
   Button,
+  Callout,
   GeneratedByBadge,
   Icon,
   Inline,
@@ -11,18 +12,24 @@ import {
   Select,
   Stack,
   StateMessage,
+  Switch,
   Tag,
   TextArea,
   TextField,
 } from "../ui/index.js";
 import { ActionError } from "./forms.jsx";
 import QuestionsNav from "./QuestionsNav.jsx";
+import SessionNext from "./SessionNext.jsx";
+import { REDO_HREF } from "./sessionStep.js";
+import { FocusToggle, useFocusMode } from "./useFocusMode.jsx";
+import { WHY } from "./why.js";
 import "./questions.css";
 
 // Questões (DECISIONS.md D-050): the person's objective question bank, one question at a time.
-// Key, explanation and basis come only with the answer, and "Gabarito errado" takes a question
-// out of the bank. The filters live in the URL, so a filtered bank is a link. "Gerar questões"
-// asks Claude for a batch that a second call checks blind before it reaches the bank.
+// Key, explanation, basis and the line on a wrong choice come only with the answer, and "Gabarito
+// errado" takes a question out of the bank. The filters live in the URL, so a filtered bank is a
+// link. "Gerar questões" asks Claude for a batch that a second call checks blind before it reaches
+// the bank.
 
 const FILTERS = {
   caderno: "collection",
@@ -37,6 +44,7 @@ const FILTERS = {
 export const DIFFICULTIES = { facil: "Fácil", media: "Média", dificil: "Difícil" };
 const STATES = {
   "nao-respondidas": "Não respondidas",
+  refazer: "Para refazer",
   erradas: "Erradas",
   acertadas: "Acertadas",
   todas: "Todas",
@@ -81,6 +89,7 @@ export default function Questions({ account }) {
   const [error, setError] = useState(null);
   const [index, setIndex] = useState(0);
   const [collections, setCollections] = useState([]);
+  const [focusMode, toggleFocusMode] = useFocusMode();
   const current = bank?.ids[index];
 
   // Without the list the bank still works; only the Caderno choice is missing.
@@ -92,15 +101,23 @@ export default function Questions({ account }) {
     loadCollections();
   }, [loadCollections]);
 
+  // The filters on screen: an answer to earlier ones, arriving late, is dropped.
+  const latest = useRef(query);
+  useEffect(() => {
+    latest.current = query;
+  }, [query]);
+
   const load = useCallback(
     (keep) =>
       api.get(bankUrl(query)).then(
         (data) => {
-          setBank(data);
+          if (latest.current !== query) return;
+          // The reason line follows the list on screen, not a filter whose list is still loading.
+          setBank({ ...data, situacao: query.situacao });
           setError(null);
           setIndex(Math.max(0, data.ids.indexOf(keep)));
         },
-        (e) => setError(e.message),
+        (e) => latest.current === query && setError(e.message),
       ),
     [query],
   );
@@ -108,6 +125,16 @@ export default function Questions({ account }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  // The screen stays mounted when only the filters in the address change, as on a click on Questões
+  // in the navigation. `writeQuery` replaces the state, which fires no hashchange.
+  useEffect(() => {
+    function syncQuery() {
+      if (/^#\/questoes(\?|$)/.test(window.location.hash)) setQuery(readQuery());
+    }
+    window.addEventListener("hashchange", syncQuery);
+    return () => window.removeEventListener("hashchange", syncQuery);
+  }, []);
 
   function change(name, value) {
     // A caderno is its own set of questions, so choosing one starts from it alone.
@@ -127,7 +154,10 @@ export default function Questions({ account }) {
   return (
     <Stack gap={6}>
       <Stack gap={4}>
-        <h1>Questões</h1>
+        <Inline justify="between">
+          <h1>Questões</h1>
+          <FocusToggle focusMode={focusMode} onToggle={toggleFocusMode} />
+        </Inline>
         <QuestionsNav current="questoes" />
         <p className="t-meta questions__intro">
           Questões objetivas inéditas de qualquer assunto, escritas pelo Claude a partir das fontes que ele
@@ -164,6 +194,7 @@ export default function Questions({ account }) {
               />
             </Stack>
           )}
+          {bank.situacao === "refazer" && current !== undefined && <p className="t-meta">{WHY.redo}</p>}
           <div className="questions">
             {current !== undefined ? (
               <QuestionCard
@@ -387,19 +418,53 @@ function BankEnd({ bank, query, onAgain, onAll }) {
       </StateMessage>
     );
   }
+  const redoing = query.situacao === "refazer";
+  const all = (
+    <Button variant="secondary" onClick={onAll}>
+      Ver todas, respondidas ou não
+    </Button>
+  );
+  // Only the state filter is on, so an empty list is the day's, not the filters'. An open question
+  // to redo is in Prática, so the session's next step stays here (D-067).
+  if (redoing && bank.ids.length === 0 && bankParams(query).length === 1) {
+    return (
+      <StateMessage
+        title="Nenhuma questão objetiva para refazer agora."
+        action={
+          <Inline gap={4} justify="center">
+            <SessionNext skip={["reviews", REDO_HREF]} fallback={all} />
+          </Inline>
+        }
+      >
+        O que você erra ou chuta volta aqui em outro dia. O que você acerta volta mais tarde, até
+        ficar firme.
+      </StateMessage>
+    );
+  }
   if (bank.ids.length === 0) {
     return (
       <StateMessage
         title="Nenhuma questão com estes filtros."
-        action={
-          query.situacao !== "todas" && (
-            <Button variant="secondary" onClick={onAll}>
-              Ver todas, respondidas ou não
-            </Button>
-          )
-        }
+        action={query.situacao !== "todas" && all}
       >
         Mude os filtros ou gere mais questões deste assunto.
+      </StateMessage>
+    );
+  }
+  if (redoing) {
+    return (
+      <StateMessage
+        title="Você passou por estas questões."
+        action={
+          <Inline gap={4} justify="center">
+            <SessionNext skip={["reviews", REDO_HREF]} fallback={all} />
+            <Button variant="tertiary" icon="refresh" onClick={onAgain}>
+              Recomeçar
+            </Button>
+          </Inline>
+        }
+      >
+        Recomeçar mostra só as que você pulou.
       </StateMessage>
     );
   }
@@ -419,6 +484,7 @@ function QuestionCard({ id, position, total, onNext }) {
   const [loadError, setLoadError] = useState(null);
   const [event, setEvent] = useState(null);
   const [choice, setChoice] = useState("");
+  const [guessed, setGuessed] = useState(false);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sendError, setSendError] = useState(null);
@@ -449,7 +515,9 @@ function QuestionCard({ id, position, total, onNext }) {
     try {
       const opened = event ?? (await api.post("/api/events/", { kind: "objective" }));
       setEvent(opened);
-      setResult(await api.post("/api/objective-answers/", { event: opened.id, question: id, choice }));
+      setResult(
+        await api.post("/api/objective-answers/", { event: opened.id, question: id, choice, guessed }),
+      );
     } catch (err) {
       setSendError(`Não foi possível enviar a resposta. ${err.message}`);
     }
@@ -514,14 +582,22 @@ function QuestionCard({ id, position, total, onNext }) {
             </fieldset>
             <ActionError>{sendError}</ActionError>
             {!result && (
-              <Inline justify="between">
-                <Button type="submit" loading={busy} loadingLabel="Enviando…">
-                  Responder
-                </Button>
-                <Button variant="tertiary" onClick={onNext} disabled={busy}>
-                  Pular
-                </Button>
-              </Inline>
+              <>
+                <Switch
+                  label="Chutei"
+                  description="Marque se respondeu sem ter certeza. A questão volta em outro dia."
+                  checked={guessed}
+                  onChange={(on) => !busy && setGuessed(on)}
+                />
+                <Inline justify="between">
+                  <Button type="submit" loading={busy} loadingLabel="Enviando…">
+                    Responder
+                  </Button>
+                  <Button variant="tertiary" onClick={onNext} disabled={busy}>
+                    Pular
+                  </Button>
+                </Inline>
+              </>
             )}
           </Stack>
         </form>
@@ -570,6 +646,15 @@ function Answered({ result, keyText, id, format, onNext }) {
         <Icon name={result.correct ? "check-circle" : "close"} size={24} />
         {result.correct ? "Você acertou." : `Você errou. Gabarito: ${key}.`}
       </p>
+      {result.guessed && (
+        <Callout variant="info">Você marcou que chutou. Vale ler a explicação com calma.</Callout>
+      )}
+      {result.choice_note && (
+        <Stack gap={2}>
+          <h3 className="question__subtitle">Por que não é a {result.choice}</h3>
+          <Markdown text={result.choice_note} />
+        </Stack>
+      )}
       <Stack gap={2}>
         <h3 className="question__subtitle">Explicação</h3>
         <Markdown text={result.explanation} />

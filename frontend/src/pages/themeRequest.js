@@ -1,6 +1,7 @@
 // The request the "Novo tema" screen copies for any chat AI (DECISIONS.md D-040). It carries the
-// content contract of spec 4.1 and the athenas-tema skill's rules, so a chat answer passes the
-// same parser as a pushed theme. The ## headings are the parser's contract: never reword them.
+// content contract of spec 4.1, the athenas-tema skill's rules and those of D-073, D-080, D-081 and
+// D-087, so a chat answer passes the same parser as a pushed theme. The ## headings are the parser's
+// contract: never reword them.
 
 export const LEVELS = [
   ["iniciante", "Iniciante"],
@@ -8,6 +9,19 @@ export const LEVELS = [
   ["avançado", "Avançado"],
   ["especialista", "Especialista"],
 ];
+
+// How much support each level gets: it helps a beginner and gets in the way of who knows (D-087).
+const FOR_BEGINNER =
+  "dê bastante apoio. O primeiro exemplo vem resolvido, com todos os passos à vista, e as perguntas da Prática começam por lembrar e só depois pedem para aplicar.";
+const FOR_ADVANCED =
+  "dê menos apoio. A Explicação é mais curta, perto do menor tamanho pedido, sem explicar o que quem está neste nível já sabe, e as perguntas da Prática pedem para aplicar.";
+const SUPPORT = {
+  iniciante: FOR_BEGINNER,
+  intermediário:
+    "dê apoio médio. A Explicação vai direto ao mecanismo, e as perguntas da Prática misturam lembrar e aplicar.",
+  avançado: FOR_ADVANCED,
+  especialista: FOR_ADVANCED,
+};
 
 const HEADINGS = [
   "Objetivo",
@@ -87,6 +101,8 @@ Escreva só o próximo conceito da trilha, ${from.track}, responda apenas TRILHA
 
 Divida o conceito em ${from.subtopics} subtemas, cada um para uma sessão de 20 a 40 minutos, e escreva um documento por subtema. Dê nomes curtos, em português, e diferentes dos conceitos acima.
 
+O nível é ${level}: ${SUPPORT[level]}
+
 # Formato da resposta
 
 Responda com um único bloco de código que abre com a linha ~~~~markdown e fecha com a linha ~~~~, sem nada antes nem depois dele. Dentro do bloco, os documentos um depois do outro e, depois do último, a linha <!-- fim -->, que mostra ao app que a resposta chegou inteira. Cada documento começa com este cabeçalho, substituindo cada <...> inteiro pelo nome real, sem os sinais < e >:
@@ -108,20 +124,27 @@ O que vai em cada título:
 - Objetivo: uma frase com o que vou conseguir fazer depois do subtema.
 - Pré-requisitos: o que preciso saber antes, em uma ou duas linhas.
 - Ideia central: duas a quatro frases que se sustentam sozinhas.
-- Explicação: ${from.words}, com as suas palavras, dividida em duas a quatro partes, cada uma com um subtítulo ###. Explique o porquê e o mecanismo, como a coisa funciona por dentro, e não só o que ela é. Inclua ao menos um caso limite ou um contraexemplo.
-- Exemplo: concreto e comentado passo a passo: o que cada parte faz e o que muda se você alterar uma delas. Código para programação; frases em contexto para inglês.
+- Explicação: ${from.words}, com as suas palavras, dividida em duas a quatro partes, cada uma com um subtítulo ### e uma ideia só. Explique o porquê e o mecanismo, como a coisa funciona por dentro, e não só o que ela é. Inclua ao menos um caso limite ou um contraexemplo. Deixe de fora curiosidades e histórias que não sirvam ao Objetivo.
+- Exemplo: dois ou três exemplos concretos da mesma ideia, em situações que pareçam diferentes. Comente o primeiro passo a passo: o que cada parte faz e o que muda se você alterar uma delas. Os outros são curtos, de poucas linhas, e dizem onde a mesma ideia aparece. Se o tema for de programação, use código e, no primeiro exemplo, abra cada passo com um comentário que diz o que ele alcança, não o comando que ele usa. Se o tema for um idioma, use frases em contexto.
 - Confusões comuns: de dois a quatro enganos, cada um com a correção.
-- Prática: de duas a quatro perguntas, e ao menos uma pede para aplicar, não só lembrar.
+- Prática: de duas a quatro perguntas, e ao menos uma pede para aplicar, não só lembrar. As primeiras cobrem as ideias centrais, começando pela mais básica, porque servem de teste para quem já conhece o assunto e quer pular a leitura.
 - Resumo para o caderno: de quatro a oito linhas curtas, para eu copiar à mão.
 - Fontes: um link por linha, numerados pela ordem: o primeiro é [1], o segundo [2].
-- Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto.
+- Flashcards: de três a seis cartões, um fato por cartão, uma linha cada, sem :: dentro do texto. Se o tema for um idioma, cada palavra ou expressão nova pede dois cartões, que contam no limite de seis: um para reconhecer, com ela na frente e o significado no verso, e outro para produzir, com o significado na frente e ela no verso.
 
-Em Prática, cada pergunta tem um número e cabe inteira na linha do ###, com a resposta na linha seguinte, assim:
+Em Prática, cada pergunta tem um número e cabe inteira na linha do ###. Abaixo dela vêm duas dicas, uma por linha, e depois a resposta de referência, assim:
 
 ### P1: Qual problema o encapsulamento resolve?
-Resposta de referência: Impede que outro código mude o estado interno do objeto sem passar pelos métodos dele.
+Dica: Pense em quem consegue mudar o estado de um objeto.
+Dica: Compare mudar um dado direto com pedir a mudança ao objeto.
+Resposta de referência:
+- Impede que outro código mude o estado interno direto.
+- Toda mudança passa pelos métodos do objeto.
+- Assim o objeto pode recusar um valor inválido.
 
-Se uma pergunta precisar de código, ponha o código no Exemplo e cite-o na pergunta: o app mostra só a linha do ###.
+A primeira dica aponta para onde olhar e a segunda chega mais perto da resposta, mas nenhuma das duas a entrega. A resposta de referência é uma lista de duas a cinco ideias curtas, uma por linha começando com hífen, sem frase antes nem depois da lista, cada uma uma ideia que a resposta precisa ter. Só quando a pergunta pedir um exemplo meu, a resposta de referência é um exemplo-modelo escrito em um parágrafo, sem lista.
+
+Se uma pergunta precisar de código, ponha o código no Exemplo e cite-o na pergunta: da pergunta, o app mostra só a linha do ###.
 
 Em Flashcards, cada cartão começa com hífen e um número, com a frente e o verso separados por ::, assim:
 
