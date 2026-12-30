@@ -3311,8 +3311,9 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Items: objective questions still in the bank, open questions Prática still shows and active
     cards. Questions are read from `day_results` and cards as the memory panel reads them, so
     "firme" means the same on both pages: a question's day is its worst answer and a guess is a
-    miss (D-075), a card's day is its first rating and "Parcial" counts as recalled (D-086). An
-    item is right by its last day, recalled when right on 2 different days, firm on 3.
+    miss (D-075), a card's day is its first rating and "Parcial" counts as recalled (D-086). On an
+    open question "Parcial" is not right, as in `day_results`. An item is right by its last day,
+    recalled when right on 2 different days, firm on 3.
   - Material: the theme's open questions and active cards. The objective bank has no fixed size,
     so generating questions never lowers a level. A theme with no card and no open question is
     not asked to cover them.
@@ -3334,7 +3335,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     or more that count (3 times the assuntos when that is more), 3 or more from every assunto, and
     80% right. A question does not count when its key was shown to the person from 14 days before
     the simulado began until it ended: by an answer, or by another simulado that ended with it,
-    which shows the key of a blank too.
+    which shows the key of a blank too. Any finished simulado with those questions is a proof,
+    whatever it started from. It counts as the simulado's own page does (D-091).
   - A simulado can now start from a theme. It draws in turns between the assuntos, and first the
     questions that would count, so the proof the page offers can be passed. The page offers it
     only when the theme has enough of them; when the bank has the questions and their keys were
@@ -3370,6 +3372,11 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
     shows its asks on items as open.
   - A proof that fails spends the theme's questions for 14 days, and so does a new assunto after
     a proof was passed.
+  - "Shown" is what the history can date: an answer, or the end of a simulado. Reopening an old
+    result shows its keys again and leaves no trace. A timed simulado that ran out ends at its
+    limit, whenever it is read (D-091): read long after, its keys are fresh in the person's mind
+    and old in the history; and one that ran out while a proof was open makes that proof's
+    questions stale when it is read, which can take a passed proof back.
   - Time measured is less than time studied: thinking away from the screen is not there, and a
     pause longer than 15 minutes inside one activity counts nothing.
   - A tester who only uses Questões has every assunto outside a theme and so no level.

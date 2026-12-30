@@ -132,14 +132,17 @@ function NewExam({ collections, tracks }) {
   ];
   const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
   const preset = query.has("tema") ? `t${query.get("tema")}` : `c${query.get("caderno")}`;
-  // A link from Perfil names how many questions a theme's proof needs (D-088); the API takes up
-  // to 100, so a proof larger than the list gets its own option.
+  // A link from Perfil names how many questions a theme's proof needs (D-088): a number the list
+  // lacks, within what the API takes, gets its own option.
   const asked = Number(query.get("questoes"));
+  const listed = SIZES.some((option) => option.value === String(asked));
   const sizes =
-    asked > 50 && asked <= 100 ? [...SIZES, { value: String(asked), label: `${asked} questões` }] : SIZES;
+    !listed && asked >= 5 && asked <= 100
+      ? [...SIZES, { value: String(asked), label: `${asked} questões` }].sort((a, b) => a.value - b.value)
+      : SIZES;
   const [form, setForm] = useState({
     source: sources.some((s) => s.value === preset) ? preset : "",
-    size: sizes.find((option) => Number(option.value) >= asked)?.value ?? "10",
+    size: sizes.some((option) => option.value === String(asked)) ? String(asked) : "10",
     time_limit: "",
   });
   const [busy, setBusy] = useState(false);

@@ -9,6 +9,7 @@ from operator import itemgetter
 
 from content.models import (
     Flashcard,
+    MockExam,
     MockExamItem,
     ObjectiveAnswer,
     ObjectiveQuestion,
@@ -270,7 +271,7 @@ def _exams(owner) -> list:
         apart_from=OuterRef("exam"),
     )
     exams = {}
-    for exam, started, finished, concept, choice, correct, stale in (
+    for exam, started, finished, concept, choice, correct, reported, stale in (
         MockExamItem.objects.filter(exam__owner=owner, exam__finished_at__isnull=False)
         .annotate(stale=shown)
         .values_list(
@@ -280,6 +281,7 @@ def _exams(owner) -> list:
             "question__concept_id",
             "choice",
             "answer__correct",
+            "question__reported_at",
             "stale",
         )
     ):
@@ -288,7 +290,9 @@ def _exams(owner) -> list:
         )
         entry["items"][concept] += 1
         entry["chosen"] += bool(choice)
-        if not stale and (correct is not None or not choice):
+        # `item_counts`: an answer kept, or a blank whose question was in the bank at the end.
+        counts = correct is not None or (not choice and (reported is None or reported > finished))
+        if counts and not stale:
             asked, right = entry["counted"].get(concept, (0, 0))
             entry["counted"][concept] = asked + 1, right + bool(correct)
     for entry in exams.values():
@@ -398,8 +402,9 @@ def _seconds(owner) -> Counter:
     A reading, a caderno, an open question and an explanation name their subtopic. An objective
     question and a card review name nothing (D-017): the answer is saved right after its event is
     completed, in the same transaction, so each answer finds the event of its kind completed just
-    before it. An event that pairs with nothing leaves no mark, and so do the answers of a
-    simulado, all saved as it ends: its time is counted apart, in `_exams`.
+    before it. An event that pairs with nothing leaves no mark. A simulado's time is counted
+    apart, in `_exams`: its answers, all saved as it ends, leave no mark, and its start and end are
+    marks of no concept, so no stretch runs across it.
     """
     marks, unplaced = [], defaultdict(list)
     for kind, concept, started, completed in (
@@ -432,9 +437,13 @@ def _seconds(owner) -> Counter:
             if event > taken and moment - ends[event] < PAIR_GAP:
                 marks += [(moment, concept) for moment in unplaced[kind][event]]
                 taken = event
+    for span in MockExam.objects.filter(owner=owner, finished_at__isnull=False).values_list(
+        "started_at", "finished_at"
+    ):
+        marks += [(moment, None) for moment in span]
     marks.sort(key=itemgetter(0))
     seconds = Counter()
     for (before, _), (moment, concept) in pairwise(marks):
-        if timedelta(0) < moment - before <= GAP:
+        if concept and timedelta(0) < moment - before <= GAP:
             seconds[concept] += (moment - before).total_seconds()
     return Counter({concept: int(total) for concept, total in seconds.items()})

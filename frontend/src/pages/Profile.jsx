@@ -168,7 +168,7 @@ function DayGrid({ days }) {
         <div
           className="profile__cells"
           role="img"
-          aria-label={`Grade do último ano: ${count(Object.keys(days.grid).length, DAYS)}. A lista por mês, abaixo, diz quais.`}
+          aria-label={`Grade do último ano: ${count(Object.keys(days.grid).length, DAYS)}. A lista por mês, abaixo, traz cada dia.`}
           onPointerOver={(e) => e.target.dataset.day && setShown(e.target.dataset.day)}
           onPointerLeave={(e) => e.pointerType === "mouse" && setShown(days.today)}
         >
@@ -215,7 +215,10 @@ function Months({ grid }) {
             meta={`${count(isos.length, DAYS)}, ${count(
               isos.reduce((sum, iso) => sum + grid[iso], 0),
               ACTIVITIES,
-            )}. Por dia: ${isos.map((iso) => `${Number(iso.slice(8))} (${grid[iso]})`).join(", ")}.`}
+            )}. Atividades por dia: ${isos
+              // A no-break space, so a day never parts from its count at the end of a line.
+              .map((iso) => `${Number(iso.slice(8))}\u00a0(${grid[iso]})`)
+              .join(", ")}.`}
           />
         ))}
     </List>
@@ -245,8 +248,8 @@ function Levels({ themes, loose, rules }) {
                 Assuntos fora de um tema
               </h3>
               <p className="t-meta profile__text">
-                O nível é por tema. Estes assuntos têm estudo registrado e não estão em nenhuma trilha
-                do Roadmap.
+                O nível é por tema. Aqui fica o que tem estudo registrado e não está em nenhuma
+                trilha do Roadmap.
               </p>
             </Stack>
             <ul className="profile__assuntos">
@@ -367,20 +370,20 @@ function askText({ key, have, need, blocked }, theme, rules) {
     case "accuracy":
       return `Acertos: ${have}% (pede ${need}%)`;
     case "coverage":
-      return `Cartões e perguntas do tema respondidos: ${have} (pede ${need} dos ${theme.material})`;
+      return `Cartões e perguntas do tema respondidos: ${have} (pede ${need} de ${theme.material})`;
     case "each":
       return `Assuntos com um subtema concluído: ${have} de ${need}`;
     case "recalled":
       return `Assuntos com ${rules.recalled} itens certos em dois dias diferentes: ${have} de ${need}`;
     case "depth":
       return blocked
-        ? `Assuntos com ${rules.depth} subtemas ou mais: ${have} de ${need}. Os outros precisam de mais subtemas.`
+        ? `Assuntos com ${rules.depth} subtemas ou mais: ${have} de ${need}. Faltam subtemas no restante.`
         : `Assuntos com ${rules.depth} subtemas ou mais: ${have} de ${need}`;
     case "mastered":
       return `Assuntos com domínio comprovado: ${have} de ${need}`;
     default:
       if (have >= need) return "Prova do tema: aprovada";
-      if (!blocked) return `Prova do tema: um simulado do tema com ${proof.size} questões e ${rules.passing}% de acerto`;
+      if (!blocked) return `Prova do tema: um simulado com ${proof.size} questões do tema ou mais e ${rules.passing}% de acerto`;
       // The bank has the questions and their key was shown lately: nothing to add, only to wait.
       return proof.enough
         ? `Prova do tema: o gabarito das questões do tema apareceu há pouco. Cada uma volta a contar ${rules.fresh_days} dias depois.`
@@ -462,14 +465,16 @@ function Rules({ rules }) {
       </dl>
       <p>
         Tempo: cada nível pede {rules.minutes} minutos de estudo para cada subtema que ele pede
-        concluído. Conta o intervalo entre uma atividade e a seguinte quando ele é de até 15 minutos,
-        então aba parada não conta. É um piso, não um ritmo.
+        concluído. Conta o tempo entre dois registros seguidos, o começo ou o fim de uma atividade,
+        quando ele é de até 15 minutos; uma pausa maior não entra. Um simulado conta a sua duração,
+        até 2 minutos por questão respondida. É um piso, não um ritmo.
       </p>
       <p>
         Um item é uma questão, uma pergunta da Prática ou um cartão. Vale o último dia em que você
-        respondeu: numa questão, o pior resultado do dia, e chute conta como erro; num cartão, a
-        primeira avaliação do dia. Item firme é o que você acertou em {rules.firm_days} dias
-        diferentes. Nas perguntas e nos cartões vale a sua própria avaliação.
+        respondeu: numa questão ou numa pergunta, o pior resultado do dia, e chute conta como erro;
+        num cartão, a primeira avaliação do dia. Parcial numa pergunta não conta como acerto, e num
+        cartão conta como lembrado. Item firme é o que você acertou em {rules.firm_days} dias
+        diferentes.
       </p>
       <p>
         Domínio comprovado de um assunto: {rules.depth} subtemas ou mais, todos concluídos; pelo menos{" "}
@@ -477,15 +482,15 @@ function Rules({ rules }) {
         cartões e perguntas do assunto respondidos; e {mastery.firm} itens firmes.
       </p>
       <p>
-        Prova do tema: um simulado do tema com {rules.proof_size} questões ou mais, pelo menos{" "}
-        {rules.proof_each} de cada assunto, e {rules.passing}% de acerto. Não conta a questão cujo
-        gabarito apareceu para você nos {rules.fresh_days} dias anteriores, numa resposta ou no
-        resultado de outro simulado.
+        Prova do tema: um simulado com {rules.proof_size} questões do tema ou mais, pelo menos{" "}
+        {rules.proof_each} de cada assunto, e {rules.passing}% de acerto. Não conta a questão que
+        você respondeu, ou que caiu em outro simulado encerrado, entre os {rules.fresh_days} dias
+        antes da prova e o fim dela.
       </p>
       <p>
-        O nível vale para o tema como ele está hoje. Ele só volta um degrau por algo que você faz,
-        como errar itens, reabrir um subtema ou acrescentar subtemas, itens ou um assunto ao tema, e
-        nunca porque o tempo passou. Um assunto novo com subtemas pede uma prova nova.
+        O nível vale para o tema como ele está hoje. Ele só desce por algo que você faz, como errar
+        itens, reabrir um subtema ou acrescentar subtemas, cartões, perguntas ou um assunto ao tema,
+        e nunca porque o tempo passou. Um assunto novo com subtemas pede uma prova nova.
       </p>
     </Stack>
   );

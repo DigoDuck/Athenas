@@ -460,12 +460,19 @@ def collections(owner):
 def key_shown(question, since, before=None, *, apart_from=None):
     """Whether the key of `question` was shown from `since` on: by an answer, or by a simulado
     that ended with it, which shows the key of a blank too. With `before`, up to that moment and
-    leaving out the simulado `apart_from`, whose own answers are saved as it ends."""
+    leaving out the simulado `apart_from`, whose own answers are saved as it ends. Without it, a
+    timed simulado not yet read counts by its limit: it ends then, whenever it is read (D-091)."""
     answers = ObjectiveAnswer.objects.filter(question=question, answered_at__gte=since)
-    sittings = MockExamItem.objects.filter(question=question, exam__finished_at__gte=since)
+    sittings = MockExamItem.objects.filter(question=question)
     if before is not None:
         answers = answers.filter(answered_at__lt=before).exclude(exam_item__exam=apart_from)
-        sittings = sittings.filter(exam__finished_at__lt=before).exclude(exam=apart_from)
+        sittings = sittings.filter(
+            exam__finished_at__gte=since, exam__finished_at__lt=before
+        ).exclude(exam=apart_from)
+    else:
+        sittings = sittings.filter(
+            Q(exam__finished_at__gte=since) | Q(exam__finished_at=None, exam__ends_at__gte=since)
+        )
     return Exists(answers) | Exists(sittings)
 
 

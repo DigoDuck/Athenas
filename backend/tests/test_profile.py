@@ -397,14 +397,22 @@ def test_a_simulado_gives_its_time_once_and_at_most_two_minutes_for_each_answer(
         completed_at=now - timedelta(minutes=11),
     )
     sit(track, owner, right=10, size=10, minutes=10, at=now)
-    assert themes(owner)["Lógica"]["seconds"] == 60 + 600
+    # And one that began a minute after it ended: no stretch runs across the simulado.
+    SessionEvent.objects.create(
+        kind="reading",
+        block_order=0,
+        subtopic=subtopic,
+        started_at=now + timedelta(minutes=1),
+        completed_at=now + timedelta(minutes=2),
+    )
+    assert themes(owner)["Lógica"]["seconds"] == 60 + 600 + 120
     # Left open for three hours with five answers chosen: ten minutes.
     began = now + timedelta(days=1)
     exam = questions.start_exam(owner, size=10, track=track, now=began)
     for item in exam.items.all()[:5]:
         choose_in_exam(item, "C", now=began)
     finish_exam(exam, now=began + timedelta(hours=3))
-    assert themes(owner)["Lógica"]["seconds"] == 60 + 600 + 600
+    assert themes(owner)["Lógica"]["seconds"] == 60 + 600 + 120 + 600
 
 
 # The proof
@@ -503,6 +511,33 @@ def test_a_simulado_handed_in_blank_showed_its_keys_so_the_next_one_does_not_cou
     finish_exam(questions.start_exam(owner, size=20, track=track, now=ago(1)), now=ago(1, 11))
     assert proof(owner)["ready"] is False
     sit(track, owner, right=20)
+    assert proof(owner)["passed"] is False
+
+
+def test_a_timed_simulado_that_ran_out_unread_already_spent_its_questions(owner):
+    subject = concept("Laços")
+    track = theme("Lógica", subject)
+    parts(subject, done=1)
+    bank(subject, 20)
+    questions.start_exam(owner, size=20, track=track, time_limit=30, now=ago(1))
+    # Reading it ends it at its limit, yesterday, and shows every key.
+    assert proof(owner)["ready"] is False
+
+
+def test_a_blank_whose_question_left_the_bank_does_not_count_in_a_proof(owner):
+    subject = concept("Laços")
+    track = theme("Lógica", subject)
+    parts(subject, done=1)
+    bank(subject, 20)
+    end = timezone.now() + timedelta(hours=1)
+    exam = questions.start_exam(owner, size=20, track=track, now=end - timedelta(minutes=30))
+    items = list(exam.items.all())
+    for item in items[:16]:
+        choose_in_exam(item, "C", now=end - timedelta(minutes=30))
+    for item in items[16:]:
+        questions.report(item.question)
+    finish_exam(exam, now=end)
+    # 16 of 16 on the simulado's page (D-091), and 16 is not the 20 a proof asks.
     assert proof(owner)["passed"] is False
 
 

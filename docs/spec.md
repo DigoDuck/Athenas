@@ -517,12 +517,13 @@ reads.
    | Especialista | all, with 3 or more in every assunto; proven mastery of every assunto; the theme's proof |
 4. An item is an objective question, an open question or a card still offered. It is right by its
    last day and firm when right on 3 different days, read as the memory panel reads them (4.12).
-   Study time is the time between two marks of activity in a row, when it is 15 minutes or less.
+   Study time is the time between two marks of activity in a row, when it is 15 minutes or less;
+   a simulado adds its length, at most 2 minutes for each question chosen.
 5. Proven mastery of an assunto: 3 or more subtopics, all completed; 10 or more items answered,
    80% of them right; 80% of its cards and open questions answered; 5 firm items.
 6. The theme's proof is a simulado with, among its questions of the theme, 20 or more that count,
-   3 or more from every assunto, and 80% right. A question whose key was shown in the 14 days
-   before it began, by an answer or by another simulado, does not count. A simulado can start from
+   3 or more from every assunto, and 80% right. A question answered, or part of another simulado that
+   ended, from 14 days before it began until it ended does not count. A simulado can start from
    a theme, and then draws first the questions that count. The proof is judged against the
    assuntos the theme has today.
 7. The level is not the level of 3.2, which describes the material, and the page writes it as
