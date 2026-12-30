@@ -3292,6 +3292,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Below 1200px the open navigation stays under the bar wherever the page is scrolled to, and
     scrolls by itself when it is taller than the window.
   - The filled part of a progress bar is bronze, as `docs/design-system.md` already said.
+  - CI also runs `make check`: the Markdown self-check, the frontend build and a check for missing
+    migrations (Diogo's ok, 2026-12-30).
 - Why: each of these lost a write, showed a wrong count or left the person stuck.
 - Cost and risks:
   - Simulados that expired before this entry keep the day they were counted on: history is never

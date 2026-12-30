@@ -14,6 +14,7 @@ Hot reload, own database and volume (`athenas-dev`).
 make dev-up      # frontend on http://127.0.0.1:5470, API on http://127.0.0.1:8471
 make dev-down
 make lint        # ruff + eslint, inside containers
+make check       # Markdown self-check, frontend build, missing migrations
 make test        # pytest against the dev Postgres
 ```
 
