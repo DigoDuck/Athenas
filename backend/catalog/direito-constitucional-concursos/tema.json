@@ -1,0 +1,49 @@
+{
+  "area": "Direito Constitucional",
+  "track": "Direito Constitucional para concursos",
+  "description": "Os artigos 1º a 38 da Constituição no texto de dezembro de 2026: princípios, direitos fundamentais e organização do Estado. Traz 96 questões objetivas inéditas.",
+  "version": 1,
+  "checked_on": "2026-12-24",
+  "concepts": [
+    {
+      "name": "Princípios e aplicação da Constituição",
+      "objective": "Separar fundamentos de objetivos e dizer se uma norma constitucional depende de lei para produzir efeitos.",
+      "questions": "questoes-01-principios-e-aplicacao.json",
+      "subtopics": [
+        {"name": "Princípios fundamentais", "file": "01-principios-fundamentais.md"},
+        {"name": "Aplicação dos direitos fundamentais", "file": "02-aplicacao-dos-direitos-fundamentais.md"}
+      ]
+    },
+    {
+      "name": "Direitos e deveres individuais e coletivos",
+      "objective": "Resolver casos do art. 5º: qual é a regra, qual é a exceção e que ação protege o direito.",
+      "questions": "questoes-02-direitos-individuais.json",
+      "subtopics": [
+        {"name": "Liberdades e inviolabilidades", "file": "03-liberdades-e-inviolabilidades.md"},
+        {"name": "Propriedade e segurança jurídica", "file": "04-propriedade-e-seguranca-juridica.md"},
+        {"name": "Garantias penais e processuais", "file": "05-garantias-penais-e-processuais.md"},
+        {"name": "Remédios constitucionais", "file": "06-remedios-constitucionais.md"}
+      ]
+    },
+    {
+      "name": "Direitos sociais, nacionalidade e direitos políticos",
+      "objective": "Aplicar as regras dos arts. 6º a 17, inclusive as que mudaram em 2026, a casos concretos.",
+      "questions": "questoes-03-sociais-nacionalidade-e-politicos.json",
+      "subtopics": [
+        {"name": "Direitos sociais", "file": "07-direitos-sociais.md"},
+        {"name": "Nacionalidade", "file": "08-nacionalidade.md"},
+        {"name": "Direitos políticos e partidos", "file": "09-direitos-politicos-e-partidos.md"}
+      ]
+    },
+    {
+      "name": "Organização do Estado",
+      "objective": "Dizer que ente pode agir ou legislar, quando cabe intervenção e o que o art. 37 exige da administração.",
+      "questions": "questoes-04-organizacao-do-estado.json",
+      "subtopics": [
+        {"name": "Federação e intervenção", "file": "10-federacao-e-intervencao.md"},
+        {"name": "Repartição de competências", "file": "11-reparticao-de-competencias.md"},
+        {"name": "Administração pública na Constituição", "file": "12-administracao-publica.md"}
+      ]
+    }
+  ]
+}

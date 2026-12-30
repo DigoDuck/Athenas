@@ -1,0 +1,302 @@
+[
+  {
+    "format": "choices",
+    "statement": "A organização político-administrativa da República compreende, como entes autônomos,",
+    "options": [
+      "a União, os Estados, o Distrito Federal e os Municípios.",
+      "os Estados, os Municípios e os Territórios, somente.",
+      "a União, os Estados, as regiões metropolitanas e os Municípios.",
+      "a União, os Estados, o Distrito Federal e os Territórios.",
+      "a União e os Estados, somente."
+    ],
+    "key": "A",
+    "explanation": "É o caput do art. 18. Os Territórios integram a União e não são autônomos. As regiões metropolitanas são instituídas pelos Estados e não são entes da Federação.",
+    "basis": "Constituição Federal, art. 18: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Para que parte de um Estado se desmembre e forme um novo Estado, a Constituição exige",
+    "options": [
+      "lei estadual, precedida de Estudos de Viabilidade.",
+      "referendo com toda a população do país e emenda à Constituição.",
+      "aprovação das Assembleias Legislativas de todos os Estados.",
+      "plebiscito com a população diretamente interessada e aprovação do Congresso Nacional, por lei complementar.",
+      "plebiscito com a população diretamente interessada e aprovação do Congresso Nacional, por lei ordinária."
+    ],
+    "key": "D",
+    "explanation": "A lei estadual e os Estudos de Viabilidade são exigências para Municípios. Para Estados, a lei é complementar e do Congresso Nacional, depois do plebiscito.",
+    "basis": "Constituição Federal, art. 18, §§ 3º e 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "É princípio constitucional sensível, cuja inobservância por um Estado autoriza a intervenção federal,",
+    "options": [
+      "a livre iniciativa.",
+      "o pluralismo político.",
+      "a defesa do consumidor.",
+      "a eficiência administrativa.",
+      "a autonomia municipal."
+    ],
+    "key": "E",
+    "explanation": "Os sensíveis estão no art. 34, VII: forma republicana, sistema representativo e regime democrático; direitos da pessoa humana; autonomia municipal; prestação de contas; e aplicação do mínimo em ensino e saúde.",
+    "basis": "Constituição Federal, art. 34, VII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Sem motivo de força maior, um Município localizado em um Estado deixa de pagar, por dois anos consecutivos, a dívida fundada. A intervenção cabe",
+    "options": [
+      "à União, porque a dívida fundada interessa às finanças nacionais.",
+      "ao Estado em que o Município se localiza.",
+      "à União, mediante requisição do Supremo Tribunal Federal.",
+      "ao Estado, desde que a União o autorize por lei complementar.",
+      "a nenhum ente, porque o Município é autônomo."
+    ],
+    "key": "B",
+    "explanation": "O art. 35 atribui ao Estado a intervenção em seus Municípios e inclui a dívida fundada entre as hipóteses. A União só intervém em Municípios localizados em Território Federal.",
+    "basis": "Constituição Federal, art. 35, I: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Os Territórios Federais integram a União, e sua criação é regulada em lei complementar.",
+    "key": "C",
+    "explanation": "É o § 2º do art. 18, que também remete à lei complementar a transformação em Estado e a reintegração ao Estado de origem.",
+    "basis": "Constituição Federal, art. 18, § 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Na Federação brasileira, a União é soberana, e os Estados e Municípios são apenas autônomos.",
+    "key": "E",
+    "explanation": "A soberania é da República Federativa do Brasil. A União é um ente autônomo, como os Estados, o Distrito Federal e os Municípios.",
+    "basis": "Constituição Federal, arts. 1º, I, e 18: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "É vedada aos entes federados toda colaboração com igrejas e cultos religiosos, ainda que de interesse público.",
+    "key": "E",
+    "explanation": "O art. 19, I, proíbe estabelecer, subvencionar ou manter dependência ou aliança com cultos, mas ressalva, na forma da lei, a colaboração de interesse público.",
+    "basis": "Constituição Federal, art. 19, I: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A decretação de intervenção federal por violação de princípio constitucional sensível depende de provimento, pelo Supremo Tribunal Federal, de representação do Procurador-Geral da República.",
+    "key": "C",
+    "explanation": "É o art. 36, III, que faz a mesma exigência no caso de recusa à execução de lei federal.",
+    "basis": "Constituição Federal, art. 36, III: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "Compete privativamente à União legislar sobre direito",
+    "options": [
+      "do trabalho",
+      "tributário",
+      "econômico",
+      "urbanístico",
+      "penitenciário"
+    ],
+    "key": "A",
+    "explanation": "O direito do trabalho está no art. 22, I, ao lado do civil, do penal e do processual, entre outros. Tributário, financeiro, penitenciário, econômico e urbanístico são de competência concorrente (art. 24, I).",
+    "basis": "Constituição Federal, arts. 22, I, e 24, I: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "No âmbito da legislação concorrente, a superveniência de lei federal sobre normas gerais",
+    "options": [
+      "torna nula a lei estadual desde a sua edição.",
+      "revoga a lei estadual por inteiro.",
+      "suspende a eficácia da lei estadual, no que lhe for contrário.",
+      "não afeta a lei estadual anterior.",
+      "revoga a lei estadual, no que lhe for contrário."
+    ],
+    "key": "C",
+    "explanation": "O verbo do § 4º é \"suspende\", e o efeito se limita à parte contrária. Não há revogação, porque um ente não revoga lei de outro.",
+    "basis": "Constituição Federal, art. 24, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Segundo a Constituição, cabe aos Estados",
+    "options": [
+      "explorar os serviços de telecomunicações em seu território.",
+      "explorar, diretamente ou mediante concessão, os serviços locais de gás canalizado.",
+      "manter o serviço postal em seu território.",
+      "legislar privativamente sobre desapropriação.",
+      "emitir moeda em caso de calamidade pública."
+    ],
+    "key": "B",
+    "explanation": "O gás canalizado é a competência estadual que o art. 25, § 2º, menciona de modo expresso. Telecomunicações, moeda e serviço postal são da União (art. 21), e legislar sobre desapropriação é privativo dela (art. 22, II).",
+    "basis": "Constituição Federal, arts. 21, 22, II, e 25, § 2º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Um Estado pretende legislar sobre uma questão específica de trânsito, matéria de competência privativa da União. Isso é",
+    "options": [
+      "possível, com base na competência comum para a educação no trânsito.",
+      "possível enquanto não houver lei federal, com base na competência legislativa plena.",
+      "impossível, porque a competência privativa não admite exceção.",
+      "possível, se houver convênio com a União, ainda que sem lei complementar.",
+      "possível, se lei complementar autorizar os Estados a legislar sobre questões específicas da matéria."
+    ],
+    "key": "E",
+    "explanation": "A autorização por lei complementar está no parágrafo único do art. 22. A competência plena por falta de lei federal é da legislação concorrente (art. 24), e a competência comum é para agir, e não para legislar.",
+    "basis": "Constituição Federal, art. 22, XI e parágrafo único: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Proteger o meio ambiente e combater a poluição é competência administrativa exclusiva da União.",
+    "key": "E",
+    "explanation": "É competência comum da União, dos Estados, do Distrito Federal e dos Municípios.",
+    "basis": "Constituição Federal, art. 23, VI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Ao Distrito Federal, que não pode ser dividido em Municípios, são atribuídas as competências legislativas reservadas aos Estados e aos Municípios.",
+    "key": "C",
+    "explanation": "É o que dizem o caput e o § 1º do art. 32.",
+    "basis": "Constituição Federal, art. 32, caput e § 1º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Inexistindo lei federal sobre normas gerais em matéria concorrente, os Estados exercem a competência legislativa plena, para atender a suas peculiaridades.",
+    "key": "C",
+    "explanation": "É o § 3º do art. 24. Se a lei federal vier depois, suspende a eficácia da estadual no que for contrário.",
+    "basis": "Constituição Federal, art. 24, § 3º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Como os Municípios não constam do caput do art. 24, a Constituição não lhes permite suplementar a legislação federal e a estadual.",
+    "key": "E",
+    "explanation": "O art. 30, II, dá aos Municípios a competência para suplementar a legislação federal e a estadual no que couber.",
+    "basis": "Constituição Federal, arts. 24 e 30, II: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "O prazo de validade do concurso público é de",
+    "options": [
+      "até um ano, prorrogável uma vez, por igual período.",
+      "até dois anos, prorrogável duas vezes, por igual período.",
+      "dois anos, prorrogável por mais um ano.",
+      "até dois anos, prorrogável uma vez, por igual período.",
+      "até quatro anos, improrrogável."
+    ],
+    "key": "D",
+    "explanation": "É o inciso III do art. 37. O prazo pode ser menor que dois anos, e a prorrogação é única e igual ao prazo fixado.",
+    "basis": "Constituição Federal, art. 37, III: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Depois da Emenda Constitucional 138/2025, e havendo compatibilidade de horários, é permitido acumular",
+    "options": [
+      "um cargo de médico com um de procurador do Município.",
+      "três cargos de professor.",
+      "um cargo de técnico administrativo com um de motorista.",
+      "dois cargos de analista judiciário.",
+      "um cargo de professor com um de motorista."
+    ],
+    "key": "E",
+    "explanation": "A emenda permite acumular um cargo de professor com outro de qualquer natureza; antes, o outro precisava ser técnico ou científico. As demais exceções são dois cargos de professor e dois de profissionais de saúde.",
+    "basis": "Constituição Federal, art. 37, XVI, com a redação da Emenda Constitucional 138/2025: https://portaldalegislacao.presidencia.gov.br/ccivil_03/constituicao/emendas/emc/emc138.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Sobre cargos, empregos e funções públicas, assinale a opção correta.",
+    "options": [
+      "A investidura em emprego público, ao contrário da investidura em cargo, dispensa concurso.",
+      "Os cargos em comissão podem destinar-se a atividades técnicas de rotina.",
+      "As funções de confiança são exercidas exclusivamente por servidores ocupantes de cargo efetivo.",
+      "Os cargos em comissão são exercidos exclusivamente por servidores ocupantes de cargo efetivo.",
+      "As funções de confiança podem ser exercidas por quem não é servidor."
+    ],
+    "key": "C",
+    "explanation": "A função de confiança é só do servidor efetivo. O cargo em comissão pode ser ocupado por quem não é servidor, respeitado o percentual mínimo de carreira. Ambos se destinam apenas a direção, chefia e assessoramento. O concurso é exigido para cargo e para emprego.",
+    "basis": "Constituição Federal, art. 37, II e V: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em serviço, o motorista de uma concessionária de ônibus feriu um pedestre. Segundo a Constituição e o STF, a ação de indenização do pedestre deve ser proposta contra",
+    "options": [
+      "o motorista, e a concessionária só responde se ele não puder pagar.",
+      "a concessionária, que responde sem prova de culpa e pode cobrar do motorista se ele tiver agido com dolo ou culpa.",
+      "o motorista, porque a concessionária é pessoa jurídica de direito privado.",
+      "a concessionária, que só responde se o pedestre provar a culpa do motorista.",
+      "a concessionária, que não pode cobrar do motorista em nenhuma hipótese."
+    ],
+    "key": "B",
+    "explanation": "A pessoa jurídica de direito privado que presta serviço público responde de forma objetiva. O agente não é parte legítima na ação da vítima e só responde em regresso, por dolo ou culpa.",
+    "basis": "Constituição Federal, art. 37, § 6º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm. STF, Tema 940, tese transcrita em: https://www.migalhas.com.br/coluna/migalhas-de-responsabilidade-civil/369307/a-responsabilidade-civil-do-estado-e-dos-agentes-publicos",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A autarquia, a empresa pública e a sociedade de economia mista são criadas diretamente por lei específica.",
+    "key": "E",
+    "explanation": "A lei específica cria a autarquia. Para a empresa pública, a sociedade de economia mista e a fundação, ela autoriza a instituição.",
+    "basis": "Constituição Federal, art. 37, XIX: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "A publicidade dos órgãos públicos não pode conter nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores públicos.",
+    "key": "C",
+    "explanation": "É o § 1º do art. 37, que exige caráter educativo, informativo ou de orientação social. A regra concretiza o princípio da impessoalidade.",
+    "basis": "Constituição Federal, art. 37, § 1º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Havendo compatibilidade de horários, o servidor público eleito vereador pode receber as vantagens do cargo e também a remuneração do mandato.",
+    "key": "C",
+    "explanation": "É o art. 38, III. Sem compatibilidade, ele se afasta do cargo e escolhe uma das remunerações, como o prefeito.",
+    "basis": "Constituição Federal, art. 38, III: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Os atos de improbidade administrativa importam a cassação dos direitos políticos, a perda da função pública e o ressarcimento ao erário.",
+    "key": "E",
+    "explanation": "Os direitos políticos são suspensos, e não cassados. A Constituição veda a cassação de direitos políticos.",
+    "basis": "Constituição Federal, arts. 15 e 37, § 4º: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  }
+]

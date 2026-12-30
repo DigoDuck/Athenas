@@ -1,0 +1,202 @@
+[
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que as três palavras estão grafadas corretamente quanto à acentuação.",
+    "options": [
+      "heróico, ideia, papéis",
+      "vôo, café, lâmpada",
+      "item, hífens, álbum",
+      "raíz, saúde, país",
+      "herói, ideia, público"
+    ],
+    "key": "E",
+    "explanation": "\"Herói\" é oxítona com ditongo aberto, \"ideia\" é paroxítona e perdeu o acento, \"público\" é proparoxítona. Nas outras, os erros são \"heróico\" (heroico), \"hífens\" (hifens), \"raíz\" (raiz) e \"vôo\" (voo).",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Bases VIII a XI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "As palavras \"saída\" e \"baú\" são acentuadas pela mesma regra. Qual?",
+    "options": [
+      "São proparoxítonas, e todas elas levam acento.",
+      "São oxítonas terminadas em vogal.",
+      "São paroxítonas terminadas em ditongo crescente.",
+      "O i ou o u tônico forma hiato com a vogal anterior e fica sozinho na sílaba.",
+      "Têm ditongo aberto na sílaba tônica."
+    ],
+    "key": "D",
+    "explanation": "Sa-í-da e ba-ú: o i e o u tônicos estão em hiato com o \"a\" e sozinhos na sílaba. \"Saída\" é paroxítona e \"baú\" é oxítona, então nenhuma regra baseada só na posição da tônica serviria para as duas.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base X (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que completa corretamente a frase: \"Os conselheiros ...... amanhã e ...... de decidir se o órgão ...... a multa\".",
+    "options": [
+      "vêm, têm, mantêm",
+      "vêm, têm, mantém",
+      "vem, tem, mantém",
+      "veem, têm, mantêm",
+      "vêm, tem, mantêm"
+    ],
+    "key": "B",
+    "explanation": "\"Vêm\" e \"têm\" concordam com \"os conselheiros\", no plural. \"Mantém\", com acento agudo, é singular e concorda com \"o órgão\". \"Veem\" é do verbo ver.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Bases VIII e IX (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Por que \"herói\" leva acento e \"heroico\" não?",
+    "options": [
+      "Porque o ditongo aberto \"oi\" é acentuado nas oxítonas, mas não nas paroxítonas.",
+      "Porque o ditongo \"oi\" é aberto em \"herói\" e fechado em \"heroico\".",
+      "Porque as palavras derivadas perdem o acento da palavra de origem.",
+      "Porque \"heroico\" é proparoxítona, e só as oxítonas têm ditongo acentuado.",
+      "Porque \"heroico\" termina em o, e nenhuma palavra com essa terminação leva acento."
+    ],
+    "key": "A",
+    "explanation": "O Acordo retirou o acento dos ditongos abertos \"ei\" e \"oi\" apenas nas paroxítonas, e só quando nenhuma outra regra pede acento, como pede em \"destróier\". \"Herói\" é oxítona e mantém; \"heroico\" (he-roi-co) é paroxítona e perde. O som do ditongo continua aberto nas duas.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Bases VIII e IX (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Todas as palavras proparoxítonas do português recebem acento gráfico.",
+    "key": "C",
+    "explanation": "É a única posição da sílaba tônica em que o acento não depende da terminação: \"médico\", \"lâmpada\", \"público\".",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base XI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "O plural de \"hífen\" é \"hífens\", com acento, porque a palavra continua paroxítona.",
+    "key": "E",
+    "explanation": "O correto é \"hifens\". As paroxítonas terminadas em n levam acento (\"hífen\"), mas as terminadas em ens não levam (\"hifens\", \"itens\", \"polens\").",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base IX (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Na frase \"Ontem ele não pôde sair, mas hoje pode\", o acento circunflexo distingue o passado do presente e é obrigatório.",
+    "key": "C",
+    "explanation": "\"Pôde\" (pretérito perfeito) e \"pode\" (presente) são um dos poucos pares em que o acento diferencial foi mantido como obrigatório.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base IX (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Como em \"raízes\" o i tônico em hiato leva acento, o singular dessa palavra deve ser escrito \"raíz\".",
+    "key": "E",
+    "explanation": "Em \"raízes\" (ra-í-zes), o i está sozinho na sílaba. Em \"raiz\" (ra-iz), ele divide a sílaba com o z, e a regra só admite o s depois da vogal. Por isso o singular não leva acento.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base X (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção em que as três palavras estão grafadas corretamente.",
+    "options": [
+      "antissocial, microondas, auto-escola",
+      "anti-social, microondas, autoescola",
+      "antissocial, micro-ondas, autoescola",
+      "antisocial, micro-ondas, autoescola",
+      "anti-social, micro-ondas, auto-escola"
+    ],
+    "key": "C",
+    "explanation": "Prefixo terminado em vogal antes de s: junta e dobra (\"antissocial\"). Vogais iguais: hífen (\"micro-ondas\"). Vogais diferentes: junto (\"autoescola\").",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base XVI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a opção que completa corretamente o texto: \"Não informaram ...... a obra parou. O ...... da demora segue em segredo, talvez ...... ninguém queira assumir a culpa\".",
+    "options": [
+      "porque, por que, porquê",
+      "por que, por quê, porque",
+      "por quê, porque, por que",
+      "por que, porquê, porque",
+      "porque, porquê, por que"
+    ],
+    "key": "D",
+    "explanation": "Na primeira lacuna cabe \"por qual motivo\": \"por que\". Na segunda, há um substantivo com artigo, sinônimo de \"motivo\": \"porquê\". Na terceira, há uma causa: \"porque\".",
+    "basis": "Manual de Comunicação do Senado, Por que, por quê, porque, porquê: https://www12.senado.leg.br/manualdecomunicacao/estilos/por-que-por-que-porque-porque",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Em qual opção as duas palavras formadas levam hífen?",
+    "options": [
+      "co + operação; anti + aéreo",
+      "inter + regional; super + homem",
+      "auto + estrada; mini + saia",
+      "contra + regra; semi + árido",
+      "super + interessante; inter + estadual"
+    ],
+    "key": "B",
+    "explanation": "\"Inter-regional\" tem hífen porque \"inter\" encontra outro r, e \"super-homem\" porque a segunda palavra começa por h. As demais se escrevem juntas: autoestrada, minissaia, superinteressante, interestadual, cooperação, antiaéreo, contrarregra, semiárido.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base XVI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Assinale a frase escrita corretamente quanto ao emprego de \"senão\" e \"se não\".",
+    "options": [
+      "Ela não fez outra coisa se não reclamar.",
+      "Senão chover, a prova será ao ar livre.",
+      "O candidato perguntou senão havia mais vagas.",
+      "Senão fosse o atraso, teríamos vencido.",
+      "Não restou alternativa senão recorrer da decisão."
+    ],
+    "key": "E",
+    "explanation": "\"Senão\", junto, equivale a \"a não ser\": não restou alternativa a não ser recorrer. Pelo mesmo motivo, o certo é \"não fez outra coisa senão reclamar\". Nas outras três, o sentido é de condição ou de pergunta indireta, e a forma é \"se não\".",
+    "basis": "Manual de Comunicação do Senado, Se não, senão: https://www12.senado.leg.br/manualdecomunicacao/estilos/se-nao-senao",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "De acordo com o Acordo Ortográfico em vigor, a expressão \"fim de semana\" deve ser escrita com hifens: \"fim-de-semana\".",
+    "key": "E",
+    "explanation": "As locuções, em geral, não levam hífen: \"fim de semana\", \"cão de guarda\", \"cor de vinho\". Só ficaram com hífen algumas consagradas pelo uso, como \"cor-de-rosa\" e \"pé-de-meia\".",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base XV (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"Quero saber por que você faltou\", a grafia \"por que\", separada e sem acento, está correta, embora não haja ponto de interrogação.",
+    "key": "C",
+    "explanation": "Há uma pergunta indireta. O teste é trocar por \"por qual motivo\": \"Quero saber por qual motivo você faltou\". Coube, a forma é separada.",
+    "basis": "Manual de Comunicação do Senado, Por que, por quê, porque, porquê: https://www12.senado.leg.br/manualdecomunicacao/estilos/por-que-por-que-porque-porque",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Em \"vice-reitor\" e \"ex-presidente\", o hífen é obrigatório, qualquer que seja a letra inicial da segunda palavra.",
+    "key": "C",
+    "explanation": "\"Vice\" e \"ex\" (no sentido de estado anterior) levam hífen sempre. Neles, a regra do encontro de letras não se aplica.",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base XVI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "O prefixo \"co\" segue a regra geral das vogais iguais e, por isso, exige hífen antes de palavra iniciada por o, como em \"co-ordenar\".",
+    "key": "E",
+    "explanation": "\"Co\" é a exceção: junta-se à palavra seguinte mesmo quando ela começa por o. Escreve-se \"coordenar\", \"coobrigação\".",
+    "basis": "Acordo Ortográfico da Língua Portuguesa, Base XVI (Decreto 6.583/2008): https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/decreto/D6583.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  }
+]

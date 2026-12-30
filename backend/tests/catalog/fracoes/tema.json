@@ -8,6 +8,7 @@
     {
       "name": "Frações",
       "objective": "Ler e comparar frações simples.",
+      "questions": "questoes-fracoes.json",
       "subtopics": [
         {"name": "O que é uma fração", "file": "01-o-que-e-uma-fracao.md"},
         {"name": "Frações equivalentes", "file": "02-fracoes-equivalentes.md"}

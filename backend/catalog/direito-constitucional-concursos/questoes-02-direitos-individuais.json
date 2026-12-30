@@ -1,0 +1,402 @@
+[
+  {
+    "format": "choices",
+    "statement": "Sem o consentimento do morador, a entrada na casa durante a noite é permitida",
+    "options": [
+      "por determinação judicial fundamentada.",
+      "em caso de flagrante delito.",
+      "para cumprir mandado de busca de documentos.",
+      "para fiscalização tributária prevista em lei.",
+      "por ordem escrita do delegado de polícia."
+    ],
+    "key": "B",
+    "explanation": "À noite, só o flagrante, o desastre e o socorro dispensam o consentimento. A determinação judicial, inclusive o mandado de busca, só autoriza a entrada durante o dia. Delegado e fiscal não podem autorizá-la.",
+    "basis": "Constituição Federal, art. 5º, XI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "A Constituição admite a interceptação de comunicações telefônicas",
+    "options": [
+      "por ordem judicial, em qualquer processo em que seja a única prova possível.",
+      "por decisão do Ministério Público, para fins de investigação criminal.",
+      "por ordem judicial, nas hipóteses e na forma da lei, para investigação criminal ou instrução processual penal.",
+      "por ordem judicial, para instruir processo de divórcio.",
+      "por ordem do delegado, confirmada pelo juiz em 24 horas."
+    ],
+    "key": "C",
+    "explanation": "São três exigências somadas: ordem do juiz, previsão em lei e finalidade penal. Falta a finalidade penal no processo de divórcio e em \"qualquer processo\"; falta a ordem judicial prévia quando quem decide é o Ministério Público ou o delegado.",
+    "basis": "Constituição Federal, art. 5º, XII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Sobre a liberdade de associação, assinale a opção correta.",
+    "options": [
+      "A suspensão das atividades de uma associação exige decisão judicial com trânsito em julgado.",
+      "A criação de uma associação depende de autorização do poder público.",
+      "A associação representa seus filiados em juízo sem autorização expressa.",
+      "É livre a criação de associação paramilitar, vedado o uso de armas de fogo.",
+      "A dissolução compulsória de uma associação exige decisão judicial com trânsito em julgado."
+    ],
+    "key": "E",
+    "explanation": "Só a dissolução exige trânsito em julgado; para suspender as atividades, basta decisão judicial. A criação independe de autorização, a representação dos filiados em ações comuns depende de autorização expressa (no mandado de segurança coletivo, não), e a associação paramilitar é vedada.",
+    "basis": "Constituição Federal, art. 5º, XVII a XXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Um jovem invoca convicção filosófica para se eximir de obrigação legal imposta a todos. A lei fixa uma prestação alternativa. Nessa situação, ele",
+    "options": [
+      "poderá ser privado de direitos se também se recusar a cumprir a prestação alternativa.",
+      "terá os direitos políticos cassados, mesmo que cumpra a prestação alternativa.",
+      "só poderá invocar a escusa se a convicção for religiosa.",
+      "será privado de direitos pelo simples fato de invocar a convicção.",
+      "não poderá sofrer consequência alguma, porque a liberdade de consciência é absoluta."
+    ],
+    "key": "A",
+    "explanation": "A privação de direitos exige duas condutas: invocar a convicção para se eximir da obrigação e recusar a alternativa. A escusa alcança crença religiosa e convicção filosófica ou política. A cassação de direitos políticos é sempre vedada.",
+    "basis": "Constituição Federal, art. 5º, VIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A reunião pacífica, sem armas, em praça pública depende de autorização prévia da autoridade competente.",
+    "key": "E",
+    "explanation": "Depende apenas de prévio aviso, que o STF considera cumprido pela divulgação que permita ao poder público se organizar, e não pode frustrar outra reunião convocada antes para o mesmo local. Avisar não é pedir autorização.",
+    "basis": "Constituição Federal, art. 5º, XVI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "É assegurado o direito de resposta, proporcional ao agravo, além da indenização por dano material, moral ou à imagem.",
+    "key": "C",
+    "explanation": "A resposta e a indenização se somam: uma não substitui a outra.",
+    "basis": "Constituição Federal, art. 5º, V: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Como a Constituição veda o anonimato, o sigilo da fonte dos jornalistas só é admitido mediante ordem judicial.",
+    "key": "E",
+    "explanation": "O sigilo da fonte é resguardado sempre que necessário ao exercício profissional, sem depender de ordem judicial. Não há contradição com a vedação do anonimato: quem publica se identifica; a fonte é que fica protegida.",
+    "basis": "Constituição Federal, art. 5º, IV e XIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Segundo o STF, a entrada forçada em domicílio sem mandado judicial, em caso de flagrante, precisa estar amparada em fundadas razões, justificadas depois, sob pena de nulidade dos atos praticados.",
+    "key": "C",
+    "explanation": "É a tese do Tema 280. A regra vale também para a noite, e a falta de justificativa gera ainda a responsabilidade do agente ou da autoridade.",
+    "basis": "STF, RE 603.616 (Tema 280), tese transcrita em: https://www.dizerodireito.com.br/2021/03/na-hipotese-de-suspeita-de-flagrancia.html",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Diante de uma inundação, a autoridade competente usa por alguns dias um galpão particular para abrigar desalojados. Nesse caso, o proprietário",
+    "options": [
+      "não terá direito a indenização, ainda que haja dano.",
+      "terá direito a indenização posterior, se houver dano.",
+      "terá direito a indenização prévia e em dinheiro.",
+      "poderá impedir o uso, porque a propriedade é inviolável.",
+      "terá direito a indenização posterior, mesmo sem dano."
+    ],
+    "key": "B",
+    "explanation": "É a requisição por iminente perigo público: o Estado usa o bem sem tomar a propriedade, e a indenização é ulterior e depende de dano. A indenização prévia é da desapropriação.",
+    "basis": "Constituição Federal, art. 5º, XXV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Como regra geral, a desapropriação por necessidade ou utilidade pública, ou por interesse social, exige indenização",
+    "options": [
+      "justa, prévia e em títulos da dívida pública.",
+      "simbólica, prévia e em dinheiro.",
+      "justa e posterior, apenas se houver dano.",
+      "justa, prévia e em dinheiro.",
+      "justa, posterior e em dinheiro."
+    ],
+    "key": "D",
+    "explanation": "A regra está no inciso XXIV, que ressalva os casos previstos na própria Constituição, em que o pagamento pode ser feito em títulos. A indenização posterior e dependente de dano é a da requisição.",
+    "basis": "Constituição Federal, art. 5º, XXIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "A Constituição assegura a todos, independentemente do pagamento de taxas,",
+    "options": [
+      "o ajuizamento de ação de indenização contra o Estado.",
+      "a impetração de mandado de segurança.",
+      "a obtenção de certidões em repartições públicas para a defesa de direitos.",
+      "o registro de marcas e patentes.",
+      "a emissão de passaporte."
+    ],
+    "key": "C",
+    "explanation": "O inciso XXXIV dispensa de taxas o direito de petição e a obtenção de certidões. Entre as ações, a gratuidade prevista no texto é a do habeas corpus e do habeas data, e não a do mandado de segurança.",
+    "basis": "Constituição Federal, art. 5º, XXXIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Uma lei nova endureceu os requisitos de um benefício. No dia em que ela entrou em vigor, Davi já tinha cumprido todos os requisitos da lei antiga, mas ainda não tinha feito o pedido. Davi",
+    "options": [
+      "precisa cumprir metade dos requisitos novos, como regra de transição.",
+      "só mantém o benefício se tiver decisão judicial transitada em julgado.",
+      "perde o benefício, porque a lei nova se aplica de imediato a todos.",
+      "tem mera expectativa de direito, porque não fez o pedido a tempo.",
+      "tem direito adquirido ao benefício, pois já reunia todos os requisitos."
+    ],
+    "key": "E",
+    "explanation": "O direito se adquire quando os requisitos se completam, e não quando o pedido é feito. Haveria mera expectativa se faltasse algum requisito na data da mudança. Direito adquirido e coisa julgada são proteções diferentes.",
+    "basis": "Constituição Federal, art. 5º, XXXVI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A Constituição garante o direito de propriedade e determina que ela atenda à sua função social.",
+    "key": "C",
+    "explanation": "São os incisos XXII e XXIII do art. 5º, em sequência: a garantia e a condição.",
+    "basis": "Constituição Federal, art. 5º, XXII e XXIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "De acordo com o inciso XXVI do art. 5º da Constituição, a pequena propriedade rural trabalhada pela família não pode ser penhorada por dívida alguma, qualquer que seja a origem.",
+    "key": "E",
+    "explanation": "O inciso XXVI protege contra a penhora para pagamento de débitos decorrentes da atividade produtiva da propriedade. Não menciona dívidas de outra origem.",
+    "basis": "Constituição Federal, art. 5º, XXVI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "Ao prever que a lei não excluirá da apreciação do Poder Judiciário lesão ou ameaça a direito, a Constituição permite recorrer ao juiz antes de o dano ocorrer.",
+    "key": "C",
+    "explanation": "A palavra \"ameaça\" autoriza a tutela preventiva. Não é preciso esperar a lesão.",
+    "basis": "Constituição Federal, art. 5º, XXXV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "A sucessão de bens de estrangeiro situados no Brasil é sempre regulada pela lei brasileira, ainda que a lei pessoal do falecido seja mais favorável ao cônjuge ou aos filhos brasileiros.",
+    "key": "E",
+    "explanation": "A lei brasileira se aplica em benefício do cônjuge ou dos filhos brasileiros, sempre que não lhes seja mais favorável a lei pessoal do falecido. Vale a que for melhor para eles.",
+    "basis": "Constituição Federal, art. 5º, XXXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "O texto da Constituição declara inafiançável e imprescritível",
+    "options": [
+      "o crime hediondo",
+      "a tortura",
+      "o racismo",
+      "o terrorismo",
+      "o tráfico ilícito de entorpecentes"
+    ],
+    "key": "C",
+    "explanation": "O racismo e a ação de grupos armados contra a ordem constitucional são inafiançáveis e imprescritíveis. Tortura, terrorismo, tráfico e crimes hediondos são inafiançáveis e insuscetíveis de graça ou anistia; o texto não os declara imprescritíveis.",
+    "basis": "Constituição Federal, art. 5º, XLII a XLIV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Um brasileiro naturalizado em 2015 poderá ser extraditado se",
+    "options": [
+      "tiver cometido crime político em 2012.",
+      "tiver adquirido outra nacionalidade em 2020.",
+      "tiver cometido crime comum, sem relação com drogas, em 2020.",
+      "tiver cometido crime comum em 2012, antes da naturalização.",
+      "tiver cometido crime de opinião em 2020."
+    ],
+    "key": "D",
+    "explanation": "O naturalizado só pode ser extraditado por crime comum anterior à naturalização ou por comprovado envolvimento em tráfico de drogas. Crime político ou de opinião não autoriza extradição, nem mesmo de estrangeiro.",
+    "basis": "Constituição Federal, art. 5º, LI e LII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "A Constituição admite, como exceção, a pena",
+    "options": [
+      "cruel, em caso de guerra declarada.",
+      "de morte, em caso de guerra declarada.",
+      "de trabalhos forçados, em estabelecimento agrícola.",
+      "de caráter perpétuo, para crimes hediondos.",
+      "de banimento, para crimes contra a segurança nacional."
+    ],
+    "key": "B",
+    "explanation": "Entre as penas vedadas no inciso XLVII, só a de morte tem ressalva, e apenas em caso de guerra declarada. As demais são proibidas sem exceção.",
+    "basis": "Constituição Federal, art. 5º, XLVII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Condenado a reparar um dano de R$ 80 mil, um réu morreu e deixou patrimônio de R$ 50 mil a seu único herdeiro. A obrigação de reparar o dano",
+    "options": [
+      "pode ser cobrada do herdeiro até o limite de R$ 50 mil.",
+      "só pode ser cobrada do herdeiro se ele tiver participado do crime.",
+      "extingue-se com a morte, pois nenhuma pena passa da pessoa do condenado.",
+      "converte-se em prestação de serviços pelo herdeiro.",
+      "pode ser cobrada do herdeiro por inteiro, inclusive com bens próprios dele."
+    ],
+    "key": "A",
+    "explanation": "A pena não passa da pessoa do condenado, mas a obrigação de reparar o dano e a perda de bens se estendem aos sucessores, nos termos da lei, até o limite do valor do patrimônio transferido.",
+    "basis": "Constituição Federal, art. 5º, XLV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A lei penal não retroagirá, salvo para beneficiar o réu.",
+    "key": "C",
+    "explanation": "É o texto do inciso XL. Uma lei que reduza a pena ou deixe de considerar o fato crime alcança casos anteriores.",
+    "basis": "Constituição Federal, art. 5º, XL: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "De acordo com súmula vinculante do STF, a prisão civil do depositário infiel é lícita quando o depósito é judicial.",
+    "key": "E",
+    "explanation": "A Súmula Vinculante 25 diz que ela é ilícita \"qualquer que seja a modalidade do depósito\". O texto do inciso LXVII ainda menciona o depositário infiel, mas a prisão não é admitida.",
+    "basis": "STF, Súmula Vinculante 25: https://juris.damasio.com.br/sumulas/stf-vinculante/25",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "O contraditório e a ampla defesa são assegurados aos litigantes em processo judicial, mas não em processo administrativo.",
+    "key": "E",
+    "explanation": "O inciso LV fala em \"processo judicial ou administrativo\" e inclui os acusados em geral.",
+    "basis": "Constituição Federal, art. 5º, LV: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "O racismo e a tortura são inafiançáveis, mas, dos dois, só o racismo é declarado imprescritível pelo texto da Constituição.",
+    "key": "C",
+    "explanation": "O adjetivo comum é \"inafiançável\". O racismo é também imprescritível; a tortura é também insuscetível de graça ou anistia.",
+    "basis": "Constituição Federal, art. 5º, XLII e XLIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "choices",
+    "statement": "Uma pessoa quer conhecer as informações sobre ela mesma que constam do banco de dados de um órgão público, que se recusou a fornecê-las. O remédio constitucional adequado é",
+    "options": [
+      "o mandado de injunção",
+      "a ação popular",
+      "o habeas corpus",
+      "o mandado de segurança coletivo",
+      "o habeas data"
+    ],
+    "key": "E",
+    "explanation": "O habeas data assegura o conhecimento de informações relativas à pessoa do impetrante, constantes de bancos de dados governamentais ou de caráter público, e também a retificação delas.",
+    "basis": "Constituição Federal, art. 5º, LXXII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "choices",
+    "statement": "Cabe mandado de injunção quando",
+    "options": [
+      "a falta de norma regulamentadora torna inviável o exercício de um direito constitucional.",
+      "alguém está ameaçado em sua liberdade de locomoção.",
+      "a autoridade descumpre lei em vigor e viola direito líquido e certo.",
+      "a lei em vigor contraria a Constituição.",
+      "um ato administrativo causa lesão ao patrimônio público."
+    ],
+    "key": "A",
+    "explanation": "O pressuposto é a falta, total ou parcial, da norma. Se a lei existe, é suficiente e é descumprida, cabe mandado de segurança; ameaça à locomoção é caso de habeas corpus; lesão ao patrimônio público, de ação popular.",
+    "basis": "Constituição Federal, art. 5º, LXXI: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Tem legitimidade para impetrar mandado de segurança coletivo",
+    "options": [
+      "o grupo de moradores sem personalidade jurídica, em defesa do bairro.",
+      "a associação legalmente constituída e em funcionamento há dois anos, em defesa de seus associados.",
+      "qualquer cidadão, em defesa do patrimônio público.",
+      "a associação legalmente constituída há seis meses, em defesa de seus associados.",
+      "o partido político sem representação no Congresso Nacional."
+    ],
+    "key": "B",
+    "explanation": "A associação precisa estar constituída e em funcionamento há pelo menos um ano. O partido precisa de representação no Congresso. O cidadão que defende o patrimônio público usa a ação popular.",
+    "basis": "Constituição Federal, art. 5º, LXX: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "media"
+  },
+  {
+    "format": "choices",
+    "statement": "Um candidato aprovado dentro do número de vagas tem prova documental de que o órgão deixou a validade do concurso acabar sem nomeá-lo. Qual é o remédio constitucional adequado, e por quê?",
+    "options": [
+      "Habeas corpus, pois a omissão é abuso de poder de autoridade pública.",
+      "Habeas data, pois o candidato quer dados de um concurso público.",
+      "Ação popular, pois a omissão ofende a moralidade administrativa.",
+      "Mandado de segurança, pois há direito líquido e certo não amparado por habeas corpus ou habeas data.",
+      "Mandado de injunção, pois falta a nomeação que tornaria viável o direito."
+    ],
+    "key": "D",
+    "explanation": "O direito está provado por documentos e não envolve locomoção nem dados pessoais: sobra o mandado de segurança. No mandado de injunção, o que falta é a norma, e não um ato da administração. A ação popular defende o interesse de todos, e não o do candidato.",
+    "basis": "Constituição Federal, art. 5º, LXIX: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "",
+    "difficulty": "dificil"
+  },
+  {
+    "format": "true_false",
+    "statement": "São gratuitas as ações de habeas corpus e habeas data.",
+    "key": "C",
+    "explanation": "É o texto do inciso LXXVII, que inclui ainda, na forma da lei, os atos necessários ao exercício da cidadania.",
+    "basis": "Constituição Federal, art. 5º, LXXVII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "A ação popular pode ser proposta por associação de moradores constituída há pelo menos um ano.",
+    "key": "E",
+    "explanation": "Só o cidadão pode propor ação popular. O prazo de um ano de funcionamento é requisito da associação para o mandado de segurança coletivo.",
+    "basis": "Constituição Federal, art. 5º, LXX e LXXIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "O habeas corpus pode ser concedido antes da prisão, quando alguém se acha ameaçado de sofrer coação ilegal em sua liberdade de locomoção.",
+    "key": "C",
+    "explanation": "O inciso LXVIII fala em quem \"sofrer ou se achar ameaçado de sofrer\" violência ou coação. É o habeas corpus preventivo.",
+    "basis": "Constituição Federal, art. 5º, LXVIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  },
+  {
+    "format": "true_false",
+    "statement": "O autor de ação popular julgada improcedente deve pagar as custas judiciais e a sucumbência, ainda que tenha agido de boa-fé.",
+    "key": "E",
+    "explanation": "O autor fica isento de custas e do ônus da sucumbência, salvo comprovada má-fé. Perder a causa não basta para gerar a cobrança.",
+    "basis": "Constituição Federal, art. 5º, LXXIII: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "board": "Cebraspe",
+    "difficulty": "dificil"
+  }
+]

@@ -1,0 +1,21 @@
+[
+  {
+    "format": "choices",
+    "statement": "Qual fração é equivalente a 1/2?",
+    "options": ["1/4", "2/4", "2/3", "3/4", "4/2"],
+    "key": "B",
+    "explanation": "Multiplicar numerador e denominador por 2 não muda o valor: 1/2 = 2/4.",
+    "basis": "Texto sintético dos testes.",
+    "board": "",
+    "difficulty": "facil"
+  },
+  {
+    "format": "true_false",
+    "statement": "Quanto maior o denominador, maior a fração de numerador 1.",
+    "key": "E",
+    "explanation": "Mais partes iguais deixam cada parte menor.",
+    "basis": "Texto sintético dos testes.",
+    "board": "Cebraspe",
+    "difficulty": "media"
+  }
+]
