@@ -59,6 +59,14 @@ const paths = {
     </>
   ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  cup: (
+    <>
+      <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z" />
+      <path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" />
+      <path d="M8 3v2.5" />
+      <path d="M12 3v2.5" />
+    </>
+  ),
   hourglass: (
     <>
       <path d="M7 3h10" />
@@ -172,6 +180,14 @@ const paths = {
     <>
       <path d="M12 5v14" />
       <path d="M5 12h14" />
+    </>
+  ),
+  minus: <path d="M5 12h14" />,
+  "log-out": (
+    <>
+      <path d="M10 4H5v16h5" />
+      <path d="m15 8 4 4-4 4" />
+      <path d="M19 12H9" />
     </>
   ),
   close: (

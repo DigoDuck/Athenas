@@ -12,6 +12,7 @@ import {
   List,
   ListRow,
   Markdown,
+  NumberField,
   Panel,
   Popover,
   ProgressBar,
@@ -99,6 +100,7 @@ export default function Showcase() {
   const [scene, setScene] = useState("none");
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState("");
+  const [minutes, setMinutes] = useState("25");
 
   useEffect(() => {
     document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
@@ -203,6 +205,18 @@ export default function Showcase() {
               error={name ? undefined : "Informe o nome do conceito."}
             />
             <TextField label="Área" help="Por exemplo: Programação." />
+          </div>
+          <div className="showcase__grid">
+            <NumberField label="Foco" unit="min" min={1} max={180} jump={5} value={minutes} onChange={setMinutes} />
+            <NumberField
+              label="Pausa"
+              unit="min"
+              min={1}
+              max={60}
+              value="90"
+              error="Use de 1 a 60."
+              onChange={() => {}}
+            />
           </div>
           <TextArea
             label="Explique com suas palavras"

@@ -789,6 +789,8 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 
 ### D-037: Configurações edits the Settings row, and the pomodoro lives in the navigation
 
+- Superseded in part by D-089: the timer runs in a widget in the corner of the page and its times
+  are chosen there, not in Configurações.
 - Date: 2026-10-21. Source: slice S9 of `docs/plan.md` (M2). Spec 3.2 lists the settings and
   spec 4.9 the pomodoro, but neither says where they live, what values are accepted or what
   happens when a phase ends. D-035, D-036, D-038 and D-039 are held by the other M2 slices
@@ -2165,3 +2167,40 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   sign-in, it would change the screen inside that tester's 28 days (D-061). The video shows the
   review screen without it. Renaming the rating or changing what it maps to would change spec
   4.6.2 and is not decided here. No migration and no new test: it is screen copy.
+
+### D-089: The pomodoro is a widget in the corner, with its times in it, and Configurações is one sheet
+
+- Date: 2026-12-30. Source: Diogo said neither screen looks good and asked to choose the time
+  outside Configurações, in a widget in the corner of the page, with a mode that shows the time in
+  numbers and a smaller one, a circle that goes from green to blue, yellow, orange and red. It
+  replaces D-037 on where the pomodoro lives and where its times are chosen, and D-058 on the look
+  of the theme choice. The rest is the agent's reading, picked as recommended.
+- Decision:
+  - "Pomodoro" at the foot of the navigation opens the widget in the bottom right corner. It offers
+    three ready pairs, "Curto" (15 + 3), "Clássico" (25 + 5) and "Longo" (50 + 10), and the two
+    times in fields with − and +. "Iniciar foco" starts at once.
+  - The times chosen are saved to the account (the same two fields of `Settings`, same bounds), so
+    the next round and "Iniciar com foco" on Início use them, on any device. The clock does not wait
+    for the server: when the save fails the round runs and a notice says the times were not kept.
+  - Running, it shows one of two forms and the person switches with a click: numbers (time left,
+    the hour it ends, "Parar") or the circle. The form is kept per browser. The first time it is
+    numbers on a wide window and the circle on a phone, where numbers would cover the text.
+  - The circle empties clockwise on a dark disc, in both themes, and each color takes a fifth of the
+    phase. What is left of the circle and its accessible name ("Foco: faltam 12 minutos") say the
+    same without color. A cup in the middle marks the break. No pulse.
+  - The notices stay as in D-037, now above the widget. "Fim da pausa." gains "Novo foco", because
+    starting again would otherwise take two clicks where it took one.
+  - The reading's side column ends above a running timer (`--pomodoro-room`), and the study screens
+    keep room at the end of the page for it.
+  - Configurações drops the pomodoro group, and saving it no longer sends those two fields, so a
+    screen left open cannot undo what the widget saved. It is one sheet, with each group's name on
+    the left and its choices on the right. The theme is picked between two miniatures instead of a
+    switch. "Sair" moves to the end of the navigation, away from "Pomodoro".
+  - `NumberField` (a number with − and +) joins `frontend/src/ui/` and serves both places.
+- Why: the time is a choice of the moment, so it belongs next to "Iniciar foco". The corner is
+  visible with the navigation folded or hidden by focus mode, which D-037 listed as its cost.
+- Cost and risks: on Início and Roadmap the numbers cover the board's bottom right corner and
+  cannot be scrolled away; the circle covers almost nothing. A changing color draws more attention
+  than spec 4.9 had in mind, which is why the circle is small and never pulses. In focus mode the
+  navigation is hidden, so a round has to be started before entering it. No migration and no new
+  dependency. No automated test (spec 2.3): checked in the browser in both themes and at 390 px.

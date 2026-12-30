@@ -1,8 +1,9 @@
-/* Configurações: one sheet with two groups of short number fields and one save action. */
+/* Configurações: one sheet of groups, each with its name on the left and its choices on the right. */
 .settings {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  max-width: 70rem;
 }
 
 .settings__head {
@@ -10,37 +11,68 @@
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
-.settings__form,
-.settings__data {
-  gap: var(--space-6);
-  width: 100%;
-  max-width: 48rem;
-  padding: var(--space-6);
+.settings__sheet {
+  gap: 0;
+  padding: 0 var(--space-6);
+}
+
+/* Only the first load and its error are loose in the sheet. */
+.settings__sheet > .t-meta,
+.settings__sheet > .ui-state {
+  padding-block: var(--space-6);
 }
 
 .settings__group {
   display: grid;
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
   margin: 0;
-  padding: 0;
+  padding: var(--space-6) 0;
   border: 0;
 }
 
-.settings__group + .settings__group {
-  padding-top: var(--space-6);
+.settings__group + .settings__group,
+.settings__form + .settings__group,
+.settings__sheet > :not(.settings__form) + .settings__group {
   border-top: var(--border-width) solid var(--color-border);
 }
 
-.settings__group legend {
+.settings__group > * {
+  grid-column: 2;
+}
+
+/* Floated, a legend is laid out like any other child of the grid. */
+.settings__group > legend,
+.settings__group > h2 {
   float: left;
-  width: 100%;
+  grid-column: 1;
   padding: 0;
 }
 
-/* Three digits need little room; the help line keeps the full width. */
-.settings__group .ui-input {
-  max-width: 10rem;
-  font-variant-numeric: tabular-nums;
+/* A number: what it is on the left, its value on the right. */
+.settings__group .ui-field:has(.ui-number) {
+  grid-template-columns: minmax(0, 1fr) 10.5rem;
+  gap: var(--space-1) var(--space-6);
+}
+
+.settings__group .ui-field:has(.ui-number) > * {
+  grid-column: 1;
+}
+
+.settings__group .ui-field > .ui-number {
+  grid-area: 1 / 2 / span 3;
+  align-self: start;
+}
+
+.settings__group .ui-field:has(.ui-number) + .ui-field:has(.ui-number) {
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Under the right column. */
+.settings__actions {
+  margin-left: calc(14rem + var(--space-6));
+  padding-bottom: var(--space-6);
 }
 
 .settings__status {
@@ -56,8 +88,140 @@
   color: var(--color-error);
 }
 
-/* The link-button keeps its own width instead of stretching across the sheet. */
-.settings__data {
-  gap: var(--space-4);
-  align-items: flex-start;
+/* Theme */
+
+.settings__themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 15rem));
+  gap: var(--space-5);
+}
+
+.settings__theme {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.settings__theme-name {
+  display: flex;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.settings__theme-name .ui-icon {
+  margin-top: 0.15em;
+  color: var(--color-text-muted);
+}
+
+.settings__theme-name .t-meta {
+  font-weight: var(--weight-regular);
+}
+
+.settings__theme:has(:checked) .ui-icon {
+  color: var(--color-bronze);
+}
+
+.settings__theme:has(:checked) .theme-preview {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.settings__theme:has(:focus-visible) .settings__theme-name {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-control);
+}
+
+.theme-preview {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  height: 8rem;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-background);
+}
+
+.theme-preview__nav {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-right: var(--border-width) solid var(--color-border);
+}
+
+.theme-preview__nav span,
+.theme-preview__line {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.theme-preview__nav span:first-child {
+  background: var(--color-nav-current);
+}
+
+.theme-preview__page {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  margin: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.theme-preview__title {
+  font-family: var(--font-display);
+  font-size: var(--text-subsection-title);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  color: var(--color-heading);
+}
+
+.theme-preview__line + .theme-preview__line {
+  width: 70%;
+}
+
+.theme-preview__action {
+  width: 40%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+@media (max-width: 999px) {
+  .settings__sheet {
+    padding: 0 var(--space-5);
+  }
+
+  .settings__group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings__group > * {
+    grid-column: 1;
+  }
+
+  .settings__actions {
+    margin-left: 0;
+  }
+
+  .settings__themes {
+    gap: var(--space-4);
+  }
+}
+
+/* On a phone the value goes under its name. */
+@media (max-width: 599px) {
+  .settings__group .ui-field:has(.ui-number) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings__group .ui-field > .ui-number {
+    grid-area: auto;
+    max-width: 10.5rem;
+  }
 }

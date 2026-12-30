@@ -4,7 +4,9 @@
  * Contrast ratios are WCAG 2.x, computed against --color-surface (#FFFFFF).
  */
 
-:root {
+/* [data-theme] on an element inside the page shows that theme there (the choice in Configurações). */
+:root,
+[data-theme="light"] {
   /* Surfaces */
   --color-background: #faf9f6; /* marble white page background */
   --color-surface: #ffffff; /* reading, forms, cards */
@@ -58,6 +60,17 @@
   --color-nav-current: var(--color-primary); /* the pill of the current page */
   --color-nav-current-text: var(--color-text-inverse);
   --color-emblem: #b0612a; /* the owl, drawn as a mask */
+
+  /* The pomodoro's circle (D-089): a dark disc in both themes, so its five colors keep their hue.
+     Each is at least 5:1 on the disc. */
+  --color-timer-disc: #1b2418;
+  --color-timer-track: #3b4636;
+  --color-timer-icon: #dfe3da;
+  --color-timer-1: #5fc476;
+  --color-timer-2: #62a8f5;
+  --color-timer-3: #f3d04f;
+  --color-timer-4: #f4943f;
+  --color-timer-5: #f2675a;
 
   /* The photograph behind Início and Roadmap, and its foliage: untouched in the light theme. */
   --scene-filter: brightness(1);
@@ -152,7 +165,8 @@
  */
 /* Screen only: printing (the notebook) keeps the light tokens and saves ink. */
 @media screen {
-  :root[data-theme="dark"] {
+  :root[data-theme="dark"],
+  [data-theme="dark"] {
     --color-background: #1c1c23; /* graphite */
     --color-surface: #292931; /* raised mineral charcoal */
     --color-surface-muted: #222229;
@@ -198,6 +212,8 @@
     --color-nav-current: #4b415d; /* muted aubergine */
     --color-nav-current-text: #f0edf3;
     --color-emblem: #c5b6da;
+    --color-timer-disc: #121217;
+    --color-timer-track: #3a3643;
 
     /* The sunset photographs turn to a graphite and mauve dusk. */
     --scene-filter: brightness(0.5) saturate(0.55) hue-rotate(-18deg) contrast(1.05);

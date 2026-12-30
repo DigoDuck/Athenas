@@ -571,7 +571,7 @@
   top: var(--space-5);
   display: grid;
   gap: var(--space-4);
-  max-height: calc(100vh - 2 * var(--space-5));
+  max-height: calc(100vh - 2 * var(--space-5) - var(--pomodoro-room, 0px));
   overflow-y: auto;
   padding-left: var(--space-5);
   padding-right: var(--space-1);

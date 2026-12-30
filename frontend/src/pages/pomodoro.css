@@ -1,65 +1,23 @@
-/* No pulse and no color change while it runs (design system: Assistente e Pomodoro). */
+/* The pomodoro's corner: one notice above one widget, bottom right (D-089). Below the citation
+   inspector of the reading (z-index 14 and 15), above everything else on a page. */
 .pomodoro {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-  padding: 0 0 var(--space-4);
-}
-
-/* Title, time and error start where the tertiary buttons' labels start. */
-.pomodoro__title {
-  display: flex;
-  padding-left: var(--space-3);
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-body);
-  font-size: var(--text-meta);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-meta);
-  color: var(--color-text-muted);
-}
-
-.pomodoro__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
-.pomodoro__phase {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  padding-left: var(--space-3);
-  color: var(--color-ink);
-}
-
-.pomodoro__time {
-  font-size: var(--text-lead);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.pomodoro__error {
-  padding-left: var(--space-3);
-  font-size: var(--text-meta);
-  color: var(--color-error);
-}
-
-/* Bottom right, above the page and its foliage. */
-.pomodoro-notice {
   position: fixed;
   right: var(--space-6);
   bottom: var(--space-6);
-  z-index: 20;
+  z-index: 13;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-3);
+  max-width: calc(100vw - 2 * var(--space-4));
+  pointer-events: none;
 }
 
-.pomodoro-notice__body {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: 24rem;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+.pomodoro > * {
+  pointer-events: auto;
+}
+
+.pomodoro__card,
+.pomodoro__notice {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
@@ -67,18 +25,49 @@
   color: var(--color-ink);
 }
 
-.pomodoro-notice__body > .ui-icon {
-  flex: none;
+/* Numbers */
+
+.pomodoro__card {
+  display: grid;
+  width: 16rem;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-3) var(--space-4);
+}
+
+.pomodoro__head,
+.pomodoro__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pomodoro__phase {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+.pomodoro__phase .ui-icon {
   color: var(--color-bronze);
 }
 
-.pomodoro-notice__close {
+.pomodoro__time {
+  font-size: var(--text-board-title);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-heading);
+}
+
+.pomodoro__icon-button {
   display: inline-grid;
   flex: none;
   place-items: center;
   width: var(--target-size);
   height: var(--target-size);
-  margin-left: auto;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -86,18 +75,164 @@
   cursor: pointer;
 }
 
-.pomodoro-notice__close:hover {
+.pomodoro__icon-button:hover {
   background: var(--color-surface-muted);
   color: var(--color-text);
 }
 
-.pomodoro-notice__close:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
+/* Circle */
+
+.pomodoro__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-timer-track);
+  border-radius: 50%;
+  background: var(--color-timer-disc);
+  box-shadow: var(--shadow-overlay);
+  color: var(--color-timer-icon);
+  cursor: pointer;
 }
 
-/* Room to scroll the end of a study page out from under the notice (spec 4.9: never blocks),
-   kept even without one, so the page never jumps when it comes or goes. */
+.pomodoro__ring svg:not(.ui-icon) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 6;
+  transform: rotate(-90deg);
+}
+
+.pomodoro__ring-track {
+  stroke: var(--color-timer-track);
+}
+
+/* One tick a second, joined by the transition. */
+.pomodoro__ring-left {
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pomodoro__ring-left {
+    transition: none;
+  }
+}
+
+/* Choosing the times */
+
+.pomodoro__card--setup {
+  gap: var(--space-4);
+  width: 23rem;
+  padding: var(--space-3) var(--space-5) var(--space-5);
+}
+
+.pomodoro__card--setup:focus-visible {
+  outline: none;
+}
+
+.pomodoro__card--setup .pomodoro__icon-button {
+  margin-right: calc(-1 * var(--space-3));
+}
+
+.pomodoro__presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.pomodoro__preset {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  padding: var(--space-3) var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+.pomodoro__preset span {
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.pomodoro__preset:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.pomodoro__preset[aria-pressed="true"] {
+  border-color: var(--color-bronze);
+  background: var(--color-selected);
+  font-weight: var(--weight-semibold);
+}
+
+.pomodoro__preset[aria-pressed="true"] span {
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+}
+
+.pomodoro__times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+/* Notice */
+
+.pomodoro__notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 26rem;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.pomodoro__notice > .ui-icon {
+  color: var(--color-bronze);
+}
+
+.pomodoro__notice .pomodoro__icon-button {
+  margin-left: auto;
+}
+
+.pomodoro__notice .ui-button {
+  white-space: nowrap;
+}
+
+/* Room to scroll the end of a study page out from under the notice or the circle (spec 4.9: never
+   blocks), kept even without one, so the page never jumps when it comes or goes. */
 .ui-shell:not([data-scene]) .ui-shell__main {
   padding-bottom: calc(var(--target-size) + 2 * var(--space-3) + 2 * var(--space-6));
+}
+
+/* A running timer takes this much of the corner, so a column that scrolls by itself ends above it
+   (the reading's aside). */
+.ui-shell:has(~ .pomodoro .pomodoro__ring) {
+  --pomodoro-room: calc(64px + var(--space-5));
+}
+
+.ui-shell:has(~ .pomodoro [data-view]) {
+  --pomodoro-room: calc(2 * var(--target-size) + 2 * var(--space-5));
+}
+
+.ui-shell:not([data-scene]):has(~ .pomodoro [data-view]) .ui-shell__main {
+  padding-bottom: calc(var(--pomodoro-room) + 2 * var(--space-6));
+}
+
+@media (max-width: 767px) {
+  .pomodoro {
+    right: var(--space-4);
+    bottom: var(--space-4);
+  }
 }

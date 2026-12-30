@@ -122,7 +122,7 @@ Flashcard: fundo branco, uma pergunta, ação “Mostrar resposta” e autoavali
 
 #### Assistente e Pomodoro
 
-Assistente fechado por padrão; no desktop, painel lateral de aproximadamente 360 px, quando houver espaço. Se a leitura ficar estreita, abrir em painel sobreposto. No celular, usar tela própria. Identificar o contexto usado pelo assistente. Pomodoro discreto, controles explícitos e sem animação pulsante.
+Assistente fechado por padrão; no desktop, painel lateral de aproximadamente 360 px, quando houver espaço. Se a leitura ficar estreita, abrir em painel sobreposto. No celular, usar tela própria. Identificar o contexto usado pelo assistente. Pomodoro discreto, controles explícitos e sem animação pulsante: um widget no canto inferior direito, em números ou num círculo de 64 px que se esvazia e passa por verde, azul, amarelo, laranja e vermelho, sempre sobre um disco escuro (D-089).
 
 ### 5. Layout e adaptação
 

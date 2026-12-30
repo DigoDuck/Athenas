@@ -10,7 +10,7 @@ export {
 export { default as Breadcrumb } from "./Breadcrumb.jsx";
 export { default as Button } from "./Button.jsx";
 export { default as Callout, calloutBody } from "./Callout.jsx";
-export { Select, TextArea, TextField } from "./Field.jsx";
+export { NumberField, Select, TextArea, TextField } from "./Field.jsx";
 export { default as Icon, iconNames } from "./Icon.jsx";
 export { Inline, Stack } from "./Layout.jsx";
 export { List, ListRow } from "./List.jsx";
