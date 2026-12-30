@@ -111,7 +111,10 @@ def _sync_questions(subtopic, parsed):
 
 def _sync_cards(subtopic, parsed):
     # Manual cards have no label and are not in the Markdown: a re-import never suspends them.
-    existing = {c.label: c for c in subtopic.flashcards.filter(origin=Flashcard.Origin.MARKDOWN)}
+    cards = subtopic.flashcards.filter(origin=Flashcard.Origin.MARKDOWN)
+    existing = {c.label: c for c in cards.select_for_update()}
+    # Never the FSRS state or the due date: those belong to `_store_fsrs_state` (D-018).
+    changed = ["front", "back", "state", "state_before_suspension", "reported_at", "report_note"]
     for item in parsed.cards:
         card = existing.get(item.label)
         if card is None:
@@ -130,7 +133,7 @@ def _sync_cards(subtopic, parsed):
             card.state = card.state_before_suspension or Flashcard.State.PENDING
             card.state_before_suspension = ""
             card.reported_at, card.report_note = None, ""
-        card.save()
+        card.save(update_fields=changed)
     kept = {item.label for item in parsed.cards}
     for label, card in existing.items():
         if label not in kept and card.state != Flashcard.State.SUSPENDED:
@@ -138,7 +141,7 @@ def _sync_cards(subtopic, parsed):
             rejected = card.state == Flashcard.State.REJECTED
             card.state_before_suspension = Flashcard.State.PENDING if rejected else card.state
             card.state = Flashcard.State.SUSPENDED
-            card.save()
+            card.save(update_fields=changed)
 
 
 # "Novo tema" (DECISIONS.md D-040): one pasted AI answer becomes concepts and subtopics in a track.
@@ -476,6 +479,12 @@ def save_image(owner, name, data, **credit) -> bool:
     return created
 
 
+def _lock(card):
+    """`card` as saved now, held until the transaction ends: two tabs never mix their writes."""
+    fields = [f.attname for f in card._meta.concrete_fields if not f.is_relation]
+    card.refresh_from_db(fields=fields, from_queryset=Flashcard.objects.select_for_update())
+
+
 def approve_card(card) -> None:
     """Pending becomes active and new; the new card cap applies to it (spec 4.3.3)."""
     _decide(card, Flashcard.State.ACTIVE)
@@ -502,8 +511,10 @@ def create_manual_card(*, front, back, subtopic=None, concept=None) -> Flashcard
     return card
 
 
+@transaction.atomic
 def update_manual_card(card, *, front, back) -> Flashcard:
     """Edit a manual card's text while keeping its review history and FSRS state (spec 3.3)."""
+    _lock(card)
     if card.origin != Flashcard.Origin.MANUAL:
         raise ValueError("Cartões do Markdown são editados no conteúdo do subtema.")
     fields = ["front", "back"]
@@ -518,8 +529,10 @@ def update_manual_card(card, *, front, back) -> Flashcard:
     return card
 
 
+@transaction.atomic
 def report_card(card, note="") -> None:
     """Reportar erro: out of its owner's review until its text changes (D-045, D-048)."""
+    _lock(card)
     if card.state != Flashcard.State.ACTIVE:
         raise ValueError(f"O cartão {card} não está na revisão")
     card.state_before_suspension = card.state
@@ -528,7 +541,9 @@ def report_card(card, note="") -> None:
     card.save(update_fields=["state", "state_before_suspension", "reported_at", "report_note"])
 
 
+@transaction.atomic
 def _decide(card, state):
+    _lock(card)
     # One card at a time, and only a pending one: there is no "approve all" (spec 4.3.2).
     if card.state != Flashcard.State.PENDING:
         raise ValueError(f"O cartão {card.label} não está pendente")
@@ -556,6 +571,7 @@ def rate_card(card, rating, *, now=None, review_duration=None, enable_fuzzing=Tr
 
     `review_duration` is in whole milliseconds and never changes the schedule (D-070).
     """
+    _lock(card)
     if card.state != Flashcard.State.ACTIVE:
         raise ValueError(f"O cartão {card} não está ativo")
     if rating not in ReviewLog.Rating.values:
@@ -756,6 +772,10 @@ def _run_in_thread(pk):
 def run_generation(pk) -> None:
     """Calls Claude for the job and writes the result once, at the end."""
     job = Generation.objects.get(pk=pk)
+    if not connection.in_atomic_block:
+        # Claude can take 15 minutes: a connection left idle that long may be cut by the host, and
+        # the paid answer lost with it. The next query opens a new one.
+        connection.close()
     try:
         if job.kind == QUESTIONS:
             result = ai.write_questions(job.request, job.params["format"])

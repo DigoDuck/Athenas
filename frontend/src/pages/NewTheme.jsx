@@ -465,7 +465,7 @@ export default function NewTheme({ account }) {
                 variant={answer.trim() || !canGenerate ? "secondary" : "primary"}
                 loading={starting || running}
                 loadingLabel="Gerando…"
-                disabled={generation.left === 0}
+                disabled={generation.left === 0 && !running}
                 onClick={generate}
               >
                 {generated?.status === "failed" ? "Gerar de novo" : "Gerar com IA"}

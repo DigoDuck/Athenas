@@ -1882,6 +1882,7 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   `backend/tests/test_mock_exams.py` (the frozen caderno, the hidden key and the answers at the
   end, the time limit, a question reported mid-simulado, drawing from a caderno, another
   person's rows, the export).
+- Note: the day an expired simulado counts on is superseded by D-091.
 
 ### D-057: Testers set their own password from a one-time link, and a username locks after five misses
 
@@ -3379,3 +3380,38 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Each load reads the person's whole history in a fixed number of queries. A comment in
     `activity/profile.py` says when to store it.
 - No migration. Tests written by the agent: `backend/tests/test_profile.py`.
+
+### D-091: The real findings of an outside code review, and the rules they settled
+
+- Date: 2026-12-30. Source: a full code review by another AI that Diogo brought, asking for a
+  thread to take care of it. Each finding was reproduced before it was fixed; the false ones and
+  the ones left out are listed in the PR.
+- Decision, only where the fix sets a rule the spec did not:
+  - A simulado whose time ran out counts on the day it ended, not on the day it is opened again.
+    Its answers and their events carry that moment. This supersedes that cost of D-056.
+  - A blank question reported before the simulado ended does not count, like a marked one. It used
+    to count as wrong. One reported after the end changes nothing.
+  - A run of "Gerar questões" that comes back with no question fails and says so, instead of
+    ending as done with zero. A run that breaks midway still records the tokens it used.
+  - Every tab of the browser is told when someone signs in or out. One left on another account
+    starts over at once, and one of the same account asks for the password or lets go of it. They
+    used to notice only when looked at again, and until then wrote into the new account.
+  - Under the sign-in that covers a screen (D-060), the screen's keyboard shortcuts do nothing. No
+    card is rated while the "Novo cartão" form is open either.
+  - In study text, a single lower-case ASCII word between double underscores (`__init__`) is shown
+    as written, since it is a Python name far more often than bold. `**word**` still is bold.
+    Fenced code shows as code in questions, answers and cards too.
+  - Below 1200px the open navigation stays under the bar wherever the page is scrolled to, and
+    scrolls by itself when it is taller than the window.
+  - The filled part of a progress bar is bronze, as `docs/design-system.md` already said.
+  - CI also runs `make check`: the Markdown self-check, the frontend build and a check for missing
+    migrations (Diogo's ok, 2026-12-30).
+- Why: each of these lost a write, showed a wrong count or left the person stuck.
+- Cost and risks:
+  - Simulados that expired before this entry keep the day they were counted on: history is never
+    edited.
+  - The AI connection fix (the database connection closes before the call to Claude) was tested
+    with a fake client, never with a real run.
+  - `__word__` in one lower-case ASCII word is no longer bold in content that already used it so.
+- No migration and no new dependency. Tests written by the agent:
+  `backend/tests/test_review_findings.py` and `frontend/scripts/check-markdown.js`.

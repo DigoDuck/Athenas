@@ -29,6 +29,8 @@ const TICK_MS = 15000;
 // The server keeps the last pick to arrive, so the picks of one question go one at a time, in the
 // order they were made. Kept outside the screen, so leaving and coming back does not break it.
 const sending = {};
+const pending = (id) =>
+  Promise.all(Object.keys(sending).map((key) => key.startsWith(`${id}/`) && sending[key]));
 
 export default function MockExam({ id }) {
   const [exam, setExam] = useState(null);
@@ -36,7 +38,8 @@ export default function MockExam({ id }) {
 
   const load = useCallback(
     () =>
-      api.get(`/api/mock-exams/${id}/`).then(
+      // Back here with a pick still on its way, the simulado is read after it.
+      pending(id).then(() => api.get(`/api/mock-exams/${id}/`)).then(
         (data) => {
           setExam(data);
           setError(null);
@@ -120,7 +123,7 @@ function Sitting({ exam, onOver, onEnded }) {
     setError(null);
     try {
       const handedIn = picked.current;
-      await Promise.all(Object.values(sending));
+      await pending(exam.id);
       if (picked.current !== handedIn) {
         throw new Error("Uma resposta não foi guardada: marque de novo e entregue.");
       }
@@ -188,7 +191,11 @@ function Sitting({ exam, onOver, onEnded }) {
             <div className="question__statement">
               <Markdown text={item.question.statement} />
             </div>
-            <fieldset className="question__options" disabled={busy}>
+            <fieldset
+              className="question__options"
+              data-format={item.question.format}
+              disabled={busy}
+            >
               <legend className="visually-hidden">
                 {item.question.format === "true_false" ? "Julgue o item" : "Alternativas"}
               </legend>
@@ -325,7 +332,7 @@ function Corrected({ item, total }) {
         <div className="question__statement">
           <Markdown text={question.statement} />
         </div>
-        <fieldset className="question__options" disabled>
+        <fieldset className="question__options" data-format={question.format} disabled>
           <legend className="visually-hidden">
             {question.format === "true_false" ? "Julgue o item" : "Alternativas"}
           </legend>
@@ -343,8 +350,8 @@ function Corrected({ item, total }) {
           ))}
         </fieldset>
         <Stack gap={5} className="question__answered">
-          <p className="question__verdict" data-correct={item.counted && item.correct}>
-            <Icon name={item.counted && item.correct ? "check-circle" : "close"} size={24} />
+          <p className="question__verdict" data-correct={item.counted ? item.correct : undefined}>
+            <Icon name={!item.counted ? "info" : item.correct ? "check-circle" : "close"} size={24} />
             {verdict}
           </p>
           {item.choice_note && (

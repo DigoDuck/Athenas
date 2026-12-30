@@ -11,7 +11,7 @@ from content.models import (
     ReviewLog,
 )
 from content.parser import IMAGE_RE, reference_ideas, split_segments, without_reference_answers
-from content.questions import choice_note, exam_result
+from content.questions import choice_note, exam_result, item_counts
 from content.serializers import ObjectiveQuestionSerializer
 from organization.owners import OwnedRelations
 from rest_framework import serializers
@@ -222,7 +222,7 @@ def mock_exam(exam) -> dict:
                 # Only for an answer: a question contested on the way has its key in doubt.
                 "choice_note": choice_note(question, item.choice) if item.answer_id else "",
                 "correct": bool(item.answer_id) and item.answer.correct,
-                "counted": bool(item.answer_id) or not item.choice,
+                "counted": item_counts(item, exam.finished_at),
             }
         rows.append(row)
     return {
@@ -233,5 +233,5 @@ def mock_exam(exam) -> dict:
         "ends_at": exam.ends_at,
         "finished_at": exam.finished_at,
         "items": rows,
-        "result": exam_result(items) if over else None,
+        "result": exam_result(items, exam.finished_at) if over else None,
     }

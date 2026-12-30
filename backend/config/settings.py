@@ -91,6 +91,17 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
 
+# Django's own default prints to the console only with DEBUG on, so in production a 500, a CSRF
+# refusal or a bad host left no trace.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"line": {"format": "%(levelname)s %(name)s: %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "line"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {"django": {"handlers": [], "level": "INFO", "propagate": True}},
+}
+
 LANGUAGE_CODE = "pt-br"
 # Stored in UTC (USE_TZ); the person's day comes from `organization.days`
 # (spec 3.3, item 4), and this zone is the measurement's day and the default (D-083).

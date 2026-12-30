@@ -75,11 +75,11 @@ def _open_block(subtopic, order):
         subtopic.study_status = Subtopic.StudyStatus.IN_PROGRESS
 
 
-def complete_activity(event) -> None:
+def complete_activity(event, *, now=None) -> None:
     """Finishing is the one change a history row allows, and only once (DECISIONS.md D-020)."""
     if event.kind == Kind.APP_OPENED:
         raise ValueError("Abrir o app não é uma atividade para concluir.")
-    now = timezone.now()
+    now = now or timezone.now()
     with transaction.atomic():
         pending = SessionEvent.objects.filter(pk=event.pk, completed_at=None)
         if not pending.update(ended_at=now, completed_at=now):
@@ -124,15 +124,20 @@ def record_review(event, *, flashcard, rating) -> ReviewLog:
 
 
 @transaction.atomic
-def record_objective_answer(event, *, question, choice, guessed=False) -> ObjectiveAnswer:
+def record_objective_answer(event, *, question, choice, guessed=False, now=None) -> ObjectiveAnswer:
     """Answering finishes the event, so a day with answers is a day of use (D-050)."""
     if event.kind != Kind.OBJECTIVE:
         raise ValueError("Só um evento de questão objetiva recebe uma resposta.")
     if question.status != ObjectiveQuestion.Status.ACTIVE:
         raise ValueError("Esta questão saiu do banco.")
-    complete_activity(event)
+    now = now or timezone.now()
+    complete_activity(event, now=now)
     return ObjectiveAnswer.objects.create(
-        question=question, choice=choice, correct=choice == question.key, guessed=guessed
+        question=question,
+        choice=choice,
+        correct=choice == question.key,
+        guessed=guessed,
+        answered_at=now,
     )
 
 
@@ -144,15 +149,19 @@ def _over(exam, now=None):
 
 def choose_in_exam(item, choice, *, now=None) -> None:
     """A simulado's choice is a draft until the end, so it can change; history starts there."""
-    if _over(item.exam, now):
-        raise ValueError("Este simulado já terminou.")
-    MockExamItem.objects.filter(pk=item.pk, exam__finished_at=None).update(choice=choice)
+    with transaction.atomic():
+        # The lock `finish_exam` takes: a choice is saved before the end or refused, never lost.
+        if _over(MockExam.objects.select_for_update().get(pk=item.exam_id), now):
+            raise ValueError("Este simulado já terminou.")
+        MockExamItem.objects.filter(pk=item.pk).update(choice=choice)
 
 
 def finish_exam(exam, *, now=None) -> MockExam:
     """Ends a simulado once: each chosen answer becomes an ObjectiveAnswer with its own event,
     as in the bank, so it counts for the day, Desempenho and Erradas (D-056). A question
-    reported while the simulado was open is skipped and does not count."""
+    reported while the simulado was open is skipped and does not count. All carry the moment it
+    ended, so one whose time ran out counts on that day, not on the day it is read (D-091)."""
+    now = now or timezone.now()
     with transaction.atomic():
         exam = MockExam.objects.select_for_update().get(pk=exam.pk)
         if exam.finished_at is not None:
@@ -161,10 +170,14 @@ def finish_exam(exam, *, now=None) -> MockExam:
         for item in chosen:
             if item.question.status != ObjectiveQuestion.Status.ACTIVE:
                 continue
-            event = start_activity(Kind.OBJECTIVE, owner=exam.owner)
-            item.answer = record_objective_answer(event, question=item.question, choice=item.choice)
+            event = SessionEvent.objects.create(
+                owner=exam.owner, kind=Kind.OBJECTIVE, started_at=now
+            )
+            item.answer = record_objective_answer(
+                event, question=item.question, choice=item.choice, now=now
+            )
             item.save(update_fields=["answer"])
-        exam.finished_at = now or timezone.now()
+        exam.finished_at = now
         exam.save(update_fields=["finished_at"])
     return exam
 

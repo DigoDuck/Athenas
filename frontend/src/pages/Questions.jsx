@@ -112,10 +112,12 @@ export default function Questions({ account }) {
       api.get(bankUrl(query)).then(
         (data) => {
           if (latest.current !== query) return;
+          // The question on screen stays, answered or not: its explanation may still be open.
+          const ids = keep === undefined || data.ids.includes(keep) ? data.ids : [keep, ...data.ids];
           // The reason line follows the list on screen, not a filter whose list is still loading.
-          setBank({ ...data, situacao: query.situacao });
+          setBank({ ...data, ids, situacao: query.situacao });
           setError(null);
-          setIndex(Math.max(0, data.ids.indexOf(keep)));
+          setIndex(Math.max(0, ids.indexOf(keep)));
         },
         (e) => latest.current === query && setError(e.message),
       ),
@@ -365,7 +367,8 @@ function CollectionActions({ query, collection, onSaved, onDeleted }) {
       </form>
     );
   }
-  if (mode === "delete" && collection) {
+  // Of the caderno it was opened on: choosing another one meanwhile must not aim it there.
+  if (collection && mode === collection.id) {
     return (
       <Stack gap={3} className="questions__collection">
         <p>
@@ -396,7 +399,7 @@ function CollectionActions({ query, collection, onSaved, onDeleted }) {
             <Button variant="tertiary" icon="hourglass" href={`#/simulados?caderno=${collection.id}`}>
               Simulado deste caderno
             </Button>
-            <Button variant="tertiary" icon="close" onClick={() => open("delete")}>
+            <Button variant="tertiary" icon="close" onClick={() => open(collection.id)}>
               Excluir caderno
             </Button>
           </>
@@ -560,7 +563,11 @@ function QuestionCard({ id, position, total, onNext }) {
         </div>
         <form onSubmit={answer}>
           <Stack gap={5}>
-            <fieldset className="question__options" disabled={busy || result !== null}>
+            <fieldset
+              className="question__options"
+              data-format={question.format}
+              disabled={busy || result !== null}
+            >
               <legend className="visually-hidden">
                 {question.format === "true_false" ? "Julgue o item" : "Alternativas"}
               </legend>
@@ -754,6 +761,9 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
   const [job, setJob] = useState(generation.running ? { id: generation.running, status: "running" } : null);
   const [starting, setStarting] = useState(false);
   const [subtopic, setSubtopic] = useState(null);
+  // Until the subtopic is known, the request would go out for the last subject typed here.
+  const waiting = Boolean(subtopicId) && subtopic?.id !== Number(subtopicId);
+  const fromSubtopic = subtopicId && !waiting && !subtopic.missing ? subtopic : null;
   const running = job?.status === "running";
   // The latest callback, so a re-render of the bank never restarts the polling.
   const done = useRef(onDone);
@@ -763,7 +773,8 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
 
   useEffect(() => {
     if (!subtopicId) return;
-    api.get(`/api/subtopics/${subtopicId}/`).then(setSubtopic, () => setSubtopic(null));
+    const id = Number(subtopicId);
+    api.get(`/api/subtopics/${id}/`).then(setSubtopic, () => setSubtopic({ id, missing: true }));
   }, [subtopicId]);
 
   const jobId = running ? job.id : null;
@@ -802,7 +813,6 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
 
   async function generate(e) {
     e.preventDefault();
-    const fromSubtopic = subtopicId && subtopic;
     const required = fromSubtopic ? [] : ["discipline", "subject"];
     const missing = Object.fromEntries(
       required.filter((name) => !form[name].trim()).map((name) => [name, "Preencha este campo."]),
@@ -816,7 +826,7 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
       // Storage full or blocked: only the last request is not remembered.
     }
     try {
-      const body = { ...form, subtopic: fromSubtopic ? subtopic.id : null };
+      const body = { ...form, subtopic: fromSubtopic?.id ?? null };
       setJob(await api.post("/api/objective-questions/generate/", body));
     } catch (err) {
       setErrors({ ...err.data, form: err.message });
@@ -848,10 +858,10 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
           <h2 className="questions__generate-title" id="gerar-questoes">
             Gerar questões
           </h2>
-          {subtopicId && subtopic ? (
+          {fromSubtopic ? (
             <Stack gap={2}>
               <p>
-                Do subtema <strong>{subtopic.name}</strong>: as questões cobrem o texto dele.
+                Do subtema <strong>{fromSubtopic.name}</strong>: as questões cobrem o texto dele.
               </p>
               <Inline>
                 <Button variant="tertiary" onClick={onLeaveSubtopic}>
@@ -893,7 +903,7 @@ function Generate({ account, generation, empty, subtopicId, onLeaveSubtopic, onD
               variant={empty ? "primary" : "secondary"}
               loading={starting || running}
               loadingLabel="Gerando…"
-              disabled={left === 0 && !running}
+              disabled={waiting || (left === 0 && !running)}
             >
               Gerar {generation.per_run} questões
             </Button>

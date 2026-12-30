@@ -279,12 +279,13 @@ class MockExamListView(APIView):
         exams = owned(MockExam.objects.all(), request.user)
         for exam in exams.filter(finished_at=None, ends_at__lte=timezone.now()):
             expire_exam(exam)
-        dropped = ~Q(items__choice="") & Q(items__answer=None)
         rows = exams.annotate(
             size=Count("items"),
             right=Count("items", filter=Q(items__answer__correct=True)),
-            dropped=Count("items", filter=dropped),
-        )[:20]
+            dropped=Count("items", filter=questions.DROPPED),
+        )
+        # Said again here: grouping by exam drops the model's own order.
+        rows = rows.order_by("-started_at", "-id")[:20]
         return Response(
             [
                 {
