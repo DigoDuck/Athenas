@@ -111,6 +111,7 @@ export default function Study({ subtopicId }) {
   const events = useRef(new Map());
   const done = useRef(new Set());
   const reached = useRef(new Set());
+  const refreshes = useRef(0);
   const jumping = useRef(false);
   const jumpTimer = useRef(null);
   const jumpRelease = useRef(null);
@@ -202,17 +203,24 @@ export default function Study({ subtopicId }) {
       try {
         const event = await start(order);
         await api.post(`/api/events/${event.id}/complete/`);
-        const next = await fetchReading();
-        // The offer of the check goes with the first mark; the text stays where the reader has it.
-        const node = offer.current && sections.current.get(order);
-        const before = node?.getBoundingClientRect().top;
-        flushSync(() => setReading(next));
-        if (node && !offer.current) {
-          window.scrollBy({ top: node.getBoundingClientRect().top - before, behavior: "instant" });
-        }
       } catch (e) {
-        done.current.delete(order);
-        setError(`Não foi possível registrar a leitura. ${e.message}`);
+        // 409: it was already completed and only the answer got lost, so asking again never ends.
+        if (e.status !== 409) {
+          done.current.delete(order);
+          setError(`Não foi possível registrar a leitura. ${e.message}`);
+          return;
+        }
+      }
+      // Two sections finished together ask twice: an older answer never replaces a newer one.
+      const asked = (refreshes.current += 1);
+      const fresh = await fetchReading().catch(() => null);
+      if (!fresh || asked !== refreshes.current) return;
+      // The offer of the check goes with the first mark; the text stays where the reader has it.
+      const node = offer.current && sections.current.get(order);
+      const before = node?.getBoundingClientRect().top;
+      flushSync(() => setReading(fresh));
+      if (node && !offer.current) {
+        window.scrollBy({ top: node.getBoundingClientRect().top - before, behavior: "instant" });
       }
     },
     [start, fetchReading],

@@ -44,6 +44,7 @@ export default function Roadmap({ trackId = null }) {
   async function act(write) {
     const { error: failure } = await run(write);
     setActionError(failure ?? null);
+    return !failure;
   }
 
   // The title stays in place while loading or failing, so the page does not jump.
@@ -80,8 +81,7 @@ export default function Roadmap({ trackId = null }) {
     if (!window.confirm(`Remover a trilha "${track.name}"? Os conceitos continuam na biblioteca.`)) {
       return;
     }
-    await act(() => api.delete(`/api/tracks/${track.id}/`));
-    setSelected(null);
+    if (await act(() => api.delete(`/api/tracks/${track.id}/`))) setSelected(null);
   }
 
   const track = tracks.find((t) => t.id === selected) ?? tracks[0];
@@ -111,6 +111,7 @@ export default function Roadmap({ trackId = null }) {
                 <Icon name="chevron-down" />
               </span>
               <TrackMenu
+                key={track.id}
                 track={track}
                 concepts={concepts}
                 areaName={areaName}

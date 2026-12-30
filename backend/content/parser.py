@@ -137,7 +137,8 @@ class ParsedContent:
 def parse_markdown(text: str, target: Target | None = None) -> ParsedContent:
     """Parse one subtopic document. `errors` non-empty means the save is blocked."""
     raw = text
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    # Notepad starts a file with a byte order mark, which would hide the frontmatter's `---`.
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     frontmatter, body = _split_frontmatter(text)
     parsed = ParsedContent(raw=raw, frontmatter=frontmatter)
 

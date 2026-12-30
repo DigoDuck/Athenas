@@ -1,6 +1,7 @@
 from dataclasses import asdict
 
 from activity.services import review_cap_today
+from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from organization.models import Subtopic, Track
@@ -97,17 +98,21 @@ class ContentView(APIView):
             # Duplicate labels block the save (spec 4.2.7).
             return Response(_preview(parsed), status=status.HTTP_400_BAD_REQUEST)
         # `base` is the saved text the editor started from (null: none); theme.py sends none.
-        stored = Content.objects.filter(subtopic=subtopic).values_list("raw_markdown", flat=True)
-        if "base" in request.data and request.data["base"] != stored.first():
-            return Response(
-                {
-                    "detail": "O conteúdo salvo mudou depois que você abriu o editor. Seu texto "
-                    "continua aqui; salve de novo para substituir o que está salvo.",
-                    "raw_markdown": stored.first(),
-                },
-                status=status.HTTP_409_CONFLICT,
-            )
-        import_content(subtopic, parsed)
+        contents = Content.objects.filter(subtopic=subtopic)
+        with transaction.atomic():
+            # One save of a subtopic at a time, so two editors never both pass the check.
+            Subtopic.objects.select_for_update().get(pk=subtopic.pk)
+            stored = contents.values_list("raw_markdown", flat=True).first()
+            if "base" in request.data and request.data["base"] != stored:
+                return Response(
+                    {
+                        "detail": "O conteúdo salvo mudou depois que você abriu o editor. Seu "
+                        "texto continua aqui; salve de novo para substituir o que está salvo.",
+                        "raw_markdown": stored,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            import_content(subtopic, parsed)
         return Response(ContentSerializer(subtopic.content).data)
 
 
@@ -170,7 +175,7 @@ class FlashcardViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             self.request.user,
         )
         if subtopic := self.request.query_params.get("subtopic"):
-            if not subtopic.isdigit():
+            if not subtopic.isdecimal():
                 raise ValidationError({"subtopic": "Informe o id do subtema."})
             cards = cards.filter(subtopic_id=subtopic)
         if state := self.request.query_params.get("state"):

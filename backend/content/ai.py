@@ -3,7 +3,9 @@
 Tests replace `generate` and `write_questions`, so no test ever reaches the API.
 """
 
+import contextlib
 import json
+import logging
 import os
 import time
 from dataclasses import dataclass, field
@@ -11,6 +13,7 @@ from decimal import Decimal
 
 import anthropic
 
+logger = logging.getLogger(__name__)
 MODEL = "claude-opus-5-5"
 DEADLINE = 15 * 60  # seconds; services.STALE gives up on a job a little after this
 RESUMES = 4  # a long search can pause the turn; each resume continues it
@@ -159,9 +162,10 @@ def write_questions(request: str, format: str) -> Result:
         refused=REFUSED_QUESTIONS,
     )
     calls = [b for b in after_fallback(blocks) if b.type == "tool_use" and b.name == tool["name"]]
-    if not calls:
+    # A turn cut by max_tokens leaves the tool's input empty.
+    spent.questions = calls[-1].input.get("questoes") if calls else None
+    if not spent.questions:
         raise GenerationError("O Claude terminou sem entregar as questões. Tente de novo.", spent)
-    spent.questions = calls[-1].input["questoes"]
     answer = {
         "numero": {"type": "integer"},
         "resposta": {"type": "string", "enum": LETTERS[format] + ["X"]},
@@ -235,13 +239,19 @@ def _run(
                 fallbacks="default",
                 **extra,
             ) as stream:
-                for _event in stream:
-                    if time.monotonic() > deadline:
-                        raise GenerationError(
-                            "A geração passou de 15 minutos e foi interrompida. Tente de novo.",
-                            spent,
-                        )
-                message = stream.get_final_message()
+                try:
+                    for _event in stream:
+                        if time.monotonic() > deadline:
+                            raise GenerationError(
+                                "A geração passou de 15 minutos e foi interrompida. Tente de novo.",
+                                spent,
+                            )
+                    message = stream.get_final_message()
+                except Exception:
+                    # The turn that broke was paid too, and without it the run would be free.
+                    with contextlib.suppress(Exception):  # it broke before the first event
+                        spent.add(stream.current_message_snapshot)
+                    raise
             spent.add(message)
             blocks += message.content
             if message.container:
@@ -261,6 +271,12 @@ def _run(
         raise GenerationError(
             "Não foi possível falar com a Anthropic. Tente de novo.", spent
         ) from e
+    except GenerationError:
+        raise
+    except Exception as e:
+        # A stream can also break with the HTTP library's own errors; what was spent still counts.
+        logger.exception("the call to Claude broke")
+        raise GenerationError("Erro inesperado no servidor. Tente de novo.", spent) from e
     if message.stop_reason == "refusal":
         raise GenerationError(refused, spent)
     return spent, blocks

@@ -7,7 +7,7 @@ import { createServer } from "vite";
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 try {
-  const { default: Markdown, markdownLinks, cite } = await vite.ssrLoadModule("/src/ui/Markdown.jsx");
+  const { default: Markdown, markdownLinks, cite, safeUrl } = await vite.ssrLoadModule("/src/ui/Markdown.jsx");
   const html = (text) => renderToStaticMarkup(createElement(Markdown, { text }));
 
   // Formatting the content actually uses.
@@ -21,16 +21,33 @@ try {
   assert.match(html('![Diagrama](/media/x.png "Legenda")'), /<img src="\/media\/x.png" alt="Diagrama".*<figcaption>Legenda<\/figcaption>/);
   assert.match(html("Veja https://a.org/x."), /<a href="https:\/\/a.org\/x" target="_blank" rel="noreferrer">https:\/\/a.org\/x<\/a>\./);
 
+  // Fenced code is shown as written, with nothing in it read as Markdown or as a citation.
+  const fenced = "Leia:\n```python\ndef __init__(self):\n    # [1] **não**\n\n    pass\n```\nFim.";
+  const code = /<p>Leia:<\/p><pre tabindex="0"><code>def __init__\(self\):\n {4}# \[1\] \*\*não\*\*\n\n {4}pass<\/code><\/pre><p>Fim\.<\/p>/;
+  assert.match(html(fenced), code);
+  assert.match(renderToStaticMarkup(createElement(Markdown, { text: fenced, sources: ["https://a.org"] })), code);
+  assert.match(html("~~~\n```\n~~~"), /<code>```<\/code>/);
+  assert.match(html("```ls``` lista"), /<p>.*lista<\/p>/);
+  // A Python name keeps its underscores; a phrase between them is still bold.
+  assert.match(html("O __init__ de a.__class__ e __muito importante__"), /O __init__ de a\.__class__ e <strong>muito importante<\/strong>/);
+  assert.match(html("| a | b |\n| --- | --- |\n| `int | str` | x \\| y |"), /<td><code>int \| str<\/code><\/td><td>x \| y<\/td>/);
+  // An address keeps its own parentheses, and the sentence keeps the ones around it.
+  const wiki = "https://pt.wikipedia.org/wiki/Python_(linguagem)";
+  assert.match(html(`[Python](${wiki}) e (${wiki}).`), /href="[^"]*_\(linguagem\)"[^>]*>Python<\/a> e \(<a href="[^"]*_\(linguagem\)"[^>]*>[^<]*<\/a>\)\./);
+  assert.equal(cite(`Fato (${wiki}).`, [wiki]), "Fato[^1].");
+  assert.deepEqual(markdownLinks(`- [Python](${wiki})`), [{ url: wiki, label: "Python" }]);
+
   // No HTML from the text reaches the page: it is escaped as text.
   const injected = html('<script>alert(1)</script> <img src=x onerror="alert(1)">');
   assert.doesNotMatch(injected, /<script|<img/);
   assert.match(injected, /&lt;script&gt;/);
 
   // Links and images take only http(s) or same-site paths.
-  for (const url of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "//evil.example/x", "vbscript:x"]) {
+  for (const url of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "//evil.example/x", "/\\evil.example/x", "vbscript:x"]) {
     const out = html(`[link](${url}) ![img](${url})\n\n![fig](${url})`);
     assert.doesNotMatch(out, /href=|src=/, `${url} must not become a link or image: ${out}`);
   }
+  assert.ok(!safeUrl("/\t/evil.example/x") && safeUrl("/api/images/x/"));
   assert.deepEqual(
     markdownLinks("[A](https://a.org) javascript:x https://b.org/y. [C](data:x)").map((l) => l.url),
     ["https://a.org", "https://b.org/y"],
