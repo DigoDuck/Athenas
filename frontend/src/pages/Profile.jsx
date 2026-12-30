@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
-import { Button, List, ListRow, Panel, Stack, StateMessage } from "../ui/index.js";
+import { Badge, Button, Icon, Inline, List, ListRow, Panel, Stack, StateMessage } from "../ui/index.js";
 import "./profile.css";
 
 // Perfil (spec 4.13, DECISIONS.md D-088): the days of study in a year's grid and a level per
-// concept read from the answers. A day without study has no words of its own, and the concepts
-// come by name, so nothing here reads as a charge or a ranking.
+// theme. A theme is a track of the Roadmap and its assuntos are the track's concepts. A day
+// without study has no words of its own, the themes come by name, and what the next level asks is
+// stated, never charged.
 
 const LEVELS = [
-  ["starting", "Começando", "menos de 60% dos itens certos na última vez."],
-  ["building", "Em construção", "de 60% a menos de 80%."],
-  ["steady", "Consistente", "80% ou mais."],
-  ["firm", "Firme", "80% ou mais, e pelo menos metade dos itens certa em três dias diferentes."],
+  ["beginner", "Iniciante"],
+  ["basic", "Básico"],
+  ["intermediate", "Intermediário"],
+  ["advanced", "Avançado"],
+  ["expert", "Especialista"],
 ];
 
 // The last tone has no upper end.
@@ -28,6 +30,12 @@ const WEEKS = 53; // as in `profile.css` and the API
 
 const count = (n, [one, many]) => `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 const DAYS = ["dia de estudo", "dias de estudo"];
+const SUBTOPICS = ["subtema", "subtemas"];
+const ITEMS = ["item", "itens"];
+const rightOf = (right, answered) =>
+  `${right} de ${count(answered, ITEMS)} ${answered === 1 ? "certo" : "certos"}`;
+const duration = (minutes) =>
+  minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
 const ACTIVITIES = ["atividade", "atividades"];
 
 // Noon, so no time zone of the browser moves the day.
@@ -91,26 +99,20 @@ export default function Profile({ account }) {
         </StateMessage>
       ) : (
         <>
-          <StudyDays days={data.days} totals={data.totals} />
-          <Levels concepts={data.concepts} minItems={data.min_items} />
+          <StudyDays days={data.days} />
+          <Levels themes={data.themes} loose={data.loose} rules={data.rules} />
         </>
       )}
     </Stack>
   );
 }
 
-function StudyDays({ days, totals }) {
-  const facts = [
-    totals.completed_subtopics > 0 &&
-      count(totals.completed_subtopics, ["subtema concluído", "subtemas concluídos"]),
-    totals.firm_items > 0 && count(totals.firm_items, ["item firme", "itens firmes"]),
-  ].filter(Boolean);
+function StudyDays({ days }) {
   return (
     <Panel aria-labelledby="perfil-dias">
       <Stack gap={5}>
         <Stack gap={2}>
           <h2 id="perfil-dias">{count(days.total, DAYS)}</h2>
-          {facts.length > 0 && <p>{facts.join(" e ")}</p>}
           <p className="t-meta profile__text">
             Cada quadrado é um dia. A cor fica mais forte com o número de atividades: partes lidas,
             respostas, cartões revisados e cópias no caderno.
@@ -213,95 +215,278 @@ function Months({ grid }) {
             meta={`${count(isos.length, DAYS)}, ${count(
               isos.reduce((sum, iso) => sum + grid[iso], 0),
               ACTIVITIES,
-            )}. Dias ${isos.map((iso) => Number(iso.slice(8))).join(", ")}.`}
+            )}. Por dia: ${isos.map((iso) => `${Number(iso.slice(8))} (${grid[iso]})`).join(", ")}.`}
           />
         ))}
     </List>
   );
 }
 
-function Levels({ concepts, minItems }) {
-  const areas = {};
-  for (const concept of concepts) (areas[concept.area] ??= []).push(concept);
+function Levels({ themes, loose, rules }) {
   return (
     <Panel aria-labelledby="perfil-niveis">
-      <Stack gap={5}>
+      <Stack gap={6}>
         <Stack gap={2}>
           <h2 id="perfil-niveis">Seu nível em cada tema</h2>
           <p className="t-meta profile__text">
-            Vem das suas respostas em questões, perguntas da Prática e cartões. Ler ou concluir um subtema
-            não muda o nível, e ele não cai só porque o tempo passou.
+            Tema é uma trilha do Roadmap, e os assuntos são os conceitos dela. O nível junta três
+            medidas: quanto do tema você concluiu, o tempo de estudo e as suas respostas.
           </p>
         </Stack>
-        {concepts.length === 0 ? (
-          <p>O nível de um tema aparece quando você responde as primeiras questões ou cartões dele.</p>
+        {themes.length === 0 ? (
+          <p>O nível aparece quando você começa a estudar um tema do Roadmap.</p>
         ) : (
-          Object.entries(areas).map(([area, rows]) => (
-            <section key={area} aria-label={area}>
-              <h3 className="profile__area">{area}</h3>
-              <ul className="profile__levels">
-                {rows.map((concept) => (
-                  <Level key={concept.id} concept={concept} minItems={minItems} />
-                ))}
-              </ul>
-            </section>
-          ))
+          themes.map((theme) => <Theme key={theme.id} theme={theme} rules={rules} />)
+        )}
+        {loose.length > 0 && (
+          <section className="profile__theme" aria-labelledby="perfil-fora">
+            <Stack gap={2}>
+              <h3 id="perfil-fora" className="t-subsection-title">
+                Assuntos fora de um tema
+              </h3>
+              <p className="t-meta profile__text">
+                O nível é por tema. Estes assuntos têm estudo registrado e não estão em nenhuma trilha
+                do Roadmap.
+              </p>
+            </Stack>
+            <ul className="profile__assuntos">
+              {loose.map((concept) => (
+                <Assunto key={concept.id} concept={concept} rules={rules} loose />
+              ))}
+            </ul>
+          </section>
         )}
         <details className="profile__details">
           <summary>Como o nível é calculado</summary>
-          <Stack gap={3} className="profile__text">
-            <p>
-              Um item é uma questão, uma pergunta ou um cartão que você já respondeu. Vale a primeira
-              resposta de cada item em cada dia, porque depois dela a resposta certa já apareceu.
-            </p>
-            <dl className="profile__scale">
-              {LEVELS.map(([id, name, rule]) => (
-                <div key={id}>
-                  <dt>{name}</dt>
-                  <dd>{rule}</dd>
-                </div>
-              ))}
-            </dl>
-            <p>
-              Item firme é o que você acertou em três dias diferentes ou mais. Itens novos entram na
-              conta, então um tema pode sair de Firme enquanto eles ainda não firmaram.
-            </p>
-          </Stack>
+          <Rules rules={rules} />
         </details>
-        <Button variant="tertiary" href="#/desempenho" className="profile__more">
-          Ver acertos por assunto em Desempenho
-        </Button>
+        <Inline>
+          <Button variant="tertiary" href="#/desempenho">
+            Ver acertos por assunto em Desempenho
+          </Button>
+          <Button variant="tertiary" href="#/memoria">
+            Ver o que ficou em Memória
+          </Button>
+        </Inline>
       </Stack>
     </Panel>
   );
 }
 
-function Level({ concept, minItems }) {
-  const { name, answered, right, firm, level } = concept;
-  const step = LEVELS.findIndex(([id]) => id === level);
-  const items = count(answered, ["item respondido", "itens respondidos"]);
+function Theme({ theme, rules }) {
+  const { id, name, level, next, concepts, proof } = theme;
+  const step = LEVELS.findIndex(([key]) => key === level);
+  const titleId = `perfil-tema-${id}`;
+  const share = theme.answered > 0 ? Math.floor((100 * theme.right) / theme.answered) : null;
+  const canSit = next?.needs.some((need) => need.key === "proof" && !need.met && !need.blocked);
   return (
-    <li className="profile__level">
-      <span className="profile__name">{name}</span>
-      <span className="profile__step">
-        <span className="profile__meter" aria-hidden="true">
-          {LEVELS.map(([id], i) => (
-            <span key={id} data-on={i <= step || undefined} />
+    <section className="profile__theme" aria-labelledby={titleId}>
+      <div className="profile__theme-head">
+        <h3 id={titleId} className="t-subsection-title profile__name">
+          {name}
+        </h3>
+        <p className="profile__step">
+          <span className="profile__meter" aria-hidden="true">
+            {LEVELS.map(([key], i) => (
+              <span key={key} data-on={i <= step || undefined} />
+            ))}
+          </span>
+          <span>
+            <span className="t-meta">Nível no tema: </span>
+            <strong>{LEVELS[step][1]}</strong>
+          </span>
+        </p>
+      </div>
+      <dl className="profile__facts">
+        <div>
+          <dt>Progresso</dt>
+          <dd>
+            {theme.subtopics_done} de {count(theme.subtopics, SUBTOPICS)}
+          </dd>
+        </div>
+        <div>
+          <dt>Tempo de estudo</dt>
+          <dd>{duration(Math.floor(theme.seconds / 60))}</dd>
+        </div>
+        <div>
+          <dt>Respostas</dt>
+          <dd>
+            {share === null
+              ? "nenhum item respondido"
+              : `${rightOf(theme.right, theme.answered)} (${share}%)`}
+          </dd>
+        </div>
+      </dl>
+      {next ? (
+        <div>
+          <h4 className="profile__asks-title">O que {LEVELS.find(([key]) => key === next.level)[1]} pede</h4>
+          <ul className="profile__asks">
+            {next.needs.map((need) => (
+              <Need key={need.key} need={need} theme={theme} rules={rules} />
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="t-meta">Este é o nível mais alto de um tema.</p>
+      )}
+      {canSit && (
+        <Button
+          variant="secondary"
+          href={`#/simulados?tema=${id}&questoes=${proof.size}`}
+          className="profile__more"
+          iconEnd="arrow-right"
+        >
+          Fazer a prova do tema
+        </Button>
+      )}
+      <details className="profile__details">
+        <summary>{count(concepts.length, ["assunto", "assuntos"])} deste tema</summary>
+        <ul className="profile__assuntos">
+          {concepts.map((concept) => (
+            <Assunto key={concept.id} concept={concept} rules={rules} />
           ))}
-        </span>
-        {level ? <strong>{LEVELS[step][1]}</strong> : <span className="t-meta">Poucos dados</span>}
-      </span>
-      <span className="t-meta">
-        {level
-          ? [
-              items,
-              `${count(right, ["certo", "certos"])} na última vez`,
-              firm > 0 && count(firm, ["firme", "firmes"]),
-            ]
-              .filter(Boolean)
-              .join(", ")
-          : `${items}. O nível aparece a partir de ${minItems}.`}
+        </ul>
+      </details>
+    </section>
+  );
+}
+
+// What one ask of the next level reads as. A `blocked` ask is one that studying cannot meet: the
+// theme lacks the material, so the line says what the theme needs, not what the person owes.
+function askText({ key, have, need, blocked }, theme, rules) {
+  const proof = theme.proof;
+  switch (key) {
+    case "progress":
+      return blocked
+        ? `Subtemas concluídos: ${have}. Este nível pede ${need}, e o tema tem ${count(theme.subtopics, SUBTOPICS)}.`
+        : `Subtemas concluídos: ${have} (pede ${need})`;
+    case "minutes":
+      return `Tempo de estudo: ${duration(have)} (pede ${duration(need)})`;
+    case "answered":
+      return `Itens respondidos: ${have} (pede ${need})`;
+    case "accuracy":
+      return `Acertos: ${have}% (pede ${need}%)`;
+    case "coverage":
+      return `Cartões e perguntas do tema respondidos: ${have} (pede ${need} dos ${theme.material})`;
+    case "each":
+      return `Assuntos com um subtema concluído: ${have} de ${need}`;
+    case "recalled":
+      return `Assuntos com ${rules.recalled} itens certos em dois dias diferentes: ${have} de ${need}`;
+    case "depth":
+      return blocked
+        ? `Assuntos com ${rules.depth} subtemas ou mais: ${have} de ${need}. Os outros precisam de mais subtemas.`
+        : `Assuntos com ${rules.depth} subtemas ou mais: ${have} de ${need}`;
+    case "mastered":
+      return `Assuntos com domínio comprovado: ${have} de ${need}`;
+    default:
+      if (have >= need) return "Prova do tema: aprovada";
+      if (!blocked) return `Prova do tema: um simulado do tema com ${proof.size} questões e ${rules.passing}% de acerto`;
+      // The bank has the questions and their key was shown lately: nothing to add, only to wait.
+      return proof.enough
+        ? `Prova do tema: o gabarito das questões do tema apareceu há pouco. Cada uma volta a contar ${rules.fresh_days} dias depois.`
+        : `Prova do tema: faltam questões objetivas. Ela pede ${proof.size}, pelo menos ${rules.proof_each} de cada assunto.`;
+  }
+}
+
+function Need({ need, theme, rules }) {
+  // The icon never speaks alone: each state but the open one has its words.
+  const [icon, words] = need.met
+    ? ["check-circle", " (atendido)"]
+    : need.blocked
+      ? ["info", " (não depende só de estudar)"]
+      : ["circle", ""];
+  return (
+    <li data-met={need.met || undefined}>
+      <Icon name={icon} size={18} />
+      <span>
+        {askText(need, theme, rules)}
+        <span className="visually-hidden">{words}</span>
       </span>
     </li>
+  );
+}
+
+function Assunto({ concept, rules, loose = false }) {
+  const { name, area, subtopics, subtopics_done: done, answered, right, firm, mastered } = concept;
+  const facts = [
+    subtopics > 0
+      ? `${done} de ${count(subtopics, SUBTOPICS)}${
+          !loose && subtopics < rules.depth ? ` (o domínio pede ${rules.depth})` : ""
+        }`
+      : !loose && "em preparação, ainda sem subtemas",
+    answered > 0 && rightOf(right, answered),
+    firm > 0 && count(firm, ["firme", "firmes"]),
+  ].filter(Boolean);
+  return (
+    <li className="profile__assunto">
+      <span className="profile__assunto-name">
+        {name}
+        {loose && <span className="t-meta"> · {area}</span>}
+      </span>
+      <span className="t-meta">{facts.join(", ")}</span>
+      {mastered && !loose && (
+        <Badge tone="success" icon="check-circle">
+          Domínio comprovado
+        </Badge>
+      )}
+    </li>
+  );
+}
+
+function Rules({ rules }) {
+  const { levels, mastery } = rules;
+  const share = ([part, whole]) => (part === whole ? "todos os" : `${part}/${whole} dos`);
+  const asks = {
+    basic: `${share(levels.basic.progress)} subtemas concluídos, ${levels.basic.answered} itens respondidos e ${levels.basic.accuracy}% de acerto.`,
+    intermediate: `${share(levels.intermediate.progress)} subtemas (no mínimo ${levels.intermediate.least}), ${levels.intermediate.accuracy}% de acerto e ${levels.intermediate.coverage}% dos cartões e perguntas do tema respondidos.`,
+    advanced: `${share(levels.advanced.progress)} subtemas (no mínimo ${levels.advanced.least}), com um concluído em cada assunto; ${levels.advanced.accuracy}% de acerto, ${levels.advanced.coverage}% dos cartões e perguntas respondidos e, em cada assunto, ${rules.recalled} itens certos em dois dias diferentes.`,
+    expert: `${share(levels.expert.progress)} subtemas, ${rules.depth} ou mais em cada assunto; domínio comprovado de todos os assuntos e a prova do tema.`,
+  };
+  return (
+    <Stack gap={3} className="profile__text">
+      <p>
+        O nível no tema diz quanto deste tema você estudou e acertou. Não é o nível do material, que
+        aparece na Biblioteca, nem um certificado. Cada nível pede tudo o que os anteriores pedem.
+      </p>
+      <dl className="profile__scale">
+        <div>
+          <dt>Iniciante</dt>
+          <dd>o tema começou.</dd>
+        </div>
+        {LEVELS.slice(1).map(([id, name]) => (
+          <div key={id}>
+            <dt>{name}</dt>
+            <dd>{asks[id]}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>
+        Tempo: cada nível pede {rules.minutes} minutos de estudo para cada subtema que ele pede
+        concluído. Conta o intervalo entre uma atividade e a seguinte quando ele é de até 15 minutos,
+        então aba parada não conta. É um piso, não um ritmo.
+      </p>
+      <p>
+        Um item é uma questão, uma pergunta da Prática ou um cartão. Vale o último dia em que você
+        respondeu: numa questão, o pior resultado do dia, e chute conta como erro; num cartão, a
+        primeira avaliação do dia. Item firme é o que você acertou em {rules.firm_days} dias
+        diferentes. Nas perguntas e nos cartões vale a sua própria avaliação.
+      </p>
+      <p>
+        Domínio comprovado de um assunto: {rules.depth} subtemas ou mais, todos concluídos; pelo menos{" "}
+        {mastery.answered} itens respondidos, com {rules.passing}% de acerto; {mastery.coverage}% dos
+        cartões e perguntas do assunto respondidos; e {mastery.firm} itens firmes.
+      </p>
+      <p>
+        Prova do tema: um simulado do tema com {rules.proof_size} questões ou mais, pelo menos{" "}
+        {rules.proof_each} de cada assunto, e {rules.passing}% de acerto. Não conta a questão cujo
+        gabarito apareceu para você nos {rules.fresh_days} dias anteriores, numa resposta ou no
+        resultado de outro simulado.
+      </p>
+      <p>
+        O nível vale para o tema como ele está hoje. Ele só volta um degrau por algo que você faz,
+        como errar itens, reabrir um subtema ou acrescentar subtemas, itens ou um assunto ao tema, e
+        nunca porque o tempo passou. Um assunto novo com subtemas pede uma prova nova.
+      </p>
+    </Stack>
   );
 }

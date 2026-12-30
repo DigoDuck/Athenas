@@ -3268,49 +3268,114 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - Nobody has used any of it. No migration.
 - Tests written by the agent: `backend/tests/test_completion_rules.py`
 
-### D-088: A profile page shows the days of study in a year's grid and a level per concept
+### D-088: A profile page shows the days of study in a year's grid and a level per theme
 
-- Date: 2026-12-30. Source: Diogo's request ("quero no site uma aba de perfil onde fica lá as
-  métricas de estudo, como seu nível em cada tema, dias estudados", like GitHub's commit grid). The
-  request is his ok for the change to spec 2.2, which kept a metrics dashboard out of v1. The
-  numbers and rules below are the agent's choice. D-066 to D-087 are taken by open pull requests.
-- Decision:
+- Date: 2026-12-30. Source: two requests from Diogo in the same thread. First: "quero no site uma
+  aba de perfil onde fica lá as métricas de estudo, como seu nível em cada tema, dias estudados",
+  like GitHub's commit grid. Then, on the first version: separate Tema from Assunto and give the
+  level to the Tema; combine progress, study time and the quality of the answers; five stages
+  (Iniciante, Básico, Intermediário, Avançado, Especialista), the last one the strictest, with
+  proficiency proofs; and a minimum of subtopics, with proven mastery of each Assunto in enough
+  depth before Especialista opens. The requests are his ok for the change to spec 2.2. The numbers
+  below are the agent's choice, after three independent critical readings of a first draft; none
+  was measured against real use.
+- Decision, the page:
   - "Perfil" (`#/perfil`) sits at the foot of the navigation, above Configurações. It reads
-    `GET /api/profile/`, which writes nothing. Spec 4.12 describes it.
-  - The grid has 53 weeks, from Monday to Sunday, with today in the last column. A day of study is a
-    Bahia day with a completed activity, as in `session_days`. Its tone follows the activities
-    completed: 1 to 4, 5 to 14, 15 to 29, 30 or more. The limits are fixed, so a strong day never
-    fades the others.
+    `GET /api/profile/`, which writes nothing. Spec 4.13 describes it.
+  - The grid has 53 weeks, from Monday to Sunday, with today in the last column. A day of study is
+    the person's day (D-083) with a completed activity, as in `session_days`. Its tone follows the
+    activities completed: 1 to 4, 5 to 14, 15 to 29, 30 or more. The limits are fixed, so a strong
+    day never fades the others.
   - A day without study shows only its date when pointed at, and the days before the first study
     are fainter. There is no streak, no goal and no count of empty days (D-005).
-  - "Tema" is the concept, the unit Desempenho uses, grouped by area. Only concepts with an answer
-    have a row. They come by name, so nothing reads as a ranking (D-055).
-  - The level comes from answers alone: active objective questions, open questions not archived and
-    active cards. The first answer of each item on each day counts (D-055). Right is the key,
-    "Acertei" on an open question, and "Acertei" or "Parcial" on a card (as in D-041).
-  - Under 5 items: "Poucos dados". By the share of items right on their last day: "Começando" under
-    60%, "Em construção" under 80%, "Consistente" from 80%. "Firme" also asks that half of the items
-    were right on 3 or more different days. The row shows the counts the level came from.
-  - The words differ on purpose from iniciante, intermediário, avançado and especialista, the level
-    of the material (spec 3.2). The two never share a screen element.
-  - Reading and completing do not move the level, since completing is not proof of mastery. Time
-    does not lower it either, so an absence is never charged.
-- Left out: streaks, points, an average level, a level per area, a history of the level, and
-  accuracy over time, which is in Desempenho, linked from the page.
-- Why: a level only from items right on several days would keep in "Começando" someone who gets 90%
-  of new questions right, since objective questions seldom come back. A level only from accuracy
-  would call one good day mastery. The top step asks for both.
+  - The three totals of the memory panel (D-086) are not repeated here: the page links to Memória
+    and to Desempenho.
+- Decision, Tema and Assunto:
+  - On this page a Tema is a track of the Roadmap and its Assuntos are the track's concepts; a
+    Subtema is a subtopic. The level belongs to the Tema. An Assunto has facts and one mark,
+    "Domínio comprovado", and no scale of its own.
+  - A theme has a row once it has a completed subtopic, an answer or study time. Themes come by
+    name, never by level (D-055). An assunto in two themes counts in both. An assunto in no theme,
+    such as one made by the question bank, is listed apart with its facts and no level.
+  - An assunto with no subtopic yet is "em preparação" and stays out of every ask.
+- Decision, the facts, per theme and per assunto:
+  - Progress: subtopics completed over the subtopics the theme has.
+  - Study time: the time between two marks of activity in a row, when it is 15 minutes or less,
+    goes to the assunto of the later mark. A mark is the start or the end of an activity. The
+    length of each event would not do: a reading event starts and ends as a section crosses the
+    window. An objective answer and a card review name no subtopic (D-017), so each is matched to
+    the event of its kind completed just before it, which the same transaction guarantees. A
+    finished simulado adds its length, at most 2 minutes per question chosen, shared by its
+    questions; its answers, all saved as it ends, leave no mark of their own.
+  - Items: objective questions still in the bank, open questions Prática still shows and active
+    cards. Questions are read from `day_results` and cards as the memory panel reads them, so
+    "firme" means the same on both pages: a question's day is its worst answer and a guess is a
+    miss (D-075), a card's day is its first rating and "Parcial" counts as recalled (D-086). An
+    item is right by its last day, recalled when right on 2 different days, firm on 3.
+  - Material: the theme's open questions and active cards. The objective bank has no fixed size,
+    so generating questions never lowers a level. A theme with no card and no open question is
+    not asked to cover them.
+- Decision, the five levels. Each one asks everything the levels before it ask:
+
+  | Level | Progress | Answers | Also |
+  | --- | --- | --- | --- |
+  | Iniciante | the theme began | | |
+  | Básico | a quarter of the subtopics, at least 1 | 5 items answered, 50% right | |
+  | Intermediário | half, at least 3 | 65% right, a quarter of the material answered | |
+  | Avançado | two thirds, at least 6, with 1 in every assunto | 80% right, half of the material answered | 3 items recalled in every assunto |
+  | Especialista | all, with 3 or more in every assunto | every assunto with proven mastery | the theme's proof |
+
+  - Time: every level asks 10 minutes of study for each subtopic it asks completed. It is a floor
+    against clicking through, not a pace.
+  - Proven mastery of an assunto: 3 or more subtopics, all completed; 10 or more items answered,
+    80% right; 80% of its material answered; and 5 firm items.
+  - The theme's proof: a finished simulado with, among its questions of the theme's assuntos, 20
+    or more that count (3 times the assuntos when that is more), 3 or more from every assunto, and
+    80% right. A question does not count when its key was shown to the person from 14 days before
+    the simulado began until it ended: by an answer, or by another simulado that ended with it,
+    which shows the key of a blank too.
+  - A simulado can now start from a theme. It draws in turns between the assuntos, and first the
+    questions that would count, so the proof the page offers can be passed. The page offers it
+    only when the theme has enough of them; when the bank has the questions and their keys were
+    shown lately, it says they count again in 14 days.
+  - A proof holds for the theme as it is: it is judged against the assuntos the theme has today,
+    so a new assunto with subtopics asks a new proof.
+  - The page shows only what the next level asks, with what the person has, and the facts of each
+    assunto. An ask the theme's own material cannot meet (too few subtopics, too few objective
+    questions) is shown as that, not as something the person owes.
+  - The minimum of subtopics is the same for every theme, 3 per assunto and 6 in the theme for the
+    two top levels. Diogo allowed it to vary by theme; that needs a column and waits for his ask.
+- Decision, against the level of the material: four of the five names are the words of the
+  material's level (spec 3.2), by Diogo's list, so the page always writes "Nível no tema" and says
+  the two are different things. The level reads the study status, since he asked for progress. It
+  reads neither the perceived difficulty nor the review need, and the four fields of a subtopic
+  stay independent (spec 3.2).
+- Left out: streaks, points, a level per area or per assunto, a history of the level, a weighted
+  score (the gates can be read on the page, a score cannot), and accuracy over time, which is in
+  Desempenho.
 - Cost and risks:
-  - 60%, 80% and one half are conventions, not measured. Nobody has used them.
-  - For open questions and cards the person's own rating decides, so a generous judge gets a higher
-    level.
-  - Right answers on a few items of a large concept are enough: the row shows how many items were
-    answered, never how many exist.
-  - New items enter the count, so "Firme" can go back to "Consistente" with no mistake. The page
-    says so.
-  - Something learned long ago and forgotten keeps its level until the next answer.
+  - Every number is a convention. The time floor in particular is one constant nobody measured.
+  - Especialista is closed to most themes as they are generated today: the theme skill writes 2
+    to 4 subtopics per concept and at most 12 per theme, and writes no objective question. The
+    page says what the theme lacks. Changing what is generated is a separate decision.
+  - For open questions and cards the person's own rating decides. Up to Avançado nothing is
+    checked against a key; Avançado asks recall on a second day, Especialista on a third and the
+    proof.
+  - A level goes down only by something the person does: a wrong answer, reopening a subtopic,
+    adding subtopics, questions, cards or an assunto to the theme, importing a text without an
+    item, or removing an assunto from the track. Never because time passed. The page says so.
+  - Only three asks are shown as missing material: too few subtopics in the theme, too few in an
+    assunto, and too few objective questions. An assunto with subtopics and almost no item still
+    shows its asks on items as open.
+  - A proof that fails spends the theme's questions for 14 days, and so does a new assunto after
+    a proof was passed.
+  - Time measured is less than time studied: thinking away from the screen is not there, and a
+    pause longer than 15 minutes inside one activity counts nothing.
+  - A tester who only uses Questões has every assunto outside a theme and so no level.
+  - The pairing of answers to events rests on the order of two writes in one transaction
+    (`record_objective_answer`, `record_review`). Changing that order breaks the study time of
+    those kinds; `backend/tests/test_profile.py` holds it.
   - The grid shows gaps by its nature, which D-055 avoided. Diogo asked for it.
-  - Activities are not all the same size: a card is one, and so is a long section read.
   - Each load reads the person's whole history in a fixed number of queries. A comment in
     `activity/profile.py` says when to store it.
 - No migration. Tests written by the agent: `backend/tests/test_profile.py`.

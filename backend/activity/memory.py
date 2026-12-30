@@ -43,20 +43,24 @@ def memory_panel(owner) -> dict:
     }
 
 
+def first_ratings(owner, of):
+    """Each active card's first rating of each day, as (card, `of`, rating, day): a same-day repeat
+    comes right after the answer was shown, so the first rating is the day's (D-086)."""
+    return (
+        owned(ReviewLog.objects.filter(flashcard__state=Flashcard.State.ACTIVE), owner)
+        .annotate(day=day_in_sql(owner, "reviewed_at"), of=of)
+        .order_by("flashcard_id", "day", "reviewed_at", "id")
+        .distinct("flashcard_id", "day")
+        .values_list("flashcard_id", "of", "rating", "day")
+    )
+
+
 def _firm_cards(owner) -> Counter:
     """How many active cards were recalled on FIRM_DAYS or more days, by area."""
     # shortcut: reads the person's whole history on each load, store each card's recalled days when
     # the page gets slow.
-    # A same-day repeat comes right after the answer was shown, so the first rating is the day's.
-    firsts = (
-        owned(ReviewLog.objects.filter(flashcard__state=Flashcard.State.ACTIVE), owner)
-        .annotate(
-            day=day_in_sql(owner, "reviewed_at"),
-            area=Coalesce("flashcard__concept__area", "flashcard__subtopic__concept__area"),
-        )
-        .order_by("flashcard_id", "day", "reviewed_at", "id")
-        .distinct("flashcard_id", "day")
-        .values_list("flashcard_id", "area", "rating", "day")
+    firsts = first_ratings(
+        owner, Coalesce("flashcard__concept__area", "flashcard__subtopic__concept__area")
     )
     recalled = Counter(
         (card, area) for card, area, rating, _ in firsts if rating != ReviewLog.Rating.AGAIN

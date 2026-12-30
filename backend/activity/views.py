@@ -11,7 +11,7 @@ from content.models import (
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from organization.models import Subtopic
+from organization.models import Subtopic, Track
 from organization.owners import owned
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -229,7 +229,7 @@ class HomeView(APIView):
 
 
 class ProfileView(APIView):
-    """The level of each concept and the days of study (spec 4.13, D-088)."""
+    """The level in each theme and the days of study (spec 4.13, D-088)."""
 
     def get(self, request):
         return Response(profile(request.user))
@@ -316,11 +316,19 @@ class MockExamListView(APIView):
                 return Response(
                     {"collection": ["Caderno não encontrado."]}, status=status.HTTP_400_BAD_REQUEST
                 )
+        track = None
+        if data.get("track"):
+            track = Track.objects.filter(owner=request.user, pk=data["track"]).first()
+            if track is None:
+                return Response(
+                    {"track": ["Tema não encontrado."]}, status=status.HTTP_400_BAD_REQUEST
+                )
         try:
             exam = questions.start_exam(
                 request.user,
                 size=data["size"],
                 collection=collection,
+                track=track,
                 time_limit=data.get("time_limit"),
             )
         except ValueError as error:

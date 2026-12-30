@@ -1,4 +1,4 @@
-/* Perfil: the year's grid, then one row per concept. One hue in four steps for the days, bronze
+/* Perfil: the year's grid, then one block per theme. One hue in four steps for the days, bronze
    as every other progress in the app; the dark theme's bronze is lavender and gets lighter as it
    grows. An empty day is only paper: no color of its own says that something is missing. */
 .profile__text {
@@ -152,29 +152,23 @@
   margin-top: var(--space-3);
 }
 
-.profile__area {
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.profile__levels {
-  padding: 0;
-  list-style: none;
-}
-
-.profile__level {
+/* One block per theme, set apart by a rule, never by a card inside the panel. */
+.profile__theme {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 1.2fr);
-  gap: var(--space-1) var(--space-5);
-  align-items: center;
-  min-height: var(--target-size);
-  padding: var(--space-3) 0;
-  border-bottom: var(--border-width) solid var(--color-border);
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.profile__theme-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
 }
 
 .profile__name {
-  font-weight: var(--weight-semibold);
-  color: var(--color-heading);
   overflow-wrap: anywhere;
 }
 
@@ -186,7 +180,7 @@
 
 .profile__meter {
   display: inline-grid;
-  grid-template-columns: repeat(4, 1rem);
+  grid-template-columns: repeat(5, 1rem);
   gap: 3px;
 }
 
@@ -199,6 +193,69 @@
 .profile__meter > [data-on] {
   border-color: var(--color-bronze);
   background: var(--color-bronze);
+}
+
+.profile__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+
+.profile__facts dt {
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+.profile__facts dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--color-heading);
+}
+
+.profile__asks-title {
+  margin-bottom: var(--space-2);
+}
+
+.profile__asks,
+.profile__assuntos {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.profile__asks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.profile__asks .ui-icon {
+  margin-top: 0.2em;
+  color: var(--color-text-muted);
+}
+
+.profile__asks [data-met] {
+  color: var(--color-text-muted);
+}
+
+.profile__asks [data-met] .ui-icon {
+  color: var(--color-success);
+}
+
+.profile__assunto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.profile__assunto-name {
+  flex: 1 1 16rem;
+  overflow-wrap: anywhere;
 }
 
 .profile__scale {
@@ -221,11 +278,11 @@
 }
 
 .profile__more {
-  align-self: start;
+  justify-self: start;
 }
 
 @media (max-width: 899px) {
-  .profile__level {
+  .profile__facts {
     grid-template-columns: minmax(0, 1fr);
   }
 }

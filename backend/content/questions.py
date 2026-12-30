@@ -5,12 +5,13 @@ import random
 import re
 from collections import Counter
 from datetime import timedelta
+from itertools import zip_longest
 
 from django.db import transaction
-from django.db.models import Case, Count, Max, OuterRef, Q, Subquery, Value, When
+from django.db.models import Case, Count, Exists, Max, OuterRef, Q, Subquery, Value, When
 from django.utils import timezone
 from organization.days import day_in_sql, day_of
-from organization.models import Area, Concept
+from organization.models import Area, Concept, Subtopic
 from organization.owners import owned
 
 from .ai import LETTERS
@@ -35,6 +36,7 @@ RIGHT, PARTIAL, MISS = range(3)  # what a day's answers amount to: the worst of 
 FIRM_DAYS = 3  # right days that make an item firm, in D-076 and on the memory panel (D-086)
 OBJECTIVE, OPEN = range(2)  # at the same step and return day, objective questions come first
 WHOLE_BANK = "Todo o banco"
+FRESH = timedelta(days=14)  # a key shown this recently proves little in a proof (D-088)
 CONTEXT_MAX = 20000  # characters of a subtopic's text sent along
 FORMATS = {
     ObjectiveQuestion.Format.CHOICES: "cinco alternativas (A a E), só uma correta",
@@ -227,7 +229,7 @@ def missed_today(owner, *, now=None) -> tuple[list[int], list[PracticeQuestion]]
     review left has only that, so callers check `review_cap_today` first (D-082)."""
     today = day_of(owner, now)
     waiting = []
-    for key, (offered, days) in _day_results(owner).items():
+    for key, (offered, days) in day_results(owner).items():
         # Only the days before today, so the list stays put while the person answers.
         step, due = _step(days, before=today)
         redone = days[-1][0] >= today
@@ -246,7 +248,7 @@ def redo_outlook(owner, *, now=None) -> tuple:
     today = day_of(owner, now)
     tomorrow = today + timedelta(days=1)
     returns, recovered = [], 0
-    for offered, days in _day_results(owner).values():
+    for offered, days in day_results(owner).values():
         _, due = _step(days, before=tomorrow)
         if offered and due:
             # What the cap left out keeps its past return day and competes again tomorrow.
@@ -259,7 +261,7 @@ def redo_measures(owner, *, today) -> dict:
     """The plan's C2, read only (D-076): what became of each missed question, and on how many
     distinct days each question came out right. Per kind, over the questions still offered."""
     measures = {}
-    rows = _day_results(owner)
+    rows = day_results(owner)
     for name, wanted in (("objective", OBJECTIVE), ("open", OPEN)):
         missed = {"recovered": 0, "not_yet": 0, "never_redone": 0}
         right_days = [0] * (FIRM_DAYS + 1)  # questions with 0, 1, 2 and 3 or more
@@ -280,7 +282,7 @@ def redo_measures(owner, *, today) -> dict:
 def firm_questions(owner) -> Counter:
     """How many questions still offered were right on FIRM_DAYS or more days, by area (D-086)."""
     firm = {OBJECTIVE: [], OPEN: []}
-    for (kind, pk), (offered, days) in _day_results(owner).items():
+    for (kind, pk), (offered, days) in day_results(owner).items():
         if offered and [result for _, result in days].count(RIGHT) >= FIRM_DAYS:
             firm[kind].append(pk)
     objective = ObjectiveQuestion.objects.filter(pk__in=firm[OBJECTIVE])
@@ -290,7 +292,7 @@ def firm_questions(owner) -> Counter:
     return areas
 
 
-def _day_results(owner) -> dict:
+def day_results(owner) -> dict:
     """Every answered question, `{(kind, id): (offered now, [(day, result), ...])}`, days in
     order. One result per day, the worst: a repeat right after the key proves little (D-075)."""
     # shortcut: reads the person's whole history on each load, store each question's step and
@@ -448,24 +450,54 @@ def collections(owner):
     return rows.annotate(size=Count("items", filter=active))
 
 
-def start_exam(owner, *, size, collection=None, time_limit=None, now=None) -> MockExam:
-    """Draws up to `size` questions at random from the bank or a caderno (D-056)."""
+def key_shown(question, since, before=None, *, apart_from=None):
+    """Whether the key of `question` was shown from `since` on: by an answer, or by a simulado
+    that ended with it, which shows the key of a blank too. With `before`, up to that moment and
+    leaving out the simulado `apart_from`, whose own answers are saved as it ends."""
+    answers = ObjectiveAnswer.objects.filter(question=question, answered_at__gte=since)
+    sittings = MockExamItem.objects.filter(question=question, exam__finished_at__gte=since)
+    if before is not None:
+        answers = answers.filter(answered_at__lt=before).exclude(exam_item__exam=apart_from)
+        sittings = sittings.filter(exam__finished_at__lt=before).exclude(exam=apart_from)
+    return Exists(answers) | Exists(sittings)
+
+
+def start_exam(owner, *, size, collection=None, track=None, time_limit=None, now=None) -> MockExam:
+    """Draws up to `size` questions at random from the bank or a caderno (D-056). From a theme, in
+    turns between its assuntos, and first the questions that count in the theme's proof (D-088):
+    the ones whose key was not shown lately, of the assuntos that have a subtopic."""
+    now = now or timezone.now()
     rows = bank(owner, collection=collection.pk) if collection else bank(owner)
-    ids = list(rows.values_list("id", flat=True))
+    if track:
+        planned = ~Exists(Subtopic.objects.filter(concept=OuterRef("concept")))
+        piles = {}
+        for pk, concept, late in (
+            rows.filter(concept__steps__track=track)
+            .annotate(late=key_shown(OuterRef("pk"), now - FRESH) | planned)
+            .values_list("id", "concept_id", "late")
+        ):
+            piles.setdefault((late, concept), []).append((random.random(), pk))
+
+        def turns(wanted):
+            chosen = [sorted(pile) for (late, _), pile in piles.items() if late == wanted]
+            return [row[1] for turn in zip_longest(*chosen) for row in turn if row]
+
+        ids = (turns(False) + turns(True))[:size]
+    else:
+        pool = list(rows.values_list("id", flat=True))
+        ids = random.sample(pool, min(size, len(pool)))
     if not ids:
         raise ValueError("Não há questões no banco para um simulado.")
-    now = now or timezone.now()
     with transaction.atomic():
         exam = MockExam.objects.create(
             owner=owner,
-            source=collection.name if collection else WHOLE_BANK,
+            source=(track or collection).name[:80] if track or collection else WHOLE_BANK,
             time_limit=time_limit,
             started_at=now,
             ends_at=now + timedelta(minutes=time_limit) if time_limit else None,
         )
         MockExamItem.objects.bulk_create(
-            MockExamItem(exam=exam, question_id=pk, position=n)
-            for n, pk in enumerate(random.sample(ids, min(size, len(ids))), start=1)
+            MockExamItem(exam=exam, question_id=pk, position=n) for n, pk in enumerate(ids, start=1)
         )
     return exam
 

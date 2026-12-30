@@ -6,8 +6,8 @@ import { ActionError } from "./forms.jsx";
 import QuestionsNav from "./QuestionsNav.jsx";
 import "./questions.css";
 
-// Simulados (DECISIONS.md D-056): start one from the whole bank or a caderno, go back to one in
-// progress, and reopen the ones already handed in.
+// Simulados (DECISIONS.md D-056): start one from the whole bank, a caderno or a theme (D-088), go
+// back to one in progress, and reopen the ones already handed in.
 
 const SIZES = [10, 20, 30, 50].map((n) => ({ value: String(n), label: `${n} questões` }));
 const LIMITS = [
@@ -26,14 +26,20 @@ export const clock = (iso) =>
 export default function MockExams() {
   const [exams, setExams] = useState(null);
   const [collections, setCollections] = useState([]);
+  const [tracks, setTracks] = useState([]);
   const [error, setError] = useState(null);
 
   const load = useCallback(
     () =>
-      Promise.all([api.get("/api/mock-exams/"), api.get("/api/question-collections/")]).then(
-        ([examList, collectionList]) => {
+      Promise.all([
+        api.get("/api/mock-exams/"),
+        api.get("/api/question-collections/"),
+        api.get("/api/tracks/"),
+      ]).then(
+        ([examList, collectionList, trackList]) => {
           setExams(examList);
           setCollections(collectionList);
+          setTracks(trackList);
           setError(null);
         },
         (e) => setError(e.message),
@@ -54,8 +60,8 @@ export default function MockExams() {
         <h1>Questões</h1>
         <QuestionsNav current="simulados" />
         <p className="t-meta questions__intro">
-          Um simulado sorteia questões do banco ou de um caderno e só mostra o gabarito quando você
-          entrega. As respostas entram no banco e no Desempenho como as outras; as que ficarem em branco
+          Um simulado sorteia questões do banco, de um caderno ou de um tema e só mostra o gabarito
+          quando você entrega. As respostas entram no banco e no Desempenho como as outras; as que ficarem em branco
           contam como erradas no resultado.
         </p>
       </Stack>
@@ -94,7 +100,7 @@ export default function MockExams() {
               </Stack>
             </Panel>
           )}
-          <NewExam collections={collections} />
+          <NewExam collections={collections} tracks={tracks} />
           {done.length > 0 && (
             <Panel>
               <Stack gap={3}>
@@ -118,11 +124,22 @@ export default function MockExams() {
   );
 }
 
-function NewExam({ collections }) {
-  const preset = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("caderno") ?? "";
+function NewExam({ collections, tracks }) {
+  // One list for the two sources: "c<id>" is a caderno, "t<id>" a theme.
+  const sources = [
+    ...collections.map((c) => ({ value: `c${c.id}`, label: `Caderno: ${c.name} (${c.size})` })),
+    ...tracks.map((t) => ({ value: `t${t.id}`, label: `Tema: ${t.name}` })),
+  ];
+  const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+  const preset = query.has("tema") ? `t${query.get("tema")}` : `c${query.get("caderno")}`;
+  // A link from Perfil names how many questions a theme's proof needs (D-088); the API takes up
+  // to 100, so a proof larger than the list gets its own option.
+  const asked = Number(query.get("questoes"));
+  const sizes =
+    asked > 50 && asked <= 100 ? [...SIZES, { value: String(asked), label: `${asked} questões` }] : SIZES;
   const [form, setForm] = useState({
-    collection: collections.some((c) => String(c.id) === preset) ? preset : "",
-    size: "10",
+    source: sources.some((s) => s.value === preset) ? preset : "",
+    size: sizes.find((option) => Number(option.value) >= asked)?.value ?? "10",
     time_limit: "",
   });
   const [busy, setBusy] = useState(false);
@@ -135,7 +152,8 @@ function NewExam({ collections }) {
     setError(null);
     try {
       const exam = await api.post("/api/mock-exams/", {
-        collection: form.collection ? Number(form.collection) : null,
+        collection: form.source.startsWith("c") ? Number(form.source.slice(1)) : null,
+        track: form.source.startsWith("t") ? Number(form.source.slice(1)) : null,
         size: Number(form.size),
         time_limit: form.time_limit ? Number(form.time_limit) : null,
       });
@@ -156,12 +174,12 @@ function NewExam({ collections }) {
           <div className="questions__filters">
             <Select
               label="Questões de"
-              value={form.collection}
+              value={form.source}
               placeholder="Todo o banco"
-              options={collections.map((c) => ({ value: String(c.id), label: `${c.name} (${c.size})` }))}
-              onChange={set("collection")}
+              options={sources}
+              onChange={set("source")}
             />
-            <Select label="Quantas" value={form.size} options={SIZES} onChange={set("size")} />
+            <Select label="Quantas" value={form.size} options={sizes} onChange={set("size")} />
             <Select
               label="Tempo"
               value={form.time_limit}
