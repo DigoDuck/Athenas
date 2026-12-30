@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-// A button that opens a small panel under it: the block list on the reading screen, a step's
+// A button that opens a small panel under it: the subtopic list on the study screens, a step's
 // actions on the Roadmap. Escape or a click outside closes it; Escape returns focus to the button.
 // `children` is a function that receives `close`, so an action inside can close the panel.
 // `label` names the button when `trigger` is only an icon. `align="end"` opens it to the left.
@@ -21,6 +21,8 @@ export default function Popover({ trigger, label, align = "start", className = "
     }
     function onKeyDown(e) {
       if (e.key !== "Escape") return;
+      // Handled here: a listener further out (focus mode) must not take the same key.
+      e.preventDefault();
       setOpen(false);
       document.getElementById(`${id}-trigger`)?.focus();
     }

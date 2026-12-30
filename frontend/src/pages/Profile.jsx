@@ -4,7 +4,7 @@ import { api } from "../api.js";
 import { Button, List, ListRow, Panel, Stack, StateMessage } from "../ui/index.js";
 import "./profile.css";
 
-// Perfil (spec 4.12, DECISIONS.md D-088): the days of study in a year's grid and a level per
+// Perfil (spec 4.13, DECISIONS.md D-088): the days of study in a year's grid and a level per
 // concept read from the answers. A day without study has no words of its own, and the concepts
 // come by name, so nothing here reads as a charge or a ranking.
 

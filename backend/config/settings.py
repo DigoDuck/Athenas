@@ -92,7 +92,8 @@ REST_FRAMEWORK = {
 }
 
 LANGUAGE_CODE = "pt-br"
-# Stored in UTC (USE_TZ); "day" in the product is a calendar day in Bahia (spec 3.3, item 4).
+# Stored in UTC (USE_TZ); the person's day comes from `organization.days`
+# (spec 3.3, item 4), and this zone is the measurement's day and the default (D-083).
 TIME_ZONE = "America/Bahia"
 USE_TZ = True
 

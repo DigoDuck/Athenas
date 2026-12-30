@@ -45,7 +45,8 @@ one before entering the routine (D-001, D-006, D-007).
   pasted in (spec 4.1, 4.2). The same file is exported to the Obsidian vault (spec 4.10).
 - Runs locally on the desktop, in use mode that is always on, at `127.0.0.1`, with no login
   (D-008, spec 5.1).
-- Reviews follow Py-FSRS with daily caps; the day follows Bahia time (D-005, spec 4.6).
+- Reviews follow Py-FSRS with daily caps; the day follows each person's time zone and
+  the hour their day turns, Bahia at midnight by default (D-005, D-083, spec 3.3).
 
 ## Capabilities and Constraints
 

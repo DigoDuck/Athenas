@@ -1,4 +1,4 @@
-/* Configurações: one sheet with two groups of short number fields and one save action. */
+/* Configurações: one sheet with groups of short fields and one save action. */
 .settings {
   display: flex;
   flex-direction: column;
@@ -41,6 +41,18 @@
 .settings__group .ui-input {
   max-width: 10rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* The longest zone name in full, such as "America/Argentina/ComodRivadavia". */
+.settings__group .settings__zone {
+  max-width: 22rem;
+  /* Read only: quieter than the fields one types in. */
+  background: var(--color-surface-muted);
+}
+
+/* The chevron is placed on the wrapper, so the wrapper takes the width of its control. */
+.settings__group .ui-select {
+  max-width: 10rem;
 }
 
 .settings__status {

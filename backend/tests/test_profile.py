@@ -1,4 +1,4 @@
-"""The profile page: level per concept and days of study (spec 4.12, DECISIONS.md D-088).
+"""The profile page: level per concept and days of study (spec 4.13, DECISIONS.md D-088).
 
 Written by the agent; `tests/acceptance/` stays Diogo's.
 """

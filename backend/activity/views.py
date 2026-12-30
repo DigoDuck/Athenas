@@ -1,6 +1,13 @@
 from content import questions
 from content.ai import LETTERS
-from content.models import Block, Content, MockExam, PracticeQuestion, QuestionCollection
+from content.models import (
+    Attempt,
+    Block,
+    Content,
+    MockExam,
+    PracticeQuestion,
+    QuestionCollection,
+)
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -11,6 +18,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .memory import memory_panel
 from .models import SessionEvent
 from .profile import profile
 from .serializers import (
@@ -22,6 +30,7 @@ from .serializers import (
     ReadingBlockSerializer,
     ReviewSerializer,
     SessionEventSerializer,
+    SessionRecallSerializer,
     mock_exam,
 )
 from .services import (
@@ -35,6 +44,8 @@ from .services import (
     record_objective_answer,
     record_review,
     resume_block_order,
+    session_closing,
+    session_state,
     start_activity,
     subtopic_station,
 )
@@ -121,6 +132,8 @@ class ReadingView(APIView):
                 "generated_by": _generated_by(subtopic),
                 "blocks": _blocks(blocks, request),
                 "questions": _reading_questions(subtopic),
+                # The end of the reading asks for a first recall, and only offers another (D-068).
+                "explained": subtopic.attempts.filter(kind=Attempt.Kind.EXPLANATION).exists(),
                 "resume_block_order": resume_block_order(subtopic),
                 **subtopic_station(subtopic, request.user),
             }
@@ -216,10 +229,34 @@ class HomeView(APIView):
 
 
 class ProfileView(APIView):
-    """The level of each concept and the days of study (spec 4.12, D-088)."""
+    """The level of each concept and the days of study (spec 4.13, D-088)."""
 
     def get(self, request):
         return Response(profile(request.user))
+
+
+class SessionView(APIView):
+    """Read-only: the next step of today's session, for the screens after Início (D-066)."""
+
+    def get(self, request):
+        return Response(session_state(request.user))
+
+
+class SessionClosingView(APIView):
+    """Read-only: what the closing screen shows (D-069)."""
+
+    def get(self, request):
+        return Response(session_closing(request.user))
+
+
+class SessionRecallView(APIView):
+    """Create-only, like attempts: "o que ficou de hoje?" (D-069)."""
+
+    def post(self, request):
+        serializer = SessionRecallSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(owner=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class ObjectiveAnswerView(APIView):
@@ -327,3 +364,10 @@ class MockExamChoiceView(APIView):
 class MockExamFinishView(APIView):
     def post(self, request, pk):
         return Response(mock_exam(finish_exam(_exam(request, pk))))
+
+
+class MemoryView(APIView):
+    """Read-only: the memory panel (spec 4.12, D-086)."""
+
+    def get(self, request):
+        return Response(memory_panel(request.user))

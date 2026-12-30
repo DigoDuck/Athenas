@@ -1,4 +1,4 @@
-"""The profile page (spec 4.12, DECISIONS.md D-088): a level per concept, read from the answers, and
+"""The profile page (spec 4.13, DECISIONS.md D-088): a level per concept, read from the answers, and
 the days of study. It writes nothing."""
 
 from collections import Counter, defaultdict

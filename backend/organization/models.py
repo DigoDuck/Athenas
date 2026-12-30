@@ -158,6 +158,21 @@ class Settings(models.Model):
     pomodoro_break_minutes = models.PositiveIntegerField(
         default=5, validators=[MinValueValidator(1), MaxValueValidator(60)]
     )
+    # The person's day (D-083): the time zone it is counted in and the hour it turns at. Read
+    # through `organization.days`. The database defaults keep older code inserting the row.
+    timezone = models.CharField(max_length=64, default="America/Bahia", db_default="America/Bahia")
+    day_start_hour = models.PositiveSmallIntegerField(
+        default=0, db_default=0, validators=[MaxValueValidator(23)]
+    )
+    # The plan of when and where (D-084) and the week's optional goal (D-085), all off by default.
+    plan_cue = models.CharField(max_length=120, blank=True, default="", db_default="")
+    plan_action = models.CharField(max_length=120, blank=True, default="", db_default="")
+    plan_fallback = models.CharField(max_length=160, blank=True, default="", db_default="")
+    plan_time = models.TimeField(null=True, blank=True)
+    plan_answered_at = models.DateTimeField(null=True, blank=True)
+    weekly_goal_days = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(7)]
+    )
 
     class Meta:
         verbose_name_plural = "settings"

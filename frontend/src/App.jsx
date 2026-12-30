@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 
 import Cards from "./pages/Cards.jsx";
+import Closing from "./pages/Closing.jsx";
 import Courses from "./pages/Courses.jsx";
 import Home from "./pages/Home.jsx";
 import Library from "./pages/Library.jsx";
 import Access from "./pages/Access.jsx";
 import Login from "./pages/Login.jsx";
+import Memory from "./pages/Memory.jsx";
 import MockExam from "./pages/MockExam.jsx";
 import MockExams from "./pages/MockExams.jsx";
 import NewTheme from "./pages/NewTheme.jsx";
@@ -27,6 +29,7 @@ const PAGES = {
   roadmap: { label: "Roadmap", icon: "roadmap", Component: Roadmap },
   revisoes: { label: "Revisões", icon: "reviews", Component: Review },
   questoes: { label: "Questões", icon: "list", Component: Questions },
+  memoria: { label: "Memória", icon: "layers", Component: Memory },
   biblioteca: {
     label: "Biblioteca",
     icon: "library",
@@ -78,6 +81,8 @@ function currentRoute() {
     const pageId = /^\d+$/.test(id ?? "") ? Number(id) : null;
     return { page: "questoes", Component: QUESTION_PAGES[key], key: `${key}/${pageId}`, id: pageId };
   }
+  // Closing the session (D-069) is reached from the study screens, never from the navigation.
+  if (key === "fechar") return { page: "inicio", Component: Closing, key };
   return {
     page: Object.hasOwn(ALL_PAGES, key) ? key : "inicio",
     id: /^\d+$/.test(id ?? "") ? Number(id) : null,
@@ -209,7 +214,13 @@ function SignedIn({ account }) {
     item.id === "revisoes" ? { ...item, badge: reviewsToday > 0 } : item,
   );
 
-  const signOut = () => api.post("/api/auth/logout/").finally(startOver);
+  // A screen may still hold writes (Leitura's read marks, D-087): they go before the session ends.
+  const signOut = async () => {
+    const last = [];
+    window.dispatchEvent(new CustomEvent("athenas:signing-out", { detail: last }));
+    await Promise.allSettled(last);
+    api.post("/api/auth/logout/").finally(startOver);
+  };
 
   const shell = (
     <AppShell
@@ -224,7 +235,7 @@ function SignedIn({ account }) {
         </>
       }
       current={route.page}
-      scene={route.Subpage ? null : (SCENES[route.page] ?? null)}
+      scene={route.Subpage || route.Component ? null : (SCENES[route.page] ?? null)}
     >
       {route.Subpage ? (
         <route.Subpage key={`${route.key}/${route.subtopic}`} subtopicId={route.subtopic} />

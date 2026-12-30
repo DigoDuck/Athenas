@@ -63,6 +63,7 @@
 
 .study__head-actions {
   flex: none;
+  max-width: 100%;
 }
 
 .study__controls {
@@ -534,6 +535,21 @@
   color: var(--color-ink-muted);
 }
 
+/* "Já conheço isto" (D-087): one quiet row over the text, gone once a section is read. */
+.study__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.study__offer > div {
+  flex: 1 1 16rem;
+}
+
 .study__finish {
   display: flex;
   flex-wrap: wrap;
@@ -549,8 +565,19 @@
   color: var(--color-ink);
 }
 
-.study__finish-done {
-  flex: 1 1 24rem;
+/* The end of the reading asks for recall (D-068). */
+.study__recall {
+  flex: 1 1 100%;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.study__recall > p {
+  max-width: 60ch;
+}
+
+.study__recall > .ui-inline {
+  margin-top: var(--space-2);
 }
 
 .study__link {
@@ -564,7 +591,7 @@
   cursor: pointer;
 }
 
-/* Beside the text: the sections with their read marks, key idea reminder, scratchpad, and flag. */
+/* Beside the text: the sections with their read marks, key idea reminder, notes, and flag. */
 .study__aside {
   grid-area: aside;
   position: sticky;
@@ -664,7 +691,7 @@
   cursor: pointer;
 }
 
-/* Collapsible study tools inside the sticky aside (Key Idea peek & Live Scratchpad). */
+/* Collapsible study tools inside the sticky aside (Key Idea peek & reading notes). */
 .study__tool-card {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
@@ -717,15 +744,6 @@ details[open] > .study__tool-summary > .study__chevron {
   min-height: 6.5rem;
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
-}
-
-.study__scratch-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  justify-self: end;
-  font-size: var(--text-meta);
-  font-weight: var(--weight-semibold);
 }
 
 .study__support {
