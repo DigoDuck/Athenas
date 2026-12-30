@@ -117,6 +117,7 @@ export default function Study({ subtopicId }) {
   const jumpRelease = useRef(null);
   const recheckEnds = useRef(null);
   const focusToggle = useRef(null);
+  const [toggleInView, setToggleInView] = useState(true);
   const offer = useRef(null);
   // The check opened from the offer, also in another tab, where this page's address stays.
   const tookCheck = useRef(false);
@@ -341,6 +342,13 @@ export default function Study({ subtopicId }) {
     // Only once per visit: later fetches refresh the read marks, never the position.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
+
+  useEffect(() => {
+    if (!focusMode || !focusToggle.current) return;
+    const seen = new IntersectionObserver(([entry]) => setToggleInView(entry.isIntersecting));
+    seen.observe(focusToggle.current);
+    return () => seen.disconnect();
+  }, [focusMode, ready]);
 
   // Escape closes the source inspector first; in the capture phase, so focus mode sees it handled.
   useEffect(() => {
@@ -568,6 +576,7 @@ export default function Study({ subtopicId }) {
             onJump={jump}
             subtopicId={subtopicId}
             ideaBlock={ideaBlock}
+            exitHidden={toggleInView}
             onExitFocus={
               focusMode
                 ? (e) => {
@@ -848,27 +857,32 @@ function RecallPanel({ reading, subtopicId, pendingCards }) {
 }
 
 // Beside the text: where the reader is, what was read, a peek at the key idea, and the notes.
-function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) {
+function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus, exitHidden }) {
   const listed = blocks.filter((b) => b.kind !== "Flashcards");
   const read = listed.filter((b) => b.read_at).length;
 
   return (
     <aside className="study__aside" aria-label="Apoio ao estudo">
-      {onExitFocus && (
-        // Focus mode hides the navigation and the header scrolls away; the sticky aside repeats the
-        // way out.
-        <Button
-          variant="secondary"
-          icon="minimize"
-          className="study__focus-exit"
-          data-print="hide"
-          onClick={onExitFocus}
-        >
-          Sair do foco <kbd>F</kbd>
-        </Button>
-      )}
-      <nav aria-label="Seções do subtema">
-        <p className="study__aside-title">Neste subtema</p>
+      <nav className="study__outline-nav" aria-label="Seções do subtema">
+        <div className="study__aside-head">
+          <p className="study__aside-title">Neste subtema</p>
+          {onExitFocus && (
+            // Focus mode hides the navigation and the header scrolls away; the sticky outline then
+            // repeats the way out.
+            <Button
+              variant="secondary"
+              icon="minimize"
+              className="study__focus-exit"
+              data-print="hide"
+              data-hidden={exitHidden ? "" : undefined}
+              aria-label="Sair do foco (F)"
+              title="Sair do foco"
+              onClick={onExitFocus}
+            >
+              <kbd>F</kbd>
+            </Button>
+          )}
+        </div>
         <ProgressBar value={read} max={listed.length} unit="lidas" label="Seções lidas" />
         <ol className="study__outline">
           {listed.map((b) => {
@@ -908,26 +922,28 @@ function Aside({ blocks, current, onJump, subtopicId, ideaBlock, onExitFocus }) 
         </ol>
       </nav>
 
-      {ideaBlock && (
-        <details className="study__tool-card">
-          <summary className="study__tool-summary">
-            <Icon name="info" size={20} />
-            <span>Relembrar Ideia central</span>
-            <Icon name="chevron-down" size={18} className="study__chevron" />
-          </summary>
-          <div className="study__tool-body study__idea-preview">
-            <Segments segments={ideaBlock.segments} />
-          </div>
-        </details>
-      )}
+      <div className="study__tools">
+        {ideaBlock && (
+          <details className="study__tool-card">
+            <summary className="study__tool-summary">
+              <Icon name="info" size={20} />
+              <span>Relembrar Ideia central</span>
+              <Icon name="chevron-down" size={18} className="study__chevron" />
+            </summary>
+            <div className="study__tool-body study__idea-preview">
+              <Segments segments={ideaBlock.segments} />
+            </div>
+          </details>
+        )}
 
-      <ReadingNotes key={subtopicId} subtopicId={subtopicId} />
+        <ReadingNotes key={subtopicId} subtopicId={subtopicId} />
 
-      <ul className="study__support">
-        <li>
-          <ReviewFlag subtopicId={subtopicId} />
-        </li>
-      </ul>
+        <ul className="study__support">
+          <li>
+            <ReviewFlag subtopicId={subtopicId} />
+          </li>
+        </ul>
+      </div>
     </aside>
   );
 }

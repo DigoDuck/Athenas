@@ -35,18 +35,34 @@ export function useFocusMode() {
   }, [focusMode]);
 
   useEffect(() => {
+    // The study screens change size with the mode (D-090): the line at the top of the window stays.
+    const line =
+      window.scrollY > 0 &&
+      [...document.querySelectorAll(".ui-shell__content :is(h1, h2, h3, p, li, tr, pre)")].find(
+        (node) => node.getBoundingClientRect().top >= 0,
+      );
+    const before = line && line.getBoundingClientRect().top;
     document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
+    if (line) {
+      window.scrollBy({ top: line.getBoundingClientRect().top - before, behavior: "instant" });
+    }
+    exitFullScreenUnlessFocused();
     try {
       localStorage.setItem(FOCUS_KEY, focusMode ? "1" : "0");
     } catch {
       // Kept in memory only.
     }
-    return () => {
+  }, [focusMode]);
+
+  // Only on the way out: doing this on every toggle would lay the page out before it is measured.
+  useEffect(
+    () => () => {
       document.documentElement.dataset.focusMode = "off";
       // After the next screen's effect: another study screen keeps full screen, any other ends it.
       queueMicrotask(exitFullScreenUnlessFocused);
-    };
-  }, [focusMode]);
+    },
+    [],
+  );
 
   // The browser's own Escape leaves full screen without telling the page which key it was.
   useEffect(() => {

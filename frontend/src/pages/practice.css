@@ -14,9 +14,10 @@
   max-width: 72rem;
 }
 
-/* Without the navigation the header would run wider than the sheet under it. */
-[data-focus-mode="on"] .study.study--practice {
-  max-width: 72rem;
+/* In focus mode the header is as wide as on the reading, and the sheet sits in the middle. */
+[data-focus-mode="on"] .study--practice .study__column {
+  justify-self: center;
+  width: 100%;
 }
 
 .practice__intro {
