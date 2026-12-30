@@ -13,7 +13,7 @@ import MockExams from "./pages/MockExams.jsx";
 import NewTheme from "./pages/NewTheme.jsx";
 import Notebook from "./pages/Notebook.jsx";
 import Performance from "./pages/Performance.jsx";
-import Pomodoro from "./pages/Pomodoro.jsx";
+import Pomodoro, { PomodoroButton } from "./pages/Pomodoro.jsx";
 import Practice from "./pages/Practice.jsx";
 import Questions from "./pages/Questions.jsx";
 import Review from "./pages/Review.jsx";
@@ -21,7 +21,7 @@ import Roadmap from "./pages/Roadmap.jsx";
 import Settings from "./pages/Settings.jsx";
 import Study from "./pages/Study.jsx";
 import { api } from "./api.js";
-import { AppShell, Button, StateMessage } from "./ui/index.js";
+import { AppShell, Button, Icon, StateMessage } from "./ui/index.js";
 
 const PAGES = {
   inicio: { label: "Início", icon: "home", Component: Home },
@@ -252,13 +252,12 @@ function SignedIn({ account }) {
     <AppShell
       items={items}
       secondaryItems={SECONDARY_NAV_ITEMS}
-      navFooter={
-        <>
-          <Pomodoro />
-          <Button variant="tertiary" onClick={signOut}>
-            Sair
-          </Button>
-        </>
+      navFooter={<PomodoroButton />}
+      navEnd={
+        <button type="button" className="ui-nav__item ui-nav__item--tool" onClick={signOut}>
+          <Icon name="log-out" size={28} />
+          <span className="ui-nav__label">Sair</span>
+        </button>
       }
       current={route.page}
       scene={route.Subpage || route.Component ? null : (SCENES[route.page] ?? null)}
@@ -276,7 +275,10 @@ function SignedIn({ account }) {
   return (
     <>
       {sessionEnded && <Login returning={account} onSignedIn={onSignedInAgain} />}
-      <div inert={sessionEnded}>{shell}</div>
+      <div inert={sessionEnded}>
+        {shell}
+        <Pomodoro />
+      </div>
     </>
   );
 }

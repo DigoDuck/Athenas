@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api.js";
-import { Button, Inline, Panel, StateMessage, Switch, TextField } from "../ui/index.js";
+import { Button, Icon, Inline, NumberField, Panel, StateMessage } from "../ui/index.js";
 import PlanGroup from "./PlanGroup.jsx";
 import SettingsDay from "./SettingsDay.jsx";
 import WeekGroup from "./WeekGroup.jsx";
 import "./settings.css";
 
-// Configurações (spec 3.2, DECISIONS.md D-037). The API checks the bounds and names the field.
+// Configurações (spec 3.2, DECISIONS.md D-037, D-089). The API checks the bounds and names the field.
+// The pomodoro's times are chosen in its own widget.
 
 const GROUPS = [
   {
@@ -19,6 +20,7 @@ const GROUPS = [
         help: "Conta cada cartão uma vez por dia, com os novos incluídos. De 1 a 200.",
         min: 1,
         max: 200,
+        jump: 5,
       },
       {
         name: "new_card_cap",
@@ -29,31 +31,13 @@ const GROUPS = [
       },
       {
         name: "desired_retention",
-        label: "Retenção desejada (%)",
+        label: "Retenção desejada",
+        unit: "%",
         help:
           "A chance de lembrar que o agendamento busca: mais alta traz revisões mais próximas. " +
-          "Vale a partir da próxima avaliação de cada cartão. De 70 a 97.",
+          "Vale a partir da próxima avaliação de cada cartão. De 70% a 97%.",
         min: 70,
         max: 97,
-      },
-    ],
-  },
-  {
-    legend: "Pomodoro",
-    fields: [
-      {
-        name: "pomodoro_focus_minutes",
-        label: "Foco (minutos)",
-        help: "Vale a partir do próximo foco. De 1 a 180.",
-        min: 1,
-        max: 180,
-      },
-      {
-        name: "pomodoro_break_minutes",
-        label: "Pausa (minutos)",
-        help: "Começa sozinha quando o foco termina. De 1 a 60.",
-        min: 1,
-        max: 60,
       },
     ],
   },
@@ -68,6 +52,9 @@ const toForm = (data) => ({
 // empty or unreadable field goes as "", so the API answers with its own message.
 const toApi = (form) => ({
   ...form,
+  // Left out: the widget may have saved newer ones while this screen was open.
+  pomodoro_focus_minutes: undefined,
+  pomodoro_break_minutes: undefined,
   desired_retention: form.desired_retention === "" ? "" : Math.round(Number(form.desired_retention)) / 100,
   // Empty is no hour and no goal. The server dates the answer to the weekly invitation by itself.
   plan_time: form.plan_time || null,
@@ -78,18 +65,22 @@ const toApi = (form) => ({
 // The theme lives in this browser, not in the API: index.html reads it before the first paint,
 // even on screens that load before any account exists (D-058).
 const THEME_KEY = "athenas-theme";
+const THEMES = [
+  { id: "light", label: "Claro", name: "Mármore" },
+  { id: "dark", label: "Escuro", name: "Grafite e Lavanda" },
+];
 
-function saveTheme(dark) {
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+function saveTheme(theme) {
+  document.documentElement.dataset.theme = theme;
   try {
-    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    localStorage.setItem(THEME_KEY, theme);
   } catch {
     // Private mode or storage off: the theme still changes for this visit.
   }
 }
 
 export default function Settings() {
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"));
   const [form, setForm] = useState(null);
   const [saved, setSaved] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -166,87 +157,117 @@ export default function Settings() {
       <header className="settings__head">
         <h1>Configurações</h1>
       </header>
-      {loadError ? (
-        <StateMessage
-          kind="error"
-          title="Não foi possível carregar as configurações."
-          action={<Button onClick={load}>Tentar novamente</Button>}
-        >
-          {loadError.message}
-        </StateMessage>
-      ) : !form ? (
-        <p className="t-meta">Carregando…</p>
-      ) : (
-        <Panel as="form" ref={formRef} className="settings__form" noValidate onSubmit={submit}>
-          {/* An API from before these groups sends none of their fields. */}
-          {"plan_cue" in form && (
-            <>
-              <PlanGroup form={form} saved={saved} errors={errors} change={change} />
-              <WeekGroup form={form} errors={errors} change={change} />
-            </>
-          )}
-          {GROUPS.map((group) => (
-            <fieldset key={group.legend} className="settings__group">
-              <legend className="t-section-title">{group.legend}</legend>
-              {group.fields.map((field) => (
-                <TextField
-                  key={field.name}
-                  label={field.label}
-                  help={field.help}
-                  error={errors[field.name]}
-                  type="number"
-                  inputMode="numeric"
-                  min={field.min}
-                  max={field.max}
-                  step={1}
-                  value={form[field.name]}
-                  onChange={(e) => change(field.name, e.target.value)}
+      <Panel as="div" className="settings__sheet">
+        {loadError ? (
+          <StateMessage
+            kind="error"
+            title="Não foi possível carregar as configurações."
+            action={<Button onClick={load}>Tentar novamente</Button>}
+          >
+            {loadError.message}
+          </StateMessage>
+        ) : !form ? (
+          <p className="t-meta">Carregando…</p>
+        ) : (
+          <form ref={formRef} className="settings__form" noValidate onSubmit={submit}>
+            {/* An API from before these groups sends none of their fields. */}
+            {"plan_cue" in form && (
+              <>
+                <PlanGroup form={form} saved={saved} errors={errors} change={change} />
+                <WeekGroup form={form} errors={errors} change={change} />
+              </>
+            )}
+            {GROUPS.map((group) => (
+              <fieldset key={group.legend} className="settings__group">
+                <legend className="t-section-title">{group.legend}</legend>
+                {group.fields.map(({ name, ...field }) => (
+                  <NumberField
+                    key={name}
+                    {...field}
+                    error={errors[name]}
+                    value={form[name]}
+                    onChange={(value) => change(name, value)}
+                  />
+                ))}
+              </fieldset>
+            ))}
+            {"timezone" in form && <SettingsDay form={form} errors={errors} change={change} />}
+            <Inline gap={4} className="settings__actions">
+              <Button type="submit" loading={saving}>
+                Salvar
+              </Button>
+              {/* Present before any text, so the result is announced when it appears. */}
+              <p className="settings__status" role="status" data-kind={status?.kind}>
+                {status?.kind === "saved" && unsaved
+                  ? "Configurações salvas. O que você mudou depois ainda não foi salvo."
+                  : status?.text}
+              </p>
+            </Inline>
+          </form>
+        )}
+        <fieldset className="settings__group">
+          <legend className="t-section-title">Aparência</legend>
+          <div className="settings__themes">
+            {THEMES.map(({ id, label, name }) => (
+              <label key={id} className="settings__theme">
+                <input
+                  type="radio"
+                  name="theme"
+                  className="visually-hidden"
+                  checked={theme === id}
+                  onChange={() => {
+                    saveTheme(id);
+                    setTheme(id);
+                  }}
                 />
-              ))}
-            </fieldset>
-          ))}
-          {"timezone" in form && <SettingsDay form={form} errors={errors} change={change} />}
-          <Inline gap={4} className="settings__actions">
-            <Button type="submit" loading={saving}>
-              Salvar
-            </Button>
-            {/* Present before any text, so the result is announced when it appears. */}
-            <p className="settings__status" role="status" data-kind={status?.kind}>
-              {status?.kind === "saved" && unsaved
-                ? "Configurações salvas. O que você mudou depois ainda não foi salvo."
-                : status?.text}
+                <ThemePreview theme={id} />
+                <span className="settings__theme-name">
+                  <Icon name={theme === id ? "check-circle" : "circle"} />
+                  <span>
+                    {label} <span className="t-meta">{name}</span>
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="t-meta">Muda na hora e vale para este navegador.</p>
+        </fieldset>
+        {form && (
+          <section className="settings__group" aria-labelledby="settings-data">
+            <h2 id="settings-data" className="t-section-title">
+              Seus dados
+            </h2>
+            <p>
+              Um arquivo JSON com tudo o que é seu no Athenas: áreas, conteúdos, respostas, cartões e
+              revisões. A senha não vai junto.
             </p>
-          </Inline>
-        </Panel>
-      )}
-      <Panel className="settings__data" aria-labelledby="settings-look">
-        <h2 id="settings-look" className="t-section-title">
-          Aparência
-        </h2>
-        <Switch
-          label="Tema escuro Grafite e Lavanda"
-          description="Muda na hora e vale para este navegador."
-          checked={dark}
-          onChange={(on) => {
-            saveTheme(on);
-            setDark(on);
-          }}
-        />
+            <div>
+              <Button variant="secondary" href="/api/my-data/" download>
+                Baixar meus dados
+              </Button>
+            </div>
+          </section>
+        )}
       </Panel>
-      {form && (
-        <Panel className="settings__data" aria-labelledby="settings-data">
-          <h2 id="settings-data" className="t-section-title">
-            Seus dados
-          </h2>
-          <p className="t-meta">
-            Um arquivo JSON com tudo o que é seu no Athenas: áreas, conteúdos, respostas, cartões e
-            revisões. A senha não vai junto.
-          </p>
-          <Button variant="secondary" href="/api/my-data/" download>
-            Baixar meus dados
-          </Button>
-        </Panel>
-      )}
     </div>
+  );
+}
+
+// A page in miniature, in the colors of the theme it offers.
+function ThemePreview({ theme }) {
+  return (
+    <span className="theme-preview" data-theme={theme} aria-hidden="true">
+      <span className="theme-preview__nav">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span className="theme-preview__page">
+        <span className="theme-preview__title">Aa</span>
+        <span className="theme-preview__line" />
+        <span className="theme-preview__line" />
+        <span className="theme-preview__action" />
+      </span>
+    </span>
   );
 }

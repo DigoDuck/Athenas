@@ -171,10 +171,11 @@ closing the session (4.5.6). Never edited or deleted by the app. It is not an ac
 never makes a session (`DECISIONS.md` D-069).
 
 **Settings**: daily review cap (default 20), daily new card cap (default 5), desired retention
-(default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations, the person's
-time zone and the hour their day turns (3.3, item 4), their plan with its optional hour, when
-the weekly invitation was last answered (4.5, items 7 and 8) and the optional weekly goal (4.5,
-item 9). The backup folders live in `.env.use`, not here (`DECISIONS.md` D-019).
+(default 0.9, the library's default) `[Q10]`, pomodoro focus and break durations (chosen in the
+pomodoro, `DECISIONS.md` D-089), the person's time zone and the hour their day turns (3.3, item
+4), their plan with its optional hour, when the weekly invitation was last answered (4.5, items 7
+and 8) and the optional weekly goal (4.5, item 9). The backup folders live in `.env.use`, not here
+(`DECISIONS.md` D-019).
 
 ### 3.3 Invariants
 
@@ -444,8 +445,10 @@ return session's reviews count toward them `[Q15]`.
 
 ### 4.9 Pomodoro
 
-Optional. Adjustable focus and break durations. When time is up, one discreet notice. It never
-blocks studying and never competes visually with the content.
+Optional. Adjustable focus and break durations, chosen in the pomodoro itself. It runs in a small
+widget in the corner of the page, as numbers or as a circle that changes color (`DECISIONS.md`
+D-089). When time is up, one discreet notice. It never blocks studying and never competes visually
+with the content.
 
 ### 4.10 Backup
 

@@ -8,7 +8,8 @@ import Icon from "./Icon.jsx";
 // items: [{ id, label, icon, href, badge }]; `badge` (boolean) adds a quiet dot; `current` is the
 // active item id.
 // Routing is left to the caller: items are plain links. `navFooter` sits at the bottom of the
-// navigation, above the secondary items, for a quiet tool such as the pomodoro.
+// navigation, above the secondary items, for a quiet tool such as the pomodoro; `navEnd` closes it,
+// for signing out.
 //
 // `scene="home"` or `scene="roadmap"` puts a sunset panorama behind the whole screen, for the
 // screens that open the day (Início, Roadmap), and the bushes cut from the same photograph in
@@ -69,6 +70,7 @@ export default function AppShell({
   current,
   aside,
   navFooter,
+  navEnd,
   scene = null,
   children,
 }) {
@@ -107,22 +109,22 @@ export default function AppShell({
       {/* The column carries the background so it reaches the bottom of long pages;
           the nav inside stays in view while the page scrolls. */}
       <div className="ui-shell__nav-column" data-print="hide">
-        {/* Following a link closes the collapsed menu, so the new page is not pushed down; a button
-            in the footer leaves it open. */}
+        {/* Any choice closes the collapsed menu: it covers the page, and the pomodoro opens over it. */}
         <nav
           className="ui-nav"
           id="navegacao-principal"
           aria-label="Principal"
-          onClick={(e) => e.target.closest("a") && setOpen(false)}
+          onClick={(e) => e.target.closest("a, button") && setOpen(false)}
         >
           <div className="ui-nav__brand">
             <Brand />
           </div>
           <NavList items={items} current={current} />
-          {(navFooter || secondaryItems.length > 0) && (
+          {(navFooter || navEnd || secondaryItems.length > 0) && (
             <div className="ui-nav__secondary">
               {navFooter}
               {secondaryItems.length > 0 && <NavList items={secondaryItems} current={current} />}
+              {navEnd}
             </div>
           )}
         </nav>

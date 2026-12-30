@@ -223,6 +223,83 @@
   color: var(--color-text-muted);
 }
 
+/* A number between its two buttons, in one frame. */
+.ui-number {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.ui-number:focus-within {
+  border-color: var(--color-bronze);
+}
+
+.ui-number:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+}
+
+.ui-field[data-invalid] .ui-number {
+  border-color: var(--color-error);
+}
+
+.ui-number__step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: calc(var(--control-height) - 2 * var(--border-width));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-bronze);
+  cursor: pointer;
+}
+
+.ui-number__step:hover:not(:disabled) {
+  background: var(--color-selected);
+}
+
+.ui-number__step:disabled {
+  color: var(--color-disabled-text);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-number__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+}
+
+/* As wide as its three digits, so the unit stays beside the number. */
+.ui-number__input {
+  width: 3ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+}
+
+.ui-number__input:focus-visible {
+  outline: none;
+}
+
+.ui-number__input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
 .ui-select {
   position: relative;
   display: block;
@@ -1097,13 +1174,27 @@ a.ui-list__title:hover {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber) 35%, transparent);
 }
 
+/* A tool or an action beside the pages: the same row without the ring, since it is no place. */
+.ui-nav__item--tool {
+  width: calc(100% - var(--space-5));
+  margin-left: var(--space-5);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-nav__item--tool::before {
+  content: none;
+}
+
 .ui-nav__secondary {
   margin-top: auto;
   padding-top: var(--space-4);
   border-top: var(--border-width) solid var(--color-border);
 }
 
-/* Within its own list: past it the line would cross the pomodoro or make the navigation scroll. */
+/* Within its own list: past it the line would cross the tools above it or make the navigation scroll. */
 .ui-nav__secondary .ui-nav__list::before {
   top: 0;
   bottom: 0;

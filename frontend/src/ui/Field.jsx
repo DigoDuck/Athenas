@@ -57,6 +57,56 @@ export function TextField({ label, help, error, required, className = "", ...res
   );
 }
 
+// A short whole number with − and + beside it. `onChange` receives the text typed, so an empty field
+// stays empty. `jump` is what a button adds, landing on its multiples; the arrow keys go one by one,
+// which is why the buttons stay out of the tab order.
+export function NumberField({ label, help, error, unit, min, max, jump = 1, value, onChange, disabled, ...rest }) {
+  const ids = useFieldIds(error, help);
+  const number = Number(value);
+  const step = (direction) => {
+    const next = direction > 0 ? Math.floor(number / jump) + 1 : Math.ceil(number / jump) - 1;
+    onChange(String(Math.min(Math.max(next * jump, min), max)));
+  };
+  const button = (direction, icon, name) => (
+    <button
+      type="button"
+      className="ui-number__step"
+      tabIndex={-1}
+      aria-label={`${name} ${label}`}
+      disabled={disabled || (value !== "" && (direction > 0 ? number >= max : number <= min))}
+      onClick={() => step(direction)}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+  return (
+    <FieldShell ids={ids} label={label} help={help} error={error}>
+      <span className="ui-number">
+        {button(-1, "minus", "Diminuir")}
+        <span className="ui-number__value">
+          <input
+            id={ids.id}
+            className="ui-number__input"
+            type="number"
+            inputMode="numeric"
+            min={min}
+            max={max}
+            step={1}
+            value={value}
+            disabled={disabled}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={ids.describedBy}
+            onChange={(e) => onChange(e.target.value)}
+            {...rest}
+          />
+          {unit && <span aria-hidden="true">{unit}</span>}
+        </span>
+        {button(1, "plus", "Aumentar")}
+      </span>
+    </FieldShell>
+  );
+}
+
 // Long answers. `status` shows the draft state, such as "Rascunho salvo às 14:32".
 export function TextArea({ label, help, error, status, required, rows = 6, className = "", ...rest }) {
   const ids = useFieldIds(error, help, status);
