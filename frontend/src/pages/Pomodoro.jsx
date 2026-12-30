@@ -114,7 +114,10 @@ export default function Pomodoro() {
   useEffect(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
-    (root.current.querySelector("[data-takes-focus]") ?? document.getElementById(BUTTON_ID))?.focus();
+    const button = document.getElementById(BUTTON_ID);
+    // On a narrow window the navigation is closed by now, so its own button takes the focus.
+    const back = button?.offsetParent ? button : document.querySelector(".ui-shell__menu-button");
+    (root.current.querySelector("[data-takes-focus]") ?? back)?.focus();
   });
 
   // Only a change made here is written: echoing one adopted from another tab could undo a

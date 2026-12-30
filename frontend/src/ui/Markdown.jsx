@@ -3,7 +3,8 @@ import { Fragment } from "react";
 // The Markdown subset study content uses (spec 4.1), rendered as React elements: no HTML from
 // the text reaches the page, and links and images accept only http(s) or same-site paths.
 // Covered: paragraphs, ### headings, lists, quotes, tables, rules, images with a caption, and
-// inline bold, italic, code, links and bare URLs.
+// inline bold, italic, code, links and bare URLs. Fenced code too: the reading screen gets it cut
+// apart by the server, but a question or a card comes here whole.
 // With `sources` (the subtopic's "Fontes", in order), a link to one of them becomes a numbered
 // note that points to `#fonte-<n>`, so a citation never interrupts the sentence (D-051).
 // With `item`, the text is one list item shown alone: a single line is inline text, as inside a
@@ -21,7 +22,9 @@ export default function Markdown({ text, sources, onCiteClick, item = false }) {
   );
 }
 
-const URL_SRC = /https?:\/\/[^\s<>)\]]+/.source;
+// Parentheses that open and close inside the address are part of it (Wikipedia).
+const URL_SRC = /https?:\/\/(?:[^\s<>()\]]|\([^\s<>()]*\))+/.source;
+const LINK_SRC = /(?:[^\s()]|\([^\s()]*\))+/.source;
 
 // Rewrites each citation of a listed source as `[^n]`: "(fonte: <url>)", "([site](url))",
 // "[label](url)" (the label stays), a bare URL, and the `[n]` the request asks AIs to write.
@@ -31,7 +34,7 @@ export function cite(text, sources) {
     const n = urls.indexOf(normalUrl(url)) + 1;
     return n ? `[^${n}]` : null;
   };
-  // Inline code keeps its brackets and URLs as written: `arr[1]` is not a citation.
+  // Code keeps its brackets and URLs as written: `arr[1]` is not a citation.
   const notes = (part) =>
     part
       .replace(
@@ -49,7 +52,7 @@ export function cite(text, sources) {
       })
       .replace(/\s?\[(\d{1,2})\](?![(:])/g, (m, n) => (n >= 1 && n <= urls.length ? `[^${n}]` : m));
   return text
-    .split(/(`[^`\n]*`)/)
+    .split(/(^[^\S\n]*(?:```[^]*?^[^\S\n]*```|~~~[^]*?^[^\S\n]*~~~)|`[^`\n]*`)/m)
     .map((part, i) => (i % 2 ? part : notes(part)))
     .join("");
 }
@@ -58,10 +61,12 @@ function normalUrl(url) {
   return trimUrl(url).replace(/\/$/, "");
 }
 
+const LINKS = new RegExp(`\\[([^\\]]+)\\]\\((${LINK_SRC})\\)|<?(${URL_SRC})>?`, "g");
+
 // Every URL found in a text, as written in a link or bare, in order and without repeats.
 export function markdownLinks(text) {
   const links = new Map();
-  for (const m of text.matchAll(/\[([^\]]+)\]\((\S+?)\)|<?(https?:\/\/[^\s<>)]+)>?/g)) {
+  for (const m of text.matchAll(LINKS)) {
     const url = trimUrl(m[2] ?? m[3]);
     if (safeUrl(url) && !links.has(url)) links.set(url, m[1] ?? null);
   }
@@ -70,6 +75,8 @@ export function markdownLinks(text) {
 
 const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/;
+// No backtick after a backtick fence: "```ls``` lista" is inline code (as in the parser).
+const FENCE = /^(?:(`{3,})[^`]*|(~{3,}).*)$/;
 const TABLE_RULE = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
 
 function blocks(text, onCiteClick) {
@@ -82,6 +89,23 @@ function blocks(text, onCiteClick) {
     const key = out.length;
     if (!trimmed) {
       i += 1;
+    } else if (FENCE.test(trimmed)) {
+      const [, ticks, tildes] = trimmed.match(FENCE);
+      const fence = ticks ?? tildes;
+      const indent = line.search(/\S/);
+      const code = [];
+      i += 1;
+      // The closer is a run of the same character, at least as long; without one, all is code.
+      while (i < lines.length && !(lines[i].trim().startsWith(fence) && !lines[i].trim().replaceAll(fence[0], ""))) {
+        code.push(lines[i].slice(Math.min(indent, lines[i].search(/\S|$/))));
+        i += 1;
+      }
+      i += 1;
+      out.push(
+        <pre key={key} tabIndex={0}>
+          <code>{code.join("\n")}</code>
+        </pre>,
+      );
     } else if (/^#{1,6}\s/.test(trimmed)) {
       // The block's own heading is the h2, so headings inside it start at h3.
       const level = Math.min(Math.max(trimmed.match(/^#+/)[0].length, 3), 6);
@@ -167,6 +191,7 @@ function blocks(text, onCiteClick) {
 function startsBlock(lines, i) {
   const trimmed = lines[i].trim();
   return (
+    FENCE.test(trimmed) ||
     /^#{1,6}\s/.test(trimmed) ||
     /^([-*_])(\s*\1){2,}$/.test(trimmed) ||
     trimmed.startsWith(">") ||
@@ -190,8 +215,9 @@ function Table({ rows, onCiteClick }) {
   const cells = (row) =>
     row
       .replace(/^\||\|$/g, "")
-      .split("|")
-      .map((cell) => cell.trim());
+      // A bar inside inline code (`int | str`) or escaped does not end the cell.
+      .split(/(?<!\\)\|(?=(?:[^`]*`[^`]*`)*[^`]*$)/)
+      .map((cell) => cell.trim().replaceAll("\\|", "|"));
   const [head, , ...body] = rows;
   return (
     <div className="ui-markdown__table">
@@ -222,11 +248,12 @@ const INLINE = new RegExp(
   [
     /`([^`]+)`/.source,
     /\[\^(\d+)\]/.source,
-    /!\[([^\]]*)\]\((\S+?)\)/.source,
-    /\[([^\]]+)\]\((\S+?)(?:\s+"[^"]*")?\)/.source,
+    `!\\[([^\\]]*)\\]\\((${LINK_SRC})\\)`,
+    `\\[([^\\]]+)\\]\\((${LINK_SRC})(?:\\s+"[^"]*")?\\)`,
     /<(https?:\/\/[^\s>]+)>/.source,
-    /(https?:\/\/[^\s<>)\]]+)/.source,
-    /\*\*(.+?)\*\*|__(.+?)__/.source,
+    `(${URL_SRC})`,
+    // `__init__` is a Python name far more often than a bold word, so one ASCII word stays as is.
+    /\*\*(.+?)\*\*|(?<![\p{L}\p{N}_])__(?![a-z0-9_]+__)(.+?)__(?![\p{L}\p{N}_])/.source,
     /\*([^*\s](?:[^*]*?[^*\s])?)\*/.source,
     // `snake_case` is not italic: the underscores must sit outside a word.
     /(?<![\p{L}\p{N}_])_([^_\s](?:[^_]*?[^_\s])?)_(?![\p{L}\p{N}_])/.source,
@@ -315,5 +342,6 @@ function trimUrl(url) {
 }
 
 export function safeUrl(url) {
-  return /^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url);
+  // Browsers read `/\` as `//`, which leaves the site, and drop tabs and line breaks before that.
+  return /^https?:\/\//i.test(url) || /^\/(?![/\\])\S*$/.test(url);
 }

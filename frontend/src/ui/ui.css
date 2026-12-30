@@ -485,7 +485,7 @@
 .ui-progress__fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--color-amber);
+  background: var(--color-bronze);
   transition: width var(--motion-duration) var(--motion-easing);
 }
 
@@ -1251,6 +1251,8 @@ a.ui-list__title:hover {
 @media (max-width: 1199px) {
   .ui-shell {
     grid-template-columns: minmax(0, 1fr);
+    /* Stretched rows made the bar grow on a page shorter than the window. */
+    align-content: start;
   }
 
   .ui-shell__bar {
@@ -1277,14 +1279,20 @@ a.ui-list__title:hover {
     cursor: pointer;
   }
 
+  /* Above the page and the foliage, or the open menu would sit behind them. */
   .ui-shell__nav-column {
+    z-index: 4;
     border-right: 0;
   }
 
+  /* Under the bar wherever the page is scrolled to, not at the top of the document. */
   .ui-nav {
+    --bar-height: calc(var(--control-height) + 2 * var(--space-2) + var(--border-width));
     display: none;
-    position: static;
+    position: fixed;
+    inset: var(--bar-height) 0 auto;
     height: auto;
+    max-height: calc(100dvh - var(--bar-height));
     border-bottom: var(--border-width) solid var(--color-border);
     background: var(--color-surface);
   }

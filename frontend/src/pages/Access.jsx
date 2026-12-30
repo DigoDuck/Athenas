@@ -42,7 +42,7 @@ export default function Access({ uid, token, onSignedIn }) {
   if (linkError) {
     return (
       <main className="login">
-        {linkError.status ? (
+        {linkError.status === 400 ? (
           <StateMessage
             kind="error"
             title="Link de acesso inválido"

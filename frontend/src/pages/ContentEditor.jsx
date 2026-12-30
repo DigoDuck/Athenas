@@ -141,7 +141,8 @@ export default function ContentEditor({ subtopic, draft, onDraft, onClose }) {
               icon="file-text"
               loading={busy === "preview"}
               loadingLabel="Lendo…"
-              disabled={!markdown.trim()}
+              // A preview during the save would unlock the field, and the save clears its draft.
+              disabled={!markdown.trim() || busy === "save"}
               onClick={showPreview}
             >
               Pré-visualizar
@@ -149,7 +150,7 @@ export default function ContentEditor({ subtopic, draft, onDraft, onClose }) {
             <Button
               icon="check"
               loading={busy === "save"}
-              disabled={!canSave}
+              disabled={!canSave || busy === "preview"}
               onClick={save}
             >
               Salvar
@@ -221,8 +222,8 @@ function Preview({ preview }) {
       {warnings.length > 0 && (
         <Callout variant="info" title="Avisos">
           <ul>
-            {warnings.map((w) => (
-              <li key={w}>{w}</li>
+            {warnings.map((w, i) => (
+              <li key={i}>{w}</li>
             ))}
           </ul>
         </Callout>
@@ -241,9 +242,9 @@ function Preview({ preview }) {
         ))}
       </PreviewList>
       <PreviewList title="Perguntas" empty="Nenhuma pergunta em Prática.">
-        {questions.map((q) => (
+        {questions.map((q, i) => (
           <ListRow
-            key={q.label}
+            key={i}
             title={`${q.label}: ${q.prompt}`}
             meta={[
               q.reference_answer
@@ -261,9 +262,9 @@ function Preview({ preview }) {
         empty="Nenhum cartão em Flashcards."
         note="Cartões novos entram pendentes; os que já existem mantêm o estado."
       >
-        {cards.map((c) => (
+        {cards.map((c, i) => (
           <ListRow
-            key={c.label}
+            key={i}
             title={`${c.label}: ${c.front}`}
             meta={c.back}
           />
@@ -298,7 +299,7 @@ function PreviewList({ title, empty, note, children }) {
 export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
   const [cards, setCards] = useState(null);
   const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null); // "approve" | "reject" | null
   const section = useRef(null);
 
   const url = `/api/flashcards/?subtopic=${subtopicId}&state=pending`;
@@ -325,7 +326,7 @@ export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
 
   async function decide(action) {
     if (busy) return;
-    setBusy(true);
+    setBusy(action);
     try {
       await api.post(`/api/flashcards/${card.id}/${action}/`);
       setCards((list) => list.slice(1));
@@ -337,7 +338,7 @@ export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
       // The card may have changed elsewhere; show the list as the server has it.
       setCards(await api.get(url).catch(() => cards));
     }
-    setBusy(false);
+    setBusy(null);
     // Keeps the shortcuts working for the next card.
     section.current?.focus();
   }
@@ -388,8 +389,9 @@ export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
       <Inline>
         <Button
           icon="check"
-          loading={busy}
+          loading={busy === "approve"}
           loadingLabel="Aprovando…"
+          disabled={busy === "reject"}
           onClick={() => decide("approve")}
         >
           Aprovar <kbd>A</kbd>
@@ -397,7 +399,9 @@ export function CardApproval({ subtopicId, version, generatedBy, onDecide }) {
         <Button
           variant="secondary"
           icon="close"
-          disabled={busy}
+          loading={busy === "reject"}
+          loadingLabel="Rejeitando…"
+          disabled={busy === "approve"}
           onClick={() => decide("reject")}
         >
           Rejeitar <kbd>R</kbd>
