@@ -3308,8 +3308,10 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
 
 - Date: 2026-12-31. Source: Diogo, by voice in another conversation, passed on to this project
   ("Pode mandar para Atenas esse negócio de normas").
-- Decision: the search over the norms of the Tribunal de Justiça da Bahia (TJBA), which answers with
-  its source and has its accuracy measured, is built inside Athenas and not as a separate project.
+- Decision: the search over the norms of the Tribunal de Justiça da Bahia (TJBA) is built inside
+  Athenas and not as a separate project.
+- From his planning notes, not from those words: the search answers with its source and has its
+  accuracy measured.
 - Filled by the agent: it is recorded as work for after v1, in `docs/plan.md` section 7. Spec 2.2 and
   the testers' phase (D-042, D-061) stay as they are.
 - Not decided here: which norms go in, what the search does for studying, whether the testers see it,

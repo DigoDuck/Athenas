@@ -147,8 +147,8 @@ v1 (spec 2.2) or the testers' phase.
 ### Search over TJBA's norms (D-092)
 
 A search over the norms of the Tribunal de Justiça da Bahia (TJBA), inside Athenas instead of in a
-project of its own. It answers with the source of each answer, and how often it is right is
-measured.
+project of its own. By Diogo's planning notes, it answers with the source of each answer, and how
+often it is right is measured.
 
 - When: after v1. Diogo's planning notes put the start around 2027-01-25 and the limit at
   2027-03-28. Those are his notes' dates, not a commitment made here.
