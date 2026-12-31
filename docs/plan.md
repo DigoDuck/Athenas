@@ -3,7 +3,7 @@
 Status: accepted, 2026-10-14. `docs/spec.md` says what v1 is; this file says in which order it
 gets built and what each slice needs. Where the two disagree, the spec wins. Proposals P-03 to
 P-06 were accepted as `DECISIONS.md` D-016 to D-019; P-07 is still open. The phase after v1 (hosting, login,
-three testers) is ordered in `docs/plan-testers.md` (D-042).
+three testers) is ordered in `docs/plan-testers.md` (D-042). Section 7 holds what comes later.
 
 ## 1. Where v1 stands
 
@@ -138,3 +138,28 @@ has no new features (D-010).
 - A rule the spec leaves open gets a `DECISIONS.md` entry in the same PR, as D-014 and D-015 did.
 - CORE slices get a study note in `estudos/`, as PRs 8, 10 and 13 did.
 - v1 is done by spec section 6, not by this list.
+
+## 7. After v1
+
+Recorded so it is not lost. Nothing here has a slice, a branch or code yet, and nothing here changes
+v1 (spec 2.2) or the testers' phase.
+
+### Search over TJBA's norms (D-092)
+
+A search over the norms of the Tribunal de Justiça da Bahia (TJBA), inside Athenas instead of in a
+project of its own. It answers with the source of each answer, and how often it is right is
+measured.
+
+- When: after v1. Diogo's planning notes put the start around 2027-01-25 and the limit at
+  2027-03-28. Those are his notes' dates, not a commitment made here.
+- Before any code: Diogo answers the questions below, and the answers become a new `DECISIONS.md`
+  entry and slices in this section.
+
+| Open question | What is on the table |
+| --- | --- |
+| Which norms go in? | Diogo's notes say public norms of TJBA only. No list yet, nor how a changed or revoked norm is handled. This repository is public, so no internal document goes in it either way. |
+| What does it do for studying? | Not decided. The notes treat the norms as the test material for a search over everything the person studies. The alternative is a screen of its own, outside the cycle of choosing, studying, practicing and reviewing. |
+| Do the testers see it? | The notes propose keeping it off for them until their 28 days end, so it does not disturb that reading (D-061). |
+| How is it measured? | The notes propose 50 questions with an answer key, comparing text search, embeddings and both together, with the table published even if the result is bad. Who writes the key, and what counts as good enough, is open. |
+| Does an AI write the answer, or does the search only show the passage? | Not decided. D-001 and D-042 allow AI only to prepare content, so a written answer needs a decision that changes them. The notes ask for a refusal when no norm supports an answer. |
+| Who writes the search code? | The notes propose Diogo, with AI only reviewing. `AGENTS.md` has the agent write the code. |

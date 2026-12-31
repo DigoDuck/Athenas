@@ -3303,3 +3303,19 @@ The day 28 verdict (spec section 4.11) is written here as its own entry.
   - `__word__` in one lower-case ASCII word is no longer bold in content that already used it so.
 - No migration and no new dependency. Tests written by the agent:
   `backend/tests/test_review_findings.py` and `frontend/scripts/check-markdown.js`.
+
+### D-092: The search over TJBA's norms will be part of Athenas, after v1
+
+- Date: 2026-12-31. Source: Diogo, by voice in another conversation, passed on to this project
+  ("Pode mandar para Atenas esse negócio de normas").
+- Decision: the search over the norms of the Tribunal de Justiça da Bahia (TJBA), which answers with
+  its source and has its accuracy measured, is built inside Athenas and not as a separate project.
+- Filled by the agent: it is recorded as work for after v1, in `docs/plan.md` section 7. Spec 2.2 and
+  the testers' phase (D-042, D-061) stay as they are.
+- Not decided here: which norms go in, what the search does for studying, whether the testers see it,
+  how it is measured, whether an AI writes the answer and who writes the code. Section 7 lists each
+  one with what Diogo's planning notes propose. They need his answer, in a new entry, before any
+  code.
+- Cost and risks: it is one more front in an app whose purpose is the study cycle, and nothing ties
+  it to that cycle until Diogo says what it does for studying. No code, no migration and no new
+  dependency.
